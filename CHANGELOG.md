@@ -4,8 +4,8 @@
 
 The first complete trading loop. Four ports with walkable halls and staffed counters, one of them on the hot world
 Barnard d; a second star, Gliese 687, reached by folded space; the light freighter Drayhorse; eight goods with stock
-and moving prices; saved games. Models are kept on disk after the first start, which shortens loading. The star no longer
-leaves a false glare on cockpit glass. Details in
+and moving prices; saved games. Models are kept on disk after the first start, which shortens loading. A star behind the
+ship no longer glares on the cockpit glass through the hull. Details in
 [docs/M002_PORTS_OF_CALL.md](docs/M002_PORTS_OF_CALL.md).
 
 ## 0.1.0, M001: First Light (2026-12-23)

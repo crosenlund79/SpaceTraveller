@@ -1,0 +1,139 @@
+# Sound library of Humanity Scattered. One line per sound, fields separated by |
+#
+# id | takes | seconds | kind | bus | space | gain dB | near m | far m | vary % | every s | fallback | prompt
+#
+# kind:   loop (seamless), once (once 1.3: cut after 1.3 s), or set N: one recording with several separate events, cut into N variations.
+# bus:    hull (engines, thrusters, weapons, clamps), inside (steps, doors, hands), outside (impacts, stations), interface,
+#         rooms (interior ambience), world (weather, stations from far), voice, music. Mixed in Data/Sound/Mixer.mixer.
+# space:  3d or 2d. near: full loudness up to here. far: silent from here.
+# vary:   random pitch change per play. every: shortest time between two plays, so nothing can stutter.
+# fallback: synthesised sound of Tools/make_audio.py, used when the generated files are not on this machine. none: silent then.
+#         Several names separated by commas are variations.
+# prompt: what ElevenLabs was asked for. "-" means the fallback IS the sound: nothing is generated.
+#
+# After a change: python Tools/audio.py (estimate), python Tools/audio.py go (spends credits), then Tools/unity.ps1 setup.
+
+## Wayfarer: small, quick, light
+ship.wayfarer.idle     | 1 | 10 | loop | hull | 3d | -12 | 16 | 140 | 0 | 0 | eng_low    | Small light turbine of a sport aircraft idling, bright airy whirr and soft hiss in the middle frequencies, thin and clean, no bass, no rumble, constant pitch, steady, dry, no music, no voices, seamless loop
+ship.wayfarer.thrust   | 1 | 10 | loop | hull | 3d | -3 | 16 | 260 | 0 | 0 | eng_low    | Small fast jet engine at high power heard close, bright focused rushing exhaust with a clear high turbine whine, energetic, thin, no deep bass, no rumble, steady pitch, dry, no music, no voices, seamless loop
+ship.wayfarer.strain   | 1 | 8  | loop | hull | 3d | -9 | 16 | 120 | 0 | 0 | eng_high   | High whining turbine and rushing coolant of a small sporty engine under full load, bright, steady pitch, dry, no music, seamless loop
+ship.wayfarer.boost    | 1 | 8  | loop | hull | 3d | -3 | 16 | 260 | 0 | 0 | boost_loop | Small rocket boosters burning at full power, crisp crackling roar, fierce and tight, constant, dry, no music, seamless loop
+ship.wayfarer.ignite   | 2 | 2.5 | once | hull | 3d | -9 | 16 | 260 | 4 | 1 | boost_start | Two small rocket boosters ignite with a sharp crack and a rushing whoosh, punchy, quick, close, dry, one-shot
+ship.wayfarer.rcs      | 1 | 4  | loop | hull | 3d | -17 | 5 | 60  | 0 | 0 | rcs_loop   | Continuous small cold gas thruster jet, thin steady hiss of compressed gas, constant, dry, seamless loop
+ship.wayfarer.puff     | 5 | 0.8 | once | hull | 3d | -12 | 5 | 60 | 8 | 0.12 | none | One short burst of a small cold gas thruster, quick light pneumatic pfft, close, dry, one-shot
+
+## Drayhorse: heavy, slow, twin engines
+ship.drayhorse.idle    | 1 | 10 | loop | hull | 3d | -10 | 20 | 190 | 0 | 0 | eng_low    | Two huge industrial spacecraft engines idling, very deep slow throbbing rumble felt through thick steel, heavy, like a cargo ship engine room, constant, dry, no music, no voices, seamless loop
+ship.drayhorse.thrust  | 1 | 10 | loop | hull | 3d | -2 | 20 | 360 | 0 | 0 | eng_low   | Enormous rocket engines of a giant cargo ship at constant power, extremely deep sub bass thunder that shakes the floor, slow heavy rumble, dark, no hiss, no whine, steady, no music, no voices, seamless loop
+ship.drayhorse.strain  | 1 | 8  | loop | hull | 3d | -8 | 20 | 160 | 0 | 0 | eng_high   | Heavy industrial turbopumps and gearbox labouring under full load, low grinding whine, steady pitch, dry, no music, seamless loop
+ship.drayhorse.boost   | 1 | 8  | loop | hull | 3d | -1 | 20 | 340 | 0 | 0 | boost_loop | Giant rocket boosters burning at full power, overwhelming deep thundering roar with sub bass, constant, dry, no music, seamless loop
+ship.drayhorse.ignite  | 2 | 3.5 | once | hull | 3d | -7 | 20 | 340 | 3 | 1 | boost_start | Enormous rocket booster ignites slowly, deep heavy thump, then a massive swelling low roar, close, dry, one-shot
+ship.drayhorse.rcs     | 1 | 5  | loop | hull | 3d | -14 | 6 | 90  | 0 | 0 | rcs_loop   | Large heavy steam-like gas thruster venting continuously, wide low hissing roar, constant, dry, seamless loop
+ship.drayhorse.puff    | 4 | 1.5 | once | hull | 3d | -10 | 6 | 90 | 6 | 0.25 | none | One heavy pneumatic blast of a large manoeuvring thruster, deep thump then a wide release of gas, close, dry, one-shot
+
+## Shared flight systems
+ship.retro.loop        | 1 | 6  | loop | hull | 3d | -11 | 7 | 160 | 0 | 0 | rcs_loop   | Forward-facing braking rockets of a spacecraft firing steadily, rough low blowtorch roar, constant, dry, no music, seamless loop
+ship.cruise.spool      | 1 | 5  | once | hull | 2d | -12 | 9 | 90  | 0 | 1 | cruise_spool | Science fiction space drive spooling up, deep electromagnetic hum rising steadily in pitch and power for five seconds, tense, dry, no music, one-shot
+ship.cruise.enter      | 1 | 3.5 | once | hull | 2d | -10 | 9 | 90 | 0 | 1 | cruise_enter | Spacecraft lunges into very high speed, deep bass impact and a rushing whoosh pulling away, powerful, no music, one-shot
+ship.cruise.loop       | 1 | 12 | loop | hull | 2d | -14 | 9 | 90  | 0 | 0 | cruise_loop | Inside a spacecraft at very high speed, smooth deep electromagnetic drone with streaming energy, hypnotic, constant, no melody, no voices, seamless loop
+ship.cruise.exit       | 1 | 3.5 | once | hull | 2d | -11 | 9 | 90 | 0 | 1 | cruise_exit | Spacecraft drops out of very high speed, falling electromagnetic whine, heavy deceleration thump and settling hull, no music, one-shot
+ship.vibration         | 1 | 8  | loop | hull | 3d | -20 | 6 | 60  | 0 | 0 | eng_low    | Metal hull of a vehicle shaking and rattling at high speed, loose panels and fittings buzzing, low rumble, constant, dry, seamless loop
+ship.creak.light       | 5 | 1   | once | rooms | 3d | -20 | 4 | 40 | 6 | 3 | none | One quiet tick and small creak of a thin metal panel cooling down, close, dry, clean silent background, one-shot
+ship.creak.heavy       | 4 | 3.5 | once | rooms | 3d | -13 | 5 | 50 | 5 | 4 | none | One slow deep groan of a huge steel ship hull under stress, low metallic moan that fades away, heard from inside, one-shot
+
+## Turret
+turret.cannon          | 5 | 1  | once | hull | 3d | -12 | 8 | 200 | 5 | 0 | cannon_1,cannon_2,cannon_3 | Single shot of a 30 mm autocannon mounted on a hull, tight punchy metallic thump with a short mechanical action, close, dry, one shot only
+turret.servo           | 1 | 4  | loop | hull | 3d | -26 | 5 | 40  | 0 | 0 | servo_loop | Electric servo motor turning a heavy gun turret at constant speed, smooth geared whirr, steady, dry, seamless loop
+turret.beam            | 1 | 6  | loop | hull | 3d | -17 | 8 | 160 | 0 | 0 | beam_loop  | Industrial mining laser beam cutting continuously, thick electrical buzz with searing sizzle, constant, dry, no music, seamless loop
+
+## Inside the ship
+room.reactor.small     | 1 | 10 | loop | rooms | 3d | -9 | 1.6 | 16 | 0 | 0 | amb_reactor | Compact fusion reactor humming in a small engine room, clean electrical hum with a slow soft pulse, steady, dry, no music, seamless loop
+room.reactor.large     | 1 | 10 | loop | rooms | 3d | -6 | 2.0 | 22 | 0 | 0 | amb_reactor | Large industrial fusion reactor in an engine room, heavy low electrical hum, slow magnetic throb and coolant flow, steady, dry, no music, seamless loop
+room.vent              | 1 | 12 | loop | rooms | 3d | -17 | 1.5 | 14 | 0 | 0 | amb_cabin   | Soft steady ventilation air flowing from a duct in a small quiet cabin, gentle, warm, constant, no rattles, no voices, seamless loop
+room.electronics       | 1 | 12 | loop | rooms | 3d | -18 | 1.2 | 9  | 0 | 0 | amb_cockpit | Quiet cockpit avionics, small cooling fans, faint relay ticks and a soft electronic hum, subtle, no beeps, no voices, seamless loop
+room.hold              | 1 | 12 | loop | rooms | 2d | -17 | 3 | 20  | 0 | 0 | amb_cargo   | Large empty steel cargo hold of a ship under way, hollow low resonance, faint chains and cargo straps, constant, no voices, no music, seamless loop
+
+## Feet and hands
+step.grate             | 1 | 10 | set 8 | inside | 2d | -17 | 1 | 10 | 5 | 0.2 | step_1,step_2,step_3,step_4 | Eight separate slow footsteps of work boots on a steel grating walkway, light metallic ring, clearly spaced with half a second of silence between them, close, dry
+step.plate             | 1 | 10 | set 8 | inside | 2d | -18 | 1 | 10 | 5 | 0.2 | step_1,step_2,step_3,step_4 | Eight separate slow footsteps of work boots on solid steel deck plating, dull firm thud, clearly spaced with half a second of silence between them, close, dry
+step.rubber            | 1 | 10 | set 8 | inside | 2d | -19 | 1 | 10 | 5 | 0.2 | step_1,step_2,step_3,step_4 | Eight separate slow footsteps of work boots on a thick rubber floor mat, soft muted, clearly spaced with half a second of silence between them, close, dry
+hand.switch            | 5 | 0.5 | once | inside | 2d | -15 | 1 | 10 | 5 | 0.05 | click,lights | One click of a heavy metal aircraft cockpit toggle switch, tactile, very close, dry, clean, one-shot
+hand.seat              | 2 | 2.5 | once | inside | 2d | -13 | 1 | 10 | 4 | 0.5 | seat | Person sits down in a heavy padded pilot seat, leather creak, harness buckle and seat rail lock click, close, dry, one-shot
+door.ship.open         | 1 | 1.5 | once | inside | 3d | -13 | 2 | 25 | 4 | 0.2 | door | Small automatic sliding spaceship door opens, quick pneumatic hiss and smooth metal slide, close, dry, one-shot
+door.ship.close        | 1 | 1.5 | once | inside | 3d | -13 | 2 | 25 | 4 | 0.2 | door | Small automatic sliding spaceship door closes, smooth metal slide ending in a soft solid latch thunk, close, dry, one-shot
+door.port.open         | 1 | 2  | once | inside | 3d | -11 | 2.5 | 35 | 4 | 0.3 | door | Heavy industrial airlock door slides open, electric motor, bolts retract, thick steel, close, one-shot
+door.port.close        | 1 | 2  | once | inside | 3d | -11 | 2.5 | 35 | 4 | 0.3 | door | Heavy industrial airlock door slides shut, electric motor, ends with a deep steel slam and bolts locking, close, one-shot
+door.hatch.open        | 1 | 4  | once | inside | 3d | -8 | 2.5 | 30 | 3 | 0.5 | hatch | Spaceship outer hatch opens: heavy lock bolts release, pressure seal breaks with a hiss, thick door rises on hydraulics for two seconds and stops, close, one-shot
+door.hatch.close       | 1 | 4  | once | inside | 3d | -8 | 2.5 | 30 | 3 | 0.5 | hatch | Spaceship outer hatch closes: thick door lowers on hydraulics for two seconds, seats with a deep thud, bolts lock, air seal tightens, close, one-shot
+hand.module.lock       | 1 | 2  | once | inside | 2d | -8 | 2 | 20 | 4 | 0.2 | module_lock | Heavy machine module drops into its mount and locks with two solid metallic clunks, close, dry, one-shot
+hand.module.release    | 1 | 2  | once | inside | 2d | -8 | 2 | 20 | 4 | 0.2 | module_release | Heavy machine module is released from its mount, clamp pops open, short hiss of gas, metallic, close, dry, one-shot
+hand.cargo             | 2 | 3  | once | inside | 3d | -10 | 3 | 30 | 5 | 0.5 | module_lock | Heavy cargo container set down on a steel deck, dull boom and straps ratcheting tight, one-shot
+
+## Warnings: short, distinct, never continuous
+warn.collision         | 1 | 1.5 | once 1.33 | interface | 2d | -11 | 1 | 10 | 0 | 4  | alert   | Urgent spacecraft cockpit collision alarm, three fast harsh electronic pulses, serious, dry, one-shot
+warn.caution           | 1 | 1.5 | once | interface | 2d | -15 | 1 | 10 | 0 | 6  | alert   | Calm spacecraft cockpit caution chime, two low soft electronic tones, serious, dry, one-shot
+warn.terrain           | 1 | 2   | once | interface | 2d | -11 | 1 | 10 | 0 | 5  | alert   | Aircraft ground proximity warning tone, two rising sweeping electronic whoops, no voice, dry, one-shot
+
+## Impacts
+impact.rock            | 3 | 1.5 | once | outside | 3d | -9 | 12 | 600 | 8 | 0.03 | impact_rock | Cannon round hits an asteroid, short dull rock burst with crumbling debris, dry, one-shot
+impact.hull            | 3 | 2.5 | once | hull | 3d | -9 | 6 | 120 | 6 | 0.25 | hull_thud | Large rock slams into a metal spaceship hull, heard from inside, deep boom with rattling fittings, one-shot
+
+## Docking and landing
+dock.clamp.light       | 1 | 3.5 | once | hull | 3d | -10 | 5 | 90 | 2 | 1 | dock_clamp | Docking clamps catch a small spaceship: skids touch the deck, two solid mechanical clamps lock one after the other, hydraulic settle, heard inside the hull, one-shot
+dock.clamp.heavy       | 1 | 4.5 | once | hull | 3d | -7 | 7 | 130 | 2 | 1 | dock_clamp | Docking clamps catch a huge freighter: enormous deep steel boom, massive clamps slam shut in sequence, long groaning settle, heard inside the hull, one-shot
+dock.release           | 1 | 3  | once | hull | 3d | -11 | 6 | 90 | 3 | 1 | dock_clamp | Heavy docking clamps release a spaceship: hydraulic pressure drops, two big mechanical unlocks, hull rocks free, one-shot
+dock.gangway.extend    | 1 | 4  | once | inside | 3d | -8 | 5 | 70 | 2 | 1 | servo_move | Telescopic boarding tunnel extends towards a ship for three seconds on electric motors and rails, ends with a firm rubber and steel contact, one-shot
+dock.gangway.retract   | 1 | 3  | once | inside | 3d | -10 | 5 | 70 | 2 | 1 | servo_move | Telescopic boarding tunnel lets go of a ship with a sucking seal and slides back on electric motors and rails, one-shot
+dock.pressure          | 1 | 5.5 | once | inside | 3d | -10 | 3 | 30 | 2 | 2 | module_release | Airlock pressure equalizing, strong rush of air through valves that slowly fades to silence, ends with a soft valve click, one-shot
+land.entry             | 1 | 12 | loop | hull | 2d | -13 | 8 | 90 | 0 | 0 | amb_hot | Inside a spacecraft descending through an atmosphere, heavy roaring air outside the hull and buffeting, constant, no music, seamless loop
+land.touchdown         | 1 | 4  | once | hull | 3d | -9 | 7 | 120 | 2 | 1 | hull_thud | Spacecraft lands on a steel pad: engine roar dies, heavy landing legs compress with a deep thud, hydraulics settle, one-shot
+land.launch            | 1 | 7  | once | hull | 3d | -9 | 9 | 200 | 2 | 1 | boost_start | Spacecraft lifts off vertically from a landing pad, engines swell from low rumble to a heavy powerful roar and climb away, no music, one-shot
+
+## Folded space
+fold.plot              | 1 | 6  | once | inside | 2d | -16 | 1 | 10 | 0 | 1 | fold_plot | Advanced ship computer calculating, very fast delicate crystalline data clicks and soft glassy pulses, mysterious, sparse, no melody, one-shot
+fold.build             | 1 | 10 | loop | hull | 2d | -15 | 8 | 90 | 0 | 0 | fold_loop | Exotic reactor gathering enormous energy, slow deep pulsing sub bass with shimmering tension, constant, ominous, no melody, no voices, seamless loop
+fold.charge            | 1 | 4.5 | once | hull | 2d | -11 | 8 | 90 | 0 | 1 | fold_charge | Reality being pulled tight: a reversed swelling roar and rising metallic shimmer builds for four seconds and stops suddenly, science fiction, no music, one-shot
+fold.enter             | 2 | 5  | once | hull | 2d | -8 | 8 | 90 | 0 | 1 | fold_enter | Space folds shut around a ship: a moment of vacuum, then a colossal deep implosion with a long dark reverberating tail, no music, one-shot
+fold.tunnel            | 1 | 18 | loop | hull | 2d | -14 | 8 | 90 | 0 | 0 | fold_loop | Inside folded space, vast slow moving deep drone, distant glassy resonances drifting past, weightless and unsettling, no melody, no voices, seamless loop
+fold.strange           | 3 | 5   | once | rooms | 3d | -13 | 8 | 60 | 5 | 3 | none | One eerie distant sound of bent metal singing underwater, slow and ghostly, fading away, no voices, no melody, one-shot
+fold.exit              | 1 | 5  | once | hull | 2d | -9 | 8 | 90 | 0 | 1 | fold_exit | Folded space tears open and a ship is thrown out: a rising reversed rush, a bright crack, then sudden calm with a low fading rumble, no music, one-shot
+fold.settle            | 1 | 6  | once | rooms | 2d | -10 | 8 | 90 | 0 | 1 | none | Spaceship hull settling after a violent jump, cooling metal pings, systems powering back up softly, calm, no music, one-shot
+
+## Kessler 7: mining and machinery
+port.kessler7.bed      | 1 | 18 | loop | rooms | 2d | -10 | 5 | 60 | 0 | 0 | amb_hall    | Interior ambience of a busy industrial mining station, deep machinery rumble through the floor, distant ore crushers and ventilation, constant, no voices, no music, seamless loop
+port.kessler7.machine  | 1 | 10 | loop | rooms | 3d | -8 | 1.8 | 18 | 0 | 0 | amb_station | Ore conveyor belt and sorting machine running, rhythmic rollers and tumbling small rocks, mechanical, steady, close, seamless loop
+port.kessler7.drill    | 2 | 7  | once | rooms | 3d | -7 | 8 | 70 | 4 | 20 | none | Huge rock drill starts up far away behind thick walls, grinds into rock, then winds down, muffled, one-shot
+port.kessler7.event    | 1 | 14 | set 5 | rooms | 3d | -9 | 6 | 60 | 6 | 5 | impact_metal | Five separate distant heavy industrial clangs in a large steel hall, dropped chains, ore buckets and hammering, each followed by two seconds of silence
+
+## Anvil Landing: shielding, cooling, heat
+port.anvil.bed         | 1 | 18 | loop | rooms | 2d | -9 | 5 | 60 | 0 | 0 | amb_hall    | Interior of a heavily shielded foundry behind thick ceramic walls, very low furnace roar, massive cooling system flowing in the walls, oppressive, constant, no voices, no music, seamless loop
+port.anvil.machine     | 1 | 10 | loop | rooms | 3d | -7 | 1.8 | 18 | 0 | 0 | amb_reactor | Large coolant pump running, liquid surging through thick pipes, heavy regular pump beat, steady, close, seamless loop
+port.anvil.press       | 3 | 3.5 | once | rooms | 3d | -5 | 8 | 80 | 4 | 12 | hull_thud | One strike of a gigantic forging press far away behind thick walls, deep muffled ground-shaking boom with a long low tail, one-shot
+port.anvil.event       | 1 | 14 | set 4 | rooms | 3d | -11 | 5 | 50 | 6 | 4 | module_release | Five separate sounds of thick hot metal and ceramic expanding, sharp ticks and slow cracks, one with a short burst of steam, each followed by two seconds of silence
+world.hot              | 1 | 18 | loop | world | 2d | -11 | 5 | 60 | 0 | 0 | amb_hot     | Outside on a volcanic planet, hot heavy wind over rock, distant lava rumbling and bubbling, constant, no music, seamless loop
+
+## Emberline Depot: electricity and stored energy
+port.emberline.bed     | 1 | 18 | loop | rooms | 2d | -11 | 5 | 60 | 0 | 0 | amb_hall    | Interior of a clean orbital power station, powerful smooth electrical hum of huge transformers and superconductors, bright and airy, constant, no voices, no music, seamless loop
+port.emberline.machine | 1 | 10 | loop | rooms | 3d | -8 | 1.8 | 16 | 0 | 0 | amb_reactor | Wall of large high energy battery cells charging, bright electrical hum with a slow gentle surge and tiny crackles, steady, close, seamless loop
+port.emberline.surge   | 3 | 3.5 | once | rooms | 3d | -8 | 7 | 70 | 5 | 14 | impact_metal | Giant capacitor bank discharges in a distant room: rising electric charge whine, then a deep electric thump, one-shot
+port.emberline.event   | 4 | 1   | once | rooms | 3d | -10 | 5 | 50 | 6 | 5 | lights | One heavy high voltage circuit breaker switching, solid electric clunk with a very short buzz, one-shot
+
+## Farlight: quiet, cold, far from everything
+port.farlight.bed      | 1 | 18 | loop | rooms | 2d | -19 | 5 | 60 | 0 | 0 | amb_wind    | Nearly silent interior of a remote cold space station with most systems switched off, faint thin air movement and a very quiet lonely low hum, sparse, constant, no voices, no music, seamless loop
+port.farlight.machine  | 1 | 10 | loop | rooms | 3d | -13 | 1.5 | 12 | 0 | 0 | amb_cabin   | Old small electric heater fan running in a cold room, slightly uneven bearing, soft, steady, close, seamless loop
+port.farlight.hull     | 1 | 18 | set 4 | rooms | 3d | -13 | 7 | 70 | 6 | 16 | impact_metal | Four separate long lonely creaks of a frozen metal station hull contracting in the cold, distant, echoing, each followed by three seconds of silence
+port.farlight.event    | 4 | 1.2 | once | rooms | 3d | -17 | 4 | 40 | 6 | 8 | lights | Failing old lamp flickers once, short faint electric buzz and tiny ticks, close, clean silent background, one-shot
+
+## Seen from space
+world.station          | 1 | 12 | loop | world | 3d | -9 | 70 | 1100 | 0 | 0 | amb_station | Giant space station seen from outside, imagined through a ship's hull: slow deep mechanical drone, turning ring, heavy muffled machinery, constant, no music, seamless loop
+
+## Interface: short synthesised signals, kept from M001 and M002
+ui.move    | 0 | 0 | once | interface | 2d | -14 | 1 | 10 | 2 | 0.03 | ui_move   | -
+ui.ok      | 0 | 0 | once | interface | 2d | -14 | 1 | 10 | 2 | 0.05 | ui_ok     | -
+ui.deny    | 0 | 0 | once | interface | 2d | -13 | 1 | 10 | 2 | 0.4  | ui_deny   | -
+ui.click   | 0 | 0 | once | interface | 2d | -14 | 1 | 10 | 4 | 0.03 | click     | -
+ui.comm    | 0 | 0 | once | interface | 2d | -13 | 1 | 10 | 2 | 0.3  | comm      | -
+ui.trade   | 0 | 0 | once | interface | 2d | -12 | 1 | 10 | 2 | 0.1  | trade     | -
+
+## Music. Only the drone synthesised for M001. Nothing new was generated for M003.
+music.drift | 0 | 0 | loop | music | 2d | -9 | 1 | 10 | 0 | 0 | music_drift | -

@@ -22,6 +22,7 @@ namespace HumanityScattered.Data
         [Header("Trade")] public int cargoCapacity = 16; [TextArea] public string description; [Tooltip("Credits. Zero in the prototype.")] public int price;
         [Tooltip("Where cargo is shown in the hold; empty: not shown")] public Vector3[] cargoSlots = new Vector3[0];
         [Header("Outside")] public float chaseDistance = 25; public JetPoint[] jets = new JetPoint[0]; public LampPoint[] lamps = new LampPoint[0];
+        [Header("Sound")] public HumanityScattered.Audio.ShipSoundDefinition sound;
         public Vector3 engineLight, muzzleLight, headLight; public string markings;
 
         public int FindMount(string mountId) => Array.FindIndex(mounts, m => m.id == mountId);

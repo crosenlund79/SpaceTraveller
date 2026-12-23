@@ -335,6 +335,19 @@ Choices made while building, all open to change after playtesting. Reasons and d
 - The ship's companion plots every fold and is called only "Companion" until it gets a name.
 - Energy cells are cargo, not fuel. Neither cruise nor fold uses any.
 
+### M003, Echoes of the Frontier
+
+Audio and atmosphere only; no new gameplay. The brief asked for distinct small and heavy ships, sounds that tell what the
+ship is doing, an acoustic identity per settlement, and a base for later music and companion speech. Settled there, open
+to change after listening:
+
+- Nothing sounds in a vacuum. The outside view plays what the hull carries, with the treble cut; air opens the filter.
+- Warnings are rare and short, never continuous, and are given by time to danger rather than by distance.
+- Ports and folded space have no music. Farlight is the quiet one.
+- The companion stays text until it has a name, a character and a voice. Its lines already carry ids for speech.
+
+Details are in [M003_ECHOES_OF_THE_FRONTIER.md](M003_ECHOES_OF_THE_FRONTIER.md).
+
 ## 13. Open design decisions / deferred work
 
 - Final commercial title and name clearance; Humanity Scattered is a working title.

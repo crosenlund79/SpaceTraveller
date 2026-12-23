@@ -14,7 +14,7 @@ namespace HumanityScattered.Dev
 {
     /// <summary>
     /// Runs the real player without a person: -hsPlay (end-to-end playtest through the same input path as the keyboard),
-    /// -hsPorts (the M002 trade route), -hsTour and -hsViews (screenshots) and -hsBench (frame times). Each takes an output folder and exits with 0 only on success.
+    /// -hsPorts (the M002 trade route), -hsTour and -hsViews (screenshots), -hsSound (sound checks and recordings of the mix) and -hsBench (frame times). Each takes an output folder and exits with 0 only on success.
     /// </summary>
     public sealed partial class AutoPlaytest : MonoBehaviour
     {
@@ -22,7 +22,7 @@ namespace HumanityScattered.Dev
 
         public void Init(Game game, string[] args)
         {
-            g = game; for (int i = 0; i < args.Length; i++) if (args[i] == "-hsPlay" || args[i] == "-hsPorts" || args[i] == "-hsTour" || args[i] == "-hsViews" || args[i] == "-hsBench") { mode = args[i]; dir = i + 1 < args.Length ? args[i + 1] : "."; }
+            g = game; for (int i = 0; i < args.Length; i++) if (args[i] == "-hsPlay" || args[i] == "-hsPorts" || args[i] == "-hsTour" || args[i] == "-hsViews" || args[i] == "-hsBench" || args[i] == "-hsSound") { mode = args[i]; dir = i + 1 < args.Length ? args[i + 1] : "."; }
             if (mode == null) return; Directory.CreateDirectory(dir); Application.runInBackground = true; g.settings = mode == "-hsPlay" || mode == "-hsPorts" ? GameSettings.ForThisMachine() : new GameSettings(); g.settings.vsync = false; if (args.Contains("-hsMedium")) g.settings.SetPreset(Quality.Medium); g.automation = Next; Application.logMessageReceived += OnLog; if (stage == 0) foreach (var f in new[] { "playtest-save.json", "playtest-save.json.bak" }) { var old = Path.Combine(Application.temporaryCachePath, f); if (File.Exists(old)) File.Delete(old); } StartCoroutine(Run());
         }
 
@@ -32,7 +32,7 @@ namespace HumanityScattered.Dev
         IEnumerator Run()
         {
             float t0 = Time.realtimeSinceStartup; while (!g.Ready) { if (Time.realtimeSinceStartup - t0 > 60 || errorCount > 0) { Check("Loads within 60 s", false, ""); Finish(); yield break; } yield return null; }
-            Check("Loads", true, $"{g.LoadSeconds:0.0} s"); yield return Wait(1.5f); yield return mode == "-hsPlay" ? Play() : mode == "-hsPorts" ? Ports() : mode == "-hsTour" ? Tour() : mode == "-hsViews" ? Views() : Bench(); if (!reloading) Finish();
+            Check("Loads", true, $"{g.LoadSeconds:0.0} s"); yield return Wait(1.5f); yield return mode == "-hsPlay" ? Play() : mode == "-hsPorts" ? Ports() : mode == "-hsTour" ? Tour() : mode == "-hsViews" ? Views() : mode == "-hsSound" ? Sound() : Bench(); if (!reloading) Finish();
         }
 
         void Check(string name, bool ok, string detail) { checks.Add($"    {{ \"check\": \"{name}\", \"pass\": {(ok ? "true" : "false")}, \"detail\": \"{detail.Replace("\\", "/").Replace("\"", "'").Replace("\n", " ")}\" }}"); if (!ok) failed++; Debug.Log($"[HS] {(ok ? "PASS" : "FAIL")} {name}: {detail}"); }
@@ -173,6 +173,7 @@ namespace HumanityScattered.Dev
             s.hatchTarget = s.hatchOpen = 1; g.walker.position = Space.Concourse.ToShip(new Vector3(0, 0, 8), s.def); g.walker.yaw = -90; foreach (var q in levels) { Apply(q); yield return Measure(q, "inside the Kessler 7 concourse"); }
             g.save.lastDock = "anvil"; g.ReturnToDock(); yield return Wait(1.5f); g.rig.mode = ViewMode.Chase; g.rig.SnapChase(); foreach (var q in levels) { Apply(q); yield return Measure(q, "landed at Anvil, exterior view"); }
             g.rig.mode = ViewMode.Cockpit; g.StandUp(); yield return Wait(1.3f); s.hatchTarget = s.hatchOpen = 1; g.walker.position = Space.Concourse.ToShip(new Vector3(0, 0, 8), s.def); g.walker.yaw = -90; foreach (var q in levels) { Apply(q); yield return Measure(q, "inside Anvil"); }
+            Apply(Quality.Medium); yield return SoundCost("inside Anvil");
             Check("Memory", true, $"{UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() >> 20} MB allocated, {UnityEngine.Profiling.Profiler.GetAllocatedMemoryForGraphicsDriver() >> 20} MB graphics");
         }
     }

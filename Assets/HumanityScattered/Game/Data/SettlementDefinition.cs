@@ -14,6 +14,7 @@ namespace HumanityScattered.Data
         [Tooltip("Game hours for one orbit around the planet; 0: the sky stands still")] public float orbitHours;
         [Header("Look")] public EnvironmentProfile environment; [Tooltip("Exterior assembly, see StationModels")] public string layout; [Tooltip("Overrides the profile's kit style")] public string kitStyle; public Color tint = Color.white;
         [Header("Concourse: bays from the dock inwards")] public BayDefinition[] left, right;
+        [Header("Sound")] public HumanityScattered.Audio.SoundscapeDefinition sound;
         [Header("Trade")] public MarketEntry[] market; [Range(0, 0.3f)] public float spread = 0.08f; public int marketSeed;
 
         public string KitStyle => string.IsNullOrEmpty(kitStyle) ? environment.kitStyle : kitStyle;

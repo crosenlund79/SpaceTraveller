@@ -36,7 +36,7 @@ MonoBehaviour:
     haze: 0.075
   weather: 1
   weatherAmount: 0.7
-  ambience: amb_hot
+  ambience: world.hot
   hazards: Ground at 200 degrees and more, lava, sulphur vapour, flares.
   shielding: 0.6 m of ceramic and foil outside the pressure shell, coolant loops,
     narrow double viewports.

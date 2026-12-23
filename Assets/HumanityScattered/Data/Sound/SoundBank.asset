@@ -1,0 +1,1302 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6981e76b7de1ea42a5c967a33e5e08a, type: 3}
+  m_Name: SoundBank
+  m_EditorClassIdentifier: 
+  mixer: {fileID: 24100000, guid: a4ff9fef0059dd442bee29b44fa0dfff, type: 2}
+  groups:
+  - {fileID: 6828851053173485854, guid: a4ff9fef0059dd442bee29b44fa0dfff, type: 2}
+  - {fileID: -4339124419858229638, guid: a4ff9fef0059dd442bee29b44fa0dfff, type: 2}
+  - {fileID: -7608042141592092835, guid: a4ff9fef0059dd442bee29b44fa0dfff, type: 2}
+  - {fileID: 3239760038050343107, guid: a4ff9fef0059dd442bee29b44fa0dfff, type: 2}
+  - {fileID: -9200381318969415985, guid: a4ff9fef0059dd442bee29b44fa0dfff, type: 2}
+  - {fileID: 8786566938670482818, guid: a4ff9fef0059dd442bee29b44fa0dfff, type: 2}
+  - {fileID: -5545540867686397109, guid: a4ff9fef0059dd442bee29b44fa0dfff, type: 2}
+  - {fileID: -5164104835147776941, guid: a4ff9fef0059dd442bee29b44fa0dfff, type: 2}
+  music:
+  - context: 0
+    sound: music.drift
+    volume: 1
+    fade: 4
+  - context: 1
+    sound: music.drift
+    volume: 0.6
+    fade: 10
+  - context: 2
+    sound: music.drift
+    volume: 0.75
+    fade: 8
+  - context: 3
+    sound: 
+    volume: 0
+    fade: 7
+  - context: 4
+    sound: 
+    volume: 0
+    fade: 2
+  sounds:
+  - id: ship.wayfarer.idle
+    bus: 0
+    loop: 1
+    spatial: 1
+    gain: 0.25118864
+    near: 16
+    far: 140
+    vary: 0
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: 14d7e9968cf309d4eaba2135ce8ae8d8, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 394841fd2c74e224695e26d78c945838, type: 3}
+  - id: ship.wayfarer.thrust
+    bus: 0
+    loop: 1
+    spatial: 1
+    gain: 0.70794576
+    near: 16
+    far: 260
+    vary: 0
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: 053886cb45e84294d9826c3e90486c2e, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 394841fd2c74e224695e26d78c945838, type: 3}
+  - id: ship.wayfarer.strain
+    bus: 0
+    loop: 1
+    spatial: 1
+    gain: 0.3548134
+    near: 16
+    far: 120
+    vary: 0
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: 50dd6ab7d13f9eb45b01e0c126de47ea, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 790155950f113d24f8fcfc2e680a0e3b, type: 3}
+  - id: ship.wayfarer.boost
+    bus: 0
+    loop: 1
+    spatial: 1
+    gain: 0.70794576
+    near: 16
+    far: 260
+    vary: 0
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: e5ef813ae42e8a748b3d85ff49ee00c2, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: fa7ce26555c6108489a5ad04af550e87, type: 3}
+  - id: ship.wayfarer.ignite
+    bus: 0
+    loop: 0
+    spatial: 1
+    gain: 0.3548134
+    near: 16
+    far: 260
+    vary: 0.04
+    every: 1
+    clips:
+    - {fileID: 8300000, guid: 863a98990430bdc4faa7bbcf341873f7, type: 3}
+    - {fileID: 8300000, guid: 4ec7e5dd0f685e94ca9fa3e54a926dbf, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 0b8a45901ee07cd4e81b5eef5688fa86, type: 3}
+  - id: ship.wayfarer.rcs
+    bus: 0
+    loop: 1
+    spatial: 1
+    gain: 0.14125374
+    near: 5
+    far: 60
+    vary: 0
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: a031327141a8771498697a6625a71c38, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 31e6e47ab18170e4fae64f534a4b7977, type: 3}
+  - id: ship.wayfarer.puff
+    bus: 0
+    loop: 0
+    spatial: 1
+    gain: 0.25118864
+    near: 5
+    far: 60
+    vary: 0.08
+    every: 0.12
+    clips:
+    - {fileID: 8300000, guid: c04a216289f0f1b418baaab0481bf8eb, type: 3}
+    - {fileID: 8300000, guid: e17c4f2aba0163846a9c15e0a6690518, type: 3}
+    - {fileID: 8300000, guid: f6f6e0a98e2a40a44a197f38b37880e9, type: 3}
+    - {fileID: 8300000, guid: 4ce6b94140d9b6a4c8d7fe4e45a610be, type: 3}
+    - {fileID: 8300000, guid: 195876830b541a649a8d597742d1a8c8, type: 3}
+    standIns: []
+  - id: ship.drayhorse.idle
+    bus: 0
+    loop: 1
+    spatial: 1
+    gain: 0.31622776
+    near: 20
+    far: 190
+    vary: 0
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: 62e46d5f1e9a5d04e9288f9cbbc9a451, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 394841fd2c74e224695e26d78c945838, type: 3}
+  - id: ship.drayhorse.thrust
+    bus: 0
+    loop: 1
+    spatial: 1
+    gain: 0.7943282
+    near: 20
+    far: 360
+    vary: 0
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: 554d8ff274ad1cb4b9a5d3fd87f6575f, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 394841fd2c74e224695e26d78c945838, type: 3}
+  - id: ship.drayhorse.strain
+    bus: 0
+    loop: 1
+    spatial: 1
+    gain: 0.39810717
+    near: 20
+    far: 160
+    vary: 0
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: 2e0f227f8c7e6c34ba94cbcec2b7bb95, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 790155950f113d24f8fcfc2e680a0e3b, type: 3}
+  - id: ship.drayhorse.boost
+    bus: 0
+    loop: 1
+    spatial: 1
+    gain: 0.8912509
+    near: 20
+    far: 340
+    vary: 0
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: 0b064e12ff99f714c9537042d24cce51, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: fa7ce26555c6108489a5ad04af550e87, type: 3}
+  - id: ship.drayhorse.ignite
+    bus: 0
+    loop: 0
+    spatial: 1
+    gain: 0.4466836
+    near: 20
+    far: 340
+    vary: 0.03
+    every: 1
+    clips:
+    - {fileID: 8300000, guid: 433b3a830c2269946899e70259dae5dc, type: 3}
+    - {fileID: 8300000, guid: 9ebe4d3ff134b24488c17fdf3035543b, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 0b8a45901ee07cd4e81b5eef5688fa86, type: 3}
+  - id: ship.drayhorse.rcs
+    bus: 0
+    loop: 1
+    spatial: 1
+    gain: 0.19952624
+    near: 6
+    far: 90
+    vary: 0
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: 3d6370ca48b96a147ab83028a057670a, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 31e6e47ab18170e4fae64f534a4b7977, type: 3}
+  - id: ship.drayhorse.puff
+    bus: 0
+    loop: 0
+    spatial: 1
+    gain: 0.31622776
+    near: 6
+    far: 90
+    vary: 0.06
+    every: 0.25
+    clips:
+    - {fileID: 8300000, guid: a8b505c6c435d28499b4a9cd73876d24, type: 3}
+    - {fileID: 8300000, guid: 7fce5b9b98c13754da7bf057599a7871, type: 3}
+    - {fileID: 8300000, guid: 9bb963f29827557449f15a9c31f90416, type: 3}
+    - {fileID: 8300000, guid: 0e22b857a048c25469a631fd90f80140, type: 3}
+    standIns: []
+  - id: ship.retro.loop
+    bus: 0
+    loop: 1
+    spatial: 1
+    gain: 0.2818383
+    near: 7
+    far: 160
+    vary: 0
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: 19c7e28708832804398fc7fcd397559c, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 31e6e47ab18170e4fae64f534a4b7977, type: 3}
+  - id: ship.cruise.spool
+    bus: 0
+    loop: 0
+    spatial: 0
+    gain: 0.25118864
+    near: 9
+    far: 90
+    vary: 0
+    every: 1
+    clips:
+    - {fileID: 8300000, guid: 30c266504d6575b42a0a2670f3f1eed4, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 9aa9ece275c03304892b61f1cbf9d10b, type: 3}
+  - id: ship.cruise.enter
+    bus: 0
+    loop: 0
+    spatial: 0
+    gain: 0.31622776
+    near: 9
+    far: 90
+    vary: 0
+    every: 1
+    clips:
+    - {fileID: 8300000, guid: 6e41bc5650ae5ef40adf378f74af3e90, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 2d9da798ca1c6cb4b9925bd21416f9c6, type: 3}
+  - id: ship.cruise.loop
+    bus: 0
+    loop: 1
+    spatial: 0
+    gain: 0.19952624
+    near: 9
+    far: 90
+    vary: 0
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: 124f40aede73c4f479ea407e68e0c071, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: aee42d5dd02764b41a97639c1664ab64, type: 3}
+  - id: ship.cruise.exit
+    bus: 0
+    loop: 0
+    spatial: 0
+    gain: 0.2818383
+    near: 9
+    far: 90
+    vary: 0
+    every: 1
+    clips:
+    - {fileID: 8300000, guid: 74b3ae96c9f07e44f8cf810bbd2066d5, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 0bf210e4256e7a846a0869e492bd86af, type: 3}
+  - id: ship.vibration
+    bus: 0
+    loop: 1
+    spatial: 1
+    gain: 0.1
+    near: 6
+    far: 60
+    vary: 0
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: cf84578a655a1c8428463caf4abba761, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 394841fd2c74e224695e26d78c945838, type: 3}
+  - id: ship.creak.light
+    bus: 4
+    loop: 0
+    spatial: 1
+    gain: 0.1
+    near: 4
+    far: 40
+    vary: 0.06
+    every: 3
+    clips:
+    - {fileID: 8300000, guid: 093e8a2e07142e446a52a1b463eeee65, type: 3}
+    - {fileID: 8300000, guid: 208c3ef3f9a1db244a9b807899fda629, type: 3}
+    - {fileID: 8300000, guid: a50b6e7b962588e40861d62304a4cefb, type: 3}
+    - {fileID: 8300000, guid: 0abdd9f85dd1b304c9e59fa18e9c82b7, type: 3}
+    - {fileID: 8300000, guid: a6ca2ae153c444b45a283bb571e727ba, type: 3}
+    standIns: []
+  - id: ship.creak.heavy
+    bus: 4
+    loop: 0
+    spatial: 1
+    gain: 0.22387213
+    near: 5
+    far: 50
+    vary: 0.05
+    every: 4
+    clips:
+    - {fileID: 8300000, guid: 50d206fac3a774648a3b44090115be8c, type: 3}
+    - {fileID: 8300000, guid: 57f55ef75dd6a7049a401272cc9e9cac, type: 3}
+    - {fileID: 8300000, guid: 3e6c5d71f73a8cc4381127faa85cad2d, type: 3}
+    - {fileID: 8300000, guid: 5df415fe657887946b63f08b71b2a23d, type: 3}
+    standIns: []
+  - id: turret.cannon
+    bus: 0
+    loop: 0
+    spatial: 1
+    gain: 0.25118864
+    near: 8
+    far: 200
+    vary: 0.05
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: 2c07429587add194589f7e9326c89876, type: 3}
+    - {fileID: 8300000, guid: 314bf13d35545e94f9b3492625b6cb30, type: 3}
+    - {fileID: 8300000, guid: f63f17d90ca59c9489e95571c44e98f4, type: 3}
+    - {fileID: 8300000, guid: f60b65e20794b4e45b162b3c1202b81e, type: 3}
+    - {fileID: 8300000, guid: 52c18845631a3a547a1ac842815584a3, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: a744fbda9b08df941ac93e91a995cf45, type: 3}
+    - {fileID: 8300000, guid: 3f2592d64012805458c0cceee3b9d3c6, type: 3}
+    - {fileID: 8300000, guid: a39465e96ec619d44b5998b4d6517a7b, type: 3}
+  - id: turret.servo
+    bus: 0
+    loop: 1
+    spatial: 1
+    gain: 0.05011873
+    near: 5
+    far: 40
+    vary: 0
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: aba8572f26b361440bc53a5c2633dc75, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 5edbfce7162771f47ae3e74552dad3d3, type: 3}
+  - id: turret.beam
+    bus: 0
+    loop: 1
+    spatial: 1
+    gain: 0.14125374
+    near: 8
+    far: 160
+    vary: 0
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: e23808827b601bd4fb8e1078de1e9ab5, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: f07359c88a3d1174dbc7ffe07908dc8b, type: 3}
+  - id: room.reactor.small
+    bus: 4
+    loop: 1
+    spatial: 1
+    gain: 0.3548134
+    near: 1.6
+    far: 16
+    vary: 0
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: 65e7ceb9a9b546843a3087db2c690643, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 195f260ea6f135441b406ab57e658bd6, type: 3}
+  - id: room.reactor.large
+    bus: 4
+    loop: 1
+    spatial: 1
+    gain: 0.5011872
+    near: 2
+    far: 22
+    vary: 0
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: 58a682569cb5f2349a0efc6b32fa1902, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 195f260ea6f135441b406ab57e658bd6, type: 3}
+  - id: room.vent
+    bus: 4
+    loop: 1
+    spatial: 1
+    gain: 0.14125374
+    near: 1.5
+    far: 14
+    vary: 0
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: 01a4e66dc42f5b145ac86ca6ba144552, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 2be2a84ef9e771b4ea2aec14481cb134, type: 3}
+  - id: room.electronics
+    bus: 4
+    loop: 1
+    spatial: 1
+    gain: 0.12589255
+    near: 1.2
+    far: 9
+    vary: 0
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: 4ab1fd24c0a4ccd4293d2a2a07641454, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 0fea60ed5be8ba74db39cbd43cfe43ba, type: 3}
+  - id: room.hold
+    bus: 4
+    loop: 1
+    spatial: 0
+    gain: 0.14125374
+    near: 3
+    far: 20
+    vary: 0
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: 2be6fd3233068444ca2e710e4b23df56, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: c5163c54269941e4681bd1605b292662, type: 3}
+  - id: step.grate
+    bus: 1
+    loop: 0
+    spatial: 0
+    gain: 0.14125374
+    near: 1
+    far: 10
+    vary: 0.05
+    every: 0.2
+    clips:
+    - {fileID: 8300000, guid: befc112a6419c5e498173e4a6c9b2d5e, type: 3}
+    - {fileID: 8300000, guid: a99307fd77a53014f98b8f2c45c4cd9c, type: 3}
+    - {fileID: 8300000, guid: 5eff455535b6c964ba488660593c5e88, type: 3}
+    - {fileID: 8300000, guid: 827dedf0f36e033468e711627cd9cdb1, type: 3}
+    - {fileID: 8300000, guid: 622d456be3171af438ed71c9763c73a7, type: 3}
+    - {fileID: 8300000, guid: 6c42fefd5d868aa48a1720b3bf8286d1, type: 3}
+    - {fileID: 8300000, guid: c02ab4b606cabc841b92c08b41798f73, type: 3}
+    - {fileID: 8300000, guid: 24f9c5f708cbfee4bbf06329faaa94ac, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 7c65386a8e9ad3a4a8aaf959a8a2c3d3, type: 3}
+    - {fileID: 8300000, guid: 31ed2f70160a91149a82f93aad1a745f, type: 3}
+    - {fileID: 8300000, guid: 15fbfbd5e5e57f74d8b69b8c2549e28a, type: 3}
+    - {fileID: 8300000, guid: 74e187eced70e5e45a069273cba1fc24, type: 3}
+  - id: step.plate
+    bus: 1
+    loop: 0
+    spatial: 0
+    gain: 0.12589255
+    near: 1
+    far: 10
+    vary: 0.05
+    every: 0.2
+    clips:
+    - {fileID: 8300000, guid: b4ebdf657038d6543ae07f58c0f2175c, type: 3}
+    - {fileID: 8300000, guid: 0071c197f7c666145ae03ce497263ee0, type: 3}
+    - {fileID: 8300000, guid: b44d9725364e2b7478237bb516943eca, type: 3}
+    - {fileID: 8300000, guid: 61efa8e61e2d6f04e9393b23144a727b, type: 3}
+    - {fileID: 8300000, guid: 8e396c8da96d3b642926565384a21a01, type: 3}
+    - {fileID: 8300000, guid: 33183cab89f690246b78ad0b49f82515, type: 3}
+    - {fileID: 8300000, guid: f29799420fd511841bdb1a3534bcec80, type: 3}
+    - {fileID: 8300000, guid: 89a968beecd24694f93853ea897d2123, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 7c65386a8e9ad3a4a8aaf959a8a2c3d3, type: 3}
+    - {fileID: 8300000, guid: 31ed2f70160a91149a82f93aad1a745f, type: 3}
+    - {fileID: 8300000, guid: 15fbfbd5e5e57f74d8b69b8c2549e28a, type: 3}
+    - {fileID: 8300000, guid: 74e187eced70e5e45a069273cba1fc24, type: 3}
+  - id: step.rubber
+    bus: 1
+    loop: 0
+    spatial: 0
+    gain: 0.11220185
+    near: 1
+    far: 10
+    vary: 0.05
+    every: 0.2
+    clips:
+    - {fileID: 8300000, guid: 1adf98bcded8131409bc49bc9da8153b, type: 3}
+    - {fileID: 8300000, guid: df46d7bacda34884a963dc1247dc2449, type: 3}
+    - {fileID: 8300000, guid: 4d004a64c939c7c4792e8891cfbd5c23, type: 3}
+    - {fileID: 8300000, guid: 16871540dede5d94ca906370dbcd1d19, type: 3}
+    - {fileID: 8300000, guid: 839cd9c1458617449a95132fdb2702f9, type: 3}
+    - {fileID: 8300000, guid: 22ef807d1bf35dc418012bc37b71c713, type: 3}
+    - {fileID: 8300000, guid: b0ed9fd5500e1ff49bedaa6d975be7b1, type: 3}
+    - {fileID: 8300000, guid: e36826014ebfc9943aab8111f7e75187, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 7c65386a8e9ad3a4a8aaf959a8a2c3d3, type: 3}
+    - {fileID: 8300000, guid: 31ed2f70160a91149a82f93aad1a745f, type: 3}
+    - {fileID: 8300000, guid: 15fbfbd5e5e57f74d8b69b8c2549e28a, type: 3}
+    - {fileID: 8300000, guid: 74e187eced70e5e45a069273cba1fc24, type: 3}
+  - id: hand.switch
+    bus: 1
+    loop: 0
+    spatial: 0
+    gain: 0.17782794
+    near: 1
+    far: 10
+    vary: 0.05
+    every: 0.05
+    clips:
+    - {fileID: 8300000, guid: a6838f0701665fd4984e5c3a6c81df2a, type: 3}
+    - {fileID: 8300000, guid: 3c20954d46f03414abe12fa9c91061b5, type: 3}
+    - {fileID: 8300000, guid: 97eface97421b3d40933cb3af90198c5, type: 3}
+    - {fileID: 8300000, guid: 53547613fea2f8a4b8b0d67435c022d4, type: 3}
+    - {fileID: 8300000, guid: de473724b11520940aa987db847a7986, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: f883cafbe8c49174c8aa6f56a1488433, type: 3}
+    - {fileID: 8300000, guid: 568c135fcaf472d4d850accd6ad64584, type: 3}
+  - id: hand.seat
+    bus: 1
+    loop: 0
+    spatial: 0
+    gain: 0.22387213
+    near: 1
+    far: 10
+    vary: 0.04
+    every: 0.5
+    clips:
+    - {fileID: 8300000, guid: c8cf92c0525798246a476d704bfd54a5, type: 3}
+    - {fileID: 8300000, guid: cf1ed31832d833d4aba85bb53f22d416, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 18637c0af0823104294c7a44436cb090, type: 3}
+  - id: door.ship.open
+    bus: 1
+    loop: 0
+    spatial: 1
+    gain: 0.22387213
+    near: 2
+    far: 25
+    vary: 0.04
+    every: 0.2
+    clips:
+    - {fileID: 8300000, guid: 403a0e7fd669d45499d1d6907b116c67, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 2722942db6bd0814c9fe08371dbe6906, type: 3}
+  - id: door.ship.close
+    bus: 1
+    loop: 0
+    spatial: 1
+    gain: 0.22387213
+    near: 2
+    far: 25
+    vary: 0.04
+    every: 0.2
+    clips:
+    - {fileID: 8300000, guid: 5256aadbe6c96df4397ac64183add654, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 2722942db6bd0814c9fe08371dbe6906, type: 3}
+  - id: door.port.open
+    bus: 1
+    loop: 0
+    spatial: 1
+    gain: 0.2818383
+    near: 2.5
+    far: 35
+    vary: 0.04
+    every: 0.3
+    clips:
+    - {fileID: 8300000, guid: 552b07ff62cc7e648b909c321d127c85, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 2722942db6bd0814c9fe08371dbe6906, type: 3}
+  - id: door.port.close
+    bus: 1
+    loop: 0
+    spatial: 1
+    gain: 0.2818383
+    near: 2.5
+    far: 35
+    vary: 0.04
+    every: 0.3
+    clips:
+    - {fileID: 8300000, guid: 6f01669f203223a49a2ecf8833f93a21, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 2722942db6bd0814c9fe08371dbe6906, type: 3}
+  - id: door.hatch.open
+    bus: 1
+    loop: 0
+    spatial: 1
+    gain: 0.39810717
+    near: 2.5
+    far: 30
+    vary: 0.03
+    every: 0.5
+    clips:
+    - {fileID: 8300000, guid: 823f38a61090f9f4db639cede08ce4f9, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: ee4b14a0f956df942b760d3688fa7cb1, type: 3}
+  - id: door.hatch.close
+    bus: 1
+    loop: 0
+    spatial: 1
+    gain: 0.39810717
+    near: 2.5
+    far: 30
+    vary: 0.03
+    every: 0.5
+    clips:
+    - {fileID: 8300000, guid: 1c6e81bcf521b714eb3d26cf88e898b0, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: ee4b14a0f956df942b760d3688fa7cb1, type: 3}
+  - id: hand.module.lock
+    bus: 1
+    loop: 0
+    spatial: 0
+    gain: 0.39810717
+    near: 2
+    far: 20
+    vary: 0.04
+    every: 0.2
+    clips:
+    - {fileID: 8300000, guid: eb576f40ada066d44969dd5976f3b9b0, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 2e913653bbd36bf42bbc17fd30e17084, type: 3}
+  - id: hand.module.release
+    bus: 1
+    loop: 0
+    spatial: 0
+    gain: 0.39810717
+    near: 2
+    far: 20
+    vary: 0.04
+    every: 0.2
+    clips:
+    - {fileID: 8300000, guid: bb66d8e7d0c5e8b4c95deaec88fa33a8, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 49d8d3cecc2a5884d810aa8ee4f8bdda, type: 3}
+  - id: hand.cargo
+    bus: 1
+    loop: 0
+    spatial: 1
+    gain: 0.31622776
+    near: 3
+    far: 30
+    vary: 0.05
+    every: 0.5
+    clips:
+    - {fileID: 8300000, guid: 0bf6757b7d5126347a2c52c0586e253b, type: 3}
+    - {fileID: 8300000, guid: 2a7d6e89bfdb95f4f9365d480ff2d4d1, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 2e913653bbd36bf42bbc17fd30e17084, type: 3}
+  - id: warn.collision
+    bus: 3
+    loop: 0
+    spatial: 0
+    gain: 0.2818383
+    near: 1
+    far: 10
+    vary: 0
+    every: 4
+    clips:
+    - {fileID: 8300000, guid: 5e4b1267c876e0147b02d67d7e2a71ae, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 9252a9bee051af04ab6a25859143ec67, type: 3}
+  - id: warn.caution
+    bus: 3
+    loop: 0
+    spatial: 0
+    gain: 0.17782794
+    near: 1
+    far: 10
+    vary: 0
+    every: 6
+    clips:
+    - {fileID: 8300000, guid: b6eae4012d7085e47916b1f2c7522d04, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 9252a9bee051af04ab6a25859143ec67, type: 3}
+  - id: warn.terrain
+    bus: 3
+    loop: 0
+    spatial: 0
+    gain: 0.2818383
+    near: 1
+    far: 10
+    vary: 0
+    every: 5
+    clips:
+    - {fileID: 8300000, guid: fdfe03644dc1ed547a3894f99b203be3, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 9252a9bee051af04ab6a25859143ec67, type: 3}
+  - id: impact.rock
+    bus: 2
+    loop: 0
+    spatial: 1
+    gain: 0.3548134
+    near: 12
+    far: 600
+    vary: 0.08
+    every: 0.03
+    clips:
+    - {fileID: 8300000, guid: 1bb723d5f949b264cac48c536752af39, type: 3}
+    - {fileID: 8300000, guid: e3b179b2b5d7bd74c963b34cc3873a8f, type: 3}
+    - {fileID: 8300000, guid: 7c233c612e7036a4faecd037d679f8ab, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 4d67ea045e4e7ec43b148502e9401b07, type: 3}
+  - id: impact.hull
+    bus: 0
+    loop: 0
+    spatial: 1
+    gain: 0.3548134
+    near: 6
+    far: 120
+    vary: 0.06
+    every: 0.25
+    clips:
+    - {fileID: 8300000, guid: 5e75852483503744b97263c014858544, type: 3}
+    - {fileID: 8300000, guid: 03a72729eb7606249ba6d3c658f25149, type: 3}
+    - {fileID: 8300000, guid: 0a433b41bc9ff1b4698037879c73c225, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 81e0fdbda4bc4d74f9d05c0dd3a5b4fd, type: 3}
+  - id: dock.clamp.light
+    bus: 0
+    loop: 0
+    spatial: 1
+    gain: 0.31622776
+    near: 5
+    far: 90
+    vary: 0.02
+    every: 1
+    clips:
+    - {fileID: 8300000, guid: 0fe9170e6af4d054ca401824bb383c7e, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: c453123d833383f438fcae41cc1e9ff1, type: 3}
+  - id: dock.clamp.heavy
+    bus: 0
+    loop: 0
+    spatial: 1
+    gain: 0.4466836
+    near: 7
+    far: 130
+    vary: 0.02
+    every: 1
+    clips:
+    - {fileID: 8300000, guid: 8584ef3e6a7a03c42a9b003bf0802532, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: c453123d833383f438fcae41cc1e9ff1, type: 3}
+  - id: dock.release
+    bus: 0
+    loop: 0
+    spatial: 1
+    gain: 0.2818383
+    near: 6
+    far: 90
+    vary: 0.03
+    every: 1
+    clips:
+    - {fileID: 8300000, guid: 261aa17189004b94b96cbf8c54be69c6, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: c453123d833383f438fcae41cc1e9ff1, type: 3}
+  - id: dock.gangway.extend
+    bus: 1
+    loop: 0
+    spatial: 1
+    gain: 0.39810717
+    near: 5
+    far: 70
+    vary: 0.02
+    every: 1
+    clips:
+    - {fileID: 8300000, guid: bf9a7ad283b206644ab2df49c8dee4aa, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: e4cd24c701774a14da3530024f39e89a, type: 3}
+  - id: dock.gangway.retract
+    bus: 1
+    loop: 0
+    spatial: 1
+    gain: 0.31622776
+    near: 5
+    far: 70
+    vary: 0.02
+    every: 1
+    clips:
+    - {fileID: 8300000, guid: d0d590ba63ec8654cb767e431e3b7de2, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: e4cd24c701774a14da3530024f39e89a, type: 3}
+  - id: dock.pressure
+    bus: 1
+    loop: 0
+    spatial: 1
+    gain: 0.31622776
+    near: 3
+    far: 30
+    vary: 0.02
+    every: 2
+    clips:
+    - {fileID: 8300000, guid: 372ed935b064d98439027efeb35436e3, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 49d8d3cecc2a5884d810aa8ee4f8bdda, type: 3}
+  - id: land.entry
+    bus: 0
+    loop: 1
+    spatial: 0
+    gain: 0.22387213
+    near: 8
+    far: 90
+    vary: 0
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: bbc9e85d4c717ae418fbb48cf1f3ceb5, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 8e02a9b6119f5244fb917e0a97358b7d, type: 3}
+  - id: land.touchdown
+    bus: 0
+    loop: 0
+    spatial: 1
+    gain: 0.3548134
+    near: 7
+    far: 120
+    vary: 0.02
+    every: 1
+    clips:
+    - {fileID: 8300000, guid: 62b99684ecdb6a247941986ef9345dba, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 81e0fdbda4bc4d74f9d05c0dd3a5b4fd, type: 3}
+  - id: land.launch
+    bus: 0
+    loop: 0
+    spatial: 1
+    gain: 0.3548134
+    near: 9
+    far: 200
+    vary: 0.02
+    every: 1
+    clips:
+    - {fileID: 8300000, guid: 8187820408faac24d808e4809e1d7d94, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 0b8a45901ee07cd4e81b5eef5688fa86, type: 3}
+  - id: fold.plot
+    bus: 1
+    loop: 0
+    spatial: 0
+    gain: 0.15848932
+    near: 1
+    far: 10
+    vary: 0
+    every: 1
+    clips:
+    - {fileID: 8300000, guid: a9ad2c2dc7d46604f9c48861a7d29449, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 1fe6d81b090e37445b2a338008fb153c, type: 3}
+  - id: fold.build
+    bus: 0
+    loop: 1
+    spatial: 0
+    gain: 0.17782794
+    near: 8
+    far: 90
+    vary: 0
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: 2dc16a6a8ece2b34981992b144ea9a82, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 531b480ae271692489a98a537121617e, type: 3}
+  - id: fold.charge
+    bus: 0
+    loop: 0
+    spatial: 0
+    gain: 0.2818383
+    near: 8
+    far: 90
+    vary: 0
+    every: 1
+    clips:
+    - {fileID: 8300000, guid: 9e2078b361267e24a86ad6bf683e552b, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 7c821b85663ee044c96ea16dd657dadd, type: 3}
+  - id: fold.enter
+    bus: 0
+    loop: 0
+    spatial: 0
+    gain: 0.39810717
+    near: 8
+    far: 90
+    vary: 0
+    every: 1
+    clips:
+    - {fileID: 8300000, guid: 59972bfcd47200e409e2ec1b40df7489, type: 3}
+    - {fileID: 8300000, guid: c248f9eb3586f0943abd684dc7afb058, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 40cc9641e557b7742b1d5ac2fb922699, type: 3}
+  - id: fold.tunnel
+    bus: 0
+    loop: 1
+    spatial: 0
+    gain: 0.19952624
+    near: 8
+    far: 90
+    vary: 0
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: 21cfc3ce91c4a0e419f793842ed7b7e5, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 531b480ae271692489a98a537121617e, type: 3}
+  - id: fold.strange
+    bus: 4
+    loop: 0
+    spatial: 1
+    gain: 0.22387213
+    near: 8
+    far: 60
+    vary: 0.05
+    every: 3
+    clips:
+    - {fileID: 8300000, guid: 087046abce8abcf48bcfa6318d32acdb, type: 3}
+    - {fileID: 8300000, guid: 691ccb729163ab2409aa4be56c230912, type: 3}
+    - {fileID: 8300000, guid: c626c016e7164bf48aa772152cf78860, type: 3}
+    standIns: []
+  - id: fold.exit
+    bus: 0
+    loop: 0
+    spatial: 0
+    gain: 0.3548134
+    near: 8
+    far: 90
+    vary: 0
+    every: 1
+    clips:
+    - {fileID: 8300000, guid: fe2f04cda9d4efa43aaf5c85f05655d1, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 3a53102ce5c86f946935e43f12dde2db, type: 3}
+  - id: fold.settle
+    bus: 4
+    loop: 0
+    spatial: 0
+    gain: 0.31622776
+    near: 8
+    far: 90
+    vary: 0
+    every: 1
+    clips:
+    - {fileID: 8300000, guid: befadaff31d6a2c41925b2637df2a868, type: 3}
+    standIns: []
+  - id: port.kessler7.bed
+    bus: 4
+    loop: 1
+    spatial: 0
+    gain: 0.31622776
+    near: 5
+    far: 60
+    vary: 0
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: e231f4f8bff5a9e4e843da8751f6e9f5, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 8a4c03bb508f8c94a99367db202d019c, type: 3}
+  - id: port.kessler7.machine
+    bus: 4
+    loop: 1
+    spatial: 1
+    gain: 0.39810717
+    near: 1.8
+    far: 18
+    vary: 0
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: a1428450fdb4abb49ab1ccf8e9ddc668, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 941b0ca0de3abfb4481487bd4ab8af2d, type: 3}
+  - id: port.kessler7.drill
+    bus: 4
+    loop: 0
+    spatial: 1
+    gain: 0.4466836
+    near: 8
+    far: 70
+    vary: 0.04
+    every: 20
+    clips:
+    - {fileID: 8300000, guid: f7f9178884c9a154f83a3b5e16958327, type: 3}
+    - {fileID: 8300000, guid: b2eaaa0b09f40a7409ac01913631a7be, type: 3}
+    standIns: []
+  - id: port.kessler7.event
+    bus: 4
+    loop: 0
+    spatial: 1
+    gain: 0.3548134
+    near: 6
+    far: 60
+    vary: 0.06
+    every: 5
+    clips:
+    - {fileID: 8300000, guid: b424d934daa9ded40b10126e91c7c186, type: 3}
+    - {fileID: 8300000, guid: e1be492ca9ccbe24883cf5e6854b50c2, type: 3}
+    - {fileID: 8300000, guid: f398a182a59bd4e4cb04b51a3960d2b7, type: 3}
+    - {fileID: 8300000, guid: 1566d28a30bd5ae478302c83d3e95ace, type: 3}
+    - {fileID: 8300000, guid: 13b01f40940cbf349898b49e6a2e6a5f, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: a21aa545213ed5c46bee509c44df8985, type: 3}
+  - id: port.anvil.bed
+    bus: 4
+    loop: 1
+    spatial: 0
+    gain: 0.3548134
+    near: 5
+    far: 60
+    vary: 0
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: 8cf52f1c5ff48a944b5a1dd6cc718b81, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 8a4c03bb508f8c94a99367db202d019c, type: 3}
+  - id: port.anvil.machine
+    bus: 4
+    loop: 1
+    spatial: 1
+    gain: 0.4466836
+    near: 1.8
+    far: 18
+    vary: 0
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: a93bee193482f3445beec5605c2b4582, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 195f260ea6f135441b406ab57e658bd6, type: 3}
+  - id: port.anvil.press
+    bus: 4
+    loop: 0
+    spatial: 1
+    gain: 0.56234133
+    near: 8
+    far: 80
+    vary: 0.04
+    every: 12
+    clips:
+    - {fileID: 8300000, guid: ee2e316dc85116449888892cd30af0ff, type: 3}
+    - {fileID: 8300000, guid: e9926d167e409274483c461a27fa95fe, type: 3}
+    - {fileID: 8300000, guid: 96ef32ec6700c8341bf43ba9750dbed9, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 81e0fdbda4bc4d74f9d05c0dd3a5b4fd, type: 3}
+  - id: port.anvil.event
+    bus: 4
+    loop: 0
+    spatial: 1
+    gain: 0.2818383
+    near: 5
+    far: 50
+    vary: 0.06
+    every: 4
+    clips:
+    - {fileID: 8300000, guid: e5c23eba631ffb140bcd1f9b5fdcec58, type: 3}
+    - {fileID: 8300000, guid: f7b39bef5e47ea648b869b889d516897, type: 3}
+    - {fileID: 8300000, guid: 63173c9dc3fd9ca439c6c93c50f32092, type: 3}
+    - {fileID: 8300000, guid: ef5a610497214074f9ab6df57f17b6f5, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 49d8d3cecc2a5884d810aa8ee4f8bdda, type: 3}
+  - id: world.hot
+    bus: 5
+    loop: 1
+    spatial: 0
+    gain: 0.2818383
+    near: 5
+    far: 60
+    vary: 0
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: c791f375fa4ac4c48933387093c540d5, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 8e02a9b6119f5244fb917e0a97358b7d, type: 3}
+  - id: port.emberline.bed
+    bus: 4
+    loop: 1
+    spatial: 0
+    gain: 0.2818383
+    near: 5
+    far: 60
+    vary: 0
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: 3749cd238576c204592b89ad78e9b30c, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 8a4c03bb508f8c94a99367db202d019c, type: 3}
+  - id: port.emberline.machine
+    bus: 4
+    loop: 1
+    spatial: 1
+    gain: 0.39810717
+    near: 1.8
+    far: 16
+    vary: 0
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: bb6b8b8e24c79fe449573ec01a4ec21c, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 195f260ea6f135441b406ab57e658bd6, type: 3}
+  - id: port.emberline.surge
+    bus: 4
+    loop: 0
+    spatial: 1
+    gain: 0.39810717
+    near: 7
+    far: 70
+    vary: 0.05
+    every: 14
+    clips:
+    - {fileID: 8300000, guid: bffed8ab254fdc344bfa35b30415d3bb, type: 3}
+    - {fileID: 8300000, guid: 7145bfde5e998fc42a6be86ca1a05c6e, type: 3}
+    - {fileID: 8300000, guid: 41e746180c5b25a439b2ed34e37f2e7a, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: a21aa545213ed5c46bee509c44df8985, type: 3}
+  - id: port.emberline.event
+    bus: 4
+    loop: 0
+    spatial: 1
+    gain: 0.31622776
+    near: 5
+    far: 50
+    vary: 0.06
+    every: 5
+    clips:
+    - {fileID: 8300000, guid: a749d1752f793a04fa73091b94ccdf0d, type: 3}
+    - {fileID: 8300000, guid: 296afad80b5dffe4dace33c16bb06628, type: 3}
+    - {fileID: 8300000, guid: 67f447655ce39134e8aea87c91f87e2e, type: 3}
+    - {fileID: 8300000, guid: 2647bad8f5a139744851019f8685f71a, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 568c135fcaf472d4d850accd6ad64584, type: 3}
+  - id: port.farlight.bed
+    bus: 4
+    loop: 1
+    spatial: 0
+    gain: 0.11220185
+    near: 5
+    far: 60
+    vary: 0
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: a4c86e0bd124c314e8a322b227073824, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: fb9f4459c6537414a99fbd463f56f75d, type: 3}
+  - id: port.farlight.machine
+    bus: 4
+    loop: 1
+    spatial: 1
+    gain: 0.22387213
+    near: 1.5
+    far: 12
+    vary: 0
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: 508502a40358f284ba3a1e880a8989b9, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 2be2a84ef9e771b4ea2aec14481cb134, type: 3}
+  - id: port.farlight.hull
+    bus: 4
+    loop: 0
+    spatial: 1
+    gain: 0.22387213
+    near: 7
+    far: 70
+    vary: 0.06
+    every: 16
+    clips:
+    - {fileID: 8300000, guid: 6f831c3c5df0625459e51b12da06ea12, type: 3}
+    - {fileID: 8300000, guid: 7afb11c5b4342ed4fa008a540ccf6206, type: 3}
+    - {fileID: 8300000, guid: 61b1279bb73cc634db2d5c0a274ae02c, type: 3}
+    - {fileID: 8300000, guid: a35b58809d489ec4da56b5aae6cde9a2, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: a21aa545213ed5c46bee509c44df8985, type: 3}
+  - id: port.farlight.event
+    bus: 4
+    loop: 0
+    spatial: 1
+    gain: 0.14125374
+    near: 4
+    far: 40
+    vary: 0.06
+    every: 8
+    clips:
+    - {fileID: 8300000, guid: 190a81db0e6b00f4582fa9915ea0ae58, type: 3}
+    - {fileID: 8300000, guid: d96b9402cd2fd234c9d40c57009e9009, type: 3}
+    - {fileID: 8300000, guid: cb97a46a6a0a56f4a8460fb45d036eb9, type: 3}
+    - {fileID: 8300000, guid: 92ed8602b6b035140966a78e6980bd68, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 568c135fcaf472d4d850accd6ad64584, type: 3}
+  - id: world.station
+    bus: 5
+    loop: 1
+    spatial: 1
+    gain: 0.3548134
+    near: 70
+    far: 1100
+    vary: 0
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: 2f3d83bd297c8da41a1628ed3d60fce9, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 941b0ca0de3abfb4481487bd4ab8af2d, type: 3}
+  - id: ui.move
+    bus: 3
+    loop: 0
+    spatial: 0
+    gain: 0.19952624
+    near: 1
+    far: 10
+    vary: 0.02
+    every: 0.03
+    clips: []
+    standIns:
+    - {fileID: 8300000, guid: 3bb2a4c425f7f3a4e90659e368394dab, type: 3}
+  - id: ui.ok
+    bus: 3
+    loop: 0
+    spatial: 0
+    gain: 0.19952624
+    near: 1
+    far: 10
+    vary: 0.02
+    every: 0.05
+    clips: []
+    standIns:
+    - {fileID: 8300000, guid: 503015ecd0b069b46b303511ee03d95d, type: 3}
+  - id: ui.deny
+    bus: 3
+    loop: 0
+    spatial: 0
+    gain: 0.22387213
+    near: 1
+    far: 10
+    vary: 0.02
+    every: 0.4
+    clips: []
+    standIns:
+    - {fileID: 8300000, guid: 236d0ecd69f3e3a41b95064594637a34, type: 3}
+  - id: ui.click
+    bus: 3
+    loop: 0
+    spatial: 0
+    gain: 0.19952624
+    near: 1
+    far: 10
+    vary: 0.04
+    every: 0.03
+    clips: []
+    standIns:
+    - {fileID: 8300000, guid: f883cafbe8c49174c8aa6f56a1488433, type: 3}
+  - id: ui.comm
+    bus: 3
+    loop: 0
+    spatial: 0
+    gain: 0.22387213
+    near: 1
+    far: 10
+    vary: 0.02
+    every: 0.3
+    clips: []
+    standIns:
+    - {fileID: 8300000, guid: f3854d10044af2a4a93b2452ee471131, type: 3}
+  - id: ui.trade
+    bus: 3
+    loop: 0
+    spatial: 0
+    gain: 0.25118864
+    near: 1
+    far: 10
+    vary: 0.02
+    every: 0.1
+    clips: []
+    standIns:
+    - {fileID: 8300000, guid: db216c2c6318d5848946e67554bbdfde, type: 3}
+  - id: music.drift
+    bus: 7
+    loop: 1
+    spatial: 0
+    gain: 0.3548134
+    near: 1
+    far: 10
+    vary: 0
+    every: 0
+    clips: []
+    standIns:
+    - {fileID: 8300000, guid: 6c373697e252b7f488be5c5ffcbfcd6e, type: 3}

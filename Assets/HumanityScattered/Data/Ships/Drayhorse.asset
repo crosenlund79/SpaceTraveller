@@ -229,6 +229,7 @@ MonoBehaviour:
     color: {r: 1, g: 0.93, b: 0.8, a: 1}
     size: 0.8
     pattern: 3
+  sound: {fileID: 11400000, guid: 27dbc425204f56c4e9162cdb1db66fca, type: 2}
   engineLight: {x: 0, y: 0.9, z: -13.2}
   muzzleLight: {x: 0, y: 3.9, z: 5.8}
   headLight: {x: 0, y: -0.2, z: 10.8}

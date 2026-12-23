@@ -19,6 +19,8 @@ namespace HumanityScattered.Space
         struct Smoke { public Vector3 at; public float height, from, to, speed; public Color color; public Transform[] quads; public Material[] mats; }
 
         public EnvironmentProfile profile { get; private set; } public SurfacePatch patch { get; private set; } public float SunUp { get; private set; } public float Daylight { get; private set; } = 1; public float Height { get; private set; }
+        /// <summary>False when the camera is so far away that ground, sky and weather are switched off.</summary>
+        public bool Near => gameObject.activeSelf;
         Station station; SolarSystemView view; GameAssets assets; Transform dome; ParticleSystem air; Material airMat; readonly List<Smoke> smoke = new List<Smoke>(); float emit;
 
         public void Init(Station s, SolarSystemView v, GameAssets a)

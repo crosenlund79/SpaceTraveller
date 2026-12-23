@@ -126,12 +126,7 @@ namespace HumanityScattered.EditorTools
 
         static void PlayerDefaults()
         {
-            PlayerSettings.productName = "Humanity Scattered"; PlayerSettings.companyName = "FrogBox Games"; PlayerSettings.bundleVersion = "0.2.0"; PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow; PlayerSettings.defaultScreenWidth = 1920; PlayerSettings.defaultScreenHeight = 1080; PlayerSettings.resizableWindow = true; PlayerSettings.enableFrameTimingStats = true; PlayerSettings.runInBackground = true;
-        }
-
-        static void AudioImport()
-        {
-            foreach (var guid in AssetDatabase.FindAssets("t:AudioClip", new[] { Root + "Audio" })) { var path = AssetDatabase.GUIDToAssetPath(guid); var ai = (AudioImporter)AssetImporter.GetAtPath(path); string n = System.IO.Path.GetFileNameWithoutExtension(path); bool loop = n.StartsWith("amb_") || n.EndsWith("_loop") || n.StartsWith("eng_") || n.StartsWith("music"); var want = loop ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.DecompressOnLoad; var d = ai.defaultSampleSettings; if (d.loadType == want) continue; d.loadType = want; d.compressionFormat = AudioCompressionFormat.Vorbis; d.quality = 0.75f; ai.defaultSampleSettings = d; ai.SaveAndReimport(); }
+            PlayerSettings.productName = "Humanity Scattered"; PlayerSettings.companyName = "FrogBox Games"; PlayerSettings.bundleVersion = "0.3.0"; PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow; PlayerSettings.defaultScreenWidth = 1920; PlayerSettings.defaultScreenHeight = 1080; PlayerSettings.resizableWindow = true; PlayerSettings.enableFrameTimingStats = true; PlayerSettings.runInBackground = true;
         }
     }
 }

@@ -104,6 +104,7 @@ MonoBehaviour:
     seated: 1
     look: 5
     greeting: No freight contracts yet. Load what you can pay for.
+  sound: {fileID: 11400000, guid: f46b0ecc6fe743c43bba4ef89ed5481e, type: 2}
   market:
   - commodity: {fileID: 11400000, guid: 171dcf68b5879ef4fa2a8d9d86ba71ef, type: 2}
     target: 170

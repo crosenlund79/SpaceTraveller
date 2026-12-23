@@ -101,6 +101,7 @@ MonoBehaviour:
     seated: 0
     look: 0
     greeting: 
+  sound: {fileID: 11400000, guid: ef48f0407dd93264197e2d649617b2d0, type: 2}
   market:
   - commodity: {fileID: 11400000, guid: e609ef2174313c64eb1aff219f30eda6, type: 2}
     target: 170

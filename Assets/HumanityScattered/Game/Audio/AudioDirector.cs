@@ -1,72 +1,155 @@
 using System.Collections.Generic;
 using HumanityScattered.Player;
-using HumanityScattered.Ships;
+using HumanityScattered.Space;
 using UnityEngine;
 
 namespace HumanityScattered.Audio
 {
     /// <summary>
-    /// All sound. Loops are layered and driven by ship state; interior ambience blends by position on board. Volumes go
-    /// through three gains (master, music, effects) that the settings screen changes.
+    /// The one place that plays sound. Other code names a sound of the <see cref="SoundBank"/> and says where it is; this
+    /// class owns the audio sources, picks variations, limits repetition, follows moving objects, muffles through closed
+    /// doors and drives the mixer. What ships and settlements sound like is in <see cref="ShipAudio"/> and <see cref="PlaceAudio"/>.
     /// </summary>
     public sealed class AudioDirector : MonoBehaviour
     {
-        public float effects = 1, music = 0.7f;
-        readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
-        readonly Dictionary<string, AudioSource> loops = new Dictionary<string, AudioSource>(); readonly Dictionary<string, float> target = new Dictionary<string, float>();
-        readonly List<AudioSource> shots = new List<AudioSource>(); int next; AudioLowPassFilter low; int lastStep; float beam;
-        public int Playing { get; private set; } public bool Has(string n) => clips.ContainsKey(n); public int Missing { get; private set; }
+        /// <summary>A continuous sound. Set its level every frame; it starts, fades and stops by itself.</summary>
+        public sealed class Loop
+        {
+            internal AudioSource source; internal AudioLowPassFilter low; internal SoundDefinition def; internal Transform follow; internal Vector3 at; internal float level, want, pitch = 1, wantPitch = 1, closed, silent; internal bool dead;
+            public float rise = 1.5f, fall = 1.2f; public string Id => def.id; public float Level => level; public float Pitch => pitch; public bool Playing => source && source.isPlaying; public float Closed => closed;
+            /// <summary>closed: closed doors between the sound and the listener.</summary>
+            public void Set(float volume, float pitch = 1, float closed = 0) { want = Mathf.Max(0, volume); wantPitch = pitch; this.closed = closed; }
+        }
+
+        sealed class Voice { public AudioSource source; public AudioLowPassFilter low; public SoundDefinition def; public Transform follow; public Vector3 at; public float volume, fade; public int serial; public float started; }
+        /// <summary>A one-shot that is still running, for the few that may have to be cut short.</summary>
+        public struct Handle { internal AudioDirector owner; internal int voice, serial; public void Stop(float seconds = 0.2f) { if (owner && serial > 0 && owner.voices[voice].serial == serial) owner.voices[voice].fade = 1 / Mathf.Max(0.01f, seconds); } }
+
+        const int Voices = 20, SameSound = 4; // at most four of one sound at once
+        readonly Dictionary<string, SoundDefinition> sounds = new Dictionary<string, SoundDefinition>(); readonly Dictionary<string, AudioClip[]> clips = new Dictionary<string, AudioClip[]>(); readonly Dictionary<string, float> last = new Dictionary<string, float>(); readonly Dictionary<string, int> lastClip = new Dictionary<string, int>(); readonly Dictionary<string, AnimationCurve> curves = new Dictionary<string, AnimationCurve>();
+        readonly List<Loop> loops = new List<Loop>(); readonly List<Voice> voices = new List<Voice>(); int serial; SoundBank bank; Transform ear; readonly List<string> unknown = new List<string>();
+
+        public ShipAudio ship { get; private set; } public PlaceAudio places { get; private set; } public VoiceChannel voice { get; private set; } public MusicDirector music { get; private set; }
+        /// <summary>Sounds that were asked for and are not in the bank, or have no clip.</summary>
+        public int Missing => unknown.Count; public string MissingNames => string.Join(", ", unknown);
+        public int Playing { get; private set; } public int LoopsPlaying { get; private set; } public int Shots { get; private set; } public System.Action<string> Played; public IReadOnlyList<Loop> Loops => loops;
+        public SoundBank Bank => bank;
+
+        // ---- where the listener is ----
+        public Place place { get; private set; } public float listenerZ { get; private set; } readonly List<(float z, float open)> doors = new List<(float, float)>(); float hatchZ, hatchOpen, hallDoor; AcousticSpace room = new AcousticSpace(0.4f, -30, 0.5f); float hullCut = 9000, outsideCut = 5000, worldCut = 5000, pauseGain = 1;
+        public AcousticSpace Room => room; public float HullCut => hullCut; public float WorldCut => worldCut;
 
         public void Init(GameAssets a, GameObject listener)
         {
-            foreach (var c in a.clips) if (c) clips[c.name] = c;
-            foreach (var n in new[] { "amb_cabin", "amb_cockpit", "amb_cargo", "amb_reactor", "amb_station", "amb_hall", "amb_hot", "amb_wind", "fold_loop", "eng_low", "eng_high", "boost_loop", "rcs_loop", "cruise_loop", "servo_loop", "beam_loop", "music_drift" })
-            {
-                if (!clips.TryGetValue(n, out var c)) { Missing++; continue; }
-                var s = gameObject.AddComponent<AudioSource>(); s.clip = c; s.loop = true; s.volume = 0; s.playOnAwake = false; s.spatialBlend = 0; s.time = Random.value * c.length * 0.9f; if (n == "music_drift") s.time = 0; s.Play(); loops[n] = s; target[n] = 0;
-            }
-            for (int i = 0; i < 14; i++) { var s = gameObject.AddComponent<AudioSource>(); s.playOnAwake = false; s.spatialBlend = 0; shots.Add(s); }
-            if (!listener.GetComponent<AudioListener>()) listener.AddComponent<AudioListener>(); low = listener.AddComponent<AudioLowPassFilter>(); low.cutoffFrequency = 22000;
+            bank = a.sounds; foreach (var s in bank.sounds) Register(s); ear = listener.transform; if (!listener.GetComponent<AudioListener>()) listener.AddComponent<AudioListener>(); AudioListener.volume = 1;
+            for (int i = 0; i < Voices; i++) { var (s, low) = Source("Voice " + i); s.priority = 140; voices.Add(new Voice { source = s, low = low }); }
+            voice = new VoiceChannel(this); music = new MusicDirector(this); ship = new ShipAudio(this); places = new PlaceAudio(this);
         }
 
-        public void Play(string name, float volume = 1, float pitch = 1, float pan = 0, float jitter = 0.04f)
+        (AudioSource, AudioLowPassFilter) Source(string n)
         {
-            if (!clips.TryGetValue(name, out var c)) { Missing++; return; }
-            var s = shots[next++ % shots.Count]; s.Stop(); s.clip = c; s.volume = volume * effects; s.pitch = pitch * (1 + Random.Range(-jitter, jitter)); s.panStereo = pan; s.Play();
+            var g = new GameObject(n); g.transform.SetParent(transform, false); var s = g.AddComponent<AudioSource>(); s.playOnAwake = false; s.dopplerLevel = 0; s.reverbZoneMix = 0; s.rolloffMode = AudioRolloffMode.Custom; var low = g.AddComponent<AudioLowPassFilter>(); low.cutoffFrequency = Acoustics.Open; low.enabled = false; return (s, low);
         }
 
-        public void Step() { int i; do i = Random.Range(1, 5); while (i == lastStep); lastStep = i; Play("step_" + i, 0.34f, 1, 0, 0.08f); }
-        public void Beam(bool on) => beam = on ? 1 : 0;
+        void Configure(AudioSource s, SoundDefinition d)
+        {
+            s.outputAudioMixerGroup = (int)d.bus < bank.groups.Length ? bank.groups[(int)d.bus] : null; s.spatialBlend = d.spatial ? 1 : 0; s.spread = d.spatial ? 40 : 0; if (!d.spatial) return;
+            if (!curves.TryGetValue(d.id, out var c)) curves[d.id] = c = Acoustics.FalloffCurve(d.near, d.far); s.maxDistance = d.far; s.SetCustomCurve(AudioSourceCurveType.CustomRolloff, c);
+        }
 
-        static float Near(float z, float a, float b, float soft) => Mathf.Clamp01(1 - Mathf.Max(a - z, z - b, 0) / soft);
+        SoundDefinition Find(string id)
+        {
+            if (sounds.TryGetValue(id, out var d)) return d; if (!unknown.Contains(id)) { bool known = System.Array.Exists(bank.sounds, s => s.id == id); if (!known) { unknown.Add(id); Debug.LogWarning("[HS] Unknown sound " + id); } else sounds[id] = null; } return null;
+        }
+        /// <summary>Adds a sound, also while the game runs: the way in for speech that is made or loaded later.</summary>
+        public void Register(SoundDefinition s) { var use = s.Usable; if (use.Length == 0) return; sounds[s.id] = s; clips[s.id] = use; if (!s.Generated) foreach (var c in use) c.LoadAudioData(); }
 
-        static float Near(float z, Vector2 zone, float soft) => Near(z, zone.x, zone.y, soft);
+        public float Seconds(string id) { var d = Find(id); return d == null ? 0 : clips[id][0].length; }
+        public bool Has(string id) => sounds.TryGetValue(id, out var d) && d != null;
+
+        // ------------------------------------------------------------------ playing
+        public Handle Play(string id, float volume = 1, float pitch = 1, float from = 0) => PlayAt(id, null, Vector3.zero, volume, pitch, 0, from);
+
+        /// <summary>Plays a variation of a sound at a point that moves with an object (or in world space without one).</summary>
+        public Handle PlayAt(string id, Transform follow, Vector3 at, float volume = 1, float pitch = 1, float closed = 0, float from = 0)
+        {
+            var d = Find(id); if (d == null || volume <= 0.003f) return default; float now = Time.unscaledTime; if (last.TryGetValue(id, out float t) && now - t < d.every) return default;
+            if (d.spatial && ear && (Point(follow, at) - ear.position).sqrMagnitude > d.far * d.far) return default; last[id] = now;
+            int clip = Pick(id, clips[id].Length), k = Free(d); var v = voices[k]; var s = v.source; s.Stop(); v.def = d; v.follow = follow; v.at = at; v.volume = volume; v.fade = 0; v.serial = ++serial; v.started = now;
+            Configure(s, d); s.clip = clips[id][clip]; s.pitch = pitch * (1 + Random.Range(-d.vary, d.vary)); s.volume = Mathf.Min(1, volume * d.gain * Acoustics.Through(closed)); Muffle(v.low, closed); s.transform.position = Point(follow, at); s.time = from > 0 ? Mathf.Clamp(from, 0, Mathf.Max(0, s.clip.length - 0.05f)) : 0; s.Play(); Shots++; Played?.Invoke(id);
+            return new Handle { owner = this, voice = k, serial = v.serial };
+        }
+
+        /// <summary>Ground crew at work: heard from the hold, through whatever doors are between.</summary>
+        public void CargoMoved() { if (ship.Hold is Vector3 at) PlayAt("hand.cargo", ship.Hull, at, 1, 1, Mathf.Min(1.6f, ClosedTo(Place.Ship, at.z))); }
+
+        /// <summary>Any variation but the one heard last.</summary>
+        int Pick(string id, int n) { if (n < 2) return 0; int was = lastClip.TryGetValue(id, out int w) ? w : -1, i = Random.Range(0, was < 0 ? n : n - 1); if (was >= 0 && i >= was) i++; lastClip[id] = i; return i; }
+
+        int Free(SoundDefinition d)
+        {
+            int oldest = 0, same = 0, sameOldest = -1, free = -1; for (int i = 0; i < voices.Count; i++) { var v = voices[i]; if (!v.source.isPlaying) { free = i; continue; } if (v.started < voices[oldest].started || !voices[oldest].source.isPlaying) oldest = i; if (v.def == d) { same++; if (sameOldest < 0 || v.started < voices[sameOldest].started) sameOldest = i; } }
+            return same >= SameSound ? sameOldest : free >= 0 ? free : oldest;
+        }
+
+        static Vector3 Point(Transform follow, Vector3 at) => follow ? follow.TransformPoint(at) : at;
+        static void Muffle(AudioLowPassFilter low, float closed) { bool on = closed > 0.01f; if (low.enabled != on) low.enabled = on; if (on) low.cutoffFrequency = Acoustics.Cutoff(closed); }
+
+        /// <summary>Creates a loop that belongs to an object. It is silent until its level is set.</summary>
+        public Loop AddLoop(string id, Transform follow = null, Vector3 at = default)
+        {
+            var d = Find(id) ?? new SoundDefinition { id = id }; var (s, low) = Source("Loop " + id); s.loop = true; s.priority = 90; s.volume = 0; Configure(s, d); if (clips.TryGetValue(id, out var c)) s.clip = c[0]; var l = new Loop { source = s, low = low, def = d, follow = follow, at = at }; loops.Add(l); return l;
+        }
+        public void Remove(Loop l) { if (l != null) { l.dead = true; l.want = 0; } }
+        public void OnShift(Vector3 d) { foreach (var v in voices) if (!v.follow) v.at += d; }
+
+        // ------------------------------------------------------------------ hearing
+        /// <summary>Closed doors between the listener and a place.</summary>
+        public float ClosedTo(Place p, float z = 0) => Acoustics.Closed(place, listenerZ, p, z, doors, hatchZ, hatchOpen, hallDoor);
+        public bool Inside => place != Place.Outside;
+
+        void Locate(Game g)
+        {
+            var s = g.ship; var w = g.walker; bool walking = g.rig.mode == ViewMode.Walking; hatchZ = s.def.hatchPosition.z; hatchOpen = g.Docked && g.station.gangwayExtend >= 1 ? s.hatchOpen : 0; hallDoor = g.Docked ? g.station.hall.doorOpen : 0; doors.Clear(); foreach (var d in s.doors) doors.Add((d.def.z, d.open));
+            place = walking ? !w.OutsideShip ? Place.Ship : w.InHall.z > Models.ConcourseKit.DoorZ ? Place.Hall : Place.Tunnel : g.rig.mode == ViewMode.Cockpit ? Place.Ship : Place.Outside; listenerZ = walking ? w.position.z : s.def.seatPosition.z;
+        }
+
+        /// <summary>For measurements: with sound off nothing plays and nothing is computed.</summary>
+        public bool Off { get; set; }
 
         public void Tick(Game g, float dt)
         {
-            var ship = g.ship; var rig = g.rig; var walker = g.walker; bool paused = g.Paused; var d = ship.def; var st = g.station; float stationDistance = st ? Vector3.Distance(rig.transform.position, st.transform.position) : 1e6f;
-            bool inside = rig.mode == ViewMode.Walking || rig.mode == ViewMode.Cockpit; float z = rig.mode == ViewMode.Walking ? walker.position.z : d.seatPosition.z;
-            // Ashore the ship falls silent behind the hatch and the hall takes over.
-            float hall = g.Ashore ? Mathf.Clamp01(walker.InHall.z / 5) : 0, aboard = inside ? g.Ashore ? 0.25f * (1 - hall) : walker.OutsideShip && rig.mode == ViewMode.Walking ? 0.5f : 1 : 0;
-            bool cruise = ship.cruise == CruiseState.Active; float speed = Mathf.Clamp01(ship.Speed / ship.tuning.maxSpeed), thr = ship.controlsLocked ? 0.12f : Mathf.Clamp01(Mathf.Abs(ship.throttle) * 0.8f + speed * 0.2f);
-            float eng = ship.performance.mainEngine ? 1 : 0, close = (inside ? Mathf.Lerp(0.55f, 1.0f, Mathf.InverseLerp(4, -6, z)) : 0.9f) * (1 - 0.85f * hall); if (g.Docked) eng *= 0.4f;
-            target["amb_cabin"] = aboard * 0.34f * Near(z, d.cabinZone, 2.0f); target["amb_cockpit"] = aboard * 0.26f * Near(z, d.cockpitZone, 1.6f); target["amb_cargo"] = aboard * 0.36f * Near(z, d.cargoZone, 1.6f); target["amb_reactor"] = aboard * 0.36f * Near(z, d.reactorZone, 2.4f);
-            target["amb_hall"] = 0.42f * hall; float air = g.world.surface ? Mathf.Clamp01(1 - g.world.surface.Height / 1500) : 0; string outside = air > 0 ? g.world.surface.profile.ambience : ""; float through = inside ? g.Ashore ? 0.10f + 0.10f * hall : 0.13f : 0.45f;
-            foreach (var n in new[] { "amb_hot", "amb_wind" }) target[n] = outside == n ? air * through : 0; target["fold_loop"] = g.fold.Closed * 0.5f;
-            target["amb_station"] = Mathf.Clamp01(1 - stationDistance / 450) * (inside ? 0.12f : 0.30f) * (1 - 0.6f * hall);
-            target["eng_low"] = eng * (0.10f + 0.42f * thr) * close; target["eng_high"] = eng * 0.16f * thr * thr * close; target["boost_loop"] = ship.boosting ? 0.50f * close : 0;
-            float rcs = Mathf.Clamp01(Mathf.Abs(ship.input.strafeX) + Mathf.Abs(ship.input.strafeY) + Mathf.Abs(ship.input.roll) * 0.6f + (new Vector2(ship.input.pitch, ship.input.yaw).magnitude - 0.25f) * 0.7f); if (ship.controlsLocked) rcs = ship.Speed > 0.4f ? 0.35f : 0;
-            target["rcs_loop"] = cruise ? 0 : rcs * 0.10f * (inside ? 1 : 1.5f); target["cruise_loop"] = cruise ? 0.46f : 0; target["servo_loop"] = ship.turret != null ? ship.turret.Motion * 0.11f : 0; target["beam_loop"] = beam * 0.34f; target["music_drift"] = 0.42f;
-            if (loops.TryGetValue("eng_low", out var el)) el.pitch = Mathf.Lerp(el.pitch, 0.78f + 0.42f * thr + (ship.boosting ? 0.18f : 0), 1 - Mathf.Exp(-3 * dt));
-            if (loops.TryGetValue("eng_high", out var eh)) eh.pitch = Mathf.Lerp(eh.pitch, 0.7f + 0.65f * thr + (ship.boosting ? 0.2f : 0), 1 - Mathf.Exp(-3 * dt));
-            if (loops.TryGetValue("cruise_loop", out var cl)) cl.pitch = 0.85f + 0.5f * Mathf.Clamp01(Mathf.Log10(Mathf.Max(ship.cruiseSpeed, 1)) / 4.7f);
-            Playing = 0;
-            foreach (var kv in loops)
+            if (Off) { foreach (var l in loops) l.source.Stop(); foreach (var v in voices) v.source.Stop(); return; }
+            dt = Mathf.Min(dt, 0.1f); Locate(g); ship.Tick(g, dt); places.Tick(g, dt); voice.Tick(dt); music.Tick(g, dt); Mix(g, dt); Playing = LoopsPlaying = 0;
+            for (int i = loops.Count - 1; i >= 0; i--)
             {
-                float v = target[kv.Key] * (kv.Key == "music_drift" ? music : effects) * (paused && kv.Key != "music_drift" ? 0.25f : 1);
-                kv.Value.volume = Mathf.MoveTowards(kv.Value.volume, v, dt * (kv.Key == "beam_loop" || kv.Key == "rcs_loop" || kv.Key == "servo_loop" || kv.Key == "fold_loop" ? 3.5f : 0.6f)); if (kv.Value.volume > 0.001f) Playing++;
+                var l = loops[i]; if (!l.source.clip) { if (l.dead) { Destroy(l.source.gameObject); loops.RemoveAt(i); } continue; } l.level = Mathf.MoveTowards(l.level, l.want, (l.want > l.level ? l.rise : l.fall) * dt); l.pitch = Mathf.Lerp(l.pitch, l.wantPitch, 1 - Mathf.Exp(-9 * dt));
+                if (l.level <= 0.0005f) { l.silent += dt; if (l.source.isPlaying && l.silent > 0.5f) l.source.Stop(); if (l.dead) { Destroy(l.source.gameObject); loops.RemoveAt(i); continue; } }
+                else
+                {
+                    l.silent = 0; if (!l.source.isPlaying) { l.source.time = Random.value * l.source.clip.length * 0.95f; l.source.Play(); } // never the same start, so two loops cannot beat together
+                    if (l.def.spatial) l.source.transform.position = Point(l.follow, l.at); Muffle(l.low, l.closed); l.source.pitch = l.pitch; Playing++; LoopsPlaying++;
+                }
+                l.source.volume = Mathf.Min(1, l.level * l.def.gain * Acoustics.Through(l.closed));
             }
-            low.cutoffFrequency = Mathf.Lerp(low.cutoffFrequency, inside ? 13000 : 4200, 1 - Mathf.Exp(-5 * dt)); // exterior sound is stylised: heard through the hull
+            foreach (var v in voices)
+            {
+                if (!v.source.isPlaying) continue; Playing++; if (v.def.spatial) v.source.transform.position = Point(v.follow, v.at); if (v.fade > 0) { v.source.volume -= v.fade * v.volume * v.def.gain * dt; if (v.source.volume <= 0.001f) v.source.Stop(); }
+            }
+        }
+
+        // ------------------------------------------------------------------ mixer
+        void Mix(Game g, float dt)
+        {
+            var s = g.settings; float k = 1 - Mathf.Exp(-6 * dt), air = places.Air; pauseGain = Mathf.MoveTowards(pauseGain, g.Paused ? 0.25f : 1, dt * 3);
+            // In a vacuum the outside is only imagined: what reaches the ear comes through the hull. In an atmosphere the air carries it.
+            hullCut = Mathf.Lerp(hullCut, place == Place.Outside ? Mathf.Lerp(5200, 16000, air) : 9500, k); outsideCut = Mathf.Lerp(outsideCut, place == Place.Outside ? Mathf.Lerp(5200, 16000, air) : 2200, k); worldCut = Mathf.Lerp(worldCut, place == Place.Outside ? Mathf.Lerp(4200, 16000, air) : place == Place.Ship ? 750 : place == Place.Tunnel ? 1100 : 480, k);
+            var to = place == Place.Outside ? new AcousticSpace(0.3f, -60, 0.5f) : place == Place.Tunnel ? new AcousticSpace(0.75f, -13, 0.8f) : place == Place.Hall && g.station.site.sound ? g.station.site.sound.hall : ship.RoomAt(g, listenerZ); room = AcousticSpace.Lerp(room, to, 1 - Mathf.Exp(-3.5f * dt));
+            if (!bank.mixer) return; float quiet = 1 - 0.55f * voice.Duck, hush = 1 - ship.Hush;
+            void Set(string n, float v) => bank.mixer.SetFloat(n, v); void Volume(string n, float slider, float gain) => Set(n, Mathf.Max(-80, Acoustics.Decibels(slider) + (gain <= 0.0001f ? -80 : 20 * Mathf.Log10(gain))));
+            Volume("MasterVol", s.master, 1); Volume("EffectsVol", s.effects, pauseGain * quiet); Volume("InterfaceVol", s.effects, 1); Volume("AmbienceVol", s.ambience, pauseGain * quiet * hush); Volume("VoiceVol", s.voice, 1); Volume("MusicVol", s.music, quiet * hush);
+            Set("HullCut", hullCut); Set("OutsideCut", outsideCut); Set("WorldCut", worldCut);
+            foreach (var n in new[] { "Inside", "Rooms" }) { Set(n + "Wet", (room.wet - (n == "Rooms" ? 5 : 0)) * 100); Set(n + "Decay", room.decay); Set(n + "Treble", Mathf.Lerp(0.25f, 1.1f, room.bright)); }
         }
     }
 }

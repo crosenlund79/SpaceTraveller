@@ -44,9 +44,7 @@ namespace HumanityScattered.EditorTools
             assets.farPoints = Load<Shader>("Shaders/FarPoints.shader"); assets.asteroid = Load<Shader>("Shaders/Asteroid.shader"); assets.fx = Load<Shader>("Shaders/Fx.shader"); assets.decal = Load<Shader>("Shaders/Decal.shader");
             assets.terrain = Load<Shader>("Shaders/Terrain.shader"); assets.skyDome = Load<Shader>("Shaders/SkyDome.shader"); assets.fold = Load<Shader>("Shaders/Fold.shader");
             assets.heading = Load<Font>("Fonts/Rajdhani-SemiBold.ttf"); assets.headingBold = Load<Font>("Fonts/Rajdhani-Bold.ttf"); assets.body = Load<Font>("Fonts/Rajdhani-Medium.ttf"); assets.mono = Load<Font>("Fonts/ShareTechMono-Regular.ttf");
-            AudioImport();
-            assets.clips = AssetDatabase.FindAssets("t:AudioClip", new[] { Root + "Audio" }).Select(g => AssetDatabase.LoadAssetAtPath<AudioClip>(AssetDatabase.GUIDToAssetPath(g))).OrderBy(c => c.name, StringComparer.Ordinal).ToArray();
-            BuildData(assets); BuildPipelines(assets); PlayerDefaults();
+            BuildData(assets); BuildSound(assets); BuildPipelines(assets); PlayerDefaults();
             EditorUtility.SetDirty(assets);
             AssetDatabase.SaveAssets();
             BuildScene(assets);

@@ -76,11 +76,11 @@ namespace HumanityScattered
             var vol = Child<Volume>("Post processing"); vol.isGlobal = true; var p = ScriptableObject.CreateInstance<VolumeProfile>(); vol.profile = p;
             bloom = p.Add<Bloom>(true); bloom.threshold.value = 1.05f; bloom.intensity.value = 0.55f; bloom.scatter.value = 0.62f; bloom.highQualityFiltering.value = false; var tone = p.Add<Tonemapping>(true); tone.mode.value = TonemappingMode.ACES; var vig = p.Add<Vignette>(true); vig.intensity.value = 0.22f; vig.smoothness.value = 0.5f; var col = p.Add<ColorAdjustments>(true); col.postExposure.value = 0.35f; col.contrast.value = 6; col.saturation.value = 4;
             hud = Child<Hud>("Interface"); hud.Init(this); menus = Child<Menus>("Menus"); menus.Init(this); displays = ship.gameObject.AddComponent<CockpitDisplays>(); displays.Init(this);
-            WorldSpace.Shifted += OnShift; walker.Footstep += _ => audioDirector.Step(); Ui.Clicked += () => audioDirector.Play("click", 0.4f); fold.Changed += OnFold;
-            fx.Hit += (at, size) => { float d = Vector3.Distance(at, rig.transform.position); audioDirector.Play("impact_rock", Mathf.Clamp01(60 / (60 + d)) * 0.35f * size); }; ApplySettings();
+            WorldSpace.Shifted += OnShift; walker.Footstep += _ => audioDirector.ship.Step(this); Ui.Clicked += () => audioDirector.Play("ui.click"); fold.Changed += OnFold;
+            fx.Hit += audioDirector.places.RockHit; ApplySettings();
         }
 
-        void OnShift(Vector3 d) { ship.OnShift(d); rig.OnShift(d); fx.OnShift(d); foreach (var s in world.stations) s.transform.position += d; if (world.surface) world.surface.OnShift(); }
+        void OnShift(Vector3 d) { ship.OnShift(d); rig.OnShift(d); fx.OnShift(d); audioDirector.OnShift(d); foreach (var s in world.stations) s.transform.position += d; if (world.surface) world.surface.OnShift(); }
 
         /// <summary>Connects everything that stays to a newly built system.</summary>
         void EnterWorld() { worldReady = true; docking.Listen(world.Nearest(ship.WorldPosition)); fx.SetWorld(world); target = targets.LastOrDefault(t => t.station) ?? targets[0]; hud.NewSystem(); menus.NewSystem(); if (view.Sun) view.Sun.shadows = settings.shadows == 0 ? LightShadows.None : LightShadows.Soft; }
@@ -91,10 +91,10 @@ namespace HumanityScattered
             if (ship) { ship.gameObject.SetActive(false); Destroy(ship.gameObject); } if (docking != null) docking.Reset();
             ship = Child<PlayerShip>(d.displayName); ship.Build(d, assets); if (world && world.decal) Decals.ForShip(ship, world.decal); LoadTuning(); RestoreHardware();
             if (walker == null) walker = new InteriorWalker(ship); else walker.Board(ship); shipFx = ship.gameObject.AddComponent<ShipEffects>(); shipFx.Init(ship, assets); docking = new Docking(ship); ShowCargo();
-            ship.Impact += (v, p) => { rig.Shake(Mathf.Clamp(v * 0.03f, 0.15f, 1)); audioDirector.Play("hull_thud", Mathf.Clamp(v * 0.05f, 0.3f, 1)); if (v > 6) fx.ImpactAt(p, (ship.transform.position - p).normalized, Mathf.Clamp(v * 0.04f, 0.4f, 1.4f), true); if (v > 18) { audioDirector.Play("alert", 0.4f); hud.Message("COLLISION. REDUCE SPEED"); } };
-            ship.CruiseChanged += (a, b) => { if (b == CruiseState.Spooling) audioDirector.Play("cruise_spool", 0.6f); else if (b == CruiseState.Active) { audioDirector.Play("cruise_enter", 0.8f); rig.Shake(0.8f); } else if (a == CruiseState.Active) { audioDirector.Play("cruise_exit", 0.7f); rig.Shake(0.5f); } };
-            docking.Changed += s => { if (s == DockState.Guided || s == DockState.Landing && docking.InTransit) audioDirector.Play("comm", 0.5f); if (s == DockState.Departing) { audioDirector.Play("dock_clamp", 0.7f, 0.9f); fx.Vapour(ship.transform.position - ship.transform.up * 1.2f, -ship.transform.up * 2, 1, 20); menus.ResetLab(); } if (s == DockState.Docked || s == DockState.Departing) BuildUsables(); };
-            docking.Clamped += () => { var st = station; rig.Shake(0.45f); audioDirector.Play("dock_clamp", 0.9f); hud.Message($"{(st.OnSurface ? "LANDED" : "DOCKED")} AT {st.site.shortName}, {st.site.padName}"); for (int i = -1; i <= 1; i += 2) fx.Vapour(ship.transform.TransformPoint(new Vector3(1.3f * i, -1.2f, 0)), ship.transform.right * i * 2.5f, 1.2f, 14); save.lastDock = st.site.id; Save(); };
+            ship.Impact += (v, p) => { rig.Shake(Mathf.Clamp(v * 0.03f, 0.15f, 1)); audioDirector.ship.Hit(v, p); if (v > 6) fx.ImpactAt(p, (ship.transform.position - p).normalized, Mathf.Clamp(v * 0.04f, 0.4f, 1.4f), true); if (v > 18) hud.Message("COLLISION. REDUCE SPEED"); };
+            ship.CruiseChanged += (a, b) => { audioDirector.ship.Cruise(a, b); if (b == CruiseState.Active) rig.Shake(0.8f); else if (a == CruiseState.Active) rig.Shake(0.5f); };
+            docking.Changed += s => { if (s == DockState.Guided || s == DockState.Landing && docking.InTransit) audioDirector.Play("ui.comm"); if (s == DockState.Departing) { fx.Vapour(ship.transform.position - ship.transform.up * 1.2f, -ship.transform.up * 2, 1, 20); menus.ResetLab(); } if (s == DockState.Docked || s == DockState.Departing) BuildUsables(); };
+            docking.Clamped += () => { var st = station; rig.Shake(0.45f); hud.Message($"{(st.OnSurface ? "LANDED" : "DOCKED")} AT {st.site.shortName}, {st.site.padName}"); for (int i = -1; i <= 1; i += 2) fx.Vapour(ship.transform.TransformPoint(new Vector3(1.3f * i, -1.2f, 0)), ship.transform.right * i * 2.5f, 1.2f, 14); save.lastDock = st.site.id; Save(); };
             BuildUsables();
         }
 
@@ -131,13 +131,13 @@ namespace HumanityScattered
 
         void BuildUsables()
         {
-            usables.Clear(); var d = ship.def; Vector3 h = d.hatchPosition; Usable Add(Vector3 p, float reach, System.Func<string> label, System.Action use, System.Func<bool> when = null) { var u = new Usable { point = p, reach = reach, label = label, use = use, when = when }; usables.Add(u); return u; } bool Aboard() => !walker.OutsideShip; void No() => audioDirector.Play("ui_deny", 0.4f);
+            usables.Clear(); var d = ship.def; Vector3 h = d.hatchPosition; Usable Add(Vector3 p, float reach, System.Func<string> label, System.Action use, System.Func<bool> when = null) { var u = new Usable { point = p, reach = reach, label = label, use = use, when = when }; usables.Add(u); return u; } bool Aboard() => !walker.OutsideShip; void No() => audioDirector.Play("ui.deny");
             Add(d.seatPosition + new Vector3(0, 0.85f, 0), 1.75f, () => "Take the pilot seat", SitDown, Aboard);
-            Add(new Vector3(h.x + 0.23f, 1.15f, h.z), 1.35f, () => !Docked ? "Docking hatch: no seal outside, locked" : station.gangwayExtend < 1 ? "Docking hatch: gangway extending" : ship.hatchTarget > 0 ? "Close the hatch" : "Open the hatch", () => { if (Docked && station.gangwayExtend >= 1 && walker.position.x > h.x + 0.28f) { ship.hatchTarget = 1 - ship.hatchTarget; audioDirector.Play("hatch", 0.8f); } else No(); }, Aboard);
-            Add(d.lightSwitch, 1.5f, () => cabinTarget > 0.5f ? "Dim the cabin lights" : "Turn up the cabin lights", () => { cabinTarget = cabinTarget > 0.5f ? 0.16f : 1; audioDirector.Play("lights", 0.5f); }, Aboard);
+            Add(new Vector3(h.x + 0.23f, 1.15f, h.z), 1.35f, () => !Docked ? "Docking hatch: no seal outside, locked" : station.gangwayExtend < 1 ? "Docking hatch: gangway extending" : ship.hatchTarget > 0 ? "Close the hatch" : "Open the hatch", () => { if (Docked && station.gangwayExtend >= 1 && walker.position.x > h.x + 0.28f) { ship.hatchTarget = 1 - ship.hatchTarget; audioDirector.Play("hand.switch"); } else No(); }, Aboard);
+            Add(d.lightSwitch, 1.5f, () => cabinTarget > 0.5f ? "Dim the cabin lights" : "Turn up the cabin lights", () => { cabinTarget = cabinTarget > 0.5f ? 0.16f : 1; audioDirector.Play("hand.switch"); }, Aboard);
             Add(d.bunk, 1.7f, () => Docked ? "Sleep eight hours" : "Bunk: sleep only when docked", () => { if (Docked) StartCoroutine(Sleep(8)); else No(); }, Aboard);
             if (!Docked) return;
-            foreach (var k in station.hall.desks) { var desk = k; Add(Concourse.ToShip(k.person, d), 2.9f, () => $"{Concourse.Title(desk.bay.service)}: talk to {desk.bay.clerk}", () => { audioDirector.Play("comm", 0.3f); menus.OpenService(desk); }, () => walker.Ashore); }
+            foreach (var k in station.hall.desks) { var desk = k; Add(Concourse.ToShip(k.person, d), 2.9f, () => $"{Concourse.Title(desk.bay.service)}: talk to {desk.bay.clerk}", () => { audioDirector.Play("ui.comm", 0.7f); menus.OpenService(desk); }, () => walker.Ashore); }
         }
 
         // ---- environment lab (F5): the same landing ground under another sky. A development tool, not a place. ----
@@ -193,7 +193,7 @@ namespace HumanityScattered
 
         public void Begin()
         {
-            if (Started) return; Started = true; menus.CloseTitle(); rig.mode = ViewMode.Walking; rig.inspectPitch = 20; rig.inspectLift = 0.35f; hud.FadeTo(1, true); hud.FadeTo(0); audioDirector.Play("lights", 0.4f); nextSave = Time.time + 30;
+            if (Started) return; Started = true; menus.CloseTitle(); rig.mode = ViewMode.Walking; rig.inspectPitch = 20; rig.inspectLift = 0.35f; hud.FadeTo(1, true); hud.FadeTo(0); audioDirector.Play("hand.switch"); nextSave = Time.time + 30;
             hud.Message(Docked ? $"SHIP COMPUTER: DOCKED AT {station.site.shortName}. {Concourse.Clock(save.clock)}" : hadSave ? "SHIP COMPUTER: WELCOME BACK. ALL SYSTEMS NOMINAL" : "SHIP COMPUTER: DRIFTING NEAR KESSLER 7. ALL SYSTEMS NOMINAL", 7);
         }
 
@@ -228,12 +228,12 @@ namespace HumanityScattered
             var to = fold.Destination; ship.controlsLocked = s != FoldState.Idle && s != FoldState.Plotting; if (ship.controlsLocked) ship.throttle = 0;
             switch (s)
             {
-                case FoldState.Plotting: audioDirector.Play("fold_plot", 0.5f); hud.Message($"COMPANION: PLOTTING THE FOLD TO {to.star.displayName.ToUpperInvariant()}. {StarSystemDefinition.LightYearsBetween(system.star.astronomy, to.star.astronomy):0.0} LIGHT-YEARS", 6); break;
-                case FoldState.Aligning: audioDirector.Play("ui_ok", 0.4f); hud.Message("COMPANION: SOLUTION FOUND. I HAVE THE HELM", 5); break;
-                case FoldState.Charging: audioDirector.Play("fold_charge", 0.7f); hud.Message("COMPANION: CLOSING THE FOLD", 4); break;
-                case FoldState.Folded: audioDirector.Play("fold_enter", 0.8f); rig.Shake(1); StartCoroutine(Jump(to)); break;
-                case FoldState.Leaving: audioDirector.Play("fold_exit", 0.8f); rig.Shake(0.8f); break;
-                case FoldState.Idle: if (justArrived) { justArrived = false; Save(); hud.Message($"COMPANION: WE ARE THROUGH. {target.name.ToUpperInvariant()} AHEAD, {Format.Distance(DistanceTo(target)).ToUpperInvariant()}", 7); } break;
+                case FoldState.Plotting: Companion("fold_plotting", $"PLOTTING THE FOLD TO {to.star.displayName.ToUpperInvariant()}. {StarSystemDefinition.LightYearsBetween(system.star.astronomy, to.star.astronomy):0.0} LIGHT-YEARS", 6); break;
+                case FoldState.Aligning: audioDirector.Play("ui.ok"); Companion("fold_solved", "SOLUTION FOUND. I HAVE THE HELM", 5); break;
+                case FoldState.Charging: Companion("fold_closing", "CLOSING THE FOLD", 4); break;
+                case FoldState.Folded: rig.Shake(1); StartCoroutine(Jump(to)); break;
+                case FoldState.Leaving: rig.Shake(0.8f); break;
+                case FoldState.Idle: if (justArrived) { justArrived = false; Save(); Companion("fold_arrived", $"WE ARE THROUGH. {target.name.ToUpperInvariant()} AHEAD, {Format.Distance(DistanceTo(target)).ToUpperInvariant()}", 7); } break;
             }
         }
         bool justArrived;

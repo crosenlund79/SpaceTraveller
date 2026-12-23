@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0, M003: Echoes of the Frontier (2026-12-23)
+
+Sound for everything. Both ships have their own engines, thrusters, reactor and creaks, which follow what the ship is
+doing; docking, landing and folded space are sequences of sounds; each port has its own machines, echo and events. Doors
+and hatches muffle. Five volume settings. Everything is described in one list and played through one mixer. Voices for
+the companion and music by situation are prepared, but none were made. No gameplay changes. Details in
+[docs/M003_ECHOES_OF_THE_FRONTIER.md](docs/M003_ECHOES_OF_THE_FRONTIER.md).
+
 ## 0.2.0, M002: Ports of Call (2026-12-23)
 
 The first complete trading loop. Four ports with walkable halls and staffed counters, one of them on the hot world

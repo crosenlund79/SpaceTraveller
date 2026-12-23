@@ -19,7 +19,7 @@ namespace HumanityScattered
         [Header("Rendering: low, medium, high")]
         public UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset[] pipelines;
         [Header("Audio")]
-        public AudioClip[] clips;
+        public HumanityScattered.Audio.SoundBank sounds;
 
         public ShipDefinition Ship(string id) => System.Array.Find(ships, s => s.id == id);
         public StarSystemDefinition FindSystem(string id) => System.Array.Find(systems, s => s.id == id);

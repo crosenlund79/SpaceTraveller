@@ -5,12 +5,13 @@
 A single-player space sandbox set in the real stellar neighbourhood, made in Unity 2022.3.5f1 (URP). Working title;
 the repository is called SpaceTraveller. The full vision is in [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md).
 
-**Current state: M002, Ports of Call.** The first trading loop: two voxel ships you can live in and fly, four ports you
-can walk into, markets with moving prices, and two real stars, Barnard's Star and Gliese 687, joined by folded space.
+**Current state: M003, Echoes of the Frontier.** Two voxel ships you can live in and fly, four ports you can walk into,
+markets with moving prices, and two real stars, Barnard's Star and Gliese 687, joined by folded space. M003 gave all of
+it sound: each ship and each port has its own.
 There is no combat, mining or mission work yet.
 
 - Download: [releases](https://github.com/crosenlund79/SpaceTraveller/releases)
-- What was built, how, test results and limits: [M002](docs/M002_PORTS_OF_CALL.md), [M001](docs/M001_FIRST_LIGHT.md)
+- What was built, how, test results and limits: [M003](docs/M003_ECHOES_OF_THE_FRONTIER.md), [M002](docs/M002_PORTS_OF_CALL.md), [M001](docs/M001_FIRST_LIGHT.md)
 - What is measured and what is invented about the stars: [docs/ASTRONOMY.md](docs/ASTRONOMY.md)
 
 ## Working on it
@@ -26,9 +27,14 @@ powershell -ExecutionPolicy Bypass -File Tools/play.ps1 play  -Build <folder>   
 powershell -ExecutionPolicy Bypass -File Tools/play.ps1 ports -Build <folder>       # M002 playtest: the whole trading loop
 powershell -ExecutionPolicy Bypass -File Tools/play.ps1 views -Build <folder>       # screenshots of ports, windows and light
 powershell -ExecutionPolicy Bypass -File Tools/play.ps1 tour  -Build <folder>       # 35 screenshots
+powershell -ExecutionPolicy Bypass -File Tools/play.ps1 sound -Build <folder>       # M003: checks sound and records the mix
 powershell -ExecutionPolicy Bypass -File Tools/play.ps1 bench -Build <folder>       # frame times
 ```
 
 `Tools/unity.ps1 setup` regenerates the data assets, pipelines and scene from `Editor/ProjectData.cs` and `Editor/WorldData.cs`; it also runs
 before every build. **Edit values there, not in the generated assets**, or the next build overwrites them.
-`Tools/make_textures.py` and `Tools/make_audio.py` regenerate the textures and sounds.
+`Tools/make_textures.py` and `Tools/make_audio.py` regenerate the textures and the synthesised sounds.
+
+**Sound:** `Tools/audio/sounds.txt` lists every sound with its loudness, range and prompt; run `setup` after changing it.
+The generated clips are not in Git for licence reasons, so a fresh clone plays simpler synthesised ones. See
+[ASSETS.md](docs/ASSETS.md) and `Tools/audio.py`.

@@ -140,3 +140,7 @@ crashlytics-build.properties
 .claude/settings.local.json
 .env
 .env.*
+
+# Generated sounds: licensed for use inside the game, not as separate files (see Tools/audio.py)
+/Assets/HumanityScattered/Audio/Generated/
+/Assets/HumanityScattered/Audio/Generated.meta

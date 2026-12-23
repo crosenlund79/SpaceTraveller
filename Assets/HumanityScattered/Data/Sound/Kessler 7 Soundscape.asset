@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de586e0f89f4e714fab843c8ed5a8215, type: 3}
+  m_Name: Kessler 7 Soundscape
+  m_EditorClassIdentifier: 
+  bed: port.kessler7.bed
+  machine: port.kessler7.machine
+  events:
+  - sound: port.kessler7.drill
+    every: {x: 30, y: 70}
+    distant: 1
+    volume: 1
+  - sound: port.kessler7.event
+    every: {x: 9, y: 26}
+    distant: 1
+    volume: 1
+  hall:
+    decay: 1.5
+    wet: -11
+    bright: 0.65
+  exterior: world.station
+  exteriorPitch: 0.92
+  exteriorVolume: 1

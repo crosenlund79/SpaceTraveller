@@ -29,7 +29,8 @@ Shader "HS/VoxelGlass"
                 float3 h = normalize(L.direction + v);
                 half4 d = SAMPLE_TEXTURE2D(_HsDetail, sampler_HsDetail, (i.os.xy + i.os.zz * 0.6) * 0.55);
                 half smudge = (smoothstep(0.5, 0.9, d.b) * 0.6 + d.g * 0.8) * _Dirt;
-                half3 c = L.color * (pow(saturate(dot(N, h)), 600) * 6 + smudge * 0.012 * saturate(dot(-v, L.direction) + 0.6));
+                half glint = step(0, dot(N, L.direction) * dot(N, v)); // a mirror image needs star and eye on the same side of the pane
+                half3 c = L.color * (glint * pow(saturate(dot(N, h)), 600) * 6 + smudge * 0.012 * saturate(dot(-v, L.direction) + 0.6));
                 c += _HsAmbient.rgb * f * 2 + i.lamp * (f * 0.18 + smudge * 0.012);
                 half a = saturate(_Tint.a + f * 0.5 + smudge * 0.03);
                 return half4(c + _Tint.rgb * _Tint.a * 0.02, a);

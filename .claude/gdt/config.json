@@ -1,0 +1,8 @@
+{
+  "schema": "frogbox.gdt.config/2",
+  "enabled": true,
+  "public_name": "SpaceTraveller",
+  "project_id": "p-db8866de91",
+  "tracker_repo": "crosenlund79/GameDevTracker",
+  "lifecycle": "active"
+}

@@ -5,7 +5,7 @@ acceptance criteria are in section 11 of [GAME_DESIGN.md](GAME_DESIGN.md).
 
 ## What is in the build
 
-You wake in the cabin of the *Wayfarer*, a 17 m contractor ship drifting 1.7 km from the mining outpost Kessler 7.
+You wake in the cabin of the *Wayfarer*, a 16 m contractor ship drifting 1.7 km from the mining outpost Kessler 7.
 Walk to the cockpit, take the seat, fly. Dock at the outpost and walk out through the hatch, or cruise to the planets.
 
 - **Barnard's Star**: the star, planets d, b, c and e in their real order, a fictional belt, Kessler 7.
@@ -78,3 +78,60 @@ against black. Bloom, tone mapping and vignette only.
 
 ## Checks
 
+All on the development laptop (i7-8565U, **NVIDIA Quadro P520 with 2 GB**), with the Windows player at 1600x900.
+
+- **Tests:** 25 of 25 EditMode tests pass: voxel meshing, every room and the hatch passable on foot, mounts, flight
+  behaviour, orbital order and Kepler's third law, precision far from the star, asteroid placement.
+- **End-to-end playtest:** 34 of 34 checks pass. A script plays through the normal controls: walks the ship, sits down,
+  flies, boosts, brakes, strafes, rolls, changes view, fires, detaches and swaps the turret, flies the approach,
+  docks, opens the hatch, walks the gangway, departs, cruises to Barnard e and back.
+- **Precision:** after that journey the outpost moves less than 6 mm between frames, seen from 2.5 km.
+- **Tour:** 35 screenshots, no errors.
+
+The playtest first failed, and found real faults: the cargo bulge covered half of the docking hatch (fixed, now also a
+test). Two failures were faults in the checks themselves, which now measure strafe and roll separately and follow the
+turret through its whole sweep.
+
+### Performance
+
+Average frames per second, laptop on mains power, V-Sync off. This GPU is far below a gaming PC: read these as a floor,
+not a target. Graphics cards under 3 GB start on Medium, others on High.
+
+| View | Low | Medium | High |
+| --- | ---: | ---: | ---: |
+| Cabin | 163 | 103 | 89 |
+| Cockpit, outpost ahead | 167 | 118 | 109 |
+| Outside, at the outpost | 154 | 112 | 58 |
+| Outside, in the belt | 138 | 93 | 66 |
+| Docked, cockpit | 112 | 60 | 38 |
+| Docked, outside | 121 | 64 | 32 |
+| Docked, cabin with the hatch open | 95 | 57 | 43 |
+
+- On battery, Medium gave 55 to 67 in the first four views.
+- The pad is the heaviest place: High draws up to 7.9 million triangles there, mostly the finest detail level of the
+  pad and hull in several shadow passes.
+- Loading takes 7 to 10 seconds, and 25 to 29 when the laptop is hot: the processor then falls to about a quarter of
+  its normal speed. All models are generated during loading.
+
+## Known limits
+
+- **No person has played it.** Flight feel, docking comfort, sound balance and motion comfort are judged only from
+  numbers, code and screenshots. Nobody has listened to the sound mix.
+- Tested on one computer and one GPU.
+- Planets are scenery: the ship is stopped above the surface, and they do not orbit or turn.
+- Rocks and the station cannot be damaged. The mining beam marks rock but collects nothing.
+- Position, installed parts and cabin state are not saved. Settings and flight tuning are.
+- Hull faces turned away from the star are very dark. Sunlight through the canopy leaves stepped shadows on its bars,
+  and the edge of the dashboard looks wavy up close.
+- From the starting point the outpost is small and partly lost among the rocks; its marker shows the way.
+- No gamepad, no key remapping, English only.
+
+## Recommendations for M002
+
+1. **Play this first**, and settle flight speeds, assistance and the camera with F4 before building on them.
+2. Give flying a reason: one small complete loop, such as mining ore with the beam and selling it at Kessler 7. It
+   uses everything that exists and needs saving, cargo and a first bit of interface.
+3. Save games, before there is more state to save.
+4. Store finished models on disk after the first start, to remove most of the loading time.
+5. Fewer shadow triangles on the pad (lower detail for shadow casting) before the station grows.
+6. Only then the first other ship, built from the same mounts and modules, to prove they are not player-only.

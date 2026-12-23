@@ -55,7 +55,8 @@ namespace HumanityScattered.UI
         public void Tick()
         {
             fadeLevel = Mathf.MoveTowards(fadeLevel, fadeTarget, Time.unscaledDeltaTime * 2.6f); fade.color = new Color(0.01f, 0.012f, 0.016f, fadeLevel); fade.enabled = fadeLevel > 0.001f;
-            message.color = Tone.Text.A(Mathf.Clamp01((messageUntil - Time.unscaledTime) * 2)); prompt.text = promptText; prompt.color = Tone.Text.A(promptAlpha);
+            message.color = Tone.Text.A(Mathf.Clamp01((messageUntil - Time.unscaledTime) * 2)); prompt.text = promptText; Set(prompt, new Vector2(0, g.rig.mode == ViewMode.Chase ? 150 : 316)); // below the ship outside, above the displays inside
+            prompt.color = Tone.Text.A(promptAlpha);
             bool on = g.Piloting && !g.menus.MapOpen && g.rig.mode != ViewMode.Inspect; if (flight.gameObject.activeSelf != on) flight.gameObject.SetActive(on); if (!on) return;
             var s = g.ship; bool look = g.FreeLooking || s.controlsLocked; float v = s.Speed;
             speed.text = Format.Speed(v); unit.text = v >= 1000 ? "KM/S" : "M/S"; if (v >= 1000) speed.text = (v / 1000).ToString(v < 10000 ? "0.00" : "0.0"); throttle.text = $"THR {s.throttle * 100:0}%"; boost.text = s.performance.boost <= 0 ? "NO BOOSTERS" : $"BOOST {s.boostCharge * 100:0}%"; boost.color = s.boosting ? Tone.Accent : s.boostCharge < 0.2f ? Tone.Bad : Tone.Dim;

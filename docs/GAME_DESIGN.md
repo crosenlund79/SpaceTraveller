@@ -1,12 +1,12 @@
 # Humanity Scattered — Game Design Document
 
-**Version:** 0.1 | **Date:** 2026-12-23 | **Status:** Initial design baseline  
+**Version:** 0.2 | **Date:** 2026-12-23 | **Status:** M001 baseline and M002 design  
 **Repository:** SpaceTraveller | **Engine:** Unity  
 **Working title:** Humanity Scattered
 
 > AI gave us the stars. Then it took our world.
 
-This living document records the design agreed during the initial concept discussion. It distinguishes the long-term vision from M001, the first visual/technical prototype. Do not treat every future possibility as an instruction to implement it in M001. Update the document when design decisions change.
+This living document records the original design and subsequent milestone decisions. M001 is preserved as the original visual/technical prototype scope; M002 adds the first trading and settlement gameplay loop. Future concepts outside the current milestone are not implementation instructions. Update this document as decisions change.
 
 ## 1. High concept
 
@@ -84,7 +84,7 @@ Astronomical references:
 
 The core loop is to identify work or opportunities, prepare the ship, travel, complete the job, collect payment or recover equipment, return to safety, and upgrade the ship or save for a new one.
 
-Potential forms of work: commodity trading, transport, mining, exploration, salvage, bounty hunting, escort, hostile engagements and stealth/infiltration. The player should be able to specialize or mix activities. Contract rules, legal consequences, reputation, resource markets, faction relations and economic simulation remain for later design.
+Potential forms of work: commodity trading, transport, mining, exploration, salvage, bounty hunting, escort, hostile engagements and stealth/infiltration. The player should be able to specialize or mix activities. M002 introduces the initial commodity market, ship ownership and trading economy (see section 12). Full contract rules, legal consequences, reputation, faction relations and systemic economic disruptions remain for later design.
 
 The starting spacecraft is deliberately modest. Its interior should feel like a second-hand camper van in space: compact, practical, slightly worn, personal. A pilot seat, sleeping berth, small living area, engineering access, cargo space and a docking hatch make the vessel a home rather than just a camera attached to a flying body.
 
@@ -236,15 +236,93 @@ Use the existing Unity project and repository. Read CLAUDE.md and follow GameDev
 
 Record key architecture decisions, controls, test results, performance limitations and recommendations for M002. The underlying milestone goal is to answer: **Does it feel good to exist in this universe?**
 
-## 12. Open design decisions / deferred work
+## 12. M002 — Ports of Call
+
+### Goal and scope
+
+Turn the successful M001 spaceflight prototype into the first persistent playable commercial loop: **dock → walk into a compact base → trade → travel → sell → profit → acquire a different ship**. Protect the current visual identity, enjoyable flight, docking, ship interior and performance. Build reusable systems rather than a collection of bespoke scenes.
+
+### Compact modular settlement construction kit
+
+All orbital stations and planetary bases share an original industrial modular interior kit. Think of a modest railway terminal or spaceport service concourse, not a city, shopping mall or huge level. A central walkable aisle leads from the docking/landing access to staffed service counters around the outer walls. Use modular floor/ceiling/wall segments, corners, windows, columns, airlocks, doors, lighting, service booths, storage, signs, furniture, utility infrastructure and hazard-specific shell pieces. Support different layouts and identities without duplicating core code or geometry.
+
+NPCs are already seated or standing at their assigned counters, ready to assist. Use stationary characters with plausible idle animation, simple facing and interaction; no crowds, schedules, advanced locomotion or dialogue simulation required. Provide clear signs and interaction prompts. Services are configured per location rather than universally available:
+- Ship Broker: view, acquire and switch ships (sell/exchange later if necessary).
+- Commodities Trader: fully functional buy/sell and stock display.
+- Mercenary Office: future combat/escort work.
+- Mining Office: mineral purchasing/sales or future mining jobs.
+- Ship Engineer: future repairs, upgrades and equipment.
+- Freight Office: future delivery jobs.
+- Administration: local information; future reputation.
+
+For M002, the ship broker and trader must work. Other counters may be staffed and give honest availability/status information; do not build incomplete contract chains or imply unsupported functionality. A mineral-focused trader may share the same underlying market system.
+
+### Live location-dependent windows and planetary profiles
+
+The view outside a window must correspond to the actual position of the base. Maintain a shared system/location state and game clock across approach, docking, interior access, departure and save/load. Orbital views show the correct planet/horizon, host star(s), relative position, illumination and shadows/eclipses where applicable. Planetary windows show the correct terrain, atmosphere/haze, weather where appropriate, local exterior illumination, star direction and local time. Where the planet rotates relative to its star, support sunrise/day/sunset/night. Where a world is modeled as synchronously rotating, show persistent day, night or terminator twilight according to settlement coordinates; do not force an Earth-like day/night or sky on every world.
+
+Use data-driven environmental profiles (stellar color/intensity, orbital relationship, rotation/locking, atmosphere, terrain, weather, local coordinates, hazards, shielding and exterior view parameters). Celestial facts, unknown values, gameplay assumptions and visual choices must be distinguishable. Use shared render state and efficient exterior rendering rather than expensive per-window cameras when possible; maintain visual alignment and avoid rendering unrelated planets. A local landing area and guided landing/launch are adequate for M002; seamless full-scale procedural planet traversal, atmospheric flight anywhere and planetary exploration are deferred.
+
+Settlement variants (reusable kit, visibly different cladding and surroundings):
+- Hot/volcanic: insulated and armored construction, heat-resistant viewport, external thermal exchangers and cooling equipment; suitable industrial landing approach. Lava only where explicitly adopted as fictional world-building.
+- Cold/icy: insulated walls, heaters, frost/ice and subdued illumination; exploit accessible resources where plausible, not cold itself as a power source.
+- Barren/rocky: dust, rock, vacuum or thin atmosphere as appropriate, hardy equipment, airlocks and isolation.
+- Temperate: atmosphere, sunlight/weather where appropriate; no assertion that a known exoplanet has Earthlike conditions or vegetation.
+- Orbital: docking hardware, radiation shielding, view of the local celestial bodies and no fake atmospheric sunrise.
+
+### Astronomical research and world identities
+
+Preserve section 3's canonical map: Sol plus ten external systems; Groombridge 34 and Tau Ceti remain outside the initial roster. Research the NASA Exoplanet Archive system-by-system before implementing new locations. Most of the available exoplanets have indirect detections; mass/orbit data do not establish terrain, atmospheres, weather, volcanism or habitability. Avoid landable surfaces on gas/ice giants; use stations or explicitly fictional moons when needed. For every implemented host/world, record source URL, observed/catalogued data, uncertainty and fictional profile in the data/documentation. Distances and time compression are gameplay abstractions. The following are design candidates, not locked political/faction lore or claims about observed resources:
+
+| System | Scientific anchor | Candidate human economy / scenery |
+| --- | --- | --- |
+| Sol | Sun-like star; eight planets | Dystopian origin, historical infrastructure; no M002 buildout |
+| Alpha Centauri | Proxima b/d confirmed; A/B/Proxima multiple-star architecture | Commerce and ship manufacturing; correct local host-star views |
+| Barnard's Star | Four close-orbiting low-mass planets, hot | Mining, manufacturing, thermal energy generation |
+| Lalande 21185 (GJ 411) | Inner b and distant, more massive HD 95735 c | Raw materials and deep-space extraction; orbital infrastructure for uncertain surfaces |
+| Gliese 887 | Four planets with a compact range of orbits | Heavy industry, orbital processing |
+| Gliese 1061 | Three low-mass planets | Research, biotechnology under controlled habitats |
+| YZ Ceti | Three very close-orbiting planets | Radiation-resistant equipment and energy infrastructure |
+| Teegarden's Star | Three near-Earth-mass planets | Research and frontier habitats |
+| Wolf 1061 | Three planets with contrasting orbital periods | Mining and industrial exports; cold outer locations |
+| Gliese 687 | Two planets, minimum masses about 16–17 Earth masses; outer c has a ~728-day orbit | Remote orbital settlements, imported power, deep-space freight |
+| Gliese 876 | Inner d (~1.94 days); c and b are massive giant planets; outer e | Orbital infrastructure, volatiles and advanced industrial development |
+
+Catalog sources: [Alpha Centauri](https://exoplanetarchive.ipac.caltech.edu/overview/alpha%20centauri), [GJ 411](https://exoplanetarchive.ipac.caltech.edu/overview/GJ-411), [GJ 887](https://exoplanetarchive.ipac.caltech.edu/overview/GJ%20887), [GJ 1061](https://exoplanetarchive.ipac.caltech.edu/overview/GJ-1061), [YZ Ceti](https://exoplanetarchive.ipac.caltech.edu/overview/YZ+Cet), [Teegarden](https://exoplanetarchive.ipac.caltech.edu/overview/Teegarden%20d), [Wolf 1061](https://exoplanetarchive.ipac.caltech.edu/overview/Wolf-1061), [GJ 687](https://exoplanetarchive.ipac.caltech.edu/overview/GJ-687), [GJ 876](https://exoplanetarchive.ipac.caltech.edu/overview/GJ876), and Barnard references in section 3.
+
+Proposed Barnard location profiles for future expansion: d as an extreme hot volcanic interpretation (not an observation); b as mining, c as manufacturing/refining, e as frontier distribution. Only one planetary outpost needs to be built in M002. The proposed first foreign market is a remote, energy-importing orbital station in Gliese 687 (preferably associated with outer c). These are prototype placement choices and not irrevocable lore. Its low local power production is a fictional infrastructure/economic condition rather than a claim that cold space cannot support power generation.
+
+### Energy production and commodities
+
+Establish a commodity category for charged energy cells. A heavily shielded hot planetary installation can exploit useful heat gradients/geothermal energy and stellar power with cooling/rejection equipment. Its associated Orbital Energy Depot acts as a battery warehouse and charging/transfer facility supplying freighters. Energy must be generated and stored; cold or heat alone is not a source of unlimited power. In the future cells could be used by colonies/industry or ships; for M002, cells are tradable cargo, not a mandatory new flight-fuel mechanic.
+
+Design distinct production/consumption economies: energy cells, ore, refined metals, water/ice, food, electronics, pharmaceuticals and shielding materials. Build a small, meaningful initial commodity selection (at least energy cells, ore, refined materials, food and electronics). Different settlements have finite inventory, production and demand/consumption rates. Simulate market changes on a shared time basis even while away. Prices respond to stock levels relative to target demand, actual player transactions and periodic bounded fluctuations. Use coherent buy/sell spreads, deterministic or saved variation, non-negative inventories and reasonable caps; prevent same-location instantaneous arbitrage, negative balances and duplication. Make market inventory, price, player credits, cargo quantity/capacity, transaction totals and insufficient funds/stock/capacity clear. Save/load preserves market clocks and state rather than rerolling offers. Later, wars, blockades, supply disruptions and industry dependencies may affect the economy, but do not implement these now.
+
+### Ship ownership
+
+Add one original flyable light freighter alongside the existing starter. It must possess a distinct silhouette, cargo space/interior where relevant, compatible docking, camera and seat access. Reuse the ship/module architecture and preserve starter handling. The freighter is heavier, less agile and has greater usable cargo capacity; both ships must be enjoyable and remain valid. At the broker the prototype can acquire the freighter for zero credits, once, and switch between owned ships with clear active ownership and cargo handling. Prevent duplication through repeatedly acquiring or switching ships. Persistent credits and trading progression are part of the save. Actual ship prices and exchange/sale balance are deferred.
+
+### M002 playable locations, travel and acceptance
+
+1. Preserve and retest M001. Reuse its mining outpost as the first functional orbital concourse.
+2. Build one compact, shielded hot planetary landing site in Barnard's system and an energy depot supplier market (depot may be a configured service/section of the orbital outpost for this milestone).
+3. Add a minimal second system using the canonical roster (proposed Gliese 687) and a compact importing orbital market. Provide an accessible AI-assisted folded-space jump between the two systems; no full flight fuel or advanced stellar navigation simulation required. Reuse astronomical data and render appropriate local celestial views.
+4. Demonstrate launch/land, dock/undock, walk into and out of a concourse, interact with staffed counters, acquire/switch/fly both ships, purchase energy cells, travel between systems, sell at a genuine margin, and carry a different return cargo. Markets respond over time and to quantities; user can perform more than one trip. Test out-of-stock, insufficient credits, full cargo, repeat free-ship acquisition, ship switching, save/load, market persistence and re-entry into both base types.
+5. Demonstrate location-appropriate views both while approaching a station/base and inside it, including a testable sunrise/sunset on a rotating-world profile or fixed illumination on a tidally locked profile; developer time/environment controls are acceptable for demonstration. Verify the rendering from key positions, and do not require open-world planetary traversal.
+6. Retest original M001 ship movement, turret, docking, hatch/gangway, HUD, graphics settings and performance. Profile in flight, docked and indoors on existing quality settings; avoid regressions and report actual measurements and any limitations.
+7. Follow section 11 repository and delivery requirements, existing CLAUDE.md and GameDevTracker. Preserve local M001 work, integrate the documentation commit safely, verify build/test results and release the playable Windows build with direct download link.
+
+Out of M002 scope: fleshing out all eleven systems, crowd AI, full mission/combat/mercenary/mining systems, full planetary exploration, mandatory fuel management, large station interiors, campaign, factions, full ship upgrade/sale economy, advanced cargo logistics and multiplayer.
+
+## 13. Open design decisions / deferred work
 
 - Final commercial title and name clearance; Humanity Scattered is a working title.
-- Specific cultures, political entities, economies and settlement locations across the eleven systems.
+- Specific cultures, political entities and final industrial identities across the eleven systems; M002 prototype placements are not final lore.
 - Timeline dates, reasons for AI betrayal, nature of the abandoned networks and AI certification rules.
 - Exact AI companion identity, voice, personality and trust mechanics.
 - Flight controls, assistance modes, speed scales, large-ship handling and travel/jump rules after playtest.
 - Final ship class and equipment tier terms, hull sizes, rarity colors and item generation.
 - Extent of mount conversion and shipyard/hardware designer capabilities.
 - Destructible voxel scope, module disablement, salvage, stealth/boarding detection and interiors.
-- Contract, trade, legal, reputation and economy systems.
-- Long-term map expansion, multiplayer and planetary gameplay (not presumed commitments).
+- Contract, legal, reputation and advanced economy systems beyond the initial M002 market.
+- Long-term map expansion, multiplayer and broader planetary exploration (not presumed commitments).

@@ -26,23 +26,6 @@ namespace HumanityScattered.EditorTools
 
         static void BuildData(GameAssets g)
         {
-            // ---------------------------------------------------------------- Barnard's Star
-            const string src = "Basant et al. 2025; NASA Exoplanet Archive. Minimum masses from radial velocity.";
-            var star = Data<CelestialBodyDefinition>("Barnard/Star", b => { b.id = "barnard"; b.displayName = "Barnard's Star"; b.kind = BodyKind.Star; b.astronomy = new AstronomicalData { massSun = 0.16, radiusSun = 0.187, temperatureK = 3195, distanceLightYears = 5.96, source = "Second-nearest star system to the Sun." }; b.radiusKm = 325; b.description = "A dim, old red dwarf. Everything in this system lives by its amber light."; });
-            CelestialBodyDefinition Planet(string letter, double au, double days, double mass, double radius, double km, float phase, string text, BodyAppearance look) => Data<CelestialBodyDefinition>("Barnard/Planet " + letter, b => { b.id = "barnard_" + letter; b.displayName = "Barnard " + letter; b.kind = BodyKind.Planet; b.astronomy = new AstronomicalData { semiMajorAxisAU = au, periodDays = days, minMassEarth = mass, radiusEarthEstimate = radius, source = src }; b.radiusKm = km; b.phaseDeg = phase; b.description = text; b.look = look; });
-            var planets = new[]
-            {
-                Planet("d", 0.0188, 2.34, 0.26, 0.70, 99, 140, "Closest to the star. Imagined as a scorched ball of dark iron and slag, its dayside split by glowing fractures.", new BodyAppearance { lowland = Hex("#2A2220"), highland = Hex("#5E4C42"), accent = Hex("#FF5A1E"), atmosphere = Hex("#FF8A50"), craters = 0.55f, ridges = 0.8f, lava = 0.75f, seed = 11 }),
-                Planet("b", 0.0229, 3.15, 0.30, 0.76, 108, -110, "Imagined as basalt plains dusted with sulphur, ochre and bone white from orbit.", new BodyAppearance { lowland = Hex("#4A3A28"), highland = Hex("#C9A565"), accent = Hex("#EFE2B4"), atmosphere = Hex("#E8C88A"), craters = 0.35f, ridges = 0.55f, atmosphereStrength = 0.12f, seed = 23 }),
-                Planet("c", 0.0274, 4.12, 0.34, 0.78, 110, 75, "The heaviest of the four. Imagined with rust-red highlands under a thin haze of dust.", new BodyAppearance { lowland = Hex("#4B1F15"), highland = Hex("#B4593A"), accent = Hex("#E0A070"), atmosphere = Hex("#FF9A62"), craters = 0.25f, ridges = 0.9f, atmosphereStrength = 0.6f, seed = 37 }),
-                Planet("e", 0.0381, 6.74, 0.19, 0.64, 90, -40, "Outermost and lightest. Imagined as a pale, battered world with frost in the craters of its night side.", new BodyAppearance { lowland = Hex("#56565A"), highland = Hex("#A8A59E"), accent = Hex("#D9E4EA"), atmosphere = Hex("#BFD8E8"), craters = 0.95f, ridges = 0.35f, frost = 0.55f, seed = 53 }),
-            };
-            g.system = Data<StarSystemDefinition>("Barnard/System", s =>
-            {
-                s.displayName = "Barnard's Star"; s.kmPerAU = 60000; s.star = star; s.planets = planets; s.belt = new BeltDefinition { displayName = "Barnard Belt", orbitKm = 3120, halfWidthKm = 60, halfHeightKm = 9, seed = 4711, description = "A fictional ring of rock, dirty ice and metal-rich fragments outside the known planets." };
-                s.outpost = new SiteDefinition { id = "kessler7", displayName = "Kessler 7", orbitKm = 3120, phaseDeg = 0, heightKm = 0.4, description = "Independent mining outpost anchored to a captured asteroid. It cracks ore, sells reaction mass and rents out one landing pad." };
-            });
-
             // ---------------------------------------------------------------- hardware
             var cannon = Data<ComponentDefinition>("Hardware/Weapon Autocannon", c => { c.id = "autocannon_twin"; c.displayName = "Twin autocannon"; c.slot = "weapon"; c.model = "weapon_autocannon"; c.description = "Two 30 mm barrels firing in turn."; c.mass = 210; c.power = -12; c.heat = 18; c.weapon = WeaponKind.Projectile; c.muzzles = new[] { new Vector3(0.13f, 0.02f, 1.38f), new Vector3(-0.13f, 0.02f, 1.38f) }; c.shotsPerSecond = 9; c.projectileSpeed = 900; c.range = 2400; c.tracer = new Color(1, 0.6f, 0.2f); });
             var beam = Data<ComponentDefinition>("Hardware/Weapon Mining Beam", c => { c.id = "mining_beam"; c.displayName = "Mining beam"; c.slot = "weapon"; c.model = "weapon_mining_beam"; c.description = "Industrial cutter. Short reach, constant contact."; c.mass = 260; c.power = -38; c.heat = 40; c.weapon = WeaponKind.Beam; c.muzzles = new[] { new Vector3(0, 0.02f, 1.2f) }; c.range = 650; c.tracer = new Color(1, 0.5f, 0.15f); });
@@ -56,23 +39,59 @@ namespace HumanityScattered.EditorTools
             var booster = Simple("Booster", "booster_b2", "B2 booster", MountType.Booster, MountSize.Small, ModuleRole.Booster, "engine_booster", 900, -10, 25, 8, 0, "Short, violent bursts of thrust.");
             var reactor = Simple("Reactor", "reactor_c3", "C3 reactor", MountType.InteriorReactor, MountSize.Medium, ModuleRole.Reactor, "reactor", 1700, 120, 20, 5, 0, "Compact fusion plant in the engineering bay.");
             var scanner = Simple("Scanner", "scanner_s1", "S1 scanner dish", MountType.Utility, MountSize.Small, ModuleRole.Scanner, "utility_scanner", 120, -4, 1, 1, 0, "Short-range survey dish. Passive in this prototype.");
-            g.modules = new[] { turret, engine, booster, reactor, scanner }; g.components = new[] { cannon, beam };
+            var heavy = Simple("Heavy Engine", "engine_hd90", "HD-90 heavy engine", MountType.MainEngine, MountSize.Large, ModuleRole.MainEngine, "engine_heavy", 6400, -70, 110, 24, 0.5f, "Freight torch. Fitted in pairs: plenty of push, no hurry.");
+            var reactorL = Simple("Heavy Reactor", "reactor_c6", "C6 reactor", MountType.InteriorReactor, MountSize.Large, ModuleRole.Reactor, "reactor", 3400, 260, 38, 9, 0, "Freight-rated fusion plant. Two C3 cores in one jacket.");
+            g.modules = new[] { turret, engine, heavy, booster, reactor, reactorL, scanner }; g.components = new[] { cannon, beam };
 
             // ---------------------------------------------------------------- starter ship
             var tuning = Data<FlightTuning>("Ships/Wayfarer Flight", t => t.values = FlightValues.Default);
             g.starterShip = Data<ShipDefinition>("Ships/Wayfarer", s =>
             {
-                s.id = "wayfarer"; s.displayName = "Wayfarer"; s.registry = "BN-1187"; s.hullClass = HullClass.Starter; s.hullModel = "wayfarer_hull"; s.hullMass = 24500; s.flight = tuning; s.landedHeight = 1.44f;
+                s.id = "wayfarer"; s.displayName = "Wayfarer"; s.registry = "BN-1187"; s.description = "One seat, one bunk, a small hold. Quick, forgiving and paid for."; s.cargoCapacity = 16; s.hullClass = HullClass.Starter; s.hullModel = "wayfarer_hull"; s.hullMass = 24500; s.flight = tuning; s.landedHeight = 1.44f;
                 MountPoint M(string id, string name, MountType t, MountSize size, Vector3 p, ModuleDefinition d, bool mirror = false) => new MountPoint { id = id, displayName = name, type = t, size = size, position = p, defaultModule = d, mirrored = mirror };
                 s.mounts = new[] { M("dorsal", "Dorsal weapon", MountType.Weapon, MountSize.Small, new Vector3(0, 2.8f, 1.6f), turret), M("engine", "Engine bay", MountType.MainEngine, MountSize.Medium, new Vector3(0, 0.75f, -6.7f), engine), M("booster_s", "Booster stbd", MountType.Booster, MountSize.Small, new Vector3(3.45f, 0.6f, -4.3f), booster), M("booster_p", "Booster port", MountType.Booster, MountSize.Small, new Vector3(-3.45f, 0.6f, -4.3f), booster, true), M("utility", "Utility", MountType.Utility, MountSize.Small, new Vector3(0, 2.75f, -3.2f), scanner), M("reactor", "Reactor bay", MountType.InteriorReactor, MountSize.Medium, new Vector3(0.95f, 0.12f, -5.45f), reactor) };
                 Bounds B(float x, float y, float z, float w, float h, float d) => new Bounds(new Vector3(x, y, z), new Vector3(w, h, d));
                 s.collision = new[] { B(0, 0.75f, -1.5f, 4, 3.5f, 11), B(0, 0.1f, 6.1f, 2.7f, 1.7f, 4.4f), B(0, 0.85f, -2.6f, 6, 2.7f, 5.6f), B(0, 0.6f, -4.1f, 9.3f, 1.2f, 3.8f), B(0, -1.2f, -0.4f, 3.4f, 0.5f, 8.4f), B(0, 3.2f, 1.6f, 1.2f, 1, 2.6f), B(0, 2.9f, -5.7f, 4.4f, 1.4f, 1.4f) };
-                s.seatPosition = new Vector3(0, 0, 4.95f); s.pilotEye = new Vector3(0, 1.24f, 5.08f); s.standUpPosition = new Vector3(0, 0, 4.2f); s.wakePosition = new Vector3(0.25f, 0, 1.9f); s.wakeYaw = -4; s.hatchPosition = new Vector3(-1.98f, 0, 0.55f);
+                s.seatPosition = new Vector3(0, 0, 4.95f); s.pilotEye = new Vector3(0, 1.24f, 5.08f); s.standUpPosition = new Vector3(0, 0, 4.2f); s.wakePosition = new Vector3(0.25f, 0, 1.9f); s.wakeYaw = -4; s.hatchPosition = new Vector3(-1.98f, 0, 0.55f); s.lightSwitch = new Vector3(1.35f, 0.75f, 2.5f); s.bunk = new Vector3(1.35f, 0.6f, 1.5f); s.cockpitZone = new Vector2(3.8f, 8); s.cabinZone = new Vector2(-0.2f, 3.6f); s.cargoZone = new Vector2(-4, -0.4f); s.reactorZone = new Vector2(-7, -4.2f); s.chaseDistance = 25; s.markings = "wayfarer";
+                JetPoint J(float x, float y, float z, float dx, float dy, float dz) => new JetPoint { position = new Vector3(x, y, z), direction = new Vector3(dx, dy, dz) };
+                s.jets = new[] { J(1.95f, 1.75f, 4.35f, 1, 0, 0), J(1.67f, 2.06f, 4.35f, 0, 1, 0), J(1.52f, -0.55f, 6.9f, 1, 0, 0), J(1.25f, -0.88f, 6.9f, 0, -1, 0), J(1.67f, 1.75f, 4.72f, 0, 0, 1), J(2.48f, 1.65f, -5.05f, 1, 0, 0), J(2.2f, 1.97f, -5.05f, 0, 1, 0), J(1.6f, -1.0f, -4.9f, 0, -1, 0), J(1.25f, -0.55f, 7.28f, 0, 0, 1) };
+                s.engineLight = new Vector3(0, 0.75f, -9.6f); s.muzzleLight = new Vector3(0, 3.6f, 3.4f); s.headLight = new Vector3(0, -0.2f, 8.5f);
+                s.lamps = Lamps(new Vector3(-2.12f, 3.45f, -5.98f), new Vector3(-0.45f, 3.62f, 0.05f), new Vector3(0, -1.15f, 0.7f), new Vector3(0.72f, -0.27f, 8.36f));
                 s.doors = new[] { new DoorPlacement { z = 3.7f, displayName = "Cockpit" }, new DoorPlacement { z = -0.3f, displayName = "Hold" }, new DoorPlacement { z = -4.1f, displayName = "Engineering" } };
                 PropPlacement P(string id, float x, float y, float z, float yaw = 0) => new PropPlacement { modelId = "prop_" + id, position = new Vector3(x, y, z), yaw = yaw, scale = 1 };
                 s.props = new[] { P("mug", 0.95f, 0.74f, 0.35f, 40), P("plant", -1.38f, 0.92f, 2.76f), P("books", 1.68f, 1.5f, 1.75f, -90), P("photo", 1.68f, 1.5f, 2.6f, -90), P("boots", -0.98f, 0, 1.45f, 80), P("jacket", -0.95f, 1.05f, -0.185f), P("duffel", 1.35f, 0, -0.75f, 14), P("toolbox", -0.35f, 0, -5.8f, 12), P("extinguisher", -0.82f, 0.02f, 3.5f, 180), P("wrench", -1.49f, 1.2f, -4.38f, 90), P("hammer", -1.49f, 1.2f, -4.29f, 90), P("bobble", -0.44f, 0.87f, 6.5f, 0) };
             });
+            var freight = Data<FlightTuning>("Ships/Drayhorse Flight", t => { var v = FlightValues.Default; v.maxSpeed = 105; v.boostSpeed = 215; v.reverseSpeed = 26; v.strafeSpeed = 20; v.acceleration = 17; v.boostAcceleration = 40; v.braking = 26; v.strafeAcceleration = 13; v.driftCompensation = 16; v.responsiveness = 1.5f; v.pitchRate = 30; v.yawRate = 25; v.rollRate = 48; v.angularAcceleration = 70; v.angularResponse = 2.6f; v.turnAtFullSpeed = 0.62f; v.boostSeconds = 6; v.boostRecharge = 12; v.cruiseSpeed = 34000; v.cruiseSpool = 4.5f; v.referenceMass = 80000; t.values = v; });
+            var drayhorse = Data<ShipDefinition>("Ships/Drayhorse", s =>
+            {
+                s.id = "drayhorse"; s.displayName = "Drayhorse"; s.registry = "BN-4402"; s.hullClass = HullClass.Freighter; s.hullModel = "drayhorse_hull"; s.hullMass = 58000; s.flight = freight; s.landedHeight = 1.44f; s.cargoCapacity = 64; s.price = 0; s.markings = "drayhorse";
+                s.description = "Light freighter. Four times the hold, twin engines, two bunks. Turns like a warehouse, and earns like one.";
+                MountPoint M(string id, string name, MountType t, MountSize size, Vector3 p, ModuleDefinition d, bool mirror = false) => new MountPoint { id = id, displayName = name, type = t, size = size, position = p, defaultModule = d, mirrored = mirror };
+                s.mounts = new[] { M("dorsal", "Dorsal weapon", MountType.Weapon, MountSize.Medium, new Vector3(0, 3.0f, 4.0f), turret), M("engine_s", "Engine stbd", MountType.MainEngine, MountSize.Large, new Vector3(1.25f, 0.9f, -10.5f), heavy), M("engine_p", "Engine port", MountType.MainEngine, MountSize.Large, new Vector3(-1.25f, 0.9f, -10.5f), heavy), M("booster_s", "Booster stbd", MountType.Booster, MountSize.Small, new Vector3(3.6f, 1.9f, -8.8f), booster), M("booster_p", "Booster port", MountType.Booster, MountSize.Small, new Vector3(-3.6f, 1.9f, -8.8f), booster, true), M("utility", "Utility", MountType.Utility, MountSize.Small, new Vector3(0, 3.3f, -1.0f), scanner), M("reactor", "Reactor bay", MountType.InteriorReactor, MountSize.Large, new Vector3(1.2f, 0.12f, -8.5f), reactorL) };
+                Bounds B(float x, float y, float z, float w, float h, float d) => new Bounds(new Vector3(x, y, z), new Vector3(w, h, d));
+                s.collision = new[] { B(0, 0.95f, 8.0f, 4.7f, 3.8f, 5.0f), B(0, 0.9f, 4.0f, 4.4f, 3.6f, 3.6f), B(0, 1.0f, -4.2f, 5.9f, 4.2f, 13), B(0, 0.7f, -2.6f, 9.2f, 3.1f, 9.4f), B(0, -1.2f, 0.8f, 3.6f, 0.5f, 13), B(0, 1.9f, -8.6f, 9.0f, 1.3f, 3.4f), B(0, 3.6f, -9.4f, 5, 1.6f, 1.8f), B(0, 3.6f, 4.0f, 1.4f, 1.2f, 2.8f) };
+                const float c = 3.0f; s.dashOffset = new Vector3(0, 0, c); s.seatPosition = new Vector3(0, 0, 4.95f + c); s.pilotEye = new Vector3(0, 1.36f, 5.08f + c); s.standUpPosition = new Vector3(0, 0, 4.2f + c); s.wakePosition = new Vector3(-0.1f, 0, 4.9f); s.wakeYaw = 0; s.hatchPosition = new Vector3(-2.18f, 0, 4.4f); s.lightSwitch = new Vector3(1.0f, 1.0f, 5.2f); s.bunk = new Vector3(1.3f, 0.7f, 5.3f);
+                s.cockpitZone = new Vector2(6.9f, 11); s.cabinZone = new Vector2(2.8f, 6.5f); s.cargoZone = new Vector2(-6.8f, 2.5f); s.reactorZone = new Vector2(-10, -7.1f); s.chaseDistance = 34;
+                s.doors = new[] { new DoorPlacement { z = 6.65f, displayName = "Cab" }, new DoorPlacement { z = 2.65f, displayName = "Hold" }, new DoorPlacement { z = -6.95f, displayName = "Engineering" } };
+                PropPlacement P(string id, float x, float y, float z, float yaw = 0) => new PropPlacement { modelId = "prop_" + id, position = new Vector3(x, y, z), yaw = yaw, scale = 1 };
+                s.props = new[] { P("mug", -1.3f, 0.95f, 6.1f, 70), P("books", 1.68f, 1.42f, 4.32f, -90), P("extinguisher", -0.85f, 0.02f, 3.9f, 90), P("boots", 0.72f, 0, 5.9f, -80), P("toolbox", -0.75f, 0, -9.0f, 90), P("jacket", -1.5f, 1.05f, 2.86f), P("bobble", 0.44f, 0.87f, 6.5f + c, 0), P("duffel", 1.4f, 0.55f, 3.4f, 90) };
+                var slots = new System.Collections.Generic.List<Vector3>(); for (int y = 0; y < 2; y++) for (int z = 0; z < 8; z++) foreach (int x in new[] { -1, 1 }) slots.Add(new Vector3(1.88f * x, 0.03f + y * 0.86f, -5.75f + z * 1.1f)); s.cargoSlots = slots.ToArray();
+                JetPoint J(float x, float y, float z, float dx, float dy, float dz) => new JetPoint { position = new Vector3(x, y, z), direction = new Vector3(dx, dy, dz) };
+                s.jets = new[] { J(2.72f, 2.25f, 6.2f, 1, 0, 0), J(2.4f, 2.62f, 6.2f, 0, 1, 0), J(2.12f, -0.75f, 9.4f, 1, 0, 0), J(1.8f, -1.12f, 9.4f, 0, -1, 0), J(2.4f, 2.25f, 6.63f, 0, 0, 1), J(3.07f, 2.1f, -7.9f, 1, 0, 0), J(2.75f, 2.47f, -7.9f, 0, 1, 0), J(2.6f, -1.02f, -7.9f, 0, -1, 0), J(1.8f, -0.75f, 9.83f, 0, 0, 1) };
+                s.engineLight = new Vector3(0, 0.9f, -13.2f); s.muzzleLight = new Vector3(0, 3.9f, 5.8f); s.headLight = new Vector3(0, -0.2f, 10.8f);
+                s.lamps = Lamps(new Vector3(-2.3f, 4.35f, -9.6f), new Vector3(-0.5f, 4.55f, 0.8f), new Vector3(0, -1.2f, 2.4f), new Vector3(1.45f, -0.25f, 10.62f));
+            });
+            g.ships = new[] { g.starterShip, drayhorse };
+            BuildWorldData(g);
         }
+
+        /// <summary>The usual set: red port light (its green twin is mirrored), strobe, belly beacon and a pair of headlights.</summary>
+        static LampPoint[] Lamps(Vector3 port, Vector3 strobe, Vector3 belly, Vector3 head) => new[]
+        {
+            new LampPoint { position = port, color = new Color(1, 0.10f, 0.05f), size = 0.55f }, new LampPoint { position = new Vector3(-port.x, port.y, port.z), color = new Color(0.05f, 1, 0.35f), size = 0.55f },
+            new LampPoint { position = strobe, color = new Color(1, 0.95f, 0.9f), size = 1.8f, pattern = 1 }, new LampPoint { position = belly, color = new Color(1, 0.3f, 0.08f), size = 1.4f, pattern = 2 },
+            new LampPoint { position = head, color = new Color(1, 0.93f, 0.8f), size = 0.8f, pattern = 3 }, new LampPoint { position = new Vector3(-head.x, head.y, head.z), color = new Color(1, 0.93f, 0.8f), size = 0.8f, pattern = 3 }
+        };
 
         // ------------------------------------------------------------------ rendering, scene and player settings
         static void BuildPipelines(GameAssets g)
@@ -107,7 +126,7 @@ namespace HumanityScattered.EditorTools
 
         static void PlayerDefaults()
         {
-            PlayerSettings.productName = "Humanity Scattered"; PlayerSettings.companyName = "FrogBox Games"; PlayerSettings.bundleVersion = "0.1.0"; PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow; PlayerSettings.defaultScreenWidth = 1920; PlayerSettings.defaultScreenHeight = 1080; PlayerSettings.resizableWindow = true; PlayerSettings.enableFrameTimingStats = true; PlayerSettings.runInBackground = true;
+            PlayerSettings.productName = "Humanity Scattered"; PlayerSettings.companyName = "FrogBox Games"; PlayerSettings.bundleVersion = "0.2.0"; PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow; PlayerSettings.defaultScreenWidth = 1920; PlayerSettings.defaultScreenHeight = 1080; PlayerSettings.resizableWindow = true; PlayerSettings.enableFrameTimingStats = true; PlayerSettings.runInBackground = true;
         }
 
         static void AudioImport()

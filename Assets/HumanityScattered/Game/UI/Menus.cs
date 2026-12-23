@@ -3,7 +3,9 @@ using System.Linq;
 using System.Reflection;
 using HumanityScattered.Data;
 using HumanityScattered.Player;
+using HumanityScattered.Economy;
 using HumanityScattered.Ships;
+using HumanityScattered.Space;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -11,16 +13,16 @@ using UnityEngine.UI;
 namespace HumanityScattered.UI
 {
     /// <summary>Title, pause and settings, help, system map, and the developer panels (hardware bench, flight tuning).</summary>
-    public sealed class Menus : MonoBehaviour
+    public sealed partial class Menus : MonoBehaviour
     {
-        Game g; Canvas canvas; GameObject title, pause, help, map, bench, tune; Text titleName, titlePrompt, mapName, mapReal, mapGame, benchInfo, benchStatus; LineGraphic chart; RectTransform chartArea, benchList, moduleList; readonly List<(RectTransform r, Game.NavTarget t, Image icon, Text label)> chartItems = new List<(RectTransform, Game.NavTarget, Image, Text)>(); Game.NavTarget selected; HardwareMount mount;
+        Game g; Canvas canvas; GameObject title, pause, help, map, bench, tune; Text titleName, titlePrompt, titleInfo, mapName, mapReal, mapGame, benchInfo, benchStatus; LineGraphic chart; RectTransform chartArea, benchList, moduleList; readonly List<(RectTransform r, NavTarget t, Image icon, Text label)> chartItems = new List<(RectTransform, NavTarget, Image, Text)>(); NavTarget selected; HardwareMount mount;
         public bool TitleOpen => title.activeSelf; public bool PauseOpen => pause.activeSelf; public bool MapOpen => map.activeSelf; public bool BenchOpen => bench.activeSelf; public bool TuneOpen => tune.activeSelf; public bool HelpOpen => help.activeSelf;
-        public bool NeedsCursor => PauseOpen || MapOpen || BenchOpen || TuneOpen; public bool SweepTest, FireTest; ViewMode before;
+        public bool NeedsCursor => PauseOpen || MapOpen || BenchOpen || TuneOpen || ServiceOpen || LabOpen; public bool SweepTest, FireTest; ViewMode before;
 
         public void Init(Game game)
         {
             g = game; canvas = Ui.Overlay("Menus", 50, true); canvas.transform.SetParent(transform, false); var es = new GameObject("Events", typeof(EventSystem), typeof(StandaloneInputModule)); es.transform.SetParent(transform, false);
-            BuildTitle(); BuildPause(); BuildHelp(); BuildMap(); BuildBench(); BuildTune(); foreach (var o in new[] { pause, help, map, bench, tune }) o.SetActive(false);
+            BuildTitle(); BuildPause(); BuildHelp(); BuildBench(); BuildTune(); BuildLab(); foreach (var o in new[] { pause, help, bench, tune, lab }) o.SetActive(false);
         }
 
         GameObject Root(string n) => Ui.Fill(Ui.Node(n, canvas.transform)).gameObject;
@@ -29,9 +31,13 @@ namespace HumanityScattered.UI
         {
             title = Root("Title"); var t = title.transform; titleName = Ui.Place(Ui.Label(t, "HUMANITY SCATTERED", 118, Tone.Text, TextAnchor.MiddleCenter, Ui.Face.Bold), new Vector2(.5f, .66f), Vector2.zero, new Vector2(1600, 130)); Ui.Shadow(titleName);
             var l = Ui.Place(Ui.Box(t, Tone.Accent), new Vector2(.5f, .59f), Vector2.zero, new Vector2(420, 2)); Ui.Shadow(Ui.Place(Ui.Label(t, "AI GAVE US THE STARS.  THEN IT TOOK OUR WORLD.", 26, Tone.Text.A(0.85f), TextAnchor.MiddleCenter, Ui.Face.Heading), new Vector2(.5f, .555f), Vector2.zero, new Vector2(1200, 40)));
-            titlePrompt = Ui.Place(Ui.Label(t, "PRESS ANY KEY TO WAKE UP", 24, Tone.Text, TextAnchor.MiddleCenter, Ui.Face.Heading), new Vector2(.5f, .10f), Vector2.zero, new Vector2(900, 40)); Ui.Shadow(titlePrompt); Ui.Shadow(Ui.Place(Ui.Label(t, "M001  FIRST LIGHT   " + Application.version + "   PROTOTYPE", 17, Tone.Dim, TextAnchor.LowerCenter, Ui.Face.Mono), new Vector2(.5f, 0), new Vector2(0, 30), new Vector2(900, 24)));
+            titleInfo = Ui.Place(Ui.Label(t, "", 20, Tone.Info, TextAnchor.MiddleCenter, Ui.Face.Heading), new Vector2(.5f, .145f), Vector2.zero, new Vector2(1200, 30)); Ui.Shadow(titleInfo);
+            titlePrompt = Ui.Place(Ui.Label(t, "PRESS ANY KEY TO WAKE UP", 24, Tone.Text, TextAnchor.MiddleCenter, Ui.Face.Heading), new Vector2(.5f, .10f), Vector2.zero, new Vector2(900, 40)); Ui.Shadow(titlePrompt); Ui.Shadow(Ui.Place(Ui.Label(t, "M002  PORTS OF CALL   " + Application.version + "   PROTOTYPE", 17, Tone.Dim, TextAnchor.LowerCenter, Ui.Face.Mono), new Vector2(.5f, 0), new Vector2(0, 30), new Vector2(900, 24)));
         }
 
+        string titleText = "PRESS ANY KEY TO WAKE UP"; bool saved; public bool AskingNewGame { get; private set; }
+        public void ShowTitle(bool hadSave, SaveData s) { saved = hadSave; if (hadSave) { titleText = "PRESS ANY KEY TO CONTINUE        [N]  NEW GAME"; var site = g.assets.Sites.FirstOrDefault(x => x.id == s.dockedAt); titleInfo.text = $"{Concourse.Clock(s.clock)}     {(site ? "DOCKED AT " + site.shortName : g.assets.FindSystem(s.system).displayName.ToUpperInvariant())}     {s.credits:#,0} CREDITS"; } titlePrompt.text = titleText; }
+        public void AskNewGame(bool on) { AskingNewGame = on; titlePrompt.text = on ? "START OVER? YOUR SAVED GAME WILL BE REPLACED.        [Y]  START OVER        [ESC]  KEEP IT" : titleText; titleInfo.enabled = !on; }
         public void CloseTitle() => title.SetActive(false);
         public void HideTitleForCapture(bool hide) { title.transform.localScale = hide ? Vector3.zero : Vector3.one; }
 
@@ -40,8 +46,9 @@ namespace HumanityScattered.UI
         {
             pause = Root("Pause"); Ui.Fill(Ui.Box(pause.transform, new Color(0.01f, 0.015f, 0.02f, 0.62f))).raycastTarget = true; var p = Ui.Place(Ui.Panel(pause.transform, "Menu", "PAUSED"), new Vector2(.5f, .5f), Vector2.zero, new Vector2(1040, 700)); var t = p.transform; float y = -76;
             void B(string s, System.Action a) { Ui.Place(Ui.Button(t, s, a), new Vector2(0, 1), new Vector2(24, y), new Vector2(260, 46)); y -= 56; }
-            B("RESUME", () => g.SetPaused(false)); B("CONTROLS", () => ToggleHelp()); B("RETURN TO SHIP START", () => { g.SetPaused(false); g.Restart(); }); B("QUIT", () => g.Quit());
-            Ui.Place(Ui.Label(t, "Humanity Scattered M001 prototype", 16, Tone.Dim), Vector2.zero, new Vector2(24, 18), new Vector2(300, 20));
+            B("RESUME", () => g.SetPaused(false)); B("CONTROLS", () => ToggleHelp()); B("SAVE NOW", () => { if (g.Save()) { g.SetPaused(false); g.hud.Message("GAME SAVED"); } }); B("RETURN TO LAST PAD", () => { g.SetPaused(false); g.ReturnToDock(); }); B("TITLE SCREEN", () => { g.Save(); g.Reload(); }); B("QUIT", () => g.Quit());
+            Wrap(Ui.Place(Ui.Label(t, "The game saves itself when you dock, trade and jump, and once a minute.", 16, Tone.Dim, TextAnchor.LowerLeft), Vector2.zero, new Vector2(24, 48), new Vector2(260, 90)));
+            Ui.Place(Ui.Label(t, "Humanity Scattered M002 prototype", 16, Tone.Dim), Vector2.zero, new Vector2(24, 18), new Vector2(300, 20));
             y = -76; var s = g.settings; void Row(string label, System.Func<string> value, params (string, System.Action)[] acts)
             {
                 Ui.Place(Ui.Label(t, label, 20, Tone.Dim, TextAnchor.MiddleLeft, Ui.Face.Heading), new Vector2(0, 1), new Vector2(330, y), new Vector2(230, 34)); float w = (440 - 6 * (acts.Length - 1)) / (float)acts.Length, x = 560;
@@ -56,18 +63,18 @@ namespace HumanityScattered.UI
         public void ShowPause(bool on) { pause.SetActive(on); if (on) RefreshSettings(); else help.SetActive(false); }
 
         // ---- help ----
-        public const string Controls = "FLIGHT\nMouse|Steer (pitch and yaw)\nW / S|Throttle up / down (S below zero reverses)\nA / D|Slide left / right\nSpace / C|Slide up / down\nQ / E|Roll\nLeft Shift|Boost\nX|Brake to a stop\nJ|Cruise drive on / off\nLeft mouse|Fire turret\nRight mouse|Look around\nT|Next target\nG|Request docking / dock / depart\nL|Headlights\nV|Cockpit / exterior view\nMouse wheel|Exterior camera distance\nABOARD\nW A S D, mouse|Walk and look\nF|Use, take the seat, stand up\nSYSTEM\nM|System map\nF1|This page\nF2|Hardware bench\nF3|Performance overlay\nF4|Flight tuning\nF12|Screenshot\nEsc|Pause and settings";
+        public const string Controls = "FLIGHT\nMouse|Steer (pitch and yaw)\nW / S|Throttle up / down (S below zero reverses)\nA / D|Slide left / right\nSpace / C|Slide up / down\nQ / E|Roll\nLeft Shift|Boost\nX|Brake to a stop\nJ|Cruise drive on / off\nLeft mouse|Fire turret\nRight mouse|Look around\nT|Next target\nG|Request docking or landing / depart\nK|Fold to another star (plot it on the map)\nL|Headlights\nV|Cockpit / exterior view\nMouse wheel|Exterior camera distance\nABOARD\nW A S D, mouse|Walk and look\nF|Use, talk, take the seat, stand up\nSYSTEM\nM|System map and star map\nF1|This page\nF2|Hardware bench\nF3|Performance overlay\nF4|Flight tuning\nF5|Environment lab\nF12|Screenshot\nEsc|Pause and settings";
         void BuildHelp()
         {
-            help = Root("Help"); var lines = Controls.Split('\n'); var p = Ui.Place(Ui.Panel(help.transform, "Controls", "CONTROLS"), new Vector2(1, .5f), new Vector2(-40, 0), new Vector2(560, 76 + lines.Length * 27)); float y = -62; foreach (var l in lines) { var f = l.Split('|'); if (f.Length == 1) Ui.Place(Ui.Label(p.transform, f[0], 17, Tone.Accent, TextAnchor.MiddleLeft, Ui.Face.Heading), new Vector2(0, 1), new Vector2(24, y), new Vector2(300, 26)); else { Ui.Place(Ui.Label(p.transform, f[0], 19, Tone.Info, TextAnchor.MiddleLeft, Ui.Face.Heading), new Vector2(0, 1), new Vector2(24, y), new Vector2(180, 26)); Ui.Place(Ui.Label(p.transform, f[1], 19, Tone.Text), new Vector2(0, 1), new Vector2(200, y), new Vector2(330, 26)); } y -= 27; }
+            help = Root("Help"); var lines = Controls.Split('\n'); var p = Ui.Place(Ui.Panel(help.transform, "Controls", "CONTROLS"), new Vector2(1, .5f), new Vector2(-40, 0), new Vector2(560, 70 + lines.Length * 25.5f)); float y = -58; foreach (var l in lines) { var f = l.Split('|'); if (f.Length == 1) Ui.Place(Ui.Label(p.transform, f[0], 17, Tone.Accent, TextAnchor.MiddleLeft, Ui.Face.Heading), new Vector2(0, 1), new Vector2(24, y), new Vector2(300, 26)); else { Ui.Place(Ui.Label(p.transform, f[0], 19, Tone.Info, TextAnchor.MiddleLeft, Ui.Face.Heading), new Vector2(0, 1), new Vector2(24, y), new Vector2(180, 26)); Ui.Place(Ui.Label(p.transform, f[1], 19, Tone.Text), new Vector2(0, 1), new Vector2(200, y), new Vector2(330, 26)); } y -= 25.5f; }
         }
         public void ToggleHelp() => help.SetActive(!help.activeSelf);
 
         // ---- system map ----
         void BuildMap()
         {
-            map = Root("System map"); Ui.Fill(Ui.Box(map.transform, new Color(0.010f, 0.017f, 0.022f, 0.985f))).raycastTarget = true; var sys = g.assets.system;
-            Ui.Place(Ui.Label(map.transform, sys.displayName.ToUpperInvariant(), 52, Tone.Text, TextAnchor.MiddleLeft, Ui.Face.Bold), new Vector2(0, 1), new Vector2(70, -46), new Vector2(800, 60)); Ui.Place(Ui.Label(map.transform, $"RED DWARF SYSTEM  /  {sys.star.astronomy.distanceLightYears:0.00} LIGHT-YEARS FROM SOL", 20, Tone.Dim, TextAnchor.MiddleLeft, Ui.Face.Heading), new Vector2(0, 1), new Vector2(72, -104), new Vector2(800, 26));
+            map = Root("System map"); map.transform.SetSiblingIndex(1); Ui.Fill(Ui.Box(map.transform, new Color(0.010f, 0.017f, 0.022f, 0.985f))).raycastTarget = true; var sys = g.system;
+            Ui.Place(Ui.Label(map.transform, sys.displayName.ToUpperInvariant(), 52, Tone.Text, TextAnchor.MiddleLeft, Ui.Face.Bold), new Vector2(0, 1), new Vector2(70, -46), new Vector2(800, 60)); Ui.Place(Ui.Label(map.transform, $"{sys.starClass.ToUpperInvariant()}  /  {sys.star.astronomy.distanceLightYears:0.00} LIGHT-YEARS FROM SOL", 20, Tone.Dim, TextAnchor.MiddleLeft, Ui.Face.Heading), new Vector2(0, 1), new Vector2(72, -104), new Vector2(800, 26));
             chartArea = Ui.Place(Ui.Node("Chart", map.transform), new Vector2(0, .5f), new Vector2(620, -40), new Vector2(880, 880), new Vector2(.5f, .5f)); chart = chartArea.gameObject.AddComponent<LineGraphic>(); chart.raycastTarget = false;
             foreach (var t in g.targets) { var item = t; var b = Ui.Place(Ui.Icon(chartArea, Ui.Dot, Color.white, t.name), new Vector2(.5f, .5f), Vector2.zero, new Vector2(24, 24)); b.raycastTarget = true; var bt = b.gameObject.AddComponent<Button>(); bt.navigation = new Navigation { mode = Navigation.Mode.None }; bt.onClick.AddListener(() => Select(item)); var l = Ui.Place(Ui.Label(b.transform, t.name, 19, Tone.Text, TextAnchor.MiddleLeft, Ui.Face.Heading), new Vector2(1, .5f), new Vector2(8, 0), new Vector2(240, 24), new Vector2(0, .5f)); chartItems.Add(((RectTransform)b.transform, t, b, l)); }
             var p = Ui.Place(Ui.Panel(map.transform, "Details"), new Vector2(1, .5f), new Vector2(-70, 0), new Vector2(620, 760)); mapName = Ui.Place(Ui.Label(p.transform, "", 40, Tone.Text, TextAnchor.MiddleLeft, Ui.Face.Bold), new Vector2(0, 1), new Vector2(30, -24), new Vector2(560, 48));
@@ -77,22 +84,24 @@ namespace HumanityScattered.UI
         }
         static Text Wrap(Text t) { t.horizontalOverflow = HorizontalWrapMode.Wrap; t.lineSpacing = 1.08f; t.supportRichText = true; return t; }
 
-        public void ShowMap(bool on) { map.SetActive(on); if (on) { Select(g.target ?? g.targets[0]); TickMap(); } }
+        /// <summary>The map belongs to one system and is drawn anew after a jump.</summary>
+        public void NewSystem() { bool open = map && MapOpen; if (map) Destroy(map); chartItems.Clear(); BuildMap(); BuildStars(); map.SetActive(open); }
+        public void ShowMap(bool on, bool stars = false) { map.SetActive(on); if (!on) return; ShowStars(stars); if (!stars) { Select(g.target ?? g.targets[0]); TickMap(); } }
 
-        void Select(Game.NavTarget t)
+        void Select(NavTarget t)
         {
-            selected = t; mapName.text = t.name.ToUpperInvariant(); var star = g.assets.system.star.astronomy; string H(string s) => $"<color=#F2A03D>{s}</color>\n";
-            if (t.body == null) mapReal.text = H("FICTIONAL SITE") + "Not an astronomical object. The belt and its outpost were invented for this game.";
-            else if (t.body.kind == BodyKind.Star) mapReal.text = H("REAL ASTRONOMY") + $"Type  M4 red dwarf\nMass  {star.massSun:0.00} Suns\nRadius  {star.radiusSun:0.000} Suns\nTemperature  {star.temperatureK:0} K\n<color=#869AA0>{t.body.astronomy.source}</color>";
+            selected = t; mapName.text = t.name.ToUpperInvariant(); var star = g.system.star.astronomy; string H(string s) => $"<color=#F2A03D>{s}</color>\n";
+            if (t.body == null) mapReal.text = H("FICTIONAL SITE") + "Not an astronomical object. This settlement was invented for the game" + (t.Site.body ? $", at the real planet {t.Site.body.displayName}." : ".");
+            else if (t.body.kind == BodyKind.Star) mapReal.text = H("REAL ASTRONOMY") + $"Type  {star.spectralType} red dwarf\nMass  {star.massSun:0.00} Suns\nRadius  {star.radiusSun:0.000} Suns\nTemperature  {star.temperatureK:0} K\n<color=#869AA0>{t.body.astronomy.source}</color>";
             else { var a = t.body.astronomy; mapReal.text = H("REAL ASTRONOMY") + $"Year  {a.periodDays:0.00} Earth days\nOrbit  {a.semiMajorAxisAU:0.0000} AU\nMinimum mass  {a.minMassEarth:0.00} Earths\nRadius  about {a.radiusEarthEstimate:0.0} Earths, estimated from mass\nTemperature  about {t.body.EquilibriumK(star) - 273:0} \u00b0C if dark and airless\n<color=#869AA0>{a.source}</color>"; }
             mapGame.text = H("IN THIS GAME") + t.description + $"\n\nDistance now  {Format.Distance(g.DistanceTo(t))}";
         }
 
         public void TickMap()
         {
-            chart.segs.Clear(); var sys = g.assets.system; float k = (float)(420 / (sys.belt.orbitKm + sys.belt.halfWidthKm)); chart.Circle(Vector2.zero, 18, 34, new Color(1, 0.36f, 0.14f, 0.9f), 32); chart.Circle(Vector2.zero, 44, 14, new Color(1, 0.3f, 0.1f, 0.10f), 32); foreach (var p in sys.planets) chart.Circle(Vector2.zero, (float)sys.OrbitKm(p) * k, 1.4f, Tone.Line.A(0.8f), 128); for (int i = -2; i <= 2; i++) chart.Circle(Vector2.zero, (float)(sys.belt.orbitKm + i * sys.belt.halfWidthKm * 0.4) * k, 1.5f, Tone.Dim.A(0.30f), 180, i * 1.3f, 360 + i * 1.3f, true);
-            var me = g.ship.WorldPosition / 1000; var mp = new Vector2((float)me.x, (float)me.z) * k; Vector3 f = g.ship.transform.forward; chart.Circle(mp, 15, 2, Tone.Good, 24); var d = new Vector2(f.x, f.z).normalized; chart.Line(mp + d * 15, mp + d * 34, 2, Tone.Good); if (g.target != null) { var tp = new Vector2((float)g.target.position.x, (float)g.target.position.z) / 1000 * k; chart.Line(mp, tp, 1.2f, Tone.Info.A(0.5f)); }
-            foreach (var (r, t, icon, label) in chartItems) { bool star = t.body != null && t.body.kind == BodyKind.Star; r.anchoredPosition = new Vector2((float)t.position.x, (float)t.position.z) / 1000 * k; bool sel = t == selected; icon.color = star ? new Color(1, 0.45f, 0.2f) : t.body == null ? Tone.Accent : t.body.look.highland.linear.gamma * 1.25f; r.sizeDelta = Vector2.one * (star ? 40 : 24); if (sel) chart.Circle(r.anchoredPosition, star ? 30 : 20, 2.5f, Tone.Accent, 32); label.color = sel ? Tone.Accent : Tone.Text; bool left = r.anchoredPosition.x > 200 || t.body == null; label.alignment = left ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft; Ui.Place(label, new Vector2(left ? 0 : 1, .5f), new Vector2(left ? -12 : 12, 0), new Vector2(240, 24), new Vector2(left ? 1 : 0, .5f)); }
+            chart.segs.Clear(); if (StarsOpen) { chart.SetVerticesDirty(); return; } var sys = g.system; float k = (float)(420 / Data.MapScale.OuterKm(sys)); chart.Circle(Vector2.zero, 18, 34, new Color(1, 0.36f, 0.14f, 0.9f), 32); chart.Circle(Vector2.zero, 44, 14, new Color(1, 0.3f, 0.1f, 0.10f), 32); foreach (var p in sys.planets) chart.Circle(Vector2.zero, (float)sys.OrbitKm(p) * k, 1.4f, Tone.Line.A(0.8f), 128); if (sys.HasBelt) for (int i = -2; i <= 2; i++) chart.Circle(Vector2.zero, (float)(sys.belt.orbitKm + i * sys.belt.halfWidthKm * 0.4) * k, 1.5f, Tone.Dim.A(0.30f), 180, i * 1.3f, 360 + i * 1.3f, true);
+            var me = g.ship.WorldPosition / 1000; var mp = new Vector2((float)me.x, (float)me.z) * k; Vector3 f = g.ship.transform.forward; chart.Circle(mp, 15, 2, Tone.Good, 24); var d = new Vector2(f.x, f.z).normalized; chart.Line(mp + d * 15, mp + d * 34, 2, Tone.Good); if (g.target != null) { var via = g.Route(out var around); var tp = new Vector2((float)g.target.position.x, (float)g.target.position.z) / 1000 * k; if (around) { var vp = new Vector2((float)via.x, (float)via.z) / 1000 * k; chart.Line(mp, vp, 1.2f, Tone.Info.A(0.5f)); chart.Line(vp, tp, 1.2f, Tone.Info.A(0.5f)); } else chart.Line(mp, tp, 1.2f, Tone.Info.A(0.5f)); }
+            foreach (var (r, t, icon, label) in chartItems) { bool star = t.body != null && t.body.kind == BodyKind.Star; r.anchoredPosition = new Vector2((float)t.position.x, (float)t.position.z) / 1000 * k; bool sel = t == selected; icon.color = star ? new Color(1, 0.45f, 0.2f) : t.body == null ? Tone.Accent : t.body.look.highland.linear.gamma * 1.25f; r.sizeDelta = Vector2.one * (star ? 40 : 24); if (sel) chart.Circle(r.anchoredPosition, star ? 30 : 20, 2.5f, Tone.Accent, 32); label.color = sel ? Tone.Accent : Tone.Text; bool left = r.anchoredPosition.x > 200 || t.body == null && t.Site.placement == SitePlacement.StarOrbit; label.alignment = left ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft; Ui.Place(label, new Vector2(left ? 0 : 1, .5f), new Vector2(left ? -12 : 12, 0), new Vector2(240, 24), new Vector2(left ? 1 : 0, .5f)); }
             chart.SetVerticesDirty();
         }
 
@@ -116,7 +125,7 @@ namespace HumanityScattered.UI
 
         public void SelectMount(HardwareMount m)
         {
-            mount = m; bool inside = m.point.type == MountType.InteriorReactor || m.point.type == MountType.InteriorCargo || m.point.type == MountType.Docking; g.rig.mode = inside ? before : ViewMode.Inspect; g.rig.inspectTarget = m.transform; bool big = m.point.type == MountType.MainEngine || m.point.type == MountType.Booster; g.rig.inspectDistance = big ? 9.5f : 4.6f; g.rig.inspectYaw = big ? (m.point.position.x < -1 ? 50 : -38) : 215; g.rig.inspectPitch = big ? 18 : 20; RefreshBench();
+            mount = m; bool inside = m.point.type == MountType.InteriorReactor || m.point.type == MountType.InteriorCargo || m.point.type == MountType.Docking; g.rig.mode = inside ? before : ViewMode.Inspect; g.rig.inspectTarget = m.transform; bool big = m.point.type == MountType.MainEngine || m.point.type == MountType.Booster; g.rig.inspectDistance = big ? 9.5f : 4.6f; g.rig.inspectYaw = big ? (m.point.position.x < -1 ? 50 : -38) : 215; if (g.Docked && !big) g.rig.inspectYaw = 35; g.rig.inspectPitch = big ? 18 : 20; RefreshBench();
         }
 
         static void Clear(Transform t) { for (int i = t.childCount - 1; i >= 0; i--) { t.GetChild(i).gameObject.SetActive(false); Destroy(t.GetChild(i).gameObject); } }
@@ -150,11 +159,13 @@ namespace HumanityScattered.UI
             }
             Ui.Place(Ui.Button(p.transform, "SAVE", () => { g.SaveTuning(); }, 19), Vector2.zero, new Vector2(24, 18), new Vector2(240, 40)); Ui.Place(Ui.Button(p.transform, "RESET TO SHIP DEFAULT", () => { g.ResetTuning(); Destroy(tune); BuildTune(); tune.SetActive(true); }, 19), new Vector2(1, 0), new Vector2(-24, 18), new Vector2(260, 40));
         }
+        /// <summary>The tuning sliders belong to one ship.</summary>
+        public void NewShip() { Destroy(tune); BuildTune(); tune.SetActive(false); }
         public void ToggleTune() => tune.SetActive(!tune.activeSelf);
 
         public void Tick()
         {
-            if (TitleOpen) titlePrompt.color = Tone.Text.A(0.55f + 0.45f * Mathf.Sin(Time.unscaledTime * 3.9f)); if (MapOpen) TickMap();
+            if (TitleOpen) titlePrompt.color = Tone.Text.A(0.55f + 0.45f * Mathf.Sin(Time.unscaledTime * 3.9f)); if (MapOpen) TickMap(); TickService(); TickLab();
             if (BenchOpen && g.rig.mode == ViewMode.Inspect && Input.GetMouseButton(1)) { g.rig.inspectYaw += Input.GetAxisRaw("Mouse X") * 3; g.rig.inspectPitch = Mathf.Clamp(g.rig.inspectPitch - Input.GetAxisRaw("Mouse Y") * 3, -20, 85); }
         }
     }

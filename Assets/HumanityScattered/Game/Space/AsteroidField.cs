@@ -92,7 +92,7 @@ namespace HumanityScattered.Space
 
         public float InBelt(double3 world)
         {
-            double r = math.length(world.xz) / 1000;
+            if (belt.orbitKm <= 0) return 0; double r = math.length(world.xz) / 1000;
             return (float)math.saturate(1.2 - math.max(math.abs(r - belt.orbitKm) / belt.halfWidthKm, math.abs(world.y) / 1000 / belt.halfHeightKm) * 0.6);
         }
 
@@ -207,6 +207,7 @@ namespace HumanityScattered.Space
         /// <summary>All rocks of one cell. Pure function of the cell coordinates and seed.</summary>
         public static int CellRocks(int3 cell, int seed, double orbit, double halfW, double halfH, double3 safe, float safeRadius, NativeArray<Rock> output, int at)
         {
+            if (orbit <= 0) return at; // a system without a belt
             double3 center = ((double3)cell + 0.5) * CellSize;
             double radial = math.abs(math.length(center.xz) - orbit) / halfW, vertical = math.abs(center.y) / halfH;
             double density = math.saturate(1.25 - radial) * math.saturate(1.25 - vertical);

@@ -16,13 +16,19 @@ namespace HumanityScattered.Data
         public double radiusEarthEstimate;
         [Tooltip("Star only")] public double massSun, radiusSun, temperatureK, distanceLightYears;
         [TextArea] public string source;
+        [Header("Catalogued uncertainty (1 sigma, 0 = none printed)")] public double periodError, axisError, massError, eccentricity;
+        [Tooltip("Star only")] public string spectralType; public double rightAscensionDeg, declinationDeg;
+        public string url;
     }
+
+    /// <summary>What a body is made of, as far as the game needs to know. Giants never have a landable surface.</summary>
+    public enum SurfaceClass { Rocky, Giant }
 
     /// <summary>Artistic interpretation. Nothing here is an observation.</summary>
     [Serializable]
     public struct BodyAppearance
     {
-        public Color lowland, highland, accent, atmosphere;
+        public Color lowland, highland, accent, atmosphere; [Tooltip("Rocky bodies: 0. Giants: strength of the cloud bands")] [Range(0, 1)] public float bands;
         [Range(0, 1)] public float craters, ridges, lava, frost, atmosphereStrength;
         public float seed;
     }
@@ -34,17 +40,35 @@ namespace HumanityScattered.Data
         [TextArea] public string description;
     }
 
+    // ------------------------------------------------------------------ settlements
+    public enum SitePlacement { StarOrbit, PlanetOrbit, Surface }
+    public enum ServiceKind { None, ShipBroker, Commodities, Mercenary, Mining, Engineer, Freight, Administration }
+    public enum BayKind { Counter, Window, Utility, Door }
+
+    /// <summary>One slot of the concourse wall: what the construction kit builds there, and who works in it.</summary>
     [Serializable]
-    public struct SiteDefinition
+    public struct BayDefinition
     {
-        public string id, displayName; public double orbitKm; public float phaseDeg; public double heightKm;
-        [TextArea] public string description;
+        public BayKind kind; public ServiceKind service; public string clerk; public bool seated; public int look;
+        [TextArea] public string greeting;
+    }
+
+    /// <summary>One commodity in one market. Amounts are cargo units, rates are per hour of the game clock.</summary>
+    [Serializable]
+    public struct MarketEntry
+    {
+        public CommodityDefinition commodity;
+        [Tooltip("Stock at which the price is the base price")] public float target;
+        public float capacity, production, consumption;
+        [Tooltip("Share of the gap to the target that background traders close each hour")] public float traffic;
+        /// <summary>Where the stock settles when the player does nothing.</summary>
+        public float Balance => Mathf.Clamp(target + (production - consumption) / Mathf.Max(traffic, 0.01f), 0, capacity);
     }
 
     // ------------------------------------------------------------------ ships and hardware
     public enum MountType { Weapon, MainEngine, Booster, Utility, Defensive, InteriorReactor, InteriorCargo, Docking }
     public enum MountSize { Small, Medium, Large }
-    public enum HullClass { Starter, Fighter, Corvette, Frigate, Cruiser, Capital }
+    public enum HullClass { Starter, Fighter, Corvette, Frigate, Cruiser, Capital, Freighter }
 
     /// <summary>A standardised attachment point. Its transform is where a module's interface lands.</summary>
     [Serializable]
@@ -56,6 +80,9 @@ namespace HumanityScattered.Data
     }
 
     [Serializable] public struct PropPlacement { public string modelId; public Vector3 position; public float yaw; public float scale; }
+    /// <summary>A manoeuvring jet. Mirrored automatically to the other side.</summary>
+    [Serializable] public struct JetPoint { public Vector3 position, direction; }
+    [Serializable] public struct LampPoint { public Vector3 position; public Color color; public float size; [Tooltip("0 steady, 1 strobe, 2 beacon, 3 lit with the headlights")] public int pattern; }
     [Serializable] public struct DoorPlacement { public float z; public string displayName; }
 
     public enum ModuleRole { Passive, MainEngine, Booster, Turret, Scanner, Reactor }

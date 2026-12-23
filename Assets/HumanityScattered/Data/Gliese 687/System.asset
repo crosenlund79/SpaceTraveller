@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83e96817d3755f34288e8733caf3e99e, type: 3}
+  m_Name: System
+  m_EditorClassIdentifier: 
+  id: gliese687
+  displayName: Gliese 687
+  starClass: RED DWARF
+  description: Two giants and a great deal of dark. The only port is Farlight, above
+    the outer giant.
+  kmPerAU: 6000
+  star: {fileID: 11400000, guid: 9d0589544f29ee844a02e250164621a4, type: 2}
+  planets:
+  - {fileID: 11400000, guid: c480a108cb2e0634a9685ade2add8a3b, type: 2}
+  - {fileID: 11400000, guid: 67b12bf5dde444c4283251445a45c7b6, type: 2}
+  belt:
+    displayName: 
+    orbitKm: 0
+    halfWidthKm: 0
+    halfHeightKm: 0
+    seed: 0
+    description: 
+  sites:
+  - {fileID: 11400000, guid: 43d7977534c45d44caa10b5c6a66b523, type: 2}
+  lightColor: {r: 1, g: 0.86, b: 0.72, a: 1}
+  lightIntensity: 1.75
+  lightReferenceKm: 6990
+  arrivalSite: {fileID: 11400000, guid: 43d7977534c45d44caa10b5c6a66b523, type: 2}
+  arrivalOffsetKm: {x: -22, y: 9, z: 58}

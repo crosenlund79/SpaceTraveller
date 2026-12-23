@@ -1,5 +1,6 @@
 Shader "HS/RedDwarf"
 {
+    Properties { _Tint ("Tint", Color) = (1,1,1,1) }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "Queue"="Geometry+420" }
@@ -11,6 +12,9 @@ Shader "HS/RedDwarf"
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "HsFar.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+            float4 _Tint;
+            CBUFFER_END
             struct V { float4 cs : SV_POSITION; float3 os : TEXCOORD0; float3 ws : TEXCOORD1; };
             V vert(float3 p : POSITION) { V o; o.ws = TransformObjectToWorld(p); o.cs = TransformWorldToHClip(o.ws); o.os = p; return o; }
             half4 frag(V i) : SV_Target
@@ -26,7 +30,7 @@ Shader "HS/RedDwarf"
                 float limb = 0.35 + 0.65 * pow(mu, 0.55);
                 float3 c = lerp(float3(0.75, 0.085, 0.012), float3(1.0, 0.52, 0.20), saturate(heat));
                 c = lerp(c, float3(1.0, 0.80, 0.52), saturate(heat - 0.85));
-                return half4(c * limb * lerp(1.6, 3.4, saturate(heat)), 1);
+                return half4(c * _Tint.rgb * limb * lerp(1.6, 3.4, saturate(heat)), 1);
             }
             ENDHLSL
         }

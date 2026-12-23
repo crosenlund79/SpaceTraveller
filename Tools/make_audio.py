@@ -1,5 +1,5 @@
 """Synthesises every sound in the game (original, no samples) and encodes them as OGG with ffmpeg.
-Usage: python Tools/make_audio.py"""
+Usage: python Tools/make_audio.py [name ...]   (without names: all of them)"""
 import os
 import subprocess
 import sys
@@ -120,10 +120,29 @@ def sounds():
     s["module_release"] = room(at(np.zeros(int(1.1 * SR)), noise(.8, 1200, 8000, .3) * env(.8, .02, .6, 3), .05, .6) + pad(clank(.5, [150, 360, 910], 12, .9), 1.1), .5, .25)
     s["lights"] = room(clank(.25, [320, 900, 1700], 30, .8), .2, .15)
     s["comm"] = np.zeros(int(.5 * SR)); at(s["comm"], noise(.12, 800, 3000) * .3, 0); at(s["comm"], np.sin(2 * np.pi * 1046 * t(.1)) * env(.1, .005, .15), .1, .5); at(s["comm"], np.sin(2 * np.pi * 1568 * t(.2)) * env(.2, .005, .2), .2, .4)
+
+    # --- M002: ports of call. New sounds go last, so the random numbers of the older ones do not change. ---
+    s["amb_hall"] = .55 * noise(L, 35, 320, .9) + .20 * noise(L, 700, 3200, .8) * lfo(L, 3, .5, 1) + .12 * tone(L, 50) + .06 * tone(L, 100) * lfo(L, 2, .4, 1)
+    murmur = np.zeros(int(L * SR))  # voices behind walls: shaped noise at speaking rhythm, no words
+    for k in range(26):
+        d = rng.uniform(.12, .34); f = rng.uniform(170, 420); at(murmur, noise(d, f, f * 2.6, .4) * np.sin(np.pi * t(d) / d) ** 2, rng.uniform(.05, L - .5), rng.uniform(.03, .10))
+    for k in range(3): at(murmur, room(clank(.9, [rng.uniform(220, 520), rng.uniform(700, 1300)], 9, .3), .7, .7), rng.uniform(.3, L - 1.2), .08)
+    s["amb_hall"] = s["amb_hall"] + murmur
+    s["amb_hot"] = soft(.9 * noise(L, 22, 110, .8) * lfo(L, 2, .5, 1) + .35 * noise(L, 200, 1500, .8) * lfo(L, 3, .2, 1) + .12 * noise(L, 2500, 8000, .4) * lfo(L, 5, .1, 1), 1.4)
+    for k in range(7): at(s["amb_hot"], sweep(.5, rng.uniform(90, 160), 38, 5) * env(.5, .02, .4, 3), rng.uniform(.2, L - .7), rng.uniform(.10, .28))
+    s["amb_wind"] = .8 * noise(L, 120, 620, .7) * lfo(L, 2, .25, 1) + .30 * noise(L, 700, 1500, .3) * lfo(L, 3, .0, 1) * lfo(L, 5, .3, 1) + .3 * noise(L, 30, 120, .8)
+    s["fold_loop"] = .35 * tone(L, 41.2) + .25 * tone(L, 61.7) * lfo(L, 3, .5, 1) + .16 * tone(L, 246.9) * lfo(L, 7, 0, 1) + .12 * tone(L, 370) * lfo(L, 5, 0, 1) + .08 * tone(L, 554.4) * lfo(L, 11, 0, 1) + .5 * noise(L, 90, 1400, .8) * lfo(L, 4, .4, 1)
+    s["fold_plot"] = np.zeros(int(3.0 * SR))
+    for k, f in enumerate([523, 784, 659, 1046, 880, 1318, 988, 1568, 1175, 1760]): at(s["fold_plot"], np.sin(2 * np.pi * f * t(.09)) * env(.09, .004, .10), .05 + k * .27, .35)
+    ramp = t(4.2) / 4.2
+    s["fold_charge"] = (sum(np.sin(2 * np.pi * np.cumsum(f0 * 2 ** (1.6 * ramp ** 2)) / SR) / (k + 1) for k, f0 in enumerate([41, 61.7, 123.5, 247, 370])) * .45 + noise(4.2, 120, 4200, .5) * ramp ** 3 * .7) * np.minimum(1, t(4.2) * 2) * np.minimum(1, (4.2 - t(4.2)) * 14)
+    s["fold_enter"] = room(soft(sweep(3.0, 330, 26, 4) * env(3.0, .004, 2.2, 3) * 1.4 + noise(3.0, 30, 2600, .7) * env(3.0, .02, 1.6, 3), 1.7), 1.0, .5)
+    s["fold_exit"] = room(soft(sweep(2.6, 30, 190, 2) * env(2.6, .5, 1.6, 3) + noise(2.6, 60, 5200, .6) * env(2.6, .35, 1.2, 3) * .9, 1.4), 1.0, .5)
+    s["trade"] = pad(np.sin(2 * np.pi * 659 * t(.12)) * env(.12, .004, .14), .5) * .4 + at(np.zeros(int(.5 * SR)), np.sin(2 * np.pi * 988 * t(.3)) * env(.3, .004, .3), .09, .45) + at(np.zeros(int(.5 * SR)), clank(.2, [420, 1150, 2600], 30, .5), .02, .3)
     return s
 
 
-LOOPS = ("amb_", "eng_", "boost_loop", "rcs_loop", "cruise_loop", "servo_loop", "beam_loop", "music_")
+LOOPS = ("amb_", "eng_", "boost_loop", "rcs_loop", "cruise_loop", "servo_loop", "beam_loop", "fold_loop", "music_")
 
 
 def write(item):
@@ -144,5 +163,5 @@ def write(item):
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     with ThreadPoolExecutor(4) as ex:
-        done = list(ex.map(write, sounds().items()))
+        done = list(ex.map(write, [i for i in sounds().items() if len(sys.argv) < 2 or i[0] in sys.argv[1:]]))
     print(len(done), "clips")

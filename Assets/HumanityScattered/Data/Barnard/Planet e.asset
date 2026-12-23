@@ -17,24 +17,39 @@ MonoBehaviour:
   kind: 1
   astronomy:
     semiMajorAxisAU: 0.0381
-    periodDays: 6.74
-    minMassEarth: 0.19
+    periodDays: 6.7392
+    minMassEarth: 0.193
     radiusEarthEstimate: 0.64
     massSun: 0
     radiusSun: 0
     temperatureK: 0
     distanceLightYears: 0
-    source: Basant et al. 2025; NASA Exoplanet Archive. Minimum masses from radial
-      velocity.
+    source: 'Basant et al. 2025, NASA Exoplanet Archive. Radial velocity: minimum
+      mass only, no transit, no measured radius.'
+    periodError: 0.003
+    axisError: 0.0005
+    massError: 0.033
+    eccentricity: 0
+    spectralType: 
+    rightAscensionDeg: 0
+    declinationDeg: 0
+    url: https://exoplanetarchive.ipac.caltech.edu/overview/Barnards%20star
   radiusKm: 90
   phaseDeg: -40
+  surface: 0
+  synchronous: 1
+  dayHours: 0
   description: Outermost and lightest. Imagined as a pale, battered world with frost
     in the craters of its night side.
+  unknown: Radius, density, surface, atmosphere and rotation have not been measured.
+  assumption: Rocky, and turned so that one side always faces the star. Expected
+    so close in, but not observed.
   look:
     lowland: {r: 0.3372549, g: 0.3372549, b: 0.3529412, a: 1}
     highland: {r: 0.65882355, g: 0.64705884, b: 0.61960787, a: 1}
     accent: {r: 0.8509804, g: 0.89411765, b: 0.91764706, a: 1}
     atmosphere: {r: 0.7490196, g: 0.84705883, b: 0.9098039, a: 1}
+    bands: 0
     craters: 0.95
     ridges: 0.35
     lava: 0

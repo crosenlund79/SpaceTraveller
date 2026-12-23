@@ -14,7 +14,7 @@ Shader "Hidden/HS/SpaceBake"
         float3 Terrain(float3 d) { return SAMPLE_TEXTURECUBE_LOD(_Height, sampler_Height, d, 0).xyz; }
         int _Face; float _Size;
         float4 _Low, _High, _Accent; float4 _P0; // craters, ridges, lava, frost
-        float _Seed;
+        float _Seed, _Bands; // bands > 0: a giant, all cloud
         float4 _Rect; // tile in 0..1 of the face: min xy, max zw
         float4 vert(uint id : SV_VertexID) : SV_POSITION
         {
@@ -46,8 +46,19 @@ Shader "Hidden/HS/SpaceBake"
             return h;
         }
 
+        // Cloud belts along the latitude, sheared and curled where they meet, with a few storms.
+        float Clouds(float3 d, out float storm)
+        {
+            float3 q = float3(d.x, d.y * 3.2, d.z); float w = fbm(q * 2.4 + _Seed, 5), lat = d.y + w * 0.07 * _Bands + 0.022 * fbm(float3(d.x * 7, d.y * 22, d.z * 7) + _Seed, 4);
+            float b = sin(lat * 15 + sin(lat * 6.3 + _Seed) * 1.7 + _Seed) * 0.5 + 0.3 * sin(lat * 37 + _Seed * 2);
+            float streak = fbm(float3(d.x * 5, lat * 46, d.z * 5) + _Seed, 5); storm = 0;
+            for (int i = 0; i < 4; i++) { float a = i * 2.4 + _Seed, la = (i - 1.5) * 0.27 + 0.05; float3 c = normalize(float3(cos(a), la, sin(a))); float3 o = d - c; o.y *= 2.1; storm = max(storm, smoothstep(0.13 - i * 0.018, 0.02, length(o) + 0.02 * w)); }
+            return b * _Bands * 0.75 + streak * 0.8 + storm * 0.5;
+        }
+
         float Height(float3 d, out float ray, out float crack)
         {
+            if (_Bands > 0) { crack = 0; return Clouds(d, ray); }
             float3 p = d * 1.6 + _Seed;
             float3 warp = float3(fbm(p * 1.3 + 7, 4), fbm(p * 1.3 + 19, 4), fbm(p * 1.3 + 31, 4));
             float base = fbm(p + warp * 0.9, 7) * 1.1;
@@ -64,7 +75,8 @@ Shader "Hidden/HS/SpaceBake"
             #pragma fragment frag
             float4 frag(float4 pos : SV_POSITION) : SV_Target
             {
-                float3 d = CubeDir(_Face, pos.xy / _Size * 2 - 1); float3 g = Terrain(d); float h = g.x, ray = g.z;
+                float3 d = CubeDir(_Face, pos.xy / _Size * 2 - 1); float3 t0 = Terrain(d); float h = t0.x, ray = t0.z;
+                if (_Bands > 0) { float3 g = lerp(_Low.rgb, _High.rgb, saturate(h * 0.55 + 0.5)); g = lerp(g, _Accent.rgb, saturate(smoothstep(0.35, 1.0, h) * 0.6 + ray * 0.5)); return float4(g * (0.92 + 0.16 * fbm(d * 30, 3)), saturate(h * 0.4 + 0.5)); }
                 float t = saturate(h * 1.1 + 0.45 + fbm(d * 14 + _Seed, 4) * 0.35);
                 float3 c = lerp(_Low.rgb, _High.rgb, smoothstep(0.2, 0.8, t));
                 float acc = smoothstep(0.10, 0.42, fbm(d * 2.2 - _Seed * 2, 6) + 0.12 * fbm(d * 17, 3));
@@ -89,7 +101,7 @@ Shader "Hidden/HS/SpaceBake"
                 float3 t = normalize(cross(d, abs(d.y) < 0.9 ? float3(0,1,0) : float3(1,0,0))), b = cross(d, t);
                 float e = 2.2 / _Size; float3 g = Terrain(d);
                 float h0 = g.x, c0 = g.y, h1 = Terrain(normalize(d + t * e)).x, h2 = Terrain(normalize(d + b * e)).x;
-                float3 n = normalize(d - (t * (h1 - h0) + b * (h2 - h0)) / e * 0.045);
+                float3 n = normalize(d - (t * (h1 - h0) + b * (h2 - h0)) / e * (_Bands > 0 ? 0.004 : 0.045));
                 float hot = smoothstep(0.05, 0.9, d.z + fbm(d * 3, 4) * 0.6);
                 float lava = saturate(c0 * hot * 1.6 + smoothstep(0.55, 0.9, hot * (0.5 - h0 * 0.8)) * 0.35) * _P0.z;
                 return float4(n * 0.5 + 0.5, lava);

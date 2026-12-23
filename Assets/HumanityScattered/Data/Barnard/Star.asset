@@ -20,20 +20,34 @@ MonoBehaviour:
     periodDays: 0
     minMassEarth: 0
     radiusEarthEstimate: 0
-    massSun: 0.16
-    radiusSun: 0.187
+    massSun: 0.162
+    radiusSun: 0.185
     temperatureK: 3195
-    distanceLightYears: 5.96
-    source: Second-nearest star system to the Sun.
+    distanceLightYears: 5.957402417999999
+    source: Gonzalez Hernandez et al. 2024, NASA Exoplanet Archive.
+    periodError: 0
+    axisError: 0
+    massError: 0
+    eccentricity: 0
+    spectralType: M3.5-4 V
+    rightAscensionDeg: 269.4486144
+    declinationDeg: 4.7379808
+    url: https://exoplanetarchive.ipac.caltech.edu/overview/Barnards%20star
   radiusKm: 325
   phaseDeg: 0
+  surface: 0
+  synchronous: 1
+  dayHours: 0
   description: A dim, old red dwarf. Everything in this system lives by its amber
     light.
+  unknown: Its age is not listed in the archive.
+  assumption: 
   look:
     lowland: {r: 0, g: 0, b: 0, a: 0}
     highland: {r: 0, g: 0, b: 0, a: 0}
     accent: {r: 0, g: 0, b: 0, a: 0}
     atmosphere: {r: 0, g: 0, b: 0, a: 0}
+    bands: 0
     craters: 0
     ridges: 0
     lava: 0

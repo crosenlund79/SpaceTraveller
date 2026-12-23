@@ -19,7 +19,14 @@ namespace HumanityScattered.Space
         public readonly List<Body> bodies = new List<Body>();
         public Body Star => bodies[0];
         public Light Sun { get; private set; }
-        public static readonly Color SunColor = new Color(1f, 0.80f, 0.63f);
+        /// <summary>Share of the star's disc that is not hidden by a planet, as seen from the camera. 0: night or eclipse.</summary>
+        public float StarVisible { get; private set; } = 1;
+        /// <summary>Set while the camera is inside an atmosphere: dims and reddens the star, and replaces the ambient light.</summary>
+        public Color sunFilter = Color.white, airLight = Color.black;
+        /// <summary>Body whose surface patch is shown, and how far it has turned (environment lab).</summary>
+        public float nearGround, shellFade = 1, starFade = 1; // set by SurfaceView: depth of the globe behind its terrain, its atmosphere seen from outside, stars in a bright sky
+        public CelestialBodyDefinition turnedBody, groundBody; public float turnedBy; public double clock;
+        Color SunColor => system.lightColor;
 
         StarSystemDefinition system; GameAssets assets; Mesh sphere;
         Material bake, sky, starPoints, beltPoints; RenderTexture skyCube; Transform stars, belt;
@@ -33,9 +40,9 @@ namespace HumanityScattered.Space
             AddBody(sys.star);
             foreach (var p in sys.planets) AddBody(p);
 
-            Sun = new GameObject("Barnard light").AddComponent<Light>();
+            Sun = new GameObject("Starlight").AddComponent<Light>();
             Sun.transform.SetParent(transform, false);
-            Sun.type = LightType.Directional; Sun.color = SunColor; Sun.intensity = 2.5f; Sun.shadows = LightShadows.Soft;
+            Sun.type = LightType.Directional; Sun.color = SunColor; Sun.intensity = sys.lightIntensity; Sun.shadows = LightShadows.Soft;
             Sun.shadowBias = 0.6f; Sun.shadowNormalBias = 0.5f; Sun.shadowNearPlane = 0.1f;
             RenderSettings.sun = Sun;
 
@@ -47,6 +54,7 @@ namespace HumanityScattered.Space
 
             starPoints = new Material(a.farPoints); starPoints.SetFloat("_Mode", 0); starPoints.SetFloat("_MinPixels", 1.05f); starPoints.SetFloat("_Bright", 1);
             stars = Points("Starfield", StarMesh(9000), starPoints);
+            if (!sys.HasBelt) return;
             beltPoints = new Material(a.farPoints); beltPoints.SetFloat("_Mode", 1); beltPoints.SetFloat("_MinPixels", 0.95f); beltPoints.SetFloat("_Bright", 1);
             beltPoints.SetFloat("_NearFade", 9); beltPoints.SetColor("_SunColor", SunColor);
             belt = Points("Distant belt", BeltMesh(sys.belt, 26000, 900), beltPoints);
@@ -58,11 +66,12 @@ namespace HumanityScattered.Space
             bool star = d.kind == BodyKind.Star;
             b.mat = new Material(star ? assets.redDwarf : assets.planet);
             b.surface = Renderer(d.displayName, sphere, b.mat);
-            // Close-in planets are almost certainly tidally locked: +Z always faces the star.
-            if (!star) b.surface.rotation = Quaternion.LookRotation((Vector3)(float3)math.normalize(-b.position), Vector3.up);
+            // +Z faces the star. Close-in planets are assumed to be tidally locked and stay that way; others turn in Tick.
             if (star)
             {
-                b.shellMat = new Material(assets.corona);
+                // Hotter stars are a little less red. The shaders are drawn for a 3200 K dwarf.
+                float warm = Mathf.Clamp01((float)(d.astronomy.temperatureK - 3195) / 600); var tint = new Color(1, 1 + warm * 0.75f, 1 + warm * 1.7f); b.mat.SetColor("_Tint", tint);
+                b.shellMat = new Material(assets.corona); b.shellMat.SetColor("_Tint", tint);
                 b.shell = Renderer("Corona", QuadMesh(), b.shellMat);
             }
             else
@@ -107,7 +116,7 @@ namespace HumanityScattered.Space
                 var block = new MaterialPropertyBlock(); block.SetInt("_Face", s.face); block.SetFloat("_Size", s.target.width);
                 if (s.body != null)
                 {
-                    var l = s.body.def.look; block.SetColor("_Low", l.lowland); block.SetColor("_High", l.highland); block.SetColor("_Accent", l.accent); block.SetVector("_P0", new Vector4(l.craters, l.ridges, l.lava, l.frost)); block.SetFloat("_Seed", l.seed);
+                    var l = s.body.def.look; block.SetColor("_Low", l.lowland); block.SetColor("_High", l.highland); block.SetColor("_Accent", l.accent); block.SetVector("_P0", new Vector4(l.craters, l.ridges, l.lava, l.frost)); block.SetFloat("_Seed", l.seed); block.SetFloat("_Bands", l.bands);
                     if (s.pass != 3) block.SetTexture("_Height", heights);
                 }
                 cmd.SetRenderTarget(s.target, 0, (CubemapFace)s.face); float w = s.target.width; block.SetVector("_Rect", new Vector4(s.x / w, s.y / w, (s.x + Tile) / w, (s.y + Tile) / w)); cmd.DrawProcedural(Matrix4x4.identity, bake, s.pass, MeshTopology.Triangles, 6, 1, block);
@@ -143,9 +152,15 @@ namespace HumanityScattered.Space
             Vector3 toSun = (Vector3)(float3)math.normalize(Star.position - world);
             Sun.transform.rotation = Quaternion.LookRotation(-toSun);
             // Nearer the star it gets brighter, softened so exposure stays playable.
-            double sunKm = math.length(Star.position - world) / 1000;
-            float gain = Mathf.Clamp(Mathf.Pow((float)(system.belt.orbitKm / sunKm), 0.55f), 0.8f, 1.9f);
-            Sun.intensity = 2.5f * gain;
+            double starM = math.length(Star.position - world); float gain = Mathf.Clamp(Mathf.Pow((float)(system.lightReferenceKm * 1000 / starM), 0.55f), 0.8f, 1.9f);
+            // Planets in front of the star: sunset, night and eclipse are all this one test.
+            StarVisible = 1; double starAngle = math.asin(math.min(0.999, Star.radius / starM));
+            for (int i = 1; i < bodies.Count; i++)
+            {
+                double3 rel = bodies[i].position - world; double d = math.length(rel); if (d > starM) continue; double a = math.asin(math.min(0.99999, bodies[i].radius / d)), sep = math.acos(math.clamp(math.dot(rel / d, (Star.position - world) / starM), -1, 1));
+                if (a >= starAngle) StarVisible = Mathf.Min(StarVisible, Mathf.SmoothStep(0, 1, (float)((sep - a + starAngle) / (2 * starAngle))));
+            }
+            Sun.color = SunColor * sunFilter; Sun.intensity = system.lightIntensity * gain * StarVisible; Sun.enabled = StarVisible > 0.002f && sunFilter.maxColorComponent > 0.002f;
 
             float bestLight = 0; Vector3 fillDir = Vector3.up; Color fill = Color.black;
             for (int i = 0; i < bodies.Count; i++)
@@ -154,22 +169,26 @@ namespace HumanityScattered.Space
                 FarScale.Place(b.surface, rel, b.radius, c);
                 if (b.shell) { b.shell.position = b.surface.position; b.shell.localScale = b.surface.localScale * (i == 0 ? 1 : 1.05f); b.shell.rotation = b.surface.rotation; }
                 if (i == 0) continue;
+                b.surface.rotation = Quaternion.AngleAxis(StarSystemDefinition.BodyTurn(b.def, clock) + (b.def == turnedBody ? turnedBy : 0), Vector3.up) * Quaternion.LookRotation((Vector3)(float3)math.normalize(-b.position), Vector3.up); if (b.shell) b.shell.rotation = b.surface.rotation;
                 if (!b.albedo.IsCreated() || !b.normal.IsCreated()) { b.albedo.Create(); b.normal.Create(); Bake(b); }
                 Vector3 sunAtBody = (Vector3)(float3)math.normalize(-b.position);
+                bool ground = nearGround > 0 && b.def == groundBody; b.mat.SetFloat("_FlatDepth", ground ? nearGround : 0); if (b.shell) { var atm = b.def.look.atmosphere; atm.a = b.def.look.atmosphereStrength * (ground ? shellFade : 1); b.shellMat.SetColor("_AtmoColor", atm); }
                 b.mat.SetVector("_SunDir", sunAtBody); b.mat.SetColor("_SunColor", SunColor * 2.2f);
-                b.mat.SetFloat("_Close", Mathf.Clamp01((float)(b.radius / d) * 3f - 0.5f));
+                b.mat.SetFloat("_Close", b.def.look.bands > 0.5f ? 0 : Mathf.Clamp01((float)(b.radius / d) * 3f - 0.5f));
                 if (b.shell) { b.shellMat.SetVector("_SunDir", sunAtBody); b.shellMat.SetColor("_SunColor", SunColor * 2.2f); }
                 float phase = 0.5f + 0.5f * Vector3.Dot(sunAtBody, -((Vector3)(float3)(rel / d)));
                 float solid = (float)(b.radius * b.radius / (d * d)) * phase;
                 if (solid > bestLight) { bestLight = solid; fillDir = (Vector3)(float3)(rel / d); fill = b.def.look.highland; }
             }
             if (!skyCube.IsCreated()) { skyCube.Create(); Enqueue(skyCube, null, 2); }
-            Shader.SetGlobalVector("_HsAmbient", new Vector4(0.068f, 0.080f, 0.106f, 1));
+            Shader.SetGlobalVector("_HsAmbient", new Vector4(0.068f + airLight.r, 0.080f + airLight.g, 0.106f + airLight.b, 1)); Shader.SetGlobalVector("_HsStarDir", toSun);
             Shader.SetGlobalVector("_HsFillDir", fillDir);
             Shader.SetGlobalVector("_HsFillColor", (Vector4)(fill.linear * Mathf.Min(0.02f + bestLight * 1.1f, 0.35f)));
-            stars.position = c; belt.position = c;
+            stars.position = c; starPoints.SetFloat("_Bright", starFade); if (!belt) return; belt.position = c;
             beltPoints.SetVector("_CamKm", (Vector4)(new float4((float3)(world / 1000), 0)));
         }
+
+        public Body Find(CelestialBodyDefinition d) => bodies.Find(b => b.def == d);
 
         void OnDestroy()
         {

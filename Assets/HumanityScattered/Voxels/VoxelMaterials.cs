@@ -12,6 +12,8 @@ namespace HumanityScattered.Voxels
         ScreenGlass, Glass,
         Rock, RockDark, Ice, Ore, Plant, Paper,
         StationPaint, StationDark, StationAccent, Rust, GlowWindow, GlowFlood,
+        Ceramic, Insulation, PaintBlue, PaintGreen, SolarCell, CellGlow, Frost, Concrete,
+        SkinA, SkinB, SkinC, HairDark, HairGrey, HairRust, ClothBlue, ClothOlive, ClothRed, ClothGrey,
         Count
     }
 
@@ -78,6 +80,24 @@ namespace HumanityScattered.Voxels
             Set(Mat.Rust,        "#6B3E28", 0.18f, 0.35f, Pattern.Panels, 1.00f);
             Set(Mat.GlowWindow,  "#FFCF93", 0.80f, 0.00f, Pattern.Plain,  0.00f, 1.7f);
             Set(Mat.GlowFlood,   "#F4F1E6", 0.80f, 0.00f, Pattern.Plain,  0.00f, 9.0f);
+            Set(Mat.Ceramic,     "#B7AE9E", 0.30f, 0.00f, Pattern.Panels, 0.55f);
+            Set(Mat.Insulation,  "#8A7350", 0.30f, 0.10f, Pattern.Foil,   0.20f);
+            Set(Mat.PaintBlue,   "#3E6276", 0.40f, 0.10f, Pattern.Panels, 0.70f);
+            Set(Mat.PaintGreen,  "#5A7056", 0.38f, 0.05f, Pattern.Panels, 0.60f);
+            Set(Mat.SolarCell,   "#101C3C", 0.82f, 0.55f, Pattern.Ribs,   0.05f);
+            Set(Mat.CellGlow,    "#58FFC4", 0.60f, 0.00f, Pattern.Plain,  0.00f, 2.4f);
+            Set(Mat.Frost,       "#C9D6DD", 0.40f, 0.00f, Pattern.Rock,   0.00f);
+            Set(Mat.Concrete,    "#67625B", 0.16f, 0.00f, Pattern.Panels, 0.60f);
+            Set(Mat.SkinA,       "#A87556", 0.30f, 0.00f, Pattern.Plain,  0.00f);
+            Set(Mat.SkinB,       "#6E4631", 0.32f, 0.00f, Pattern.Plain,  0.00f);
+            Set(Mat.SkinC,       "#BC8C70", 0.30f, 0.00f, Pattern.Plain,  0.00f);
+            Set(Mat.HairDark,    "#1D1713", 0.30f, 0.00f, Pattern.Weave,  0.00f);
+            Set(Mat.HairGrey,    "#8B8781", 0.28f, 0.00f, Pattern.Weave,  0.00f);
+            Set(Mat.HairRust,    "#6B3519", 0.30f, 0.00f, Pattern.Weave,  0.00f);
+            Set(Mat.ClothBlue,   "#2E4459", 0.12f, 0.00f, Pattern.Weave,  0.05f);
+            Set(Mat.ClothOlive,  "#55573A", 0.12f, 0.00f, Pattern.Weave,  0.05f);
+            Set(Mat.ClothRed,    "#7A3026", 0.12f, 0.00f, Pattern.Weave,  0.05f);
+            Set(Mat.ClothGrey,   "#5A5D61", 0.12f, 0.00f, Pattern.Weave,  0.05f);
         }
 
         public static void Upload()

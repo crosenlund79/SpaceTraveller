@@ -10,7 +10,7 @@
   bash .claude/gdt/gdt.sh run --kind build -- powershell -NoProfile -ExecutionPolicy Bypass -File Tools/unity.ps1 build -Output C:/FrogBox/Builds/SpaceTraveller/dev
 #>
 param(
-    [Parameter(Mandatory = $true)][ValidateSet('check', 'setup', 'test', 'build', 'preview')][string]$Mode,
+    [Parameter(Mandatory = $true)][ValidateSet('check', 'setup', 'rebuild', 'test', 'build', 'preview')][string]$Mode,
     [string]$Output = '',
     [int]$TimeoutMinutes = 60
 )
@@ -32,6 +32,7 @@ $a = @('-batchmode', '-projectPath', "`"$root`"", '-logFile', "`"$log`"")
 switch ($Mode) {
     'check' { $a += @('-quit', '-nographics') }
     'setup' { $a += @('-executeMethod', 'HumanityScattered.EditorTools.ProjectSetup.RunBatch') }
+    'rebuild' { $a += @('-executeMethod', 'HumanityScattered.EditorTools.ProjectSetup.RebuildBatch') }
     'preview' { $a += @('-executeMethod', 'HumanityScattered.EditorTools.ModelPreview.RunBatch') }
     'test'  { $results = Join-Path $root 'Logs/test-results.xml'
               if (Test-Path $results) { Remove-Item $results -Force }

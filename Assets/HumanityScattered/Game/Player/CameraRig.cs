@@ -20,8 +20,11 @@ namespace HumanityScattered.Player
         {
             ship = s; walker = w; cam = gameObject.AddComponent<Camera>(); cam.nearClipPlane = 0.045f; cam.eventMask = 0; /* no OnMouse events: avoids a pointless raycast per frame */ cam.farClipPlane = 100000; cam.allowHDR = true; cam.allowMSAA = true; cam.fieldOfView = fov = baseFov; cam.clearFlags = CameraClearFlags.Skybox; cam.tag = "MainCamera";
             var d = gameObject.AddComponent<UniversalAdditionalCameraData>(); d.renderPostProcessing = true; d.requiresDepthTexture = false; d.requiresColorTexture = false; d.antialiasing = AntialiasingMode.None; d.dithering = true;
-            gameObject.AddComponent<AudioListener>(); chaseRot = s.transform.rotation;
+            if (!GetComponent<AudioListener>()) gameObject.AddComponent<AudioListener>(); chaseRot = s.transform.rotation;
         }
+
+        /// <summary>Continues with another ship.</summary>
+        public void Board(PlayerShip s, InteriorWalker w) { ship = s; walker = w; chaseDistance = s.def.chaseDistance; chaseRot = s.transform.rotation; seatBlend = 1; inspectTarget = null; }
 
         public void Shake(float a) => shake = Mathf.Min(1.4f, shake + a);
 

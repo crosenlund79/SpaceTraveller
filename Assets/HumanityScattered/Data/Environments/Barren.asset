@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3087f89a0a919141bfbb8ee533924b6, type: 3}
+  m_Name: Barren
+  m_EditorClassIdentifier: 
+  id: barren
+  displayName: Barren
+  kind: 3
+  kitStyle: barren
+  terrain:
+    low: {r: 0.2901961, g: 0.27058825, b: 0.2509804, a: 1}
+    high: {r: 0.5568628, g: 0.5254902, b: 0.48235294, a: 1}
+    accent: {r: 0.41960785, g: 0.3647059, b: 0.29803923, a: 1}
+    rockTint: {r: 0.6039216, g: 0.5647059, b: 0.5176471, a: 1}
+    lava: 0
+    frost: 0
+    craters: 1
+    relief: 0.7
+    smoothness: 0.15
+    seed: 39
+    volcanoes: 0
+  sky:
+    density: 0
+    horizon: {r: 0, g: 0, b: 0, a: 1}
+    zenith: {r: 0, g: 0, b: 0, a: 1}
+    sunset: {r: 1, g: 0.78431374, b: 0.5647059, a: 1}
+    haze: 0
+  weather: 0
+  weatherAmount: 0
+  ambience: amb_hall
+  hazards: Vacuum, dust, radiation.
+  shielding: Concrete made from local ground.
+  known: 'Nothing: this is a style, not a place.'
+  assumed: No atmosphere, so stars are visible by day and night falls at once.
+  styled: Everything.

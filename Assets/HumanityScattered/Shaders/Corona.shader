@@ -1,5 +1,6 @@
 Shader "HS/Corona"
 {
+    Properties { _Tint ("Tint", Color) = (1,1,1,1) }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "Queue"="Transparent-80" }
@@ -11,6 +12,9 @@ Shader "HS/Corona"
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "HsFar.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+            float4 _Tint;
+            CBUFFER_END
             struct V { float4 cs : SV_POSITION; float2 uv : TEXCOORD0; };
             // Quad in the star's object space (star radius 1); extends to 5 radii.
             V vert(float2 uv : TEXCOORD0)
@@ -27,7 +31,7 @@ Shader "HS/Corona"
                 float g = exp(-x * 9) * 1.3 + exp(-x * 2.6) * 0.26 * rays + 0.020 / (0.25 + x * x) * rays;
                 g *= saturate((5 - r) * 0.6);
                 float arc = pow(saturate(1 - abs(r - 1.045 - 0.05 * gnoise(float3(d * 5, t * 3))) * 26), 2) * smoothstep(0.12, 0.5, gnoise(float3(d * 3.5 + 7, t)));
-                return half4((float3(1.0, 0.36, 0.12) * g + float3(1, 0.30, 0.10) * arc * 1.4) * smoothstep(0.90, 1.0, r) , 1);
+                return half4(_Tint.rgb * (float3(1.0, 0.36, 0.12) * g + float3(1, 0.30, 0.10) * arc * 1.4) * smoothstep(0.90, 1.0, r) , 1);
             }
             ENDHLSL
         }

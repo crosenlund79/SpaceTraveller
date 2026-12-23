@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0, M002: Ports of Call (2026-12-23)
+
+The first complete trading loop. Four ports with walkable halls and staffed counters, one of them on the hot world
+Barnard d; a second star, Gliese 687, reached by folded space; the light freighter Drayhorse; eight goods with stock
+and moving prices; saved games. Models are kept on disk after the first start, which shortens loading. Details in
+[docs/M002_PORTS_OF_CALL.md](docs/M002_PORTS_OF_CALL.md).
+
 ## 0.1.0, M001: First Light (2026-12-23)
 
 First playable prototype: Barnard's Star with four planets and a belt, the walkable and flyable voxel ship Wayfarer,

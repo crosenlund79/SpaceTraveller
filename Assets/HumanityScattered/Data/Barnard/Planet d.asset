@@ -17,27 +17,43 @@ MonoBehaviour:
   kind: 1
   astronomy:
     semiMajorAxisAU: 0.0188
-    periodDays: 2.34
-    minMassEarth: 0.26
+    periodDays: 2.3402
+    minMassEarth: 0.263
     radiusEarthEstimate: 0.7
     massSun: 0
     radiusSun: 0
     temperatureK: 0
     distanceLightYears: 0
-    source: Basant et al. 2025; NASA Exoplanet Archive. Minimum masses from radial
-      velocity.
+    source: 'Basant et al. 2025, NASA Exoplanet Archive. Radial velocity: minimum
+      mass only, no transit, no measured radius.'
+    periodError: 0.0003
+    axisError: 0.0003
+    massError: 0.024
+    eccentricity: 0
+    spectralType: 
+    rightAscensionDeg: 0
+    declinationDeg: 0
+    url: https://exoplanetarchive.ipac.caltech.edu/overview/Barnards%20star
   radiusKm: 99
   phaseDeg: 140
+  surface: 0
+  synchronous: 1
+  dayHours: 0
   description: Closest to the star. Imagined as a scorched ball of dark iron and
-    slag, its dayside split by glowing fractures.
+    slag, its dayside split by glowing fractures. Anvil Landing smelts here, on the
+    edge of the long evening.
+  unknown: Radius, density, surface, atmosphere and rotation have not been measured.
+  assumption: Rocky, and turned so that one side always faces the star. Expected
+    so close in, but not observed.
   look:
     lowland: {r: 0.16470589, g: 0.13333334, b: 0.1254902, a: 1}
     highland: {r: 0.36862746, g: 0.29803923, b: 0.25882354, a: 1}
     accent: {r: 1, g: 0.3529412, b: 0.11764706, a: 1}
     atmosphere: {r: 1, g: 0.5411765, b: 0.3137255, a: 1}
+    bands: 0
     craters: 0.55
     ridges: 0.8
     lava: 0.75
     frost: 0
-    atmosphereStrength: 0
+    atmosphereStrength: 0.22
     seed: 11

@@ -1,0 +1,147 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cdcecdc141ffffc4ba2491b0d32130ae, type: 3}
+  m_Name: Kessler 7
+  m_EditorClassIdentifier: 
+  id: kessler7
+  displayName: Kessler 7
+  shortName: KESSLER 7
+  kind: MINING OUTPOST
+  padName: PAD 01
+  description: Independent mining outpost anchored to a captured asteroid. It cracks
+    ore, grows a little food and buys everything else.
+  administration: 'Kessler 7 is held by the miners who work it: 212 people, one landing
+    pad, no company flag. Weight comes from the ring; the concourse is spun up with
+    it.
+
+
+    The rock below is nickel-iron with a vein of ice. We sell ore and buy
+    power, because Barnard''s Star is too dim out here to run a crusher.'
+  placement: 0
+  body: {fileID: 0}
+  orbitKm: 3120
+  phaseDeg: 0
+  heightKm: 0.4
+  forward: {x: -0.5, y: 0, z: 0.866}
+  heading: 0
+  fromSubstellarDeg: 0
+  orbitHours: 0
+  environment: {fileID: 11400000, guid: 6affde9930adf784a8e0b3696ac32c70, type: 2}
+  layout: kessler
+  kitStyle: 
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  left:
+  - kind: 0
+    service: 2
+    clerk: Ines Okafor
+    seated: 0
+    look: 1
+    greeting: Ore is cheap here, and we are always short of cells and decent coffee.
+  - kind: 0
+    service: 4
+    clerk: Bram Holt
+    seated: 0
+    look: 4
+    greeting: Claims office. The belt is mapped, but licences are not being issued
+      yet.
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 2
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 6
+    clerk: Sanna Reyes
+    seated: 1
+    look: 0
+    greeting: Freight desk. No contracts on the board today; the lanes are still
+      being registered.
+  right:
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 1
+    clerk: Teodor Vance
+    seated: 0
+    look: 2
+    greeting: Looking to move up? I have a hauler on the books, and her papers cost
+      nothing this week.
+  - kind: 0
+    service: 5
+    clerk: Mika Sorensen
+    seated: 0
+    look: 5
+    greeting: Bay is full of our own crushers, sorry. Your bench aboard does the
+      basics.
+  - kind: 0
+    service: 3
+    clerk: Captain Aldous Rhee
+    seated: 1
+    look: 3
+    greeting: Security contracts. Nothing I can offer a pilot I do not know. Not
+      yet.
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  market:
+  - commodity: {fileID: 11400000, guid: 73108d147659dd542b5974f98fc9c265, type: 2}
+    target: 260
+    capacity: 560
+    production: 14
+    consumption: 2
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 156ef0e8c7584b64d9ab196366bae318, type: 2}
+    target: 60
+    capacity: 160
+    production: 1
+    consumption: 2.8
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 725e1f71ecd194e459f6892ca7f90fc0, type: 2}
+    target: 90
+    capacity: 240
+    production: 6
+    consumption: 4
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: e609ef2174313c64eb1aff219f30eda6, type: 2}
+    target: 70
+    capacity: 200
+    production: 0
+    consumption: 2.1
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 65d8a8679ea701a4f9449c950af35782, type: 2}
+    target: 24
+    capacity: 70
+    production: 0
+    consumption: 0.7
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 171dcf68b5879ef4fa2a8d9d86ba71ef, type: 2}
+    target: 50
+    capacity: 160
+    production: 0.5
+    consumption: 2
+    traffic: 0.06
+  spread: 0.08
+  marketSeed: 101

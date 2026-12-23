@@ -1,0 +1,151 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cdcecdc141ffffc4ba2491b0d32130ae, type: 3}
+  m_Name: Anvil Landing
+  m_EditorClassIdentifier: 
+  id: anvil
+  displayName: Anvil Landing
+  shortName: ANVIL LANDING
+  kind: SURFACE FOUNDRY
+  padName: PAD 01
+  description: Foundry on the evening side of Barnard d, where the star never sets
+    and never climbs. Behind 0.6 m of ceramic it smelts belt ore with heat that costs
+    nothing.
+  administration: 'Outside: 210 degrees at the pad, more by the lake. The star stands
+    fourteen degrees above the horizon and stays there: this side of Barnard d has
+    no morning and no night.
+
+
+    The outer shell runs at 160 degrees, the coolant
+    at 40, and in here it is 26 on a good shift. If the lights turn red, stay away
+    from the windows.'
+  placement: 2
+  body: {fileID: 11400000, guid: 504d9e7c6612aa547992c1947b3e5bdf, type: 2}
+  orbitKm: 0
+  phaseDeg: 0
+  heightKm: 0.6
+  forward: {x: 0, y: 0, z: 1}
+  heading: 28
+  fromSubstellarDeg: 71
+  orbitHours: 0
+  environment: {fileID: 11400000, guid: ffcf067e4e6f6ce4a8cfc041a9cc05c2, type: 2}
+  layout: anvil
+  kitStyle: 
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  left:
+  - kind: 2
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 2
+    clerk: Rosa Ibarra
+    seated: 0
+    look: 1
+    greeting: Metals and hot-side tiles, straight off the line. We pay well for ore,
+      water and anything cold.
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 5
+    clerk: Osei Lindqvist
+    seated: 0
+    look: 4
+    greeting: I keep this place from melting. Ships will have to wait.
+  - kind: 2
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  right:
+  - kind: 0
+    service: 7
+    clerk: Halima Brandt
+    seated: 1
+    look: 6
+    greeting: Welcome to Anvil. Do not lean on the outer wall.
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 4
+    clerk: Pavel Duarte
+    seated: 0
+    look: 3
+    greeting: Surface claims are frozen. That is a joke. They are suspended.
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 6
+    clerk: June Castellan
+    seated: 1
+    look: 5
+    greeting: No freight contracts yet. Load what you can pay for.
+  market:
+  - commodity: {fileID: 11400000, guid: 171dcf68b5879ef4fa2a8d9d86ba71ef, type: 2}
+    target: 170
+    capacity: 420
+    production: 6.5
+    consumption: 0.5
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 1d6a7277240bae4468556b00607b5f73, type: 2}
+    target: 80
+    capacity: 220
+    production: 3.5
+    consumption: 0
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 73108d147659dd542b5974f98fc9c265, type: 2}
+    target: 160
+    capacity: 420
+    production: 0
+    consumption: 5
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 725e1f71ecd194e459f6892ca7f90fc0, type: 2}
+    target: 80
+    capacity: 220
+    production: 0
+    consumption: 2.6
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 156ef0e8c7584b64d9ab196366bae318, type: 2}
+    target: 50
+    capacity: 150
+    production: 0
+    consumption: 1.6
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 65d8a8679ea701a4f9449c950af35782, type: 2}
+    target: 20
+    capacity: 60
+    production: 0
+    consumption: 0.6
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: e609ef2174313c64eb1aff219f30eda6, type: 2}
+    target: 60
+    capacity: 180
+    production: 1
+    consumption: 2.5
+    traffic: 0.06
+  spread: 0.08
+  marketSeed: 211

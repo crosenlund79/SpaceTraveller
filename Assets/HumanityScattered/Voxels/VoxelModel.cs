@@ -59,6 +59,15 @@ namespace HumanityScattered.Voxels
         public VoxelBuild(VoxelRecipe recipe, BuildSettings s)
         {
             this.recipe = recipe; settings = s;
+            if (ModelCache.Folder != null && s.litBy == null) { saveAs = ModelCache.Key(recipe, s); if (ModelCache.Has(recipe.name, saveAs, s.cell)) { reader = new ModelCache.Reader(recipe.name, saveAs, s.cell, s.keepReadable); return; } ModelCache.Misses++; }
+            Start();
+        }
+
+        uint saveAs; ModelCache.Reader reader;
+
+        void Start()
+        {
+            var s = settings;
             recipe.ComputeBounds(out var lo, out var hi);
             ops = new NativeArray<VoxelOp>(recipe.ops.ToArray(), Allocator.Persistent);
             lights = new NativeArray<VoxelLight>(recipe.lights.ToArray(), Allocator.Persistent);
@@ -113,6 +122,7 @@ namespace HumanityScattered.Voxels
         public bool Poll()
         {
             if (stage == 2) return true;
+            if (reader != null) { if (!reader.Poll()) return false; Result = reader.Result; reader = null; if (Result != null) { ModelCache.Hits++; stage = 2; return true; } Start(); return false; }
             if (!handle.IsCompleted) return false;
             handle.Complete();
             if (stage == 0) { stage = 1; ScheduleLight(); return false; }
@@ -121,7 +131,7 @@ namespace HumanityScattered.Voxels
             return true;
         }
 
-        public VoxelModel Complete() { while (!Poll()) handle.Complete(); return Result; }
+        public VoxelModel Complete() { while (!Poll()) if (reader == null) handle.Complete(); else System.Threading.Thread.Sleep(0); return Result; }
 
         void Upload()
         {
@@ -131,27 +141,25 @@ namespace HumanityScattered.Voxels
             {
                 ref ChunkOutput o = ref outputs[i];
                 if (o.verts.length == 0) continue;
-                var mesh = new Mesh { name = recipe.name + "_" + i };
-                const MeshUpdateFlags F = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontNotifyMeshUsers;
-                mesh.SetVertexBufferParams(o.verts.length, Layout);
-                mesh.SetVertexBufferData(View(o.verts.ptr, o.verts.length), 0, 0, o.verts.length, 0, F);
-                int total = o.opaque.length + o.glass.length;
-                mesh.SetIndexBufferParams(total, IndexFormat.UInt32);
-                if (o.opaque.length > 0) mesh.SetIndexBufferData(View(o.opaque.ptr, o.opaque.length), 0, 0, o.opaque.length, F);
-                if (o.glass.length > 0) mesh.SetIndexBufferData(View(o.glass.ptr, o.glass.length), 0, o.opaque.length, o.glass.length, F);
-                mesh.subMeshCount = o.glass.length > 0 ? 2 : 1;
-                mesh.SetSubMesh(0, new SubMeshDescriptor(0, o.opaque.length), F);
-                if (o.glass.length > 0) mesh.SetSubMesh(1, new SubMeshDescriptor(o.opaque.length, o.glass.length), F);
-                var b = new Bounds(); b.SetMinMax(o.min, o.max);
-                mesh.bounds = b;
-                mesh.UploadMeshData(!settings.keepReadable);
+                var b = new Bounds(); b.SetMinMax(o.min, o.max); int total = o.opaque.length + o.glass.length;
+                var mesh = MakeMesh(recipe.name + "_" + i, o.verts.ptr, o.verts.length, o.opaque.ptr, o.opaque.length, o.glass.ptr, o.glass.length, b, settings.keepReadable);
                 if (first) { model.bounds = b; first = false; } else model.bounds.Encapsulate(b);
                 model.triangles += total / 3; model.vertices += o.verts.length;
                 model.chunks.Add(mesh);
             }
+            if (saveAs != 0) ModelCache.Save(recipe.name, saveAs, settings.cell, model, outputs, chunkCount, settings.keepGrid ? grid : null, settings.keepGrid ? volume : null);
             if (settings.keepGrid) { model.grid = grid; grid = null; model.volume = volume; volume = null; }
             Result = model;
             Dispose();
+        }
+
+        internal static Mesh MakeMesh(string name, VoxelVertex* verts, int count, uint* opaque, int opaqueCount, uint* glass, int glassCount, Bounds b, bool readable)
+        {
+            var mesh = new Mesh { name = name }; const MeshUpdateFlags F = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontNotifyMeshUsers;
+            mesh.SetVertexBufferParams(count, Layout); mesh.SetVertexBufferData(View(verts, count), 0, 0, count, 0, F); mesh.SetIndexBufferParams(opaqueCount + glassCount, IndexFormat.UInt32);
+            if (opaqueCount > 0) mesh.SetIndexBufferData(View(opaque, opaqueCount), 0, 0, opaqueCount, F); if (glassCount > 0) mesh.SetIndexBufferData(View(glass, glassCount), 0, opaqueCount, glassCount, F);
+            mesh.subMeshCount = glassCount > 0 ? 2 : 1; mesh.SetSubMesh(0, new SubMeshDescriptor(0, opaqueCount), F); if (glassCount > 0) mesh.SetSubMesh(1, new SubMeshDescriptor(opaqueCount, glassCount), F);
+            mesh.bounds = b; mesh.UploadMeshData(!readable); return mesh;
         }
 
         static NativeArray<T> View<T>(T* p, int n) where T : unmanaged

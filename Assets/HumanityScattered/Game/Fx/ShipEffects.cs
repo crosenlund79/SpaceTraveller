@@ -22,15 +22,11 @@ namespace HumanityScattered.Fx
             ship = s; assets = a; plumeMesh = CrossMesh(); quad = SolarSystemView.QuadMesh();
             ship.hardware.Changed += Rebuild; Rebuild();
             var j = new List<Jet>();
-            void J(float x, float y, float z, float dx, float dy, float dz) { foreach (int m in new[] { 1, -1 }) j.Add(MakeJet(new Vector3(x * m, y, z), new Vector3(dx * m, dy, dz))); }
-            J(1.95f, 1.75f, 4.35f, 1, 0, 0); J(1.67f, 2.06f, 4.35f, 0, 1, 0); J(1.52f, -0.55f, 6.9f, 1, 0, 0); J(1.25f, -0.88f, 6.9f, 0, -1, 0); J(1.67f, 1.75f, 4.72f, 0, 0, 1);
-            J(2.48f, 1.65f, -5.05f, 1, 0, 0); J(2.2f, 1.97f, -5.05f, 0, 1, 0); J(1.6f, -1.0f, -4.9f, 0, -1, 0); J(1.25f, -0.55f, 7.28f, 0, 0, 1);
+            foreach (var p in s.def.jets) foreach (int m in new[] { 1, -1 }) j.Add(MakeJet(new Vector3(p.position.x * m, p.position.y, p.position.z), new Vector3(p.direction.x * m, p.direction.y, p.direction.z)));
             jets = j.ToArray();
-            engineLight = MakeLight("Engine light", new Vector3(0, 0.75f, -9.6f), new Color(0.45f, 0.72f, 1), 12, LightType.Point); muzzle = MakeLight("Muzzle light", new Vector3(0, 3.6f, 3.4f), new Color(1, 0.75f, 0.4f), 14, LightType.Point);
-            head = MakeLight("Headlight", new Vector3(0, -0.2f, 8.5f), new Color(1, 0.95f, 0.86f), 420, LightType.Spot); head.spotAngle = 46; head.innerSpotAngle = 16;
-            Lamp("Port light", new Vector3(-2.12f, 3.45f, -5.98f), new Color(1, 0.10f, 0.05f), 0.55f, t => 1); Lamp("Starboard light", new Vector3(2.12f, 3.45f, -5.98f), new Color(0.05f, 1, 0.35f), 0.55f, t => 1);
-            Lamp("Strobe", new Vector3(-0.45f, 3.62f, 0.05f), new Color(1, 0.95f, 0.9f), 1.8f, t => Mathf.Pow(Mathf.Clamp01(1 - Mathf.Repeat(t, 1.6f) * 9), 2)); Lamp("Belly beacon", new Vector3(0, -1.15f, 0.7f), new Color(1, 0.3f, 0.08f), 1.4f, t => Mathf.Pow(Mathf.Clamp01(1 - Mathf.Repeat(t + 0.8f, 1.6f) * 6), 2));
-            foreach (int sgn in new[] { 1, -1 }) Lamp("Head glow", new Vector3(0.72f * sgn, -0.27f, 8.36f), new Color(1, 0.93f, 0.8f), 0.8f, t => headlights && !clamped ? 0.8f : 0);
+            engineLight = MakeLight("Engine light", s.def.engineLight, new Color(0.45f, 0.72f, 1), 12, LightType.Point); muzzle = MakeLight("Muzzle light", s.def.muzzleLight, new Color(1, 0.75f, 0.4f), 14, LightType.Point);
+            head = MakeLight("Headlight", s.def.headLight, new Color(1, 0.95f, 0.86f), 420, LightType.Spot); head.spotAngle = 46; head.innerSpotAngle = 16;
+            foreach (var l in s.def.lamps) Lamp("Lamp", l.position, l.color, l.size, l.pattern switch { 1 => t => Mathf.Pow(Mathf.Clamp01(1 - Mathf.Repeat(t, 1.6f) * 9), 2), 2 => t => Mathf.Pow(Mathf.Clamp01(1 - Mathf.Repeat(t + 0.8f, 1.6f) * 6), 2), 3 => t => headlights && !clamped ? 0.8f : 0, _ => (System.Func<float, float>)(t => 1) });
         }
 
         Light MakeLight(string n, Vector3 p, Color c, float range, LightType type) { var l = new GameObject(n).AddComponent<Light>(); l.transform.SetParent(transform, false); l.transform.localPosition = p; l.type = type; l.color = c; l.range = range; l.intensity = 0; l.shadows = LightShadows.None; l.renderMode = LightRenderMode.ForcePixel; return l; }
@@ -59,9 +55,9 @@ namespace HumanityScattered.Fx
             {
                 if (mount.module == null) continue; bool booster = mount.module.def.role == ModuleRole.Booster; if (!booster && mount.module.def.role != ModuleRole.MainEngine) continue;
                 var m = new Material(assets.fx); m.SetFloat("_Mode", 1); m.SetColor("_Color", booster ? new Color(1.7f, 2.6f, 5f, 1) : new Color(1.3f, 2.3f, 4.6f, 1));
-                Vector3 at = ship.transform.InverseTransformPoint(mount.transform.TransformPoint(booster ? new Vector3(0.62f, 0, -1.5f) : new Vector3(0, 0, -1.05f)));
+                Vector3 at = ship.transform.InverseTransformPoint(mount.transform.TransformPoint(booster ? new Vector3(0.62f, 0, -1.5f) : new Vector3(0, 0, mount.module.def.size == MountSize.Large ? -1.75f : -1.05f)));
                 var t = Render("Plume", transform, plumeMesh, m); t.localPosition = at; var (g, gm) = Quad("Plume glow", transform, new Color(0.5f, 0.75f, 1)); g.localPosition = at + Vector3.back * 0.6f;
-                plumes.Add(new Plume { t = t, m = m, booster = booster, size = booster ? new Vector2(0.85f, 0.85f) : new Vector2(1.7f, 1.35f), glow = g, glowMat = gm });
+                plumes.Add(new Plume { t = t, m = m, booster = booster, size = booster ? new Vector2(0.85f, 0.85f) : mount.module.def.size == MountSize.Large ? new Vector2(1.9f, 1.9f) : new Vector2(1.7f, 1.35f), glow = g, glowMat = gm });
             }
         }
 
@@ -110,21 +106,30 @@ namespace HumanityScattered.Fx
     {
         struct Shot { public Vector3 pos, vel; public float life; }
         readonly List<Shot> shots = new List<Shot>(256); public int LiveShots => shots.Count; public int Impacts { get; private set; } public event System.Action<Vector3, float> Hit;
-        GameAssets assets; Material tracer, beamMat, dustMat, holo, holoFar; Mesh tracerMesh, dustMesh, frameMesh; ParticleSystem sparks, dust, vapourPs; Transform dustT, beamT; readonly List<(Transform t, Material m)> beacons = new List<(Transform, Material)>(); readonly List<Transform> frames = new List<Transform>();
-        AsteroidField field; float beamTick; Vector3 dustOffset, dustVel; Unity.Mathematics.double3 dustLast; bool dustReady; Station station; Transform beamGlow; Material beamGlowMat;
+        GameAssets assets; Material tracer, beamMat, dustMat, holo, holoFar; Mesh tracerMesh, dustMesh, frameMesh; ParticleSystem sparks, dust, vapourPs; Transform dustT, beamT; readonly List<(Transform t, Material m, int index)> beacons = new List<(Transform, Material, int)>(); readonly List<Transform> frames = new List<Transform>();
+        AsteroidField field; float beamTick; Vector3 dustOffset, dustVel; Unity.Mathematics.double3 dustLast; bool dustReady; Transform beamGlow; Material beamGlowMat;
 
-        public void Init(GameAssets a, AsteroidField f, Station st)
+        /// <summary>Beacons and targets of a newly built system. Shots and dust of the old one are gone.</summary>
+        public void SetWorld(SystemWorld w)
         {
-            assets = a; field = f; station = st;
+            field = w.field; shots.Clear(); foreach (var (t, m, _) in beacons) { if (t) Destroy(t.gameObject); Destroy(m); } beacons.Clear(); foreach (var ps in new[] { sparks, dust, vapourPs }) ps.Clear();
+            foreach (var st in w.stations) for (int i = 0; i < st.beacons.Count; i++) { var m = new Material(assets.fx); m.SetTexture("_Tex", assets.glow); beacons.Add((ShipEffects.Render("Beacon glow", st.beacons[i], SolarSystemView.QuadMesh(), m), m, i)); }
+        }
+
+        /// <summary>The floating origin was carried along by this much: dust must not notice.</summary>
+        public void Carried(Unity.Mathematics.double3 metres, bool restart = false) { dustLast += metres; if (restart) dustReady = false; }
+
+        public void Init(GameAssets a)
+        {
+            assets = a;
             tracerMesh = new Mesh { vertices = new[] { new Vector3(-.5f, 0, 0), new Vector3(.5f, 0, 0), new Vector3(.5f, 0, 1), new Vector3(-.5f, 0, 1), new Vector3(0, -.5f, 0), new Vector3(0, .5f, 0), new Vector3(0, .5f, 1), new Vector3(0, -.5f, 1) }, uv = new[] { new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1), new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1) }, colors = White(8), triangles = new[] { 0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7 }, bounds = new Bounds(new Vector3(0, 0, .5f), Vector3.one) };
             tracer = new Material(a.fx) { enableInstancing = true }; tracer.SetFloat("_Mode", 2); tracer.SetColor("_Color", new Color(4.5f, 2.2f, 0.7f, 1));
             beamMat = new Material(a.fx); beamMat.SetFloat("_Mode", 2); beamMat.SetColor("_Color", new Color(5f, 1.9f, 0.45f, 1)); beamT = ShipEffects.Render("Mining beam", transform, tracerMesh, beamMat); beamT.gameObject.SetActive(false);
             beamGlowMat = new Material(a.fx); beamGlowMat.SetTexture("_Tex", a.glow); beamGlowMat.SetColor("_Color", new Color(3, 1.2f, 0.4f, 0.9f)); beamGlow = ShipEffects.Render("Beam glow", transform, SolarSystemView.QuadMesh(), beamGlowMat); beamGlow.gameObject.SetActive(false);
             sparks = Particles("Sparks", a.glow, false); dust = Particles("Rock dust", a.puff, true); vapourPs = Particles("Vapour", a.puff, true);
             dustMat = new Material(a.fx); dustMat.SetFloat("_Mode", 4); dustMat.SetColor("_Color", new Color(0.75f, 0.68f, 0.62f, 0.30f)); dustMesh = DustMesh(1100); dustT = ShipEffects.Render("Speed dust", transform, dustMesh, dustMat);
-            foreach (var b in st.beacons) { var m = new Material(a.fx); m.SetTexture("_Tex", a.glow); beacons.Add((ShipEffects.Render("Beacon glow", b, SolarSystemView.QuadMesh(), m), m)); }
             frameMesh = FrameMesh();
-            for (int i = 0; i < 7; i++) { var m = new Material(a.fx); m.SetFloat("_Mode", 3); m.SetColor("_Color", new Color(0.35f, 0.95f, 0.85f, 0.5f)); var t = ShipEffects.Render("Approach marker", st.transform, frameMesh, m); t.gameObject.SetActive(false); frames.Add(t); }
+            for (int i = 0; i < 7; i++) { var m = new Material(a.fx); m.SetFloat("_Mode", 3); m.SetColor("_Color", new Color(0.35f, 0.95f, 0.85f, 0.5f)); var t = ShipEffects.Render("Approach marker", transform, frameMesh, m); t.gameObject.SetActive(false); frames.Add(t); }
         }
 
         static Color[] White(int n) { var c = new Color[n]; for (int i = 0; i < n; i++) c[i] = Color.white; return c; }
@@ -192,16 +197,18 @@ namespace HumanityScattered.Fx
             dustVel = cruise ? Vector3.ClampMagnitude(shipVelocity, 900) : shipVelocity; dustOffset -= travelled; for (int k = 0; k < 3; k++) dustOffset[k] = Mathf.Repeat(dustOffset[k], 160);
             Shader.SetGlobalVector("_HsDustOffset", dustOffset); Vector3 streak = dustVel * (cruise ? 0.055f : 0.016f); Shader.SetGlobalVector("_HsDustStreak", streak.sqrMagnitude < 1e-4f ? new Vector3(0, 0.001f, 0) : streak);
             dustMat.SetColor("_Color", cruise ? new Color(0.75f, 0.85f, 1.25f, 1.3f) : new Color(0.75f, 0.68f, 0.62f, Mathf.Clamp(0.18f + shipVelocity.magnitude * 0.0012f, 0.18f, 0.6f))); dustT.position = cam.transform.position;
-            for (int i = 0; i < beacons.Count; i++) { var (t, m) = beacons[i]; float b = i == 0 ? Mathf.Pow(Mathf.Clamp01(1 - Mathf.Repeat(Time.time, 2.4f) * 1.8f), 2) : i >= 4 ? 0.7f : Mathf.Pow(Mathf.Clamp01(1 - Mathf.Repeat(Time.time + i * 0.7f, 2.4f) * 2.5f), 2); ShipEffects.Face(t, cam); float d = Vector3.Distance(t.position, cam.transform.position); t.localScale = Vector3.one * (1.1f + d * 0.007f) * (0.4f + 0.6f * b); var col = i >= 4 ? new Color(0.2f, 1.4f, 0.7f) : new Color(2.4f, 0.32f, 0.12f); col.a = b * 0.8f; m.SetColor("_Color", col); }
+            // The first two beacons of every settlement mark the pad and are green.
+            foreach (var (t, m, i) in beacons) { if (!t || !t.gameObject.activeInHierarchy) continue; bool pad = i < 2; float b = pad ? 0.7f : Mathf.Pow(Mathf.Clamp01(1 - Mathf.Repeat(Time.time + i * 0.7f, 2.4f) * (i == 2 ? 1.8f : 2.5f)), 2); ShipEffects.Face(t, cam); float d = Vector3.Distance(t.position, cam.transform.position); t.localScale = Vector3.one * (1.1f + d * 0.007f) * (0.4f + 0.6f * b); var col = pad ? new Color(0.2f, 1.4f, 0.7f) : new Color(2.4f, 0.32f, 0.12f); col.a = b * 0.8f; m.SetColor("_Color", col); }
         }
 
-        public void ShowApproach(bool on, Vector3 shipLocal)
+        /// <summary>The marked corridor towards a station's hold point, or nothing.</summary>
+        public void ShowApproach(Station st)
         {
             for (int i = 0; i < frames.Count; i++)
             {
-                var t = frames[i]; if (t.gameObject.activeSelf != on) t.gameObject.SetActive(on); if (!on) continue;
-                Vector3 hold = Models.StationModels.HoldPoint, outward = new Vector3(0, 0.12f, 1).normalized; float flow = Mathf.Repeat(Time.time * 0.35f, 1); float k = i == 0 ? 0 : (i - flow) * 52;
-                t.localPosition = hold + outward * k; t.localRotation = Quaternion.LookRotation(outward); t.localScale = Vector3.one * (i == 0 ? 11 : 13 + k * 0.03f); var m = t.GetComponent<MeshRenderer>().sharedMaterial; float a = i == 0 ? 0.9f : 0.55f * Mathf.Clamp01(1.2f - (i - flow) / 6.5f) * Mathf.Clamp01((i - flow) * 1.2f); m.SetColor("_Color", i == 0 ? new Color(1.4f, 0.85f, 0.3f, a) : new Color(0.3f, 0.9f, 0.85f, a));
+                var t = frames[i]; bool on = st; if (t.gameObject.activeSelf != on) t.gameObject.SetActive(on); if (!on) continue;
+                Vector3 hold = st.assembly.hold, outward = new Vector3(0, 0.12f, 1).normalized; float flow = Mathf.Repeat(Time.time * 0.35f, 1); float k = i == 0 ? 0 : (i - flow) * 52;
+                t.SetPositionAndRotation(st.Point(hold + outward * k), st.transform.rotation * Quaternion.LookRotation(outward)); t.localScale = Vector3.one * (i == 0 ? 11 : 13 + k * 0.03f); var m = t.GetComponent<MeshRenderer>().sharedMaterial; float a = i == 0 ? 0.9f : 0.55f * Mathf.Clamp01(1.2f - (i - flow) / 6.5f) * Mathf.Clamp01((i - flow) * 1.2f); m.SetColor("_Color", i == 0 ? new Color(1.4f, 0.85f, 0.3f, a) : new Color(0.3f, 0.9f, 0.85f, a));
             }
         }
 
@@ -238,8 +245,9 @@ namespace HumanityScattered.Fx
             ShipEffects.Render("Marking " + id, parent, m, mat).localPosition = pos;
         }
 
-        public static void ForShip(Transform ship, Material m)
+        public static void ForShip(PlayerShip owner, Material m)
         {
+            var ship = owner.transform; if (owner.def.markings != "wayfarer") { Drayhorse(owner, m); return; }
             Color ink = new Color(0.05f, 0.055f, 0.06f, 0.9f), pale = new Color(0.62f, 0.60f, 0.55f, 0.85f);
             foreach (int s in new[] { 1, -1 })
             {
@@ -250,11 +258,31 @@ namespace HumanityScattered.Fx
             Add(ship, m, "hatch", new Vector3(-2.012f, 1.72f, 1.62f), Vector3.left, Vector3.up, 0.09f, ink); Add(ship, m, "nostep", new Vector3(0.85f, 2.56f, -0.9f), Vector3.up, Vector3.forward, 0.09f, pale); Add(ship, m, "nostep", new Vector3(-0.85f, 2.56f, 0.4f), Vector3.up, Vector3.forward, 0.09f, pale);
         }
 
-        public static void ForStation(Transform st, Material m)
+        /// <summary>The freighter shares the stencil sheet; its own name is written with the interface font.</summary>
+        static void Drayhorse(PlayerShip s, Material m)
         {
-            Color ink = new Color(0.05f, 0.055f, 0.06f, 0.92f), white = new Color(0.68f, 0.66f, 0.6f, 0.9f); Vector3 pad = Models.StationModels.PadCenter;
-            Add(st, m, "kessler", pad + new Vector3(0, 6.25f, -11.58f), Vector3.forward, Vector3.up, 1.25f, ink); Add(st, m, "authority", pad + new Vector3(-7.4f, 2.6f, -11.58f), Vector3.forward, Vector3.up, 0.5f, ink); Add(st, m, "pad", pad + new Vector3(0, 0.02f, 9.4f), Vector3.up, Vector3.back, 1.8f, white); Add(st, m, "pad", pad + new Vector3(7.2f, 3.2f, -11.58f), Vector3.forward, Vector3.up, 1.3f, ink);
-            Add(st, m, "chevrons", pad + new Vector3(0, 0.02f, -6.5f), Vector3.up, Vector3.right, 2.0f, white); Add(st, m, "sector", pad + new Vector3(8.18f, 4.0f, -0.5f), Vector3.left, Vector3.up, 0.45f, ink);
+            Color ink = new Color(0.05f, 0.055f, 0.06f, 0.9f); var ship = s.transform;
+            foreach (int k in new[] { 1, -1 })
+            {
+                Vector3 n = Vector3.right * k; float X = 3.012f * k; Name(ship, s.def.displayName.ToUpperInvariant(), new Vector3(X, 1.55f, -2.0f), n, 0.62f, ink); Name(ship, s.def.registry, new Vector3(X, 0.95f, -2.0f), n, 0.26f, ink);
+                Add(ship, m, "warn", new Vector3(X, 0.55f, 1.2f), n, Vector3.up, 0.24f, ink); Add(ship, m, "arrow", new Vector3(X, 0.45f, -5.6f), n, Vector3.up, 0.18f, ink); Add(ship, m, "fuel", new Vector3(X, 0.10f, -4.2f), n, Vector3.up, 0.10f, ink);
+            }
+            Vector3 h = s.def.hatchPosition; Add(ship, m, "hatch", new Vector3(h.x - 0.04f, 2.02f, h.z), Vector3.left, Vector3.up, 0.09f, ink);
+        }
+
+        /// <summary>Painted words on a surface. Normal: the way the text faces.</summary>
+        public static void Name(Transform parent, string text, Vector3 pos, Vector3 normal, float height, Color c)
+        {
+            var w = UI.Ui.World("Painted " + text, parent, pos, Quaternion.LookRotation(-normal, Mathf.Abs(normal.y) > 0.9f ? Vector3.back : Vector3.up), new Vector2(height * 12, height * 1.5f), 90 / height); UI.Ui.Fill(UI.Ui.Label(w.transform, text, 100, c, TextAnchor.MiddleCenter, UI.Ui.Face.Bold));
+        }
+
+        public static void ForStation(Station s, Material m)
+        {
+            var st = s.transform; Color ink = new Color(0.05f, 0.055f, 0.06f, 0.92f), white = new Color(0.68f, 0.66f, 0.6f, 0.9f); Vector3 pad = Models.StationModels.PadCenter;
+            if (s.site.layout == "kessler") { Add(st, m, "kessler", pad + new Vector3(0, 6.25f, -11.58f), Vector3.forward, Vector3.up, 1.25f, ink); Add(st, m, "sector", pad + new Vector3(-7.4f, 4.2f, -11.58f), Vector3.forward, Vector3.up, 0.4f, ink); }
+            else Name(st, s.site.shortName, pad + new Vector3(0, 6.25f, -11.58f), Vector3.forward, 1.25f, ink);
+            Add(st, m, "authority", pad + new Vector3(-7.4f, 2.6f, -11.58f), Vector3.forward, Vector3.up, 0.5f, ink); Add(st, m, "pad", pad + new Vector3(0, 0.02f, 9.4f), Vector3.up, Vector3.back, 1.8f, white); Add(st, m, "pad", pad + new Vector3(7.2f, 3.2f, -11.58f), Vector3.forward, Vector3.up, 1.3f, ink);
+            Add(st, m, "chevrons", pad + new Vector3(0, 0.02f, -6.5f), Vector3.up, Vector3.right, 2.0f, white);
         }
     }
 }

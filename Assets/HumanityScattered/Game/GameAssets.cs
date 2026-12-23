@@ -7,17 +7,23 @@ namespace HumanityScattered
     public sealed class GameAssets : ScriptableObject
     {
         [Header("Shaders")]
-        public Shader voxelLit, voxelGlass, spaceBake, planet, atmosphere, redDwarf, corona, spaceSky, farPoints, asteroid, fx, decal;
+        public Shader voxelLit, voxelGlass, spaceBake, planet, atmosphere, redDwarf, corona, spaceSky, farPoints, asteroid, fx, decal, terrain, skyDome, fold;
         [Header("Textures")]
         public Texture2D detail, detailNormal, glow, puff, decals;
         [Header("Fonts")]
         public Font heading, headingBold, body, mono;
         [Header("Data")]
-        public StarSystemDefinition system; public ShipDefinition starterShip;
+        public StarSystemDefinition system; public ShipDefinition starterShip; // where and with what a new game begins
+        public StarSystemDefinition[] systems; public ShipDefinition[] ships; public CommodityDefinition[] commodities; public EnvironmentProfile[] environments; public StarCatalogue catalogue;
         public ModuleDefinition[] modules; public ComponentDefinition[] components;
         [Header("Rendering: low, medium, high")]
         public UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset[] pipelines;
         [Header("Audio")]
         public AudioClip[] clips;
+
+        public ShipDefinition Ship(string id) => System.Array.Find(ships, s => s.id == id);
+        public StarSystemDefinition FindSystem(string id) => System.Array.Find(systems, s => s.id == id);
+        public CommodityDefinition Commodity(string id) => System.Array.Find(commodities, c => c.id == id);
+        public System.Collections.Generic.IEnumerable<SettlementDefinition> Sites { get { foreach (var s in systems) foreach (var x in s.sites) yield return x; } }
     }
 }

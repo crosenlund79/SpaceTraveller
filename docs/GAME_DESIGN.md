@@ -324,6 +324,17 @@ Add one original flyable light freighter alongside the existing starter. It must
 
 Out of M002 scope: fleshing out all eleven systems, crowd AI, full mission/combat/mercenary/mining systems, full planetary exploration, mandatory fuel management, large station interiors, campaign, factions, full ship upgrade/sale economy, advanced cargo logistics and multiplayer.
 
+### Settled in the M002 prototype
+
+Choices made while building, all open to change after playtesting. Reasons and details are in [M002_PORTS_OF_CALL.md](M002_PORTS_OF_CALL.md), astronomical sources in [ASTRONOMY.md](ASTRONOMY.md).
+
+- The ports are *Kessler 7* (Barnard Belt), *Anvil Landing* (on Barnard d), *Emberline Depot* (orbit of Barnard d) and *Farlight* (orbit of Gliese 687 c). The freighter is the *Drayhorse*. All are fictional prototype names.
+- One real second is one game minute. Orbits, light, markets and local time share that clock; planets themselves stay in place.
+- Barnard d is assumed to be tidally locked. Anvil stands on its evening side, with the star permanently low in the sky.
+- The gas giants of Gliese 687 have no ground to land on. The settlement there is in orbit.
+- The ship's companion plots every fold and is called only "Companion" until it gets a name.
+- Energy cells are cargo, not fuel. Neither cruise nor fold uses any.
+
 ## 13. Open design decisions / deferred work
 
 - Final commercial title and name clearance; Humanity Scattered is a working title.

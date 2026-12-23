@@ -23,8 +23,13 @@ namespace HumanityScattered.Voxels
             open = new NativeArray<byte>(n, Allocator.Persistent);
         }
 
+        public LightVolume(int3 dims, float cell, float3 origin) { this.dims = dims; this.cell = cell; this.origin = origin; light = new NativeArray<float3>(dims.x * dims.y * dims.z, Allocator.Persistent); }
+
         public JobHandle Schedule(VoxelGrid g, NativeArray<VoxelLight> lights, JobHandle dep)
-            => new Job { mats = g.mats, gDims = g.dims, gCell = g.cell, k = (int)math.round(cell / g.cell), lights = lights, light = light, temp = temp, open = open, dims = dims, cell = cell, origin = origin }.Schedule(dep);
+        {
+            dep = new DirectJob { mats = g.mats, gDims = g.dims, gCell = g.cell, lights = lights, light = light, temp = temp, open = open, dims = dims, cell = cell, origin = origin }.Schedule(light.Length, 256, dep);
+            return new SpreadJob { light = light, temp = temp, open = open, dims = dims }.Schedule(dep);
+        }
 
         public float3 Sample(float3 p) => Sample(light, dims, origin, cell, p);
 
@@ -50,11 +55,11 @@ namespace HumanityScattered.Voxels
         }
 
         [BurstCompile(FloatMode = FloatMode.Fast)]
-        struct Job : IJob
+        struct DirectJob : IJobParallelFor
         {
             [ReadOnly] public NativeArray<byte> mats; [ReadOnly] public NativeArray<VoxelLight> lights;
-            public NativeArray<float3> light, temp; public NativeArray<byte> open;
-            public int3 gDims, dims; public float gCell, cell; public float3 origin; public int k;
+            [WriteOnly] public NativeArray<float3> light, temp; [WriteOnly] public NativeArray<byte> open;
+            public int3 gDims, dims; public float gCell, cell; public float3 origin;
 
             bool Opaque(float3 p)
             {
@@ -64,16 +69,15 @@ namespace HumanityScattered.Voxels
                 return m != 0 && m != (int)Mat.Glass;
             }
 
-            public void Execute()
+            public void Execute(int i)
             {
-                int i = 0;
-                for (int z = 0; z < dims.z; z++) for (int y = 0; y < dims.y; y++) for (int x = 0; x < dims.x; x++, i++)
                 {
+                    int x = i % dims.x, y = i / dims.x % dims.y, z = i / (dims.x * dims.y);
                     float3 c = origin + (new float3(x, y, z) + 0.5f) * cell;
                     int solid = 0;
                     for (int q = 0; q < 8; q++) if (Opaque(c + (new float3(q & 1, (q >> 1) & 1, q >> 2) - 0.5f) * cell * 0.6f)) solid++;
                     open[i] = (byte)(solid < 5 ? 1 : 0);
-                    if (open[i] == 0) continue;
+                    if (solid >= 5) return;
                     float3 sum = 0;
                     for (int l = 0; l < lights.Length; l++)
                     {
@@ -90,8 +94,18 @@ namespace HumanityScattered.Voxels
                         sum += L.color * a;
                     }
                     temp[i] = sum * 0.16f;
-                    light[i] = temp[i];
+                    light[i] = sum * 0.16f;
                 }
+            }
+        }
+
+        [BurstCompile(FloatMode = FloatMode.Fast)]
+        struct SpreadJob : IJob
+        {
+            public NativeArray<float3> light, temp; [ReadOnly] public NativeArray<byte> open; public int3 dims;
+            public void Execute()
+            {
+                int i;
                 int3 st = new int3(1, dims.x, dims.x * dims.y);
                 for (int it = 0; it < 24; it++)
                 {

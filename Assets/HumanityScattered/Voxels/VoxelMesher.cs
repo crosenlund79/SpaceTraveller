@@ -183,6 +183,25 @@ namespace HumanityScattered.Voxels
                         }
                 }
             }
+            Weld();
+        }
+
+        /// <summary>Quads that meet in the same corner with the same normal and material share one vertex: a third of the vertices to light, store and draw.</summary>
+        void Weld()
+        {
+            int n = output->verts.length; if (n == 0) return; int size = math.ceilpow2(n * 2), used = 0; var v = output->verts.ptr;
+            int* table = (int*)UnsafeUtility.Malloc((long)size * 4, 16, Allocator.Temp); uint* map = (uint*)UnsafeUtility.Malloc((long)n * 4, 16, Allocator.Temp); UnsafeUtility.MemSet(table, 255, (long)size * 4);
+            for (int i = 0; i < n; i++)
+            {
+                VoxelVertex a = v[i]; uint h = (math.hash(a.pos) ^ a.normal * 0x9E3779B1u ^ a.surface * 0x85EBCA77u) & (uint)(size - 1);
+                while (true)
+                {
+                    int k = table[h]; if (k < 0) { table[h] = used; v[used] = a; map[i] = (uint)used++; break; }
+                    if (math.all(v[k].pos == a.pos) && v[k].normal == a.normal && v[k].surface == a.surface) { map[i] = (uint)k; break; } h = (h + 1) & (uint)(size - 1);
+                }
+            }
+            output->verts.length = used; for (int i = 0; i < output->opaque.length; i++) output->opaque.ptr[i] = map[output->opaque.ptr[i]]; for (int i = 0; i < output->glass.length; i++) output->glass.ptr[i] = map[output->glass.ptr[i]];
+            UnsafeUtility.Free(table, Allocator.Temp); UnsafeUtility.Free(map, Allocator.Temp);
         }
 
         static bool Flat(in Corner a, in Corner b, in Corner c, in Corner d, float3 face, out int off)

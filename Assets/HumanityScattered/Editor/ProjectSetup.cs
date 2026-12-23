@@ -19,6 +19,14 @@ namespace HumanityScattered.EditorTools
             EditorApplication.Exit(code);
         }
 
+        /// <summary>Like RunBatch, but overwrites every data asset with the values in code.</summary>
+        public static void RebuildBatch()
+        {
+            int code = 0;
+            try { Rebuild(); } catch (Exception e) { Debug.LogError("[HS] Rebuild failed: " + e); code = 1; }
+            EditorApplication.Exit(code);
+        }
+
         [MenuItem("Humanity Scattered/Refresh generated assets")]
         public static void Run()
         {
@@ -34,6 +42,7 @@ namespace HumanityScattered.EditorTools
             assets.spaceBake = Load<Shader>("Shaders/SpaceBake.shader"); assets.planet = Load<Shader>("Shaders/Planet.shader"); assets.atmosphere = Load<Shader>("Shaders/Atmosphere.shader");
             assets.redDwarf = Load<Shader>("Shaders/RedDwarf.shader"); assets.corona = Load<Shader>("Shaders/Corona.shader"); assets.spaceSky = Load<Shader>("Shaders/SpaceSky.shader");
             assets.farPoints = Load<Shader>("Shaders/FarPoints.shader"); assets.asteroid = Load<Shader>("Shaders/Asteroid.shader"); assets.fx = Load<Shader>("Shaders/Fx.shader"); assets.decal = Load<Shader>("Shaders/Decal.shader");
+            assets.terrain = Load<Shader>("Shaders/Terrain.shader"); assets.skyDome = Load<Shader>("Shaders/SkyDome.shader"); assets.fold = Load<Shader>("Shaders/Fold.shader");
             assets.heading = Load<Font>("Fonts/Rajdhani-SemiBold.ttf"); assets.headingBold = Load<Font>("Fonts/Rajdhani-Bold.ttf"); assets.body = Load<Font>("Fonts/Rajdhani-Medium.ttf"); assets.mono = Load<Font>("Fonts/ShareTechMono-Regular.ttf");
             AudioImport();
             assets.clips = AssetDatabase.FindAssets("t:AudioClip", new[] { Root + "Audio" }).Select(g => AssetDatabase.LoadAssetAtPath<AudioClip>(AssetDatabase.GUIDToAssetPath(g))).OrderBy(c => c.name, StringComparer.Ordinal).ToArray();

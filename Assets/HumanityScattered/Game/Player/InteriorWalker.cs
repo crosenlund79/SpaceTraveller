@@ -1,12 +1,14 @@
 using System.Collections.Generic;
 using HumanityScattered.Ships;
+using HumanityScattered.Space;
 using Unity.Mathematics;
 using UnityEngine;
 
 namespace HumanityScattered.Player
 {
     /// <summary>
-    /// First-person movement in the ship's own coordinates, colliding directly with the hull's voxels. The ship may
+    /// First-person movement in the ship's own coordinates, colliding directly with the voxels of the hull and, when docked,
+    /// of the concourse behind the tunnel. The ship may
     /// roll, boost or cruise meanwhile: from inside, the deck never moves.
     /// </summary>
     public sealed class InteriorWalker
@@ -15,26 +17,36 @@ namespace HumanityScattered.Player
         public const float Eye = 1.62f;
         public Vector3 position; public float yaw, pitch; public Vector3 velocity; float fall, bob, stepDistance;
         public float BobAmount { get; private set; } public float BobPhase => bob;
-        readonly PlayerShip ship; public readonly List<Bounds> blockers = new List<Bounds>();
+        PlayerShip ship; public readonly List<Bounds> blockers = new List<Bounds>();
         public event System.Action<Vector3> Footstep;
         /// <summary>True while the docking tunnel is attached and may be entered.</summary>
         public bool gangwayOpen;
-        static readonly Bounds Tunnel = new Bounds { min = new Vector3(-7.45f, -0.02f, 0.10f), max = new Vector3(-2.2f, 2.05f, 1.0f) };
+        /// <summary>The concourse of the settlement the ship is docked at, or null.</summary>
+        public Concourse hall;
 
-        public InteriorWalker(PlayerShip s) { ship = s; }
+        public InteriorWalker(PlayerShip s) { Board(s); }
+        /// <summary>Continues in another ship. The caller sets the new position.</summary>
+        public void Board(PlayerShip s) { ship = s; blockers.Clear(); blockers.Add(new Bounds(s.def.seatPosition + new Vector3(0, 0.6f, -0.05f), new Vector3(0.56f, 1.2f, 0.62f))); }
+        /// <summary>Position in the concourse, whose hall begins at z = 0. Negative z: still in the tunnel or the ship.</summary>
+        public Vector3 InHall => Concourse.FromShip(position, ship.def);
+        public bool Ashore => hall && gangwayOpen && InHall.z > 0;
+        public bool OutsideShip => position.x < ship.def.hatchPosition.x - 0.05f;
+        public float EyeHeight => Eye;
         public Vector3 EyePosition => position + Vector3.up * (Eye + Mathf.Sin(bob * 2) * 0.018f * BobAmount);
         public Quaternion Look => Quaternion.Euler(pitch, yaw, 0);
 
         public bool Blocked(Vector3 p, float up = 0)
         {
             float3 lo = new float3(p.x - Half, p.y + up + 0.01f, p.z - Half), hi = new float3(p.x + Half, p.y + Height, p.z + Half);
-            if (lo.x < -2.1f)
+            Vector3 h = ship.def.hatchPosition; bool level = lo.z > h.z - 0.45f && hi.z < h.z + 0.45f;
+            if (lo.x < h.x - 0.12f)
             {
-                // Beyond the hatch: only the attached gangway is walkable. Its walls are plain planes.
-                if (!gangwayOpen || lo.z < Tunnel.min.z || hi.z > Tunnel.max.z || lo.x < Tunnel.min.x) return true;
-                if (p.x < -2.5f) return lo.y < Tunnel.min.y;
+                // Beyond the hatch: the attached tunnel, whose walls are plain planes, then the hall's own voxels.
+                if (!gangwayOpen || !hall) return true; float inHall = Concourse.FromShip(p, ship.def).z;
+                if (inHall < 0.2f) { if (!level || lo.y < -0.02f && inHall < 0) return true; if (p.x < h.x - 0.52f && inHall < -0.3f) return lo.y < -0.02f; }
+                if (inHall > -0.3f) { Vector3 a = Concourse.FromShip(new Vector3(p.x, lo.y, p.z), ship.def); return hall.Blocked(new float3(a.x - Half, a.y, a.z - Half), new float3(a.x + Half, a.y + Height - up, a.z + Half)); }
             }
-            if (!gangwayOpen && lo.x < -1.72f && lo.z < 1.0f && hi.z > 0.1f) return true;
+            if (!gangwayOpen && lo.x < h.x + 0.26f && lo.z < h.z + 0.45f && hi.z > h.z - 0.45f) return true;
             if (ship.hull.grid.Overlaps(lo, hi)) return true;
             var b = new Bounds { min = lo, max = hi };
             foreach (var x in blockers) if (x.Intersects(b)) return true;

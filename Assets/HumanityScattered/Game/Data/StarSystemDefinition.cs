@@ -7,23 +7,64 @@ namespace HumanityScattered.Data
     [CreateAssetMenu(menuName = "Humanity Scattered/Star system")]
     public sealed class StarSystemDefinition : ScriptableObject
     {
-        public string displayName;
+        public string id, displayName, starClass; [TextArea] public string description;
         [Tooltip("Gameplay kilometres per real astronomical unit. A real AU is 149.6 million km.")] public double kmPerAU = 60000;
         public CelestialBodyDefinition star;
         public CelestialBodyDefinition[] planets;
-        [Header("Fictional additions")] public BeltDefinition belt; public SiteDefinition outpost;
+        [Header("Fictional additions")] public BeltDefinition belt;
+        public SettlementDefinition[] sites;
+        [Header("Light at the reference distance")] public Color lightColor = new Color(1f, 0.80f, 0.63f); public float lightIntensity = 2.5f; public double lightReferenceKm = 3120;
+        [Tooltip("Where ships leave folded space: site, and offset in kilometres along the site's axes")] public SettlementDefinition arrivalSite; public Vector3 arrivalOffsetKm;
 
         /// <summary>Gameplay orbit radius: real order and proportions, compressed.</summary>
         public double OrbitKm(CelestialBodyDefinition b) => b.kind == BodyKind.Star ? 0 : b.astronomy.semiMajorAxisAU * kmPerAU;
 
         /// <summary>Gameplay position in metres, star at the origin, orbits in the XZ plane.</summary>
         public double3 PositionOf(CelestialBodyDefinition b) => OnOrbit(OrbitKm(b), b.phaseDeg, 0);
-        public double3 OutpostPosition => OnOrbit(outpost.orbitKm, outpost.phaseDeg, outpost.heightKm);
+        public double3 OutpostPosition => Place(sites[0]).position;
+        public bool HasBelt => belt.orbitKm > 0;
+        public SettlementDefinition Site(string siteId) => Array.Find(sites, x => x.id == siteId);
+
+        /// <summary>World pose of a settlement after this many hours of orbital motion. The Y axis is "up" for people inside.</summary>
+        public (double3 position, Quaternion rotation) Place(SettlementDefinition s, double hours = 0, float turned = 0)
+        {
+            if (s.placement == SitePlacement.StarOrbit) return (OnOrbit(s.orbitKm, s.phaseDeg, s.heightKm), Quaternion.LookRotation(s.forward));
+            double3 c = PositionOf(s.body); var toStar = (Vector3)(float3)math.normalize(-c);
+            if (s.placement == SitePlacement.PlanetOrbit)
+            {
+                // Planet-facing attitude: the same window always shows the planet, while star and stars wheel past.
+                var outward = Quaternion.AngleAxis(s.phaseDeg + (s.orbitHours > 0 ? (float)(hours / s.orbitHours * 360 % 360) : 0), Vector3.up) * toStar;
+                return (c + (double3)(float3)outward * s.orbitKm * 1000, Quaternion.LookRotation(Quaternion.AngleAxis(s.heading, Vector3.up) * -outward));
+            }
+            // Surface: turned from the point under the star, around the planet's axis, towards the evening side.
+            float angle = s.fromSubstellarDeg + turned + BodyTurn(s.body, hours);
+            Vector3 up = Quaternion.AngleAxis(angle, Vector3.up) * toStar, level = Vector3.Cross(up, Vector3.up).normalized; // level: towards the star while it is in the sky's eastern half
+            var right = Quaternion.AngleAxis(s.heading, up) * level;
+            return (c + (double3)(float3)up * (s.body.radiusKm * 1000 + s.heightKm * 1000), Quaternion.LookRotation(Vector3.Cross(right, up), up));
+        }
+
+        /// <summary>Degrees a body has turned after this many hours. Zero for bodies that keep one face to the star.</summary>
+        public static float BodyTurn(CelestialBodyDefinition b, double hours) => b.synchronous || b.dayHours <= 0 ? 0 : (float)(hours / b.dayHours * 360 % 360);
+
+        /// <summary>Real distance between two catalogued stars, from their sky positions and distances.</summary>
+        public static double LightYearsBetween(AstronomicalData a, AstronomicalData b) => math.distance(Galactic(a), Galactic(b));
+        /// <summary>Equatorial position of a star in light-years, the Sun at zero, Y towards the celestial north pole.</summary>
+        public static double3 Galactic(AstronomicalData s)
+        {
+            double ra = math.radians(s.rightAscensionDeg), dec = math.radians(s.declinationDeg);
+            return new double3(math.cos(dec) * math.cos(ra), math.sin(dec), math.cos(dec) * math.sin(ra)) * s.distanceLightYears;
+        }
 
         public static double3 OnOrbit(double km, double deg, double heightKm)
         {
             double a = deg * Math.PI / 180;
             return new double3(Math.Cos(a) * km, heightKm, Math.Sin(a) * km) * 1000.0;
         }
+    }
+
+    /// <summary>How far out a system's chart has to reach.</summary>
+    public static class MapScale
+    {
+        public static double OuterKm(StarSystemDefinition s) { double max = s.HasBelt ? s.belt.orbitKm + s.belt.halfWidthKm : 0; foreach (var p in s.planets) max = Math.Max(max, s.OrbitKm(p)); return max; }
     }
 }

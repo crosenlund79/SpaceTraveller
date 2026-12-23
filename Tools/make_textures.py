@@ -88,7 +88,7 @@ def main():
         cx = 780 + i * 58
         d.line([(cx, 466), (cx + 40, 517), (cx, 568)], fill=255, width=16)
     text((0, 576, 1024, 768), "KESSLER 7", bold(230), "mm")
-    text((0, 768, 512, 832), "BELT EXTRACTION AUTHORITY", mono(36))
+    text((0, 768, 512, 832), "PRESSURE WALL / DO NOT CUT", mono(36))
     text((512, 768, 1024, 832), "PAD 01", bold(84))
     text((0, 832, 256, 1024), "01", bold(230), "mm")
     text((256, 832, 512, 1024), "02", bold(230), "mm")

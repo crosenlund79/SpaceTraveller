@@ -1,0 +1,248 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56aa5804d68272a41b67ea7f7b8b2218, type: 3}
+  m_Name: Star Catalogue
+  m_EditorClassIdentifier: 
+  entries:
+  - displayName: Sol
+    astronomy:
+      semiMajorAxisAU: 0
+      periodDays: 0
+      minMassEarth: 0
+      radiusEarthEstimate: 0
+      massSun: 1
+      radiusSun: 1
+      temperatureK: 5772
+      distanceLightYears: 0
+      source: 
+      periodError: 0
+      axisError: 0
+      massError: 0
+      eccentricity: 0
+      spectralType: G2 V
+      rightAscensionDeg: 0
+      declinationDeg: 0
+      url: 
+    planets: 'Earth and seven other planets. Quarantined: no lane is open.'
+    system: {fileID: 0}
+  - displayName: Alpha Centauri
+    astronomy:
+      semiMajorAxisAU: 0
+      periodDays: 0
+      minMassEarth: 0
+      radiusEarthEstimate: 0
+      massSun: 1.06
+      radiusSun: 1.25
+      temperatureK: 5801
+      distanceLightYears: 4.39492274596
+      source: NASA Exoplanet Archive.
+      periodError: 0
+      axisError: 0
+      massError: 0
+      eccentricity: 0
+      spectralType: G2 V + K1 V + M5.5 V
+      rightAscensionDeg: 219.9204103
+      declinationDeg: -60.8351471
+      url: https://exoplanetarchive.ipac.caltech.edu/overview/alpha%20centauri
+    planets: 'Proxima b: 11.19 days, at least 1.06 Earths. Proxima d: 5.12 days,
+      at least 0.26 Earths.'
+    system: {fileID: 0}
+  - displayName: Barnard's Star
+    astronomy:
+      semiMajorAxisAU: 0
+      periodDays: 0
+      minMassEarth: 0
+      radiusEarthEstimate: 0
+      massSun: 0.162
+      radiusSun: 0.185
+      temperatureK: 3195
+      distanceLightYears: 5.957402417999999
+      source: NASA Exoplanet Archive.
+      periodError: 0
+      axisError: 0
+      massError: 0
+      eccentricity: 0
+      spectralType: M3.5-4 V
+      rightAscensionDeg: 269.4486144
+      declinationDeg: 4.7379808
+      url: https://exoplanetarchive.ipac.caltech.edu/overview/Barnards%20star
+    planets: Four small planets in orbits of 2.3 to 6.7 days.
+    system: {fileID: 11400000, guid: 5defa1586f8aa3f43bb6d9f0e1112edc, type: 2}
+  - displayName: Lalande 21185
+    astronomy:
+      semiMajorAxisAU: 0
+      periodDays: 0
+      minMassEarth: 0
+      radiusEarthEstimate: 0
+      massSun: 0.39
+      radiusSun: 0.392
+      temperatureK: 3601
+      distanceLightYears: 8.31
+      source: NASA Exoplanet Archive.
+      periodError: 0
+      axisError: 0
+      massError: 0
+      eccentricity: 0
+      spectralType: M1.5 V
+      rightAscensionDeg: 165.834471
+      declinationDeg: 35.972317
+      url: https://exoplanetarchive.ipac.caltech.edu/overview/GJ-411
+    planets: 'b: 12.94 days, at least 2.69 Earths. HD 95735 c: about 2946 days, at
+      least 13.6 Earths.'
+    system: {fileID: 0}
+  - displayName: Gliese 887
+    astronomy:
+      semiMajorAxisAU: 0
+      periodDays: 0
+      minMassEarth: 0
+      radiusEarthEstimate: 0
+      massSun: 0.495
+      radiusSun: 0.468
+      temperatureK: 3688
+      distanceLightYears: 10.720062792399998
+      source: NASA Exoplanet Archive.
+      periodError: 0
+      axisError: 0
+      massError: 0
+      eccentricity: 0
+      spectralType: M1 V
+      rightAscensionDeg: 346.5027573
+      declinationDeg: -35.8473489
+      url: https://exoplanetarchive.ipac.caltech.edu/overview/GJ%20887
+    planets: Four planets, 4.4 to 50.8 days, at least 1.5 to 6.5 Earths.
+    system: {fileID: 0}
+  - displayName: Gliese 1061
+    astronomy:
+      semiMajorAxisAU: 0
+      periodDays: 0
+      minMassEarth: 0
+      radiusEarthEstimate: 0
+      massSun: 0.12
+      radiusSun: 0.156
+      temperatureK: 2953
+      distanceLightYears: 11.9789923368
+      source: NASA Exoplanet Archive.
+      periodError: 0
+      axisError: 0
+      massError: 0
+      eccentricity: 0
+      spectralType: M5.5 V
+      rightAscensionDeg: 54.0032486
+      declinationDeg: -44.5143104
+      url: https://exoplanetarchive.ipac.caltech.edu/overview/GJ-1061
+    planets: Three planets, 3.2 to 13.1 days, about 1.1 to 1.8 Earths.
+    system: {fileID: 0}
+  - displayName: YZ Ceti
+    astronomy:
+      semiMajorAxisAU: 0
+      periodDays: 0
+      minMassEarth: 0
+      radiusEarthEstimate: 0
+      massSun: 0.142
+      radiusSun: 0.157
+      temperatureK: 3151
+      distanceLightYears: 12.1071390292
+      source: NASA Exoplanet Archive.
+      periodError: 0
+      axisError: 0
+      massError: 0
+      eccentricity: 0
+      spectralType: M4.5 V
+      rightAscensionDeg: 18.1330792
+      declinationDeg: -16.9962434
+      url: https://exoplanetarchive.ipac.caltech.edu/overview/YZ+Cet
+    planets: Three planets in orbits under five days, at least 0.7 to 1.1 Earths.
+    system: {fileID: 0}
+  - displayName: Teegarden's Star
+    astronomy:
+      semiMajorAxisAU: 0
+      periodDays: 0
+      minMassEarth: 0
+      radiusEarthEstimate: 0
+      massSun: 0.097
+      radiusSun: 0.12
+      temperatureK: 3034
+      distanceLightYears: 12.494318816799998
+      source: NASA Exoplanet Archive.
+      periodError: 0
+      axisError: 0
+      massError: 0
+      eccentricity: 0
+      spectralType: M7.0 V
+      rightAscensionDeg: 43.2691449
+      declinationDeg: 16.8649024
+      url: https://exoplanetarchive.ipac.caltech.edu/overview/Teegarden%20d
+    planets: Three planets, 4.9 to 26.1 days, at least 0.8 to 1.2 Earths.
+    system: {fileID: 0}
+  - displayName: Wolf 1061
+    astronomy:
+      semiMajorAxisAU: 0
+      periodDays: 0
+      minMassEarth: 0
+      radiusEarthEstimate: 0
+      massSun: 0.294
+      radiusSun: 0.307
+      temperatureK: 3342
+      distanceLightYears: 14.0440164352
+      source: NASA Exoplanet Archive.
+      periodError: 0
+      axisError: 0
+      massError: 0
+      eccentricity: 0
+      spectralType: M3.5
+      rightAscensionDeg: 247.5748276
+      declinationDeg: -12.6676866
+      url: https://exoplanetarchive.ipac.caltech.edu/overview/Wolf-1061
+    planets: Three planets, 4.9 to 217 days, at least 1.9 to 7.7 Earths.
+    system: {fileID: 0}
+  - displayName: Gliese 687
+    astronomy:
+      semiMajorAxisAU: 0
+      periodDays: 0
+      minMassEarth: 0
+      radiusEarthEstimate: 0
+      massSun: 0.413
+      radiusSun: 0.4183
+      temperatureK: 3413
+      distanceLightYears: 14.838108448399998
+      source: NASA Exoplanet Archive.
+      periodError: 0
+      axisError: 0
+      massError: 0
+      eccentricity: 0
+      spectralType: M3.0 V
+      rightAscensionDeg: 264.1041731
+      declinationDeg: 68.3336741
+      url: https://exoplanetarchive.ipac.caltech.edu/overview/GJ-687
+    planets: 'Two giants: b, 38 days; c, 728 days. At least 17 and 16 Earths.'
+    system: {fileID: 11400000, guid: 85662b1baad852a4d801882823961663, type: 2}
+  - displayName: Gliese 876
+    astronomy:
+      semiMajorAxisAU: 0
+      periodDays: 0
+      minMassEarth: 0
+      radiusEarthEstimate: 0
+      massSun: 0.32
+      radiusSun: 0.3
+      temperatureK: 3294
+      distanceLightYears: 15.248347465199998
+      source: NASA Exoplanet Archive.
+      periodError: 0
+      axisError: 0
+      massError: 0
+      eccentricity: 0
+      spectralType: M2.5 V
+      rightAscensionDeg: 343.3239737
+      declinationDeg: -14.2665958
+      url: https://exoplanetarchive.ipac.caltech.edu/overview/GJ876
+    planets: Four planets; b and c are gas giants of 723 and 227 Earths.
+    system: {fileID: 0}

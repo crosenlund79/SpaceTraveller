@@ -17,7 +17,7 @@ namespace HumanityScattered.Models
             Exterior(r);
             Rooms(r);
             Canopy(r);
-            Cockpit(r);
+            CockpitFurniture(r);
             Cabin(r);
             Cargo(r);
             Engineering(r);
@@ -170,7 +170,7 @@ namespace HumanityScattered.Models
             r.Paint(Mat.Grating, float3(-1.7f, -0.15f, -6.3f), float3(1.7f, 0, -4.0f));
         }
 
-        static void Room(VoxelRecipe r, float3 lo, float3 hi, Mat wall, float ch)
+        internal static void Room(VoxelRecipe r, float3 lo, float3 hi, Mat wall, float ch)
         {
             float cx = (lo.x + hi.x) / 2, hw = (hi.x - lo.x) / 2, hh = (hi.y - lo.y) / 2, cy = (hi.y + lo.y) / 2;
             r.Paint(wall, lo - 0.1f, hi + 0.1f);
@@ -178,7 +178,7 @@ namespace HumanityScattered.Models
             r.Cut(lo, float3(hi.x, lo.y + hh, hi.z));
         }
 
-        static void Doorway(VoxelRecipe r, float z0, float z1)
+        internal static void Doorway(VoxelRecipe r, float z0, float z1)
         {
             r.Box(Mat.CabinTrim, float3(-0.65f, 0, z0 - 0.05f), float3(0.65f, 2.15f, z1 + 0.05f), 0.02f);
             r.Cut(float3(-0.48f, 0, z0 - 0.2f), float3(0.48f, 2.0f, z1 + 0.2f));
@@ -198,7 +198,7 @@ namespace HumanityScattered.Models
             r.Paint(Mat.HullDark, float3(-2.2f, 0.85f, 5.0f), float3(2.2f, 2.6f, 5.1f));
         }
 
-        static void Cockpit(VoxelRecipe r)
+        internal static void CockpitFurniture(VoxelRecipe r)
         {
             // Instrument panel: base, cowl and three tilted display housings
             r.Loft(Mat.CabinTrim, 6.3f, float4(1.25f, 0.36f, 0, 0.36f), 0.05f, 6.95f, float4(1.15f, 0.39f, 0, 0.39f), 0.05f);

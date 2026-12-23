@@ -108,10 +108,10 @@ namespace HumanityScattered.Ships
         public float PowerBalance => mounts.Sum(m => m.module?.Power ?? 0);
         public float Heat => mounts.Sum(m => m.module?.Heat ?? 0);
 
-        public FlightPerformance Performance(ShipDefinition def, in FlightValues v)
+        public FlightPerformance Performance(ShipDefinition def, in FlightValues v, float cargo = 0)
         {
             int boosterMounts = mounts.Count(m => m.point.type == MountType.Booster);
-            return FlightModel.Evaluate(v, Mass(def.hullMass), Modules(ModuleRole.MainEngine).Count(), Modules(ModuleRole.MainEngine).Sum(m => m.def.thrust), Modules(ModuleRole.Booster).Count(), boosterMounts);
+            return FlightModel.Evaluate(v, Mass(def.hullMass) + cargo, Modules(ModuleRole.MainEngine).Count(), Modules(ModuleRole.MainEngine).Sum(m => m.def.thrust), Modules(ModuleRole.Booster).Count(), boosterMounts);
         }
     }
 

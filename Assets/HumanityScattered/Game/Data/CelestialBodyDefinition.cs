@@ -13,7 +13,12 @@ namespace HumanityScattered.Data
         [Header("Gameplay (compressed)")]
         public double radiusKm;
         [Tooltip("Position on the orbit at the start of the game, degrees")] public float phaseDeg;
+        public SurfaceClass surface;
+        [Tooltip("Assumed to keep one face to the star. True for close-in planets; an assumption, not a measurement.")] public bool synchronous = true;
+        [Tooltip("Length of a day in game hours when not synchronous. Fictional: no rotation has been measured.")] public float dayHours;
         [TextArea] public string description;
+        [TextArea, Tooltip("What astronomy does not know about this body")] public string unknown;
+        [TextArea, Tooltip("What the game assumes instead")] public string assumption;
         [Header("Artistic")] public BodyAppearance look;
 
         /// <summary>Equilibrium temperature for a dark body, from the real orbit and star.</summary>

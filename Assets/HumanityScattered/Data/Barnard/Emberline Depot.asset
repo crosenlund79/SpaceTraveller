@@ -1,0 +1,144 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cdcecdc141ffffc4ba2491b0d32130ae, type: 3}
+  m_Name: Emberline Depot
+  m_EditorClassIdentifier: 
+  id: emberline
+  displayName: Emberline Depot
+  shortName: EMBERLINE DEPOT
+  kind: ENERGY DEPOT
+  padName: PAD 01
+  description: Solar and thermal plant in orbit around Barnard d, close enough to
+    the star to charge cells by the thousand. The cheapest energy within thirteen
+    light-years.
+  administration: 'Emberline turns around Barnard d once every nine hours. For about
+    a third of that the planet hides the star, and we run on the bank: forty thousand
+    cells in the hull around you.
+
+
+    We charge, we sell, we charge again. Bulk
+    buyers should ask what they are paying out at Gliese 687.'
+  placement: 1
+  body: {fileID: 11400000, guid: 504d9e7c6612aa547992c1947b3e5bdf, type: 2}
+  orbitKm: 168
+  phaseDeg: 62
+  heightKm: 0
+  forward: {x: 0, y: 0, z: 1}
+  heading: -78
+  fromSubstellarDeg: 0
+  orbitHours: 9
+  environment: {fileID: 11400000, guid: 6affde9930adf784a8e0b3696ac32c70, type: 2}
+  layout: depot
+  kitStyle: depot
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  left:
+  - kind: 2
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 2
+    clerk: Lin Haverford
+    seated: 0
+    look: 0
+    greeting: Fresh cells, full charge. Nobody sells them cheaper. Take them somewhere
+      dark.
+  - kind: 2
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 6
+    clerk: Yusuf Amari
+    seated: 1
+    look: 5
+    greeting: Contracts will come. For now it is cash and carry.
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  right:
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 1
+    clerk: Greta Osei
+    seated: 0
+    look: 2
+    greeting: If you mean to haul cells, haul a lot of them. I can help with that.
+  - kind: 2
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 7
+    clerk: Tomas Eklund
+    seated: 1
+    look: 6
+    greeting: Power station, not a hotel. But the view is free.
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  market:
+  - commodity: {fileID: 11400000, guid: e609ef2174313c64eb1aff219f30eda6, type: 2}
+    target: 420
+    capacity: 900
+    production: 34
+    consumption: 2
+    traffic: 0.08
+  - commodity: {fileID: 11400000, guid: 725e1f71ecd194e459f6892ca7f90fc0, type: 2}
+    target: 60
+    capacity: 180
+    production: 0
+    consumption: 2
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 156ef0e8c7584b64d9ab196366bae318, type: 2}
+    target: 50
+    capacity: 150
+    production: 0
+    consumption: 1.6
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 65d8a8679ea701a4f9449c950af35782, type: 2}
+    target: 40
+    capacity: 130
+    production: 0
+    consumption: 1.3
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 1d6a7277240bae4468556b00607b5f73, type: 2}
+    target: 40
+    capacity: 120
+    production: 0
+    consumption: 1.2
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 4ec5a2916aad6e74495aa57095970308, type: 2}
+    target: 12
+    capacity: 40
+    production: 0
+    consumption: 0.4
+    traffic: 0.06
+  spread: 0.08
+  marketSeed: 307

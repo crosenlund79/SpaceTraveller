@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0afbebd40bd0fb458403e316daa6419, type: 3}
+  m_Name: Planet b
+  m_EditorClassIdentifier: 
+  id: gj687_b
+  displayName: Gliese 687 b
+  kind: 1
+  astronomy:
+    semiMajorAxisAU: 0.163
+    periodDays: 38.142
+    minMassEarth: 17.2
+    radiusEarthEstimate: 4.2
+    massSun: 0
+    radiusSun: 0
+    temperatureK: 0
+    distanceLightYears: 0
+    source: 'Feng et al. 2020 (planet b first reported by Burt et al. 2014), NASA
+      Exoplanet Archive. Radial velocity: minimum mass only.'
+    periodError: 0.007
+    axisError: 0.003
+    massError: 1
+    eccentricity: 0.17
+    spectralType: 
+    rightAscensionDeg: 0
+    declinationDeg: 0
+    url: https://exoplanetarchive.ipac.caltech.edu/overview/GJ-687
+  radiusKm: 360
+  phaseDeg: 205
+  surface: 1
+  synchronous: 0
+  dayHours: 14
+  description: The inner giant. Imagined with warm, streaked clouds.
+  unknown: Radius, density, surface, atmosphere and rotation have not been measured.
+  assumption: A Neptune-like giant without a surface to land on, judging by its mass.
+    The game draws a circular orbit and an invented day.
+  look:
+    lowland: {r: 0.36862746, g: 0.27450982, b: 0.21176471, a: 1}
+    highland: {r: 0.7882353, g: 0.64705884, b: 0.5137255, a: 1}
+    accent: {r: 0.56078434, g: 0.41568628, b: 0.32156864, a: 1}
+    atmosphere: {r: 0.9098039, g: 0.72156864, b: 0.5647059, a: 1}
+    bands: 0.9
+    craters: 0
+    ridges: 0
+    lava: 0
+    frost: 0
+    atmosphereStrength: 0.55
+    seed: 71

@@ -17,6 +17,7 @@ namespace HumanityScattered.Models
         static readonly Dictionary<string, Entry> Entries = new Dictionary<string, Entry>
         {
             ["wayfarer_hull"] = new Entry { make = ShipModels.Hull, cell = 0.05f, lods = 2, ship = true },
+            ["drayhorse_hull"] = new Entry { make = FreighterModels.Hull, cell = 0.05f, lods = 2, ship = true },
             ["door_leaf"] = new Entry { make = ShipModels.DoorLeaf, cell = 0.02f, lods = 1 },
             ["hatch_door"] = new Entry { make = ShipModels.HatchDoor, cell = 0.02f, lods = 1 },
             ["pilot_seat"] = new Entry { make = ShipModels.PilotSeat, cell = 0.02f, lods = 1 },
@@ -25,6 +26,7 @@ namespace HumanityScattered.Models
             ["weapon_autocannon"] = new Entry { make = HardwareModels.TwinCannon, cell = 0.02f, lods = 1 },
             ["weapon_mining_beam"] = new Entry { make = HardwareModels.MiningBeam, cell = 0.02f, lods = 1 },
             ["engine_main"] = new Entry { make = HardwareModels.MainEngine, cell = 0.04f, lods = 1 },
+            ["engine_heavy"] = new Entry { make = HardwareModels.HeavyEngine, cell = 0.04f, lods = 1 },
             ["engine_booster"] = new Entry { make = HardwareModels.Booster, cell = 0.04f, lods = 1 },
             ["utility_scanner"] = new Entry { make = HardwareModels.Scanner, cell = 0.025f, lods = 1 },
             ["reactor"] = new Entry { make = HardwareModels.Reactor, cell = 0.025f, lods = 1 },
@@ -36,12 +38,14 @@ namespace HumanityScattered.Models
         static GameAssets assets;
 
         public static IEnumerable<string> Ids => Entries.Keys;
-        public static bool Has(string id) => Entries.ContainsKey(id) || id.StartsWith("prop_");
+        public static bool Has(string id) => Entries.ContainsKey(id) || id.StartsWith("prop_") || id.StartsWith("npc_") || id.StartsWith("cargo_");
         public static void Register(string id, Entry e) => Entries[id] = e;
 
         public static Entry Get(string id)
         {
             if (id.StartsWith("prop_")) return new Entry { make = () => ShipModels.Prop(id.Substring(5)), cell = 0.0125f, lods = 1 };
+            if (id.StartsWith("npc_")) return new Entry { make = () => PeopleModels.Make(id), cell = PeopleModels.Cell, lods = 1 };
+            if (id.StartsWith("cargo_")) return new Entry { make = () => CargoModels.Make(id), cell = 0.025f, lods = 1 };
             if (!Entries.TryGetValue(id, out var e)) throw new ArgumentException("Unknown voxel model '" + id + "'");
             return e;
         }
@@ -65,13 +69,14 @@ namespace HumanityScattered.Models
             var s = BuildSettings.Default(e.cell * (1 << lod));
             if (!e.ship) s.chunk = 1024; // one mesh per part keeps draw calls low
             s.keepReadable = lod == CollisionLod(id);
-            if (e.ship) { s.keepGrid = lod == 0; s.lightVolume = true; s.aoRadius = 0.7f; }
+            if (e.ship) { s.keepGrid = lod == 0; s.lightVolume = true; s.aoRadius = 0.7f; } // ships and concourses: people walk inside
+            if (id.StartsWith("hall_")) s.keepReadable = lod == 2;
             return new VoxelBuild(e.make(), s);
         }
 
         /// <summary>Level of detail that doubles as the collision mesh, or -1 for parts that never collide.</summary>
         public static int CollisionLod(string id)
-            => id.StartsWith("rock_") ? 1 : id == "st_anchor_rock" ? 1 : id.StartsWith("st_") ? Math.Min(Get(id).lods, 2) - 1 : -1;
+            => id.StartsWith("rock_") ? 1 : id == "st_anchor_rock" ? 1 : id.StartsWith("hall_") ? 2 : id.StartsWith("st_") ? Math.Min(Get(id).lods, 2) - 1 : -1;
 
         /// <summary>Blocking build, for tools and tests.</summary>
         public static VoxelModel Require(string id, int lod = 0)

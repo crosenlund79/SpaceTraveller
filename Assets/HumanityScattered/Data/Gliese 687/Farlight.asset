@@ -1,0 +1,148 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cdcecdc141ffffc4ba2491b0d32130ae, type: 3}
+  m_Name: Farlight
+  m_EditorClassIdentifier: 
+  id: farlight
+  displayName: Farlight
+  shortName: FARLIGHT
+  kind: REMOTE STATION
+  padName: PAD 01
+  description: Research and electronics station above Gliese 687 c, far outside the
+    warmth of its star. It cannot charge its own cells, and pays well for full ones.
+  administration: 'Out here the star gives us a few watts per square metre. Every
+    lamp you see burns a cell that somebody carried thirteen light-years, so we count
+    them.
+
+
+    We make circuit boards and medicine, because cold is free. We buy
+    energy, metal and food. If the hall is dark when you leave, that is why.'
+  placement: 1
+  body: {fileID: 11400000, guid: 67b12bf5dde444c4283251445a45c7b6, type: 2}
+  orbitKm: 660
+  phaseDeg: -64
+  heightKm: 0
+  forward: {x: 0, y: 0, z: 1}
+  heading: -72
+  fromSubstellarDeg: 0
+  orbitHours: 14
+  environment: {fileID: 11400000, guid: 6affde9930adf784a8e0b3696ac32c70, type: 2}
+  layout: farlight
+  kitStyle: remote
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  left:
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 2
+    clerk: Vera Lindholm
+    seated: 0
+    look: 6
+    greeting: Cells? Real, charged cells? Sit down. No, stand up. Name a price.
+  - kind: 2
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 3
+    clerk: Dace Morrow
+    seated: 1
+    look: 3
+    greeting: Quiet out here. I would like to keep it that way. No contracts.
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  right:
+  - kind: 0
+    service: 6
+    clerk: Piotr Sandoval
+    seated: 1
+    look: 5
+    greeting: Contracts are filed on paper this month, to save power. None are open.
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 1
+    clerk: Anneke Dell
+    seated: 0
+    look: 2
+    greeting: I handle papers for ships that dock here. Yours, for instance.
+  - kind: 0
+    service: 5
+    clerk: Ruben Achterberg
+    seated: 0
+    look: 4
+    greeting: I can lend you a blanket. Repairs need power.
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  market:
+  - commodity: {fileID: 11400000, guid: e609ef2174313c64eb1aff219f30eda6, type: 2}
+    target: 170
+    capacity: 700
+    production: 0
+    consumption: 9
+    traffic: 0.08
+  - commodity: {fileID: 11400000, guid: 65d8a8679ea701a4f9449c950af35782, type: 2}
+    target: 130
+    capacity: 320
+    production: 5.5
+    consumption: 0.5
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 4ec5a2916aad6e74495aa57095970308, type: 2}
+    target: 60
+    capacity: 160
+    production: 2.2
+    consumption: 0.2
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 725e1f71ecd194e459f6892ca7f90fc0, type: 2}
+    target: 120
+    capacity: 300
+    production: 5
+    consumption: 2
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 156ef0e8c7584b64d9ab196366bae318, type: 2}
+    target: 50
+    capacity: 150
+    production: 0.5
+    consumption: 2
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 171dcf68b5879ef4fa2a8d9d86ba71ef, type: 2}
+    target: 60
+    capacity: 200
+    production: 0
+    consumption: 2
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 73108d147659dd542b5974f98fc9c265, type: 2}
+    target: 30
+    capacity: 90
+    production: 0
+    consumption: 0.8
+    traffic: 0.06
+  spread: 0.08
+  marketSeed: 409

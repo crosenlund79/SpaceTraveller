@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3087f89a0a919141bfbb8ee533924b6, type: 3}
+  m_Name: Temperate
+  m_EditorClassIdentifier: 
+  id: temperate
+  displayName: Temperate
+  kind: 4
+  kitStyle: temperate
+  terrain:
+    low: {r: 0.29803923, g: 0.2901961, b: 0.20392157, a: 1}
+    high: {r: 0.5411765, g: 0.5176471, b: 0.40784314, a: 1}
+    accent: {r: 0.36078432, g: 0.43137255, b: 0.28235295, a: 1}
+    rockTint: {r: 0.54901963, g: 0.5254902, b: 0.45490196, a: 1}
+    lava: 0
+    frost: 0
+    craters: 0
+    relief: 0.6
+    smoothness: 0.35
+    seed: 51
+    volcanoes: 0
+  sky:
+    density: 1
+    horizon: {r: 0.6627451, g: 0.7411765, b: 0.78431374, a: 1}
+    zenith: {r: 0.21960784, g: 0.39607844, b: 0.56078434, a: 1}
+    sunset: {r: 1, g: 0.6039216, b: 0.36078432, a: 1}
+    haze: 0.05
+  weather: 4
+  weatherAmount: 0.35
+  ambience: amb_wind
+  hazards: Weather.
+  shielding: Ordinary walls and large windows.
+  known: Nothing. No confirmed world is known to look like this.
+  assumed: A dense atmosphere with water clouds.
+  styled: Everything.

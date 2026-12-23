@@ -14,10 +14,13 @@ Shader "HS/Planet"
             #include "HsLighting.hlsl"
             TEXTURECUBE(_Albedo); SAMPLER(sampler_Albedo); TEXTURECUBE(_Normal); SAMPLER(sampler_Normal);
             CBUFFER_START(UnityPerMaterial)
-            float4 _AtmoColor, _LavaColor; float4 _SunDir; float4 _SunColor; float _Close;
+            float4 _AtmoColor, _LavaColor; float4 _SunDir; float4 _SunColor; float _Close, _FlatDepth;
             CBUFFER_END
             struct V { float4 cs : SV_POSITION; float3 os : TEXCOORD0; float3 ws : TEXCOORD1; };
-            V vert(float3 p : POSITION) { V o; o.ws = TransformObjectToWorld(p); o.cs = TransformWorldToHClip(o.ws); o.os = p; return o; }
+            V vert(float3 p : POSITION) { V o; o.ws = TransformObjectToWorld(p); o.cs = TransformWorldToHClip(o.ws); o.os = p;
+                // Close to its ground the globe is only a backdrop: one depth, behind the real terrain (SurfaceView).
+                if (_FlatDepth > 0) o.cs.z = (rcp(_FlatDepth) - _ZBufferParams.w) / _ZBufferParams.z * o.cs.w;
+                return o; }
             half4 frag(V i) : SV_Target
             {
                 float3 d = normalize(i.os);
@@ -25,11 +28,11 @@ Shader "HS/Planet"
                 float3 nos = normalize(n4.xyz * 2 - 1);
                 if (_Close > 0.01) // extra relief once the disc fills the view
                 {
-                    float3 ad = abs(d); float2 uv = ad.y > max(ad.x, ad.z) ? d.xz : ad.x > ad.z ? d.zy : d.xy;
-                    float2 dn = SAMPLE_TEXTURE2D(_HsDetailN, sampler_HsDetailN, uv * 22).rg * 2 - 1, dm = SAMPLE_TEXTURE2D(_HsDetailN, sampler_HsDetailN, uv * 90).rg * 2 - 1;
-                    float3 t = normalize(cross(d, float3(0.1, 1, 0.2)));
-                    nos = normalize(nos + (t * (dn.x + dm.x * 0.7) + cross(d, t) * (dn.y + dm.y * 0.7)) * 0.30 * _Close);
-                    a.rgb *= lerp(1, 0.75 + 0.5 * SAMPLE_TEXTURE2D(_HsDetail, sampler_HsDetail, uv * 35).a, _Close);
+                    // Three projections blended, so no straight seam shows where they meet.
+                    float3 w = pow(abs(d), 6); w /= w.x + w.y + w.z; float3 tilt = 0; float shade = 0;
+                    #define REL(uv, W, U, V) { float2 q = (SAMPLE_TEXTURE2D(_HsDetailN, sampler_HsDetailN, (uv) * 22).rg * 2 - 1) + (SAMPLE_TEXTURE2D(_HsDetailN, sampler_HsDetailN, (uv) * 90).rg * 2 - 1) * 0.7; tilt += W * (U * q.x + V * q.y); shade += W * SAMPLE_TEXTURE2D(_HsDetail, sampler_HsDetail, (uv) * 35).a; }
+                    REL(d.zy, w.x, float3(0,0,1), float3(0,1,0)) REL(d.xz, w.y, float3(1,0,0), float3(0,0,1)) REL(d.xy, w.z, float3(1,0,0), float3(0,1,0))
+                    tilt -= d * dot(d, tilt); nos = normalize(nos + tilt * 0.30 * _Close); a.rgb *= lerp(1, 0.75 + 0.5 * shade, _Close);
                 }
                 float3 N = TransformObjectToWorldNormal(nos), G = TransformObjectToWorldNormal(d);
                 float3 v = GetWorldSpaceNormalizeViewDir(i.ws);

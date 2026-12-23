@@ -1,0 +1,235 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de9683dc9e7414f45925c50dd09d6b16, type: 3}
+  m_Name: Drayhorse
+  m_EditorClassIdentifier: 
+  id: drayhorse
+  displayName: Drayhorse
+  registry: BN-4402
+  hullClass: 6
+  hullModel: drayhorse_hull
+  hullMass: 58000
+  flight: {fileID: 11400000, guid: 6f77e9d46adedcf458abdcb2f1d0eb05, type: 2}
+  mounts:
+  - id: dorsal
+    displayName: Dorsal weapon
+    type: 0
+    size: 1
+    position: {x: 0, y: 3, z: 4}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    defaultModule: {fileID: 11400000, guid: 71509fce75d331143b41bee24940b9bc, type: 2}
+  - id: engine_s
+    displayName: Engine stbd
+    type: 1
+    size: 2
+    position: {x: 1.25, y: 0.9, z: -10.5}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    defaultModule: {fileID: 11400000, guid: 4531b1d3d6028e941ba08b046ec15472, type: 2}
+  - id: engine_p
+    displayName: Engine port
+    type: 1
+    size: 2
+    position: {x: -1.25, y: 0.9, z: -10.5}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    defaultModule: {fileID: 11400000, guid: 4531b1d3d6028e941ba08b046ec15472, type: 2}
+  - id: booster_s
+    displayName: Booster stbd
+    type: 2
+    size: 0
+    position: {x: 3.6, y: 1.9, z: -8.8}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    defaultModule: {fileID: 11400000, guid: 112fb99dae481eb4c9969857596e7c8a, type: 2}
+  - id: booster_p
+    displayName: Booster port
+    type: 2
+    size: 0
+    position: {x: -3.6, y: 1.9, z: -8.8}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 1
+    defaultModule: {fileID: 11400000, guid: 112fb99dae481eb4c9969857596e7c8a, type: 2}
+  - id: utility
+    displayName: Utility
+    type: 3
+    size: 0
+    position: {x: 0, y: 3.3, z: -1}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    defaultModule: {fileID: 11400000, guid: e25e47d9708636543a3987e158337c6e, type: 2}
+  - id: reactor
+    displayName: Reactor bay
+    type: 5
+    size: 2
+    position: {x: 1.2, y: 0.12, z: -8.5}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    defaultModule: {fileID: 11400000, guid: 59b7552215f326642a1fa38ec6085177, type: 2}
+  collision:
+  - m_Center: {x: 0, y: 0.95, z: 8}
+    m_Extent: {x: 2.35, y: 1.9, z: 2.5}
+  - m_Center: {x: 0, y: 0.9, z: 4}
+    m_Extent: {x: 2.2, y: 1.8, z: 1.8}
+  - m_Center: {x: 0, y: 1, z: -4.2}
+    m_Extent: {x: 2.95, y: 2.1, z: 6.5}
+  - m_Center: {x: 0, y: 0.7, z: -2.6}
+    m_Extent: {x: 4.6, y: 1.55, z: 4.7}
+  - m_Center: {x: 0, y: -1.2, z: 0.8}
+    m_Extent: {x: 1.8, y: 0.25, z: 6.5}
+  - m_Center: {x: 0, y: 1.9, z: -8.6}
+    m_Extent: {x: 4.5, y: 0.65, z: 1.7}
+  - m_Center: {x: 0, y: 3.6, z: -9.4}
+    m_Extent: {x: 2.5, y: 0.8, z: 0.9}
+  - m_Center: {x: 0, y: 3.6, z: 4}
+    m_Extent: {x: 0.7, y: 0.6, z: 1.4}
+  seatPosition: {x: 0, y: 0, z: 7.95}
+  pilotEye: {x: 0, y: 1.36, z: 8.08}
+  standUpPosition: {x: 0, y: 0, z: 7.2}
+  wakePosition: {x: -0.1, y: 0, z: 4.9}
+  wakeYaw: 0
+  hatchPosition: {x: -2.18, y: 0, z: 4.4}
+  doors:
+  - z: 6.65
+    displayName: Cab
+  - z: 2.65
+    displayName: Hold
+  - z: -6.95
+    displayName: Engineering
+  props:
+  - modelId: prop_mug
+    position: {x: -1.3, y: 0.95, z: 6.1}
+    yaw: 70
+    scale: 1
+  - modelId: prop_books
+    position: {x: 1.68, y: 1.42, z: 4.32}
+    yaw: -90
+    scale: 1
+  - modelId: prop_extinguisher
+    position: {x: -0.85, y: 0.02, z: 3.9}
+    yaw: 90
+    scale: 1
+  - modelId: prop_boots
+    position: {x: 0.72, y: 0, z: 5.9}
+    yaw: -80
+    scale: 1
+  - modelId: prop_toolbox
+    position: {x: -0.75, y: 0, z: -9}
+    yaw: 90
+    scale: 1
+  - modelId: prop_jacket
+    position: {x: -1.5, y: 1.05, z: 2.86}
+    yaw: 0
+    scale: 1
+  - modelId: prop_bobble
+    position: {x: 0.44, y: 0.87, z: 9.5}
+    yaw: 0
+    scale: 1
+  - modelId: prop_duffel
+    position: {x: 1.4, y: 0.55, z: 3.4}
+    yaw: 90
+    scale: 1
+  lightSwitch: {x: 1, y: 1, z: 5.2}
+  bunk: {x: 1.3, y: 0.7, z: 5.3}
+  landedHeight: 1.44
+  dashOffset: {x: 0, y: 0, z: 3}
+  cockpitZone: {x: 6.9, y: 11}
+  cabinZone: {x: 2.8, y: 6.5}
+  cargoZone: {x: -6.8, y: 2.5}
+  reactorZone: {x: -10, y: -7.1}
+  cargoCapacity: 64
+  description: Light freighter. Four times the hold, twin engines, two bunks. Turns
+    like a warehouse, and earns like one.
+  price: 0
+  cargoSlots:
+  - {x: -1.88, y: 0.03, z: -5.75}
+  - {x: 1.88, y: 0.03, z: -5.75}
+  - {x: -1.88, y: 0.03, z: -4.65}
+  - {x: 1.88, y: 0.03, z: -4.65}
+  - {x: -1.88, y: 0.03, z: -3.55}
+  - {x: 1.88, y: 0.03, z: -3.55}
+  - {x: -1.88, y: 0.03, z: -2.4499998}
+  - {x: 1.88, y: 0.03, z: -2.4499998}
+  - {x: -1.88, y: 0.03, z: -1.3499999}
+  - {x: 1.88, y: 0.03, z: -1.3499999}
+  - {x: -1.88, y: 0.03, z: -0.24999988}
+  - {x: 1.88, y: 0.03, z: -0.24999988}
+  - {x: -1.88, y: 0.03, z: 0.85000014}
+  - {x: 1.88, y: 0.03, z: 0.85000014}
+  - {x: -1.88, y: 0.03, z: 1.9500002}
+  - {x: 1.88, y: 0.03, z: 1.9500002}
+  - {x: -1.88, y: 0.89, z: -5.75}
+  - {x: 1.88, y: 0.89, z: -5.75}
+  - {x: -1.88, y: 0.89, z: -4.65}
+  - {x: 1.88, y: 0.89, z: -4.65}
+  - {x: -1.88, y: 0.89, z: -3.55}
+  - {x: 1.88, y: 0.89, z: -3.55}
+  - {x: -1.88, y: 0.89, z: -2.4499998}
+  - {x: 1.88, y: 0.89, z: -2.4499998}
+  - {x: -1.88, y: 0.89, z: -1.3499999}
+  - {x: 1.88, y: 0.89, z: -1.3499999}
+  - {x: -1.88, y: 0.89, z: -0.24999988}
+  - {x: 1.88, y: 0.89, z: -0.24999988}
+  - {x: -1.88, y: 0.89, z: 0.85000014}
+  - {x: 1.88, y: 0.89, z: 0.85000014}
+  - {x: -1.88, y: 0.89, z: 1.9500002}
+  - {x: 1.88, y: 0.89, z: 1.9500002}
+  chaseDistance: 34
+  jets:
+  - position: {x: 2.72, y: 2.25, z: 6.2}
+    direction: {x: 1, y: 0, z: 0}
+  - position: {x: 2.4, y: 2.62, z: 6.2}
+    direction: {x: 0, y: 1, z: 0}
+  - position: {x: 2.12, y: -0.75, z: 9.4}
+    direction: {x: 1, y: 0, z: 0}
+  - position: {x: 1.8, y: -1.12, z: 9.4}
+    direction: {x: 0, y: -1, z: 0}
+  - position: {x: 2.4, y: 2.25, z: 6.63}
+    direction: {x: 0, y: 0, z: 1}
+  - position: {x: 3.07, y: 2.1, z: -7.9}
+    direction: {x: 1, y: 0, z: 0}
+  - position: {x: 2.75, y: 2.47, z: -7.9}
+    direction: {x: 0, y: 1, z: 0}
+  - position: {x: 2.6, y: -1.02, z: -7.9}
+    direction: {x: 0, y: -1, z: 0}
+  - position: {x: 1.8, y: -0.75, z: 9.83}
+    direction: {x: 0, y: 0, z: 1}
+  lamps:
+  - position: {x: -2.3, y: 4.35, z: -9.6}
+    color: {r: 1, g: 0.1, b: 0.05, a: 1}
+    size: 0.55
+    pattern: 0
+  - position: {x: 2.3, y: 4.35, z: -9.6}
+    color: {r: 0.05, g: 1, b: 0.35, a: 1}
+    size: 0.55
+    pattern: 0
+  - position: {x: -0.5, y: 4.55, z: 0.8}
+    color: {r: 1, g: 0.95, b: 0.9, a: 1}
+    size: 1.8
+    pattern: 1
+  - position: {x: 0, y: -1.2, z: 2.4}
+    color: {r: 1, g: 0.3, b: 0.08, a: 1}
+    size: 1.4
+    pattern: 2
+  - position: {x: 1.45, y: -0.25, z: 10.62}
+    color: {r: 1, g: 0.93, b: 0.8, a: 1}
+    size: 0.8
+    pattern: 3
+  - position: {x: -1.45, y: -0.25, z: 10.62}
+    color: {r: 1, g: 0.93, b: 0.8, a: 1}
+    size: 0.8
+    pattern: 3
+  engineLight: {x: 0, y: 0.9, z: -13.2}
+  muzzleLight: {x: 0, y: 3.9, z: 5.8}
+  headLight: {x: 0, y: -0.2, z: 10.8}
+  markings: drayhorse

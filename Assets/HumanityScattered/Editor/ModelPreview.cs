@@ -36,7 +36,7 @@ namespace HumanityScattered.EditorTools
                 if (line.Trim().Length == 0 || line[0] == '#') continue;
                 var f = line.Split('|');
                 EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
-                ModelLibrary.Init(assets);
+                ModelLibrary.Init(assets); StationModels.Register(); HumanityScattered.Space.AsteroidField.RegisterModels(); foreach (var site in assets.Sites) ConcourseKit.Register(site);
                 RenderSettings.ambientLight = Color.black;
                 RenderSettings.skybox = null;
                 Shader.SetGlobalVector("_HsAmbient", new Vector4(0.035f, 0.042f, 0.055f, 1));

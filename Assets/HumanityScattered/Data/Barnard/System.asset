@@ -12,7 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83e96817d3755f34288e8733caf3e99e, type: 3}
   m_Name: System
   m_EditorClassIdentifier: 
+  id: barnard
   displayName: Barnard's Star
+  starClass: RED DWARF
+  description: Four small worlds packed close to an old red dwarf, and a belt full
+    of metal. Home.
   kmPerAU: 60000
   star: {fileID: 11400000, guid: c22e892955385394c905400ae3ce7393, type: 2}
   planets:
@@ -24,15 +28,16 @@ MonoBehaviour:
     displayName: Barnard Belt
     orbitKm: 3120
     halfWidthKm: 60
-    halfHeightKm: 6
+    halfHeightKm: 9
     seed: 4711
     description: A fictional ring of rock, dirty ice and metal-rich fragments outside
       the known planets.
-  outpost:
-    id: kessler7
-    displayName: Kessler 7
-    orbitKm: 3120
-    phaseDeg: 0
-    heightKm: 0.4
-    description: Independent mining outpost anchored to a captured asteroid. It cracks
-      ore, sells reaction mass and rents out one landing pad.
+  sites:
+  - {fileID: 11400000, guid: 089aed651c7aaa34aafcf4dd0a3d5ad2, type: 2}
+  - {fileID: 11400000, guid: 95c5707fa0528fa4f8951e904ed01f00, type: 2}
+  - {fileID: 11400000, guid: 93ed6be6f9fea1e4c849da8e0d410e62, type: 2}
+  lightColor: {r: 1, g: 0.8, b: 0.63, a: 1}
+  lightIntensity: 2.5
+  lightReferenceKm: 3120
+  arrivalSite: {fileID: 11400000, guid: 93ed6be6f9fea1e4c849da8e0d410e62, type: 2}
+  arrivalOffsetKm: {x: 18, y: 10, z: 44}

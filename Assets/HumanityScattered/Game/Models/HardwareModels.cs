@@ -104,6 +104,18 @@ namespace HumanityScattered.Models
             return r;
         }
 
+        /// <summary>Freight torch: round, ribbed and longer than the standard engine, on the same interface plate.</summary>
+        public static VoxelRecipe HeavyEngine()
+        {
+            var r = new VoxelRecipe("engine_heavy");
+            r.Cyl(Mat.DarkMetal, float3(0, 0, 0), float3(0, 0, -0.5f), 0.8f, 0.95f); r.Cyl(Mat.HullDark, float3(0, 0, -0.45f), float3(0, 0, -1.15f), 1.05f, 1.0f); r.Cyl(Mat.DarkMetal, float3(0, 0, -1.1f), float3(0, 0, -2.1f), 0.86f, 1.12f);
+            r.Cyl(Mat.Air, float3(0, 0, -1.2f), float3(0, 0, -2.3f), 0.62f, 1.02f, 0, OpMode.Cut); r.Cyl(Mat.GlowEngine, float3(0, 0, -1.16f), float3(0, 0, -1.24f), 0.58f);
+            for (int i = 0; i < 4; i++) r.Ring(i % 2 == 0 ? Mat.Copper : Mat.BareMetal, float3(0, 0, -1.25f - i * 0.22f), float3(0, 0, 1), 0.92f + i * 0.055f, 0.045f);
+            for (int i = 0; i < 6; i++) { float a = i * PI / 3 + 0.3f; float3 d = float3(cos(a), sin(a), 0); r.Pipe(i % 2 == 0 ? Mat.Rust : Mat.BareMetal, 0.05f, d * 0.8f + float3(0, 0, -0.05f), d * 1.1f + float3(0, 0, -0.4f), d * 1.08f + float3(0, 0, -1.5f)); }
+            r.Ring(Mat.HullAccent, float3(0, 0, -0.8f), float3(0, 0, 1), 1.03f, 0.07f);
+            return r;
+        }
+
         /// <summary>Side booster. Interface plate faces the ship (-X for the starboard unit); nacelle runs along Z.</summary>
         public static VoxelRecipe Booster()
         {

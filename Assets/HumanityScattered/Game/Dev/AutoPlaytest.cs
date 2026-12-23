@@ -14,25 +14,25 @@ namespace HumanityScattered.Dev
 {
     /// <summary>
     /// Runs the real player without a person: -hsPlay (end-to-end playtest through the same input path as the keyboard),
-    /// -hsTour (screenshots) and -hsBench (frame times). Each takes an output folder and exits with 0 only on success.
+    /// -hsPorts (the M002 trade route), -hsTour and -hsViews (screenshots) and -hsBench (frame times). Each takes an output folder and exits with 0 only on success.
     /// </summary>
-    public sealed class AutoPlaytest : MonoBehaviour
+    public sealed partial class AutoPlaytest : MonoBehaviour
     {
-        Game g; string mode, dir; GameInput next; readonly List<string> checks = new List<string>(); int failed; readonly StringBuilder errors = new StringBuilder(); int errorCount; float maxSpeedSeen;
+        Game g; string mode, dir; GameInput next; static List<string> checks = new List<string>(); static int failed, stage; bool reloading; readonly StringBuilder errors = new StringBuilder(); int errorCount; float maxSpeedSeen;
 
         public void Init(Game game, string[] args)
         {
-            g = game; for (int i = 0; i < args.Length; i++) if (args[i] == "-hsPlay" || args[i] == "-hsTour" || args[i] == "-hsBench") { mode = args[i]; dir = i + 1 < args.Length ? args[i + 1] : "."; }
-            if (mode == null) return; Directory.CreateDirectory(dir); Application.runInBackground = true; g.settings = mode == "-hsPlay" ? GameSettings.ForThisMachine() : new GameSettings(); g.settings.vsync = false; if (args.Contains("-hsMedium")) g.settings.SetPreset(Quality.Medium); g.automation = Next; Application.logMessageReceived += OnLog; StartCoroutine(Run());
+            g = game; for (int i = 0; i < args.Length; i++) if (args[i] == "-hsPlay" || args[i] == "-hsPorts" || args[i] == "-hsTour" || args[i] == "-hsViews" || args[i] == "-hsBench") { mode = args[i]; dir = i + 1 < args.Length ? args[i + 1] : "."; }
+            if (mode == null) return; Directory.CreateDirectory(dir); Application.runInBackground = true; g.settings = mode == "-hsPlay" || mode == "-hsPorts" ? GameSettings.ForThisMachine() : new GameSettings(); g.settings.vsync = false; if (args.Contains("-hsMedium")) g.settings.SetPreset(Quality.Medium); g.automation = Next; Application.logMessageReceived += OnLog; if (stage == 0) foreach (var f in new[] { "playtest-save.json", "playtest-save.json.bak" }) { var old = Path.Combine(Application.temporaryCachePath, f); if (File.Exists(old)) File.Delete(old); } StartCoroutine(Run());
         }
 
         void OnLog(string m, string stack, LogType t) { if (t == LogType.Log || t == LogType.Warning) return; errorCount++; if (errorCount < 20) errors.AppendLine(m + "\n" + stack); }
-        GameInput Next() { var i = next; next.interact = next.view = next.map = next.target = next.cruise = next.dock = next.lights = next.help = next.bench = next.tune = next.pause = next.any = false; next.look = Vector2.zero; return i; }
+        GameInput Next() { var i = next; next.interact = next.view = next.map = next.target = next.cruise = next.dock = next.lights = next.help = next.bench = next.tune = next.pause = next.any = next.fold = next.lab = next.yes = next.newGame = false; next.look = Vector2.zero; return i; }
 
         IEnumerator Run()
         {
             float t0 = Time.realtimeSinceStartup; while (!g.Ready) { if (Time.realtimeSinceStartup - t0 > 60 || errorCount > 0) { Check("Loads within 60 s", false, ""); Finish(); yield break; } yield return null; }
-            Check("Loads", true, $"{g.LoadSeconds:0.0} s"); yield return Wait(1.5f); yield return mode == "-hsPlay" ? Play() : mode == "-hsTour" ? Tour() : Bench(); Finish();
+            Check("Loads", true, $"{g.LoadSeconds:0.0} s"); yield return Wait(1.5f); yield return mode == "-hsPlay" ? Play() : mode == "-hsPorts" ? Ports() : mode == "-hsTour" ? Tour() : mode == "-hsViews" ? Views() : Bench(); if (!reloading) Finish();
         }
 
         void Check(string name, bool ok, string detail) { checks.Add($"    {{ \"check\": \"{name}\", \"pass\": {(ok ? "true" : "false")}, \"detail\": \"{detail.Replace("\\", "/").Replace("\"", "'").Replace("\n", " ")}\" }}"); if (!ok) failed++; Debug.Log($"[HS] {(ok ? "PASS" : "FAIL")} {name}: {detail}"); }
@@ -83,7 +83,7 @@ namespace HumanityScattered.Dev
             Check("Seat offers interaction", g.Prompt != null && g.Prompt.Contains("pilot seat"), $"{g.Prompt} at {g.walker.position}"); next.interact = true; yield return Wait(1.3f); Check("Pilot sits down", g.Seated && g.rig.mode == ViewMode.Cockpit, g.rig.mode.ToString()); yield return Shot("play-04-seated");
 
             // Flight
-            double3 p0 = s.WorldPosition; var outpost = g.targets[g.targets.Count - 1]; yield return TurnTo(() => g.DirectionTo(outpost), 2, 8); yield return Throttle(1); float early = s.Speed; yield return Wait(4); float cruiseSpeed = s.Speed; Check("Throttle accelerates with weight", cruiseSpeed > 110 && early < cruiseSpeed - 5, $"{early:0} then {cruiseSpeed:0} m/s");
+            double3 p0 = s.WorldPosition; var outpost = g.world.TargetOf(g.world.stations[0]); yield return TurnTo(() => g.DirectionTo(outpost), 2, 8); yield return Throttle(1); float early = s.Speed; yield return Wait(4); float cruiseSpeed = s.Speed; Check("Throttle accelerates with weight", cruiseSpeed > 110 && early < cruiseSpeed - 5, $"{early:0} then {cruiseSpeed:0} m/s");
             next.boost = true; yield return Wait(1.6f); float boost = s.Speed; yield return Shot("play-05-boost"); next.boost = false; Check("Boost", boost > cruiseSpeed + 40, $"{boost:0} m/s"); next.brake = true; yield return Wait(6.5f); next.brake = false; Check("Brake stops the ship", s.Speed < 1.5f && Mathf.Abs(s.throttle) < 0.01f, $"{s.Speed:0.00} m/s");
             // Strafe and roll are measured one after the other: while rolling, the ship's own axes turn under its velocity.
             next.move = new Vector2(1, 0); next.vertical = 1; yield return Wait(1.2f); var lv = Quaternion.Inverse(s.transform.rotation) * s.Velocity; next.move = Vector2.zero; next.vertical = 0; Check("Lateral and vertical control", lv.x > 5 && lv.y > 5, $"local velocity {lv}"); yield return Wait(2.5f); Check("Drift is cancelled", s.Speed < 1.5f, $"{s.Speed:0.00} m/s");
@@ -110,13 +110,13 @@ namespace HumanityScattered.Dev
             next.map = true; yield return Wait(0.5f); Check("System map opens", g.menus.MapOpen, ""); yield return Shot("play-18-map"); next.map = true; yield return Wait(0.3f); g.SetPaused(true); yield return new WaitForSecondsRealtime(0.4f); yield return Shot("play-19-pause"); Check("Pause", Time.timeScale == 0, ""); g.SetPaused(false); yield return Wait(0.3f); Check("Every sound clip exists", g.audioDirector.Missing == 0, g.audioDirector.Missing + " missing");
         }
 
-        IEnumerator Travel(Game.NavTarget t)
+        IEnumerator Travel(NavTarget t)
         {
-            var s = g.ship; maxSpeedSeen = 0; g.SetTarget(t); float end = Time.time + 170; float strafe = 1;
+            var s = g.ship; maxSpeedSeen = 0; g.SetTarget(t); float end = Time.time + 170, began = Time.time, report = 0; double from = g.DistanceTo(t); float strafe = 1;
             while (Time.time < end)
             {
-                double d = g.DistanceTo(t); if (s.cruise == CruiseState.Off && (t.body != null ? d < t.radius * 1.7 : d < 9000)) yield break;
-                float a = Aim(g.DirectionTo(t)); next.throttle = s.throttle < 0.97f ? 1 : 0; maxSpeedSeen = Mathf.Max(maxSpeedSeen, s.Speed); if (s.cruise == CruiseState.Off && a < 3 && s.cruiseBlock == null && Time.frameCount % 60 == 0) { next.cruise = true; strafe = -strafe; } next.vertical = s.cruise == CruiseState.Off && a < 10 ? 1 : 0; yield return null;
+                double d = g.DistanceTo(t); if (s.cruise == CruiseState.Off && (t.body != null ? d < t.radius * 1.7 : d < 9000)) { Debug.Log($"[HS] Travel: {from / 1000:0} km to {t.name} in {Time.time - began:0} s"); yield break; }
+                float a = Aim(g.DirectionTo(t)); if (Time.time > report) { report = Time.time + 10; Debug.Log($"[HS]   {d / 1000:0} km left, {s.Speed:0} m/s of {s.cruiseLimit:0}, {s.cruise}, {a:0.0} deg off, {s.cruiseBlock} {g.hud.LastMessage}"); } next.throttle = s.throttle < 0.97f ? 1 : 0; maxSpeedSeen = Mathf.Max(maxSpeedSeen, s.Speed); if (s.cruise == CruiseState.Off && a < 3 && s.cruiseBlock == null && Time.frameCount % 60 == 0) { next.cruise = true; strafe = -strafe; } next.vertical = s.cruise == CruiseState.Off && a < 10 ? 1 : 0; yield return null;
             }
         }
 
@@ -167,6 +167,10 @@ namespace HumanityScattered.Dev
             foreach (var q in levels) { Apply(q); yield return Measure(q, "docked, cockpit"); }
             g.rig.mode = ViewMode.Chase; g.rig.SnapChase(); foreach (var q in levels) { Apply(q); yield return Measure(q, "docked, exterior view"); }
             g.rig.mode = ViewMode.Cockpit; g.StandUp(); yield return Wait(1.3f); g.walker.position = new Vector3(-0.6f, 0, 0.55f); g.walker.yaw = -90; s.hatchTarget = 1; foreach (var q in levels) { Apply(q); yield return Measure(q, "docked, cabin with the hatch open"); }
+            // New places of M002
+            s.hatchTarget = s.hatchOpen = 1; g.walker.position = Space.Concourse.ToShip(new Vector3(0, 0, 8), s.def); g.walker.yaw = -90; foreach (var q in levels) { Apply(q); yield return Measure(q, "inside the Kessler 7 concourse"); }
+            g.save.lastDock = "anvil"; g.ReturnToDock(); yield return Wait(1.5f); g.rig.mode = ViewMode.Chase; g.rig.SnapChase(); foreach (var q in levels) { Apply(q); yield return Measure(q, "landed at Anvil, exterior view"); }
+            g.rig.mode = ViewMode.Cockpit; g.StandUp(); yield return Wait(1.3f); s.hatchTarget = s.hatchOpen = 1; g.walker.position = Space.Concourse.ToShip(new Vector3(0, 0, 8), s.def); g.walker.yaw = -90; foreach (var q in levels) { Apply(q); yield return Measure(q, "inside Anvil"); }
             Check("Memory", true, $"{UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() >> 20} MB allocated, {UnityEngine.Profiling.Profiler.GetAllocatedMemoryForGraphicsDriver() >> 20} MB graphics");
         }
     }

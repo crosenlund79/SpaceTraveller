@@ -27,8 +27,7 @@ namespace HumanityScattered.Ships
         public Vector3 acceleration; // world, for camera and thruster effects
         public float lastImpact; public event System.Action<float, Vector3> Impact; public event System.Action<CruiseState, CruiseState> CruiseChanged;
         readonly List<BoxCollider> boxes = new List<BoxCollider>(); readonly Collider[] hits = new Collider[24];
-        GameAssets assets; List<VoxelLight> lights;
-        readonly Dictionary<string, VoxelModel> interiorCache = new Dictionary<string, VoxelModel>();
+        LitProps props;
         public const int ShipLayer = 8;
 
         public Vector3 Velocity { get => state.velocity; set => state.velocity = value; }
@@ -37,8 +36,8 @@ namespace HumanityScattered.Ships
 
         public void Build(ShipDefinition d, GameAssets a)
         {
-            def = d; assets = a; tuning = d.flight.values; hull = ModelLibrary.Model(d.hullModel);
-            lights = ModelLibrary.Get(d.hullModel).make().lights;
+            def = d; tuning = d.flight.values; hull = ModelLibrary.Model(d.hullModel);
+            props = new LitProps(d.hullModel);
             hullMaterial = new Material(ModelLibrary.LitMaterial(hull.cell)) { name = "Hull" };
             var body3d = new GameObject("Hull"); body3d.transform.SetParent(transform, false); int lods = ModelLibrary.Get(d.hullModel).lods; var groups = new List<Renderer>[lods];
             for (int l = 0; l < lods; l++) groups[l] = ModelLibrary.AddRenderers(body3d.transform, ModelLibrary.Model(d.hullModel, l), hullMaterial, true);
@@ -62,43 +61,37 @@ namespace HumanityScattered.Ships
             return ModelLibrary.Spawn(model, parent);
         }
 
-        /// <summary>Spawns a separate model inside the ship, lit by the ship's own lamps through the hull's voxels.</summary>
-        GameObject Interior(string model, Vector3 pos, float yaw, float scale, Transform parent = null)
-        {
-            string key = $"{model}@{pos}{yaw}{scale}";
-            var e = ModelLibrary.Get(model);
-            if (!interiorCache.TryGetValue(key, out var m))
-            {
-                var s = BuildSettings.Default(e.cell); s.chunk = 1024; s.litBy = hull; s.aoRadius = 0.3f; s.toLitBy = Matrix4x4.TRS(pos, Quaternion.Euler(0, yaw, 0), Vector3.one * scale);
-                m = new VoxelBuild(e.make(), s).LitWith(lights).Complete(); interiorCache[key] = m;
-            }
-            var go = new GameObject(model); go.transform.SetParent(parent ? parent : transform, false);
-            if (!parent) { go.transform.localPosition = pos; go.transform.localRotation = Quaternion.Euler(0, yaw, 0); go.transform.localScale = Vector3.one * scale; }
-            // Interior parts cast no sun shadow (the hull does) and vanish once they are too small to see through the canopy.
-            var parts = ModelLibrary.AddRenderers(go.transform, m, InteriorMaterial(e.cell), false); ModelLibrary.SetLods(go, new[] { parts }, e.cell, m.bounds, Mathf.Clamp(Mathf.Max(m.bounds.size.x, m.bounds.size.y, m.bounds.size.z) * scale / 22, 0.004f, 0.08f));
-            return go;
-        }
+        GameObject Interior(string model, Vector3 pos, float yaw, float scale, Transform parent = null) => props.Spawn(model, pos, Quaternion.Euler(0, yaw, 0), scale, parent ? parent : transform, parent);
 
-        readonly Dictionary<float, Material> interiorMats = new Dictionary<float, Material>(); float cabinLight = 1;
-        Material InteriorMaterial(float cell)
-        {
-            if (!interiorMats.TryGetValue(cell, out var m)) { m = new Material(ModelLibrary.LitMaterial(cell)) { name = "Interior " + cell }; m.SetFloat("_LampScale", cabinLight); interiorMats[cell] = m; }
-            return m;
-        }
-
+        float cabinLight = 1;
         /// <summary>Brightness of the baked cabin lamps, 0..1.</summary>
         public float CabinLight
         {
             get => cabinLight;
-            set { if (Mathf.Approximately(cabinLight, value)) return; cabinLight = value; hullMaterial.SetFloat("_LampScale", value); foreach (var m in interiorMats.Values) m.SetFloat("_LampScale", value); }
+            set { if (Mathf.Approximately(cabinLight, value)) return; cabinLight = value; hullMaterial.SetFloat("_LampScale", value); props.Lamp = value; }
         }
 
-        void OnDestroy() { foreach (var m in interiorCache.Values) m.Dispose(); }
+        // ------------------------------------------------------------------ cargo in the hold
+        readonly List<GameObject> stacked = new List<GameObject>(); string stackKey = "";
+        /// <summary>Shows cargo in the hold: containers in proportion to the units carried, in the order given.</summary>
+        public void ShowCargo(IEnumerable<(string model, int units)> cargo)
+        {
+            if (def.cargoSlots.Length == 0) return; float perSlot = def.cargoCapacity / (float)def.cargoSlots.Length; var want = new List<string>();
+            foreach (var (m, n) in cargo) for (int i = 0; i < Mathf.CeilToInt(n / perSlot) && want.Count < def.cargoSlots.Length; i++) want.Add(m);
+            string key = string.Join(",", want); if (key == stackKey) return; stackKey = key; foreach (var g in stacked) Destroy(g); stacked.Clear();
+            // Slots fill from the floor up: the list alternates sides, first layer first.
+            for (int i = 0; i < want.Count; i++) stacked.Add(Interior(want[i], def.cargoSlots[i], 0, 1));
+        }
+        public int StackedCargo => stacked.Count;
+        /// <summary>Kilograms of cargo aboard. A full hold makes the ship slower to turn and to speed up.</summary>
+        public float CargoMass { get => cargoMass; set { if (Mathf.Approximately(cargoMass, value)) return; cargoMass = value; Refresh(); } } float cargoMass;
+
+        void OnDestroy() => props.Dispose();
 
         void Refresh()
         {
             if (hardware == null) return;
-            performance = hardware.Performance(def, tuning);
+            performance = hardware.Performance(def, tuning, cargoMass);
             var t = hardware.mounts.Find(m => m.module?.def.role == ModuleRole.Turret)?.module;
             if (t == null) turret = null; else if (turret == null || turret.module != t) turret = new TurretController(t);
         }
@@ -197,12 +190,12 @@ namespace HumanityScattered.Ships
         }
 
         /// <summary>Set each frame by the game: how fast cruise may go here, and whether it must drop out.</summary>
-        public float cruiseLimit = 40000; public bool cruiseMustDrop;
+        public float cruiseLimit = 40000, cruiseHaul = 1; public bool cruiseMustDrop;
 
         void TickCruise(float dt)
         {
             if (cruiseMustDrop || input.brake) { SetCruise(CruiseState.Off); return; }
-            float target = Mathf.Min(tuning.cruiseSpeed * Mathf.Max(0.05f, throttle), cruiseLimit);
+            float target = Mathf.Min(tuning.cruiseSpeed * cruiseHaul * Mathf.Max(0.05f, throttle), cruiseLimit);
             // Exponential climb: every second multiplies the speed, so departure is dramatic and arrival controllable.
             cruiseSpeed = target > cruiseSpeed ? Mathf.Min(target, cruiseSpeed + (cruiseSpeed * 1.1f + 60) * dt) : Mathf.Lerp(cruiseSpeed, target, 1 - Mathf.Exp(-3.5f * dt));
             var i = input; i.boost = false; i.pitch *= 0.4f; i.yaw *= 0.4f; i.roll *= 0.6f; i.strafeX = i.strafeY = 0;

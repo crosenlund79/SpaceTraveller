@@ -27,6 +27,11 @@ namespace HumanityScattered.Space
             Origin += (double3)(float3)whole;
             Shifted?.Invoke(-whole);
         }
+
+        /// <summary>Moves the window along with a settlement that travels on its orbit. Nothing near the player changes place.</summary>
+        public static void Carry(double3 metres) => Origin += metres;
+        /// <summary>Jumps the window to another part of space. Everything must be placed anew.</summary>
+        public static void MoveTo(double3 origin) => Origin = origin;
     }
 
     /// <summary>

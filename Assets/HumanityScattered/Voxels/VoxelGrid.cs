@@ -11,7 +11,7 @@ namespace HumanityScattered.Voxels
     public sealed class VoxelGrid : IDisposable
     {
         public const float DistScale = 32f;
-        public const int Brick = 16;
+        public const int Brick = 8;
 
         public readonly float cell;
         public readonly float3 origin;
@@ -29,6 +29,9 @@ namespace HumanityScattered.Voxels
             mats = new NativeArray<byte>(n, Allocator.Persistent, NativeArrayOptions.UninitializedMemory);
             dist = new NativeArray<sbyte>(n, Allocator.Persistent, NativeArrayOptions.UninitializedMemory);
         }
+
+        /// <summary>Empty grid of a known size, to be filled from the model cache.</summary>
+        public VoxelGrid(float cell, float3 origin, int3 dims) { this.cell = cell; this.origin = origin; this.dims = dims; int n = dims.x * dims.y * dims.z; mats = new NativeArray<byte>(n, Allocator.Persistent, NativeArrayOptions.UninitializedMemory); dist = new NativeArray<sbyte>(n, Allocator.Persistent, NativeArrayOptions.UninitializedMemory); }
 
         public int Index(int3 c) => c.x + dims.x * (c.y + dims.y * c.z);
         public bool Inside(int3 c) => math.all(c >= 0) && math.all(c < dims);
@@ -54,7 +57,7 @@ namespace HumanityScattered.Voxels
         {
             int3 bricks = (dims + Brick - 1) / Brick;
             return new FillJob { ops = ops, mats = mats, dist = dist, dims = dims, bricks = bricks, origin = origin, cell = cell }
-                .Schedule(bricks.x * bricks.y * bricks.z, 4, dep);
+                .Schedule(bricks.x * bricks.y * bricks.z, 32, dep);
         }
 
         public void Dispose()
@@ -85,6 +88,14 @@ namespace HumanityScattered.Voxels
                 if (math.all(o.min <= whi) && math.all(o.max >= wlo)) list[count++] = i;
             }
             float inv = VoxelGrid.DistScale / cell;
+            // Empty air: these shapes never shrink faster than one metre per metre, so the distance in the middle bounds the whole brick.
+            bool exact = true; float mid = 1e6f; float3 mp = origin + (float3)(lo + hi) * 0.5f * cell;
+            for (int k = 0; k < count && exact; k++) { VoxelOp o = ops[list[k]]; exact = o.shape != Shape.Rock && o.shape != Shape.Ellipsoid; if (o.mode == OpMode.Add) mid = math.min(mid, Sdf.Eval(o, mp)); else if (o.mode == OpMode.Cut) mid = math.max(mid, -Sdf.Eval(o, mp)); }
+            if (exact && mid > cell * (math.length((float3)(hi - lo)) * 0.5f + 4.5f))
+            {
+                for (int z = lo.z; z < hi.z; z++) for (int y = lo.y; y < hi.y; y++) { int i = lo.x + dims.x * (y + dims.y * z); for (int x = lo.x; x < hi.x; x++, i++) { mats[i] = 0; dist[i] = 127; } }
+                return;
+            }
             for (int z = lo.z; z < hi.z; z++)
                 for (int y = lo.y; y < hi.y; y++)
                     for (int x = lo.x; x < hi.x; x++)

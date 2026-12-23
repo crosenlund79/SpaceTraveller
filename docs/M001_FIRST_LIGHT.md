@@ -82,7 +82,7 @@ All on the development laptop (i7-8565U, **NVIDIA Quadro P520 with 2 GB**), with
 
 - **Tests:** 25 of 25 EditMode tests pass: voxel meshing, every room and the hatch passable on foot, mounts, flight
   behaviour, orbital order and Kepler's third law, precision far from the star, asteroid placement.
-- **End-to-end playtest:** 34 of 34 checks pass. A script plays through the normal controls: walks the ship, sits down,
+- **End-to-end playtest:** 35 of 35 checks pass. A script plays through the normal controls: walks the ship, sits down,
   flies, boosts, brakes, strafes, rolls, changes view, fires, detaches and swaps the turret, flies the approach,
   docks, opens the hatch, walks the gangway, departs, cruises to Barnard e and back.
 - **Precision:** after that journey the outpost moves less than 6 mm between frames, seen from 2.5 km.

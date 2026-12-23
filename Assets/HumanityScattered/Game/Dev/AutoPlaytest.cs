@@ -150,8 +150,8 @@ namespace HumanityScattered.Dev
             void Apply(Quality q) { g.settings.SetPreset(q); g.settings.vsync = false; g.ApplySettings(); }
             IEnumerator Measure(Quality q, string n)
             {
-                yield return Wait(1.6f); var ms = new List<float>(); double cpu = 0, gpu = 0; float end = Time.realtimeSinceStartup + 3.5f; while (Time.realtimeSinceStartup < end) { yield return null; ms.Add(Time.unscaledDeltaTime * 1000); cpu += perf.CpuMs; gpu += perf.GpuMs; }
-                float avg = ms.Average(); ms.Sort(); float p99 = ms[(int)(ms.Count * 0.99f)]; Check($"{q}: {n}", true, $"{1000 / avg:0} fps average, {avg:0.0} ms, 99th percentile {p99:0.0} ms, CPU {cpu / ms.Count:0.0} ms, GPU {gpu / ms.Count:0.0} ms, {perf.DrawCalls} draws, {perf.Triangles / 1000} k triangles");
+                yield return Wait(1.6f); var ms = new List<float>(); var code = new double[g.laps.Length]; double cpu = 0, gpu = 0; float end = Time.realtimeSinceStartup + 3.5f; while (Time.realtimeSinceStartup < end) { yield return null; ms.Add(Time.unscaledDeltaTime * 1000); for (int k = 0; k < code.Length; k++) code[k] += g.laps[k]; cpu += perf.CpuMs; gpu += perf.GpuMs; }
+                float avg = ms.Average(); ms.Sort(); float p99 = ms[(int)(ms.Count * 0.99f)]; Check($"{q}: {n}", true, $"{1000 / avg:0} fps average, {avg:0.0} ms, 99th percentile {p99:0.0} ms, CPU {cpu / ms.Count:0.0} ms, GPU {gpu / ms.Count:0.0} ms, {perf.DrawCalls} draws, {perf.Triangles / 1000} k triangles, game code {code.Sum() / ms.Count:0.00} ms"); Debug.Log("[HS]   " + string.Join(", ", code.Select((c, k) => $"{Game.LapNames[k]} {c / ms.Count:0.00}")));
             }
 
             foreach (var q in levels)
@@ -161,6 +161,8 @@ namespace HumanityScattered.Dev
                 var h = g.station.HoldPose; s.Teleport(WorldSpace.ToWorld(h.position), h.rotation); g.rig.mode = ViewMode.Chase; g.rig.SnapChase(); yield return Measure(q, "exterior view at the outpost");
                 s.Teleport(o + new double3(2500, 300, 9000), Quaternion.LookRotation(new Vector3(-0.8f, 0.02f, -0.5f))); g.rig.SnapChase(); yield return Measure(q, "exterior view in the belt");
             }
+
+            if (System.Environment.GetEnvironmentVariable("HS_QUICK") == "1") yield break; // development shortcut: flight views only
 
             // Docked: once, then every quality level on the pad
             var hold = g.station.HoldPose; s.Teleport(WorldSpace.ToWorld(hold.position), hold.rotation); g.rig.mode = ViewMode.Cockpit; yield return Wait(0.3f); next.dock = true; yield return WaitFor(() => g.docking.State == DockState.Docked && g.station.gangwayExtend >= 1, 60); Check("Docked for measurement", g.docking.State == DockState.Docked, g.docking.State.ToString());

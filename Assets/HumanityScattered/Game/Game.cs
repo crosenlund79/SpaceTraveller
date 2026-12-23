@@ -72,25 +72,30 @@ namespace HumanityScattered
         }
 
         // ------------------------------------------------------------------ frame
+        /// <summary>Milliseconds of this frame spent in each part of the game code, for the benchmark.</summary>
+        public static readonly string[] LapNames = { "input", "world", "ship", "surface", "sky", "rocks", "effects", "sound", "displays", "menus", "hud" };
+        public readonly double[] laps = new double[11]; long lapFrom;
+        void Lap(int n) { long now = System.Diagnostics.Stopwatch.GetTimestamp(); laps[n] = (now - lapFrom) * 1000.0 / System.Diagnostics.Stopwatch.Frequency; lapFrom = now; }
+
         void Update()
         {
-            if (!Ready) return; var i = automation != null ? automation() : GameInput.Read(); float dt = Paused ? 0 : Mathf.Min(Time.deltaTime, 0.05f);
+            if (!Ready) return; lapFrom = System.Diagnostics.Stopwatch.GetTimestamp(); var i = automation != null ? automation() : GameInput.Read(); float dt = Paused ? 0 : Mathf.Min(Time.deltaTime, 0.05f);
             if (!Started) { rig.inspectYaw = (Docked ? 24 : -34) + 9 * Mathf.Sin(Time.time * 0.12f); TitleKeys(i); } else HandleKeys(i);
             Cursor.lockState = Started && !Paused && !menus.NeedsCursor && Application.isFocused ? CursorLockMode.Locked : CursorLockMode.None; Cursor.visible = !Started || Paused || menus.NeedsCursor;
-            if (Started && !Paused && !busy) Steer(i, dt); else ship.input = default;
+            if (Started && !Paused && !busy) Steer(i, dt); else ship.input = default; Lap(0);
 
             if (Started && !Paused) Pass(dt * HoursPerSecond);
             if (worldReady && !Docked) docking.Listen(world.Nearest(ship.WorldPosition));
-            foreach (var s in world.stations) s.Tick(dt, s == station ? -ship.def.hatchPosition.x + 0.34f : 8.1f);
+            foreach (var s in world.stations) s.Tick(dt, s == station ? -ship.def.hatchPosition.x + 0.34f : 8.1f); Lap(1);
             if (worldReady) TravelRules(); docking.Tick(dt); fold.Tick(ship, dt); ship.Tick(dt); if (!Docked) ship.hatchTarget = 0; shipFx.clamped = Docked;
             bool walking = Started && !seated; walker.gangwayOpen = Docked && station.gangwayExtend >= 1 && ship.hatchOpen > 0.92f; walker.hall = Docked ? station.hall : null;
             if (walking && !Paused && !busy && !rig.Transitioning && !menus.NeedsCursor) walker.Tick(i.move, new Vector2(i.look.x, -i.look.y) * 2.1f * settings.sensitivity, dt); else walker.velocity = Vector3.zero;
             ship.TickDoors(walker.position, walking && !walker.OutsideShip, dt, (d, open) => audioDirector.Play("door", 0.45f, open ? 1 : 0.94f)); ship.CabinLight = Mathf.MoveTowards(ship.CabinLight, cabinTarget, dt * 2.2f); TickHalls(dt, walking);
-            rig.baseFov = settings.fov; rig.Tick(dt); Weapons(i, dt);
-            if (world.surface) world.surface.Tick(rig.cam, ship, dt); else SurfaceView.Clear(view); if (fold.Closed > 0) { float k = 1 - fold.Closed; view.sunFilter *= new Color(k, k, k); }
-            view.Tick(rig.cam); field.Suppressed = Docked && station.Moves || fold.InTunnel; field.Tick(rig.cam, dt, ship.WorldPosition, ship.cruise == CruiseState.Active ? ship.cruiseSpeed : 0);
-            shipFx.Tick(rig.cam, dt); fx.ShowApproach(docking.State == DockState.Guided ? station : null); fx.Tick(rig.cam, dt, ship.Velocity, ship.cruise == CruiseState.Active, Paused);
-            audioDirector.Tick(this, Time.unscaledDeltaTime); Interact(i, walking); displays.Tick(); menus.Tick(); hud.Tick(); TickAutosave();
+            rig.baseFov = settings.fov; rig.Tick(dt); Weapons(i, dt); Lap(2);
+            if (world.surface) world.surface.Tick(rig.cam, ship, dt); else SurfaceView.Clear(view); if (fold.Closed > 0) { float k = 1 - fold.Closed; view.sunFilter *= new Color(k, k, k); } Lap(3);
+            view.Tick(rig.cam); Lap(4); field.Suppressed = Docked && station.Moves || fold.InTunnel; field.Tick(rig.cam, dt, ship.WorldPosition, ship.cruise == CruiseState.Active ? ship.cruiseSpeed : 0); Lap(5);
+            shipFx.Tick(rig.cam, dt); fx.ShowApproach(docking.State == DockState.Guided ? station : null); fx.Tick(rig.cam, dt, ship.Velocity, ship.cruise == CruiseState.Active, Paused); Lap(6);
+            audioDirector.Tick(this, Time.unscaledDeltaTime); Interact(i, walking); Lap(7); displays.Tick(); Lap(8); menus.Tick(); Lap(9); hud.Tick(); TickAutosave(); Lap(10);
             if (i.screenshot) { var f = Path.Combine(Application.persistentDataPath, $"screenshot-{System.DateTime.Now:yyyyMMdd-HHmmss}.png"); ScreenCapture.CaptureScreenshot(f); hud.Message("SAVED " + f); }
         }
 

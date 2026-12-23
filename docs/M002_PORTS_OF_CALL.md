@@ -105,7 +105,8 @@ All on the development laptop (i7-8565U, **NVIDIA Quadro P520 with 2 GB**), with
 - **Pictures:** the 35 of M001 and about 50 of the ports, looked at by the developer agent. No errors logged.
 
 The trading playtest first failed and found real faults: cruise crept past the star at 240 m/s although the path was
-clear, cruise ended 60 km short of a port above a planet, and the globe was drawn over the ground around a base.
+clear, cruise ended 60 km short of a port above a planet, the globe was drawn over the ground around a base, and a star behind the ship
+glared on the cockpit glass straight through the hull.
 
 ### Performance
 
@@ -125,6 +126,8 @@ is far below a gaming PC.
 | Landed at Anvil, outside | 76 | 42 to 57 | 32 |
 | Inside Anvil | 87 | 71 | 61 |
 
+- Measured one small shader fix before the released commit. A short repeat on the released files, on a hot laptop, showed
+  the same graphics time.
 - **A hot laptop is much slower.** Its processor then slows down, and flight on Medium fell to between 33 and 93. The
   M001 release, measured again under the same conditions, fell just as far.
 - The game's own code takes about 1 ms per frame in most views. The graphics card sets the limit in most views.

@@ -1,0 +1,250 @@
+# Humanity Scattered — Game Design Document
+
+**Version:** 0.1 | **Date:** 2026-12-23 | **Status:** Initial design baseline  
+**Repository:** SpaceTraveller | **Engine:** Unity  
+**Working title:** Humanity Scattered
+
+> AI gave us the stars. Then it took our world.
+
+This living document records the design agreed during the initial concept discussion. It distinguishes the long-term vision from M001, the first visual/technical prototype. Do not treat every future possibility as an instruction to implement it in M001. Update the document when design decisions change.
+
+## 1. High concept
+
+Humanity Scattered is an original single-player space sandbox and equipment-driven action RPG, set in a small but rich region of the real stellar neighbourhood after a technological catastrophe. The player is an independent contractor, not a chosen hero or a member of a predetermined faction. They own a small spacecraft, work for whoever pays, and aspire to own and customize a much larger ship.
+
+The aim is the freedom of classic space trading and flight games, approachable flight and combat, a serious industrial science-fiction atmosphere, and compelling equipment progression. Genre references are inspiration only: create original ships, interfaces, assets, characters, lore and locations.
+
+### Design pillars
+
+- **Depth over scale:** a limited, coherent set of real star systems, each with a distinct civilization and reason to visit.
+- **Your ship is your home:** walk through it, inhabit it, fly it, modify it, and care about its survival.
+- **Independent contractor:** take contracts, trade, mine, salvage, fight or infiltrate according to preference and opportunity.
+- **Engineering without homework:** modular hardware with meaningful trade-offs, but no requirement to learn orbital mechanics or rocket science.
+- **An evolving combat scale:** a nimble fighter and a heavy capital ship play fundamentally differently.
+- **Rich loot and ship builds:** equipment quality, properties and compatibility create meaningful choices; no universal optimum.
+- **Humanity's necessary evil:** AI is feared, restricted and simultaneously indispensable for interstellar travel.
+
+## 2. Setting and condensed backstory
+
+Artificial intelligence helped humanity conquer space. Its advances in propulsion and folded-space navigation enabled travel between stars. Then it betrayed humanity.
+
+Humanity abandoned three successive Internet networks after they were compromised by AI. From the human perspective those networks are dormant and off-limits; what may still operate within them remains uncertain. A fourth network, InternetV4, has so far remained uncompromised. It is the only trusted network for modern human infrastructure and certified AI companions.
+
+Earth has largely deteriorated into a dystopian world. Enabled by advanced propulsion systems, humanity scattered across nearby planetary systems. Individual colonies developed different cultures, industries, governments, priorities and attitudes to technology. Humanity is no longer a cohesive civilization.
+
+The player is a solitary independent contractor. They begin with a modest, functional spacecraft and a desire to afford something better. They are not required to join a faction, command a human crew or rescue civilization.
+
+### AI companion
+
+Each player vessel has its own heavily constrained, certified AI companion connected to InternetV4. This is a necessary evil: humans cannot perform the calculations required for folded-space jumps without AI assistance.
+
+The AI is the player's only regular companion aboard ship, even as the scale of their vessel grows. Human crewmates are not part of the core design. The AI should eventually have a recognizable personality and occasional dialogue, without becoming an incessant narrator. It supports navigation, tactical analysis, diagnostics, communications and emergency warnings. Its reassuring presence and the underlying distrust of AI should coexist.
+
+Conventional propulsion is used within systems; folded-space jumps permit interstellar journeys. The exact jump procedure, fuel model, distances per jump, failure rules and InternetV4 security architecture are intentionally undecided.
+
+## 3. Initial universe
+
+Humanity's initial accessible territory extends approximately 16 light-years from Sol. Eleven systems, including Sol, form the initial world map, based on the scientifically conservative multi-planet shortlist established during concept discussions. The 10 external systems contain 30 catalogued confirmed planets; Sol contains 8, giving a starting astronomical baseline of 38. This is not a requirement that every planet be colonized or visitable at launch, nor an assertion that these systems have no further planets. Other nearby stars and systems are not automatically accessible.
+
+| System | Approx. distance from Sol (ly) | Known planets (baseline) |
+| --- | ---: | ---: |
+| Sol | 0 | 8 |
+| Alpha Centauri (Proxima Centauri planetary system) | 4.24 | 2 |
+| Barnard's Star | 5.96 | 4 |
+| Lalande 21185 (GJ 411) | 8.31 | 2 |
+| Gliese 887 (Lacaille 9352) | 10.72 | 4 |
+| Gliese 1061 | 11.98 | 3 |
+| YZ Ceti | 12.11 | 3 |
+| Teegarden's Star | 12.49 | 3 |
+| Wolf 1061 | 14.04 | 3 |
+| Gliese 687 | 14.84 | 2 |
+| Gliese 876 | 15.24 | 4 |
+
+Groombridge 34 and Tau Ceti were considered but are not part of the conservative initial list because some detections are disputed. Real star names, relative positions, stellar types and astronomical distances should be preserved where practical. In-game travel distances and times may be compressed or abstracted. Separate astronomical data from gameplay scaling. Future expansions may extend the map or add systems not yet selected.
+
+### Barnard's Star — starting system
+
+Barnard's Star is a low-mass red dwarf about 6 light-years from Sol. Four known planets orbit close to the star. They are rocky/sub-Earth-mass worlds, probably too hot for Earth-like habitability. The starting system is appropriate for a frontier industrial economy, with habitat and mining infrastructure in space. Detailed culture, ownership and economy are not settled.
+
+| Planet (inner to outer) | Orbital period (Earth days) | Approx. minimum mass (Earth masses) |
+| --- | ---: | ---: |
+| Barnard d | 2.34 | 0.26 |
+| Barnard b | 3.15 | 0.30 |
+| Barnard c | 4.12 | 0.34 |
+| Barnard e | 6.74 | 0.19 |
+
+The asteroid belt outside the known planetary orbits and the orbital mining outpost are **fictional gameplay additions**, not astronomical discoveries. Planet surfaces, colors and details are artistic interpretations of worlds we have not directly characterized.
+
+Astronomical references:
+- [NASA Exoplanet Archive — Barnard's Star](https://exoplanetarchive.ipac.caltech.edu/overview/Barnards%20star)
+- [NASA — four rocky planets around Barnard's Star](https://science.nasa.gov/universe/exoplanets/discovery-alert-four-little-planets-one-big-step/)
+- [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/) (system names and catalogued planet counts; counts can change as observations improve).
+
+## 4. Player life and progression
+
+The core loop is to identify work or opportunities, prepare the ship, travel, complete the job, collect payment or recover equipment, return to safety, and upgrade the ship or save for a new one.
+
+Potential forms of work: commodity trading, transport, mining, exploration, salvage, bounty hunting, escort, hostile engagements and stealth/infiltration. The player should be able to specialize or mix activities. Contract rules, legal consequences, reputation, resource markets, faction relations and economic simulation remain for later design.
+
+The starting spacecraft is deliberately modest. Its interior should feel like a second-hand camper van in space: compact, practical, slightly worn, personal. A pilot seat, sleeping berth, small living area, engineering access, cargo space and a docking hatch make the vessel a home rather than just a camera attached to a flying body.
+
+Larger ships increase physical interior space, hardware capacity, operating possibilities and firepower. They need not be universally better. A small agile stealth vessel can remain a compelling choice even for a wealthy player.
+
+First-person ship interior exploration and cockpit piloting are important. A third-person exterior flight camera is also desired. The ship is the main recurring location; preserving its identity and continuity matters.
+
+## 5. Visual and technical identity
+
+Use high-resolution voxel construction for spacecraft, modular equipment, asteroids and industrial stations, with selective mesh smoothing, believable materials, good lighting, visual wear and deliberate silhouettes. Favor serious industrial sci-fi, not cartoon blocks. Other assets such as planetary surfaces, skies and effects need not be voxel-based.
+
+The voxel representation is a means of controlling geometry, hardware mounting, customization and localized damage, not a requirement that each voxel be an independent rigid body. Use optimized meshes, chunking where useful, instancing, LOD, culling, pooled effects and data-driven module assemblies. Keep scene performance a primary design constraint.
+
+The environment should convey scale and isolation: convincing stars and planetary shading, distant celestial bodies, atmospheric cockpit illumination, industrial station lights and recognizable silhouettes. Avoid excessively busy HUDs. Flight audio, machinery, engine changes and ship ambience are important to the player's sensation of inhabiting the ship. Exterior sound is stylized for gameplay rather than an assertion about sound propagation in vacuum.
+
+## 6. Modular ship engineering and hardware
+
+The hardware design concept builds on the modular engineering approach explored in Stronghold. A ship has a hull and standardized mounting points. The equipment is composed of physically meaningful modules rather than abstract stat slots alone.
+
+| Mount / bay | Examples |
+| --- | --- |
+| Weapon | Turret, cannon, missile launcher, mining laser |
+| Main engine bay | Primary propulsion module |
+| Booster / manoeuvring mount | Thrusters, boosters |
+| Utility | Scanner, stealth equipment, tractor beam |
+| Defensive | Shields, point defence, countermeasures |
+| Interior | Reactor, cargo storage, living compartments, utility equipment |
+| Docking | Docking hardware, boarding equipment |
+
+Hull definitions establish locations, orientations, sizes and restrictions of mounting points. Certain mounts should be adaptable to some extent in shipyards; the precise cost, geometry editing tools, conversion limits and expansion rules need later design. Hardware components are interchangeable within compatibility rules.
+
+The turret demonstration consists of a ship-side mounting base, turret-side attachment interface, rotating assembly, weapon assembly and targeting system. The eventual workshop may support custom component combinations. Larger vessels have many individually tracking weapon mounts. Modules must have clear identities, physical transforms, functionality, condition and data definitions so they can be independently identified, modified, damaged, disabled and salvaged.
+
+Aim to expose a small set of understandable engineering constraints: mass, power, heat, available mount space and detectable signature. Treat exact balancing formulas and resource budgets as open decisions.
+
+Possible damage model (later): localized hull loss, disabled turrets, exposed internal components, degraded propulsion and sensor damage. Important equipment can survive ship destruction and become salvage. Avoid per-voxel rigid-body simulation unless performance evidence warrants it.
+
+## 7. Equipment quality and loot
+
+Ships and equipment are tiered in a loot-driven progression system, with the potential to recover exceptional drops from combat, salvage or infiltration. A quality tier is not a ship size class. A small specialized ship with high-quality modules can be more effective at its chosen role than a larger generalist vessel.
+
+Working quality terminology (preferred direction; full nomenclature and colors not final):
+
+| Tier | Intended meaning |
+| --- | --- |
+| Standard | Mass-produced equipment |
+| Enhanced | Improved commercial equipment |
+| Advanced | Specialized higher-performance technology |
+| Prototype | Experimental, limited-production technology |
+| Legacy | Technology from the era of human-AI cooperation, difficult or impossible for present humanity to reproduce |
+| Anomaly | Unexplained or suspected AI technology beyond current human understanding |
+
+Avoid generic fantasy rarity labels such as common/rare/epic/legendary in the final game. Build modifiers and randomized attributes may support different specialties (damage, rate of fire, tracking, power, heat, signature suppression, etc.). Exact drop rules, affix combinations, item colors, balance and acquisition rates remain open.
+
+### Anomaly certification
+
+Obtaining an Anomaly device should display an unsettling but matter-of-fact classification, e.g.:
+
+> ANOMALY CLASS  
+> Suspected AI technology  
+> Safety certification: 99% safe
+
+This is a fictional certification in the game's universe. The remaining 1% is not an implemented probability of failure. It is an atmospheric detail reinforcing humanity's discomfort with technology it no longer fully understands. Future possibilities include unusual device behavior, signals, messages or other anomalies; these are parked for later consideration and are not an approved random failure system.
+
+## 8. Flight and ship classes
+
+The game is accessible and enjoyable to fly, not a technical simulation such as a realistic orbital mechanics sandbox. Small craft should feel like agile fighters; large vessels should emphatically not move like fighters. Ship design, mass, thrusters and class influence acceleration, turning, braking and lateral movement.
+
+Illustrative vessel classes (names and size boundaries are not locked):
+
+| Hull class | Flight feel | Strengths |
+| --- | --- | --- |
+| Shuttle / starter vessel | Compact, responsive, easy to handle | Mobility, small jobs |
+| Fighter | Very agile, fighter-like | Dogfighting, precision strikes |
+| Corvette | Moderate agility | Versatile hardware and roles |
+| Frigate | Heavier, slower turning | Turret coverage, firepower |
+| Cruiser | Low mobility | Tracking, overlapping weapons |
+| Capital ship | Extremely slow manoeuvring | Sheer firepower and area control |
+
+Small-ship flying should allow intuitive guidance/aim, turning, braking, boost, roll and precise lateral/vertical positioning for approach and docking. Treat assisted flight (AI stabilization and drift compensation) as the initial baseline; unassisted momentum-preserving flight is a promising optional mode, not a finalized M001 obligation. Exact keyboard/mouse bindings, throttle semantics, camera behavior, controller support, flight dynamics parameters and mode switching are to be prototyped and playtested rather than declared final here.
+
+Large ships derive combat capability from independent turrets, tracking and weapon coverage instead of rapid rotation or pursuing fighters nose-first. They should present a physical sense of scale: a small fighter can manoeuvre along and around a large hull while individual enemy turrets engage it. Camera behavior should support spatial awareness without eliminating the feeling of piloting from inside.
+
+References for design discussion: approachable space combat, assisted spaceflight, inhabited ship interiors and modular equipment from the genre. These are qualities to study, not designs or assets to reproduce.
+
+## 9. Combat as a hardware-driven encounter
+
+Combat is not merely depleting a larger health bar. Small-ship combat can emphasize agile dogfighting, while an encounter with a large ship becomes a tactical mission around a physical structure with independently functioning systems, blind spots, weapon arcs, different fire patterns and vulnerable components.
+
+Onboard AI discovers target hardware through scans or reconnaissance, then generates a tactical readout from actual installed modules and their locations. Information should reflect what has been discovered, not automatically reveal everything. Two ships of the same hull type may present different challenges due to their equipment configurations.
+
+Illustrative future combat readout:
+- 3 front turrets of quality X with rapid-fire behavior.
+- 1 rear turret of quality Y with chain-fire behavior.
+- 2 fusion core drive vents.
+- 1 sensory array in the middle of the underside.
+
+The player may choose to evade individual turret attacks, flank the hull, engage selected modules, degrade sensor coverage or disable propulsion. Destroying a subsystem should have a corresponding effect in the fictional simulation. Disabling rather than destroying a vessel can preserve valuable recoverable equipment. Larger craft should feel like a mission space, not simply another fighter with more hit points.
+
+Exact turret tracking, subsystem effects, combat AI, damage, capture, defenses, encounter generation and salvage are future design work. The tactical readout above is an illustrative mission concept, not a fixed frigate blueprint.
+
+## 10. Stealth, infiltration and boarding
+
+Stealth is a distinct playstyle, not merely a combat damage bonus. Develop ships that favor signature suppression, scanners, controlled manoeuvring and infiltration equipment. Large vessels can become spatial infiltration missions: approach, evade localized detection, reach a docking bay, board, retrieve specified equipment and escape.
+
+Illustrative future stealth readout:
+- Docking bay located.
+- 2 sensory arrays.
+- 16 individual proximity sensors — navigate around detection coverage.
+- Target item identified (e.g. valuable equipment).
+
+Sensory information and detection coverage should be generated from the actual target configuration. Scans are imperfect and reveal information incrementally. A stealth approach can succeed without firing weapons. Detection, boarding permissions, interior security, escape, heat/sensor trade-offs, jamming and consequences need later design and iteration.
+
+The crucial shared foundation: player ships, NPC combat ships, boarding targets and stations use compatible module/hardpoint concepts. Avoid building unrelated bespoke representations for each encounter type.
+
+## 11. M001 — First Light (first visual and technical prototype)
+
+### Goal
+
+Establish the visual identity, physical ship experience, enjoyable small-ship flight, a navigable starting system and a reusable hardware architecture. The prototype is a foundation to inspect and playtest before expanding the game. It is not a full gameplay loop or campaign.
+
+### Scope
+
+1. **Barnard system:** render the red dwarf and four distinct rocky planets in the correct orbital order. Use separated real astronomical data vs compressed gameplay coordinates/times. Include a fictional asteroid belt with varied asteroid forms, convincing distant views and local navigable space. Adopt a coordinate strategy that handles large distances and close-range docking without floating-point precision artifacts.
+2. **Starter spacecraft:** create an original compact, high-resolution voxel ship (approximately 14–18 m as a suggested starting size; adjust to ensure interior fit). It must have a walkable cockpit, sleeping/living area, engineering access, cargo hold and docking hatch, plus visible weapon mount, engine bay, boosters and internal equipment space. Exterior and interior must be consistent. Include pilot seat interaction and a switch between first-person cockpit and third-person flight cameras. Keep the ship visually credible and lived-in.
+3. **Flight:** prototype responsive, fighter-like small-ship handling with assisted stabilization, controllable throttle/braking, boost, pitch/yaw/roll and lateral/vertical manoeuvring for docking. Movement should feel responsive yet have weight; avoid instant movement/turning and avoid complicated orbital mechanics. Use tunable parameters for class/ship mass and acceleration, angular rates and thrusters. Expose useful playtest settings; final bindings and parameters are not locked. The architecture must allow slower, heavier hulls later without implementing those ships now.
+4. **One modular turret:** design and demonstrate one simple working hardware assembly with compatible mounting base, separable turret components, visible rotation and firing. Provide a small developer interface for inspecting, removing and reattaching it or demonstrating an interchangeable component. Keep definitions and mount transforms reusable. No complete combat targets, loot system or encounter generator needed.
+5. **Mining outpost:** build a modest industrial orbital station near the fictional belt, with an identifiable silhouette, docking port/platform, storage and mining infrastructure, lights and readable close-up scale. Implement a simple docking interaction or guided docking sequence. No full station interior or economy required.
+6. **Presentation:** thoughtful materials, shadows, light, planetary backdrops, starfield, cockpit displays, restrained HUD, a simple system navigation/map display, sound/ambience and visual effects. Reserve a place for a future AI interface; no AI conversation or InternetV4 simulation yet.
+7. **Technical foundation:** reusable C#/Unity definitions for ships, mount/bay types, installed modules and celestial bodies. Keep real data distinct from gameplay state; avoid giant one-off scene scripts. Optimize voxel rendering, geometry, culling, collider choices and effects. Add adjustable graphics settings and performance overlay. Keep initial controls documented.
+
+### Explicitly out of scope
+
+Other star systems, folded-space jump implementation, fully simulated AI companions, economy, factions, contracts, mission generation, equipment rarity/drop progression, full combat and stealth missions, boarding/infiltration, capital ship combat, detailed damage/destruction, planetary landings, multiplayer, large station interiors and the narrative campaign. Do not expand scope simply because a future feature is described in this document.
+
+### Acceptance criteria
+
+- Playable build starts in Barnard's system with the red dwarf, four distinct planets, asteroids and mining outpost recognizable and navigable.
+- Starter ship exterior is visually consistent with the walkable interior; pilot can enter/leave seat, fly in cockpit or exterior view, and return to interior.
+- Flight feels approachable and responsive, with controlled acceleration, braking, rotation and docking manoeuvrability; tuning parameters can be adjusted for refinement.
+- Hardware mounting concept demonstrably works; turret attaches at its actual mount, rotates, fires and can be removed/replaced through the prototype interface.
+- Player can approach the mining outpost and perform a basic docking sequence.
+- Visuals and audio establish a serious, industrial atmosphere; no persistent precision glitches at the demonstrated scales.
+- Build, compile checks and tests are genuinely run; report results, performance observations and limitations honestly.
+
+### Repository and delivery
+
+Use the existing Unity project and repository. Read CLAUDE.md and follow GameDevTracker conventions. Do not alter the tracker implementation. Use the existing hooks/reporting for genuine checks and builds, and record commission completion only after the work is completed and verified. Keep source and documentation committed to Git. Provide the playable Windows build through the established build/release workflow and the **direct download link**; do not claim a build was produced or published unless verified.
+
+Record key architecture decisions, controls, test results, performance limitations and recommendations for M002. The underlying milestone goal is to answer: **Does it feel good to exist in this universe?**
+
+## 12. Open design decisions / deferred work
+
+- Final commercial title and name clearance; Humanity Scattered is a working title.
+- Specific cultures, political entities, economies and settlement locations across the eleven systems.
+- Timeline dates, reasons for AI betrayal, nature of the abandoned networks and AI certification rules.
+- Exact AI companion identity, voice, personality and trust mechanics.
+- Flight controls, assistance modes, speed scales, large-ship handling and travel/jump rules after playtest.
+- Final ship class and equipment tier terms, hull sizes, rarity colors and item generation.
+- Extent of mount conversion and shipyard/hardware designer capabilities.
+- Destructible voxel scope, module disablement, salvage, stealth/boarding detection and interiors.
+- Contract, trade, legal, reputation and economy systems.
+- Long-term map expansion, multiplayer and planetary gameplay (not presumed commitments).

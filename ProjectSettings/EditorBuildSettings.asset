@@ -6,6 +6,6 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
-    guid: 99c9720ab356a0642a771bea13969a05
+    path: Assets/HumanityScattered/Scenes/Main.unity
+    guid: b7174fd27bd5db1488d3eaba7588ac80
   m_configObjects: {}

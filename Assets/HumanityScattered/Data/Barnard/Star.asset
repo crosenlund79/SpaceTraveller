@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0afbebd40bd0fb458403e316daa6419, type: 3}
+  m_Name: Star
+  m_EditorClassIdentifier: 
+  id: barnard
+  displayName: Barnard's Star
+  kind: 0
+  astronomy:
+    semiMajorAxisAU: 0
+    periodDays: 0
+    minMassEarth: 0
+    radiusEarthEstimate: 0
+    massSun: 0.16
+    radiusSun: 0.187
+    temperatureK: 3195
+    distanceLightYears: 5.96
+    source: Second-nearest star system to the Sun.
+  radiusKm: 325
+  phaseDeg: 0
+  description: A dim, old red dwarf. Everything in this system lives by its amber
+    light.
+  look:
+    lowland: {r: 0, g: 0, b: 0, a: 0}
+    highland: {r: 0, g: 0, b: 0, a: 0}
+    accent: {r: 0, g: 0, b: 0, a: 0}
+    atmosphere: {r: 0, g: 0, b: 0, a: 0}
+    craters: 0
+    ridges: 0
+    lava: 0
+    frost: 0
+    atmosphereStrength: 0
+    seed: 0

@@ -1,6 +1,6 @@
 # Humanity Scattered — Game Design Document
 
-**Version:** 0.1 | **Date:** 2026-12-23 | **Status:** Initial design baseline  
+**Version:** 0.2 | **Date:** 2026-12-23 | **Status:** Design baseline with M001 prototype decisions  
 **Repository:** SpaceTraveller | **Engine:** Unity  
 **Working title:** Humanity Scattered
 
@@ -235,6 +235,16 @@ Other star systems, folded-space jump implementation, fully simulated AI compani
 Use the existing Unity project and repository. Read CLAUDE.md and follow GameDevTracker conventions. Do not alter the tracker implementation. Use the existing hooks/reporting for genuine checks and builds, and record commission completion only after the work is completed and verified. Keep source and documentation committed to Git. Provide the playable Windows build through the established build/release workflow and the **direct download link**; do not claim a build was produced or published unless verified.
 
 Record key architecture decisions, controls, test results, performance limitations and recommendations for M002. The underlying milestone goal is to answer: **Does it feel good to exist in this universe?**
+
+### Settled in the M001 prototype
+
+Choices made while building, all open to change after playtesting. Reasons and details are in [M001_FIRST_LIGHT.md](M001_FIRST_LIGHT.md).
+
+- The starter ship is the *Wayfarer*, the outpost *Kessler 7* and the belt the *Barnard Belt*. All are fictional prototype names.
+- Travel inside a system uses a **cruise drive** (up to 40 km/s in compressed space). It is separate from the folded-space jump, which stays undecided.
+- Game distances are compressed to 60,000 km per AU. Order and orbit proportions are real, planets do not move, and their radii are enlarged.
+- Flight is fully assisted by default: the ship cancels drift and holds position when the pilot leaves the seat.
+- Docking is flown along markers, or handed to a docking computer close to the pad.
 
 ## 12. Open design decisions / deferred work
 

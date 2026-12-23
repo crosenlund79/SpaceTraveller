@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0afbebd40bd0fb458403e316daa6419, type: 3}
+  m_Name: Planet c
+  m_EditorClassIdentifier: 
+  id: barnard_c
+  displayName: Barnard c
+  kind: 1
+  astronomy:
+    semiMajorAxisAU: 0.0274
+    periodDays: 4.12
+    minMassEarth: 0.34
+    radiusEarthEstimate: 0.78
+    massSun: 0
+    radiusSun: 0
+    temperatureK: 0
+    distanceLightYears: 0
+    source: Basant et al. 2025; NASA Exoplanet Archive. Minimum masses from radial
+      velocity.
+  radiusKm: 110
+  phaseDeg: 75
+  description: The heaviest of the four. Imagined with rust-red highlands under a
+    thin haze of dust.
+  look:
+    lowland: {r: 0.29411766, g: 0.12156863, b: 0.08235294, a: 1}
+    highland: {r: 0.7058824, g: 0.34901962, b: 0.22745098, a: 1}
+    accent: {r: 0.8784314, g: 0.627451, b: 0.4392157, a: 1}
+    atmosphere: {r: 1, g: 0.6039216, b: 0.38431373, a: 1}
+    craters: 0.25
+    ridges: 0.9
+    lava: 0
+    frost: 0
+    atmosphereStrength: 0.6
+    seed: 37

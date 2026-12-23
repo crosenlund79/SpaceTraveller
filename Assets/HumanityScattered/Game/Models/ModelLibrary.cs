@@ -1,0 +1,140 @@
+using System;
+using System.Collections.Generic;
+using HumanityScattered.Voxels;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace HumanityScattered.Models
+{
+    /// <summary>
+    /// Maps model ids (used by data assets) to voxel recipes, and caches the built meshes. New hardware only needs a
+    /// recipe entry here plus a definition asset.
+    /// </summary>
+    public static class ModelLibrary
+    {
+        public struct Entry { public Func<VoxelRecipe> make; public float cell; public int lods; public bool ship; }
+
+        static readonly Dictionary<string, Entry> Entries = new Dictionary<string, Entry>
+        {
+            ["wayfarer_hull"] = new Entry { make = ShipModels.Hull, cell = 0.05f, lods = 2, ship = true },
+            ["door_leaf"] = new Entry { make = ShipModels.DoorLeaf, cell = 0.02f, lods = 1 },
+            ["hatch_door"] = new Entry { make = ShipModels.HatchDoor, cell = 0.02f, lods = 1 },
+            ["pilot_seat"] = new Entry { make = ShipModels.PilotSeat, cell = 0.02f, lods = 1 },
+            ["turret_adapter"] = new Entry { make = HardwareModels.TurretAdapter, cell = 0.025f, lods = 1 },
+            ["turret_yoke"] = new Entry { make = HardwareModels.TurretYoke, cell = 0.025f, lods = 1 },
+            ["weapon_autocannon"] = new Entry { make = HardwareModels.TwinCannon, cell = 0.02f, lods = 1 },
+            ["weapon_mining_beam"] = new Entry { make = HardwareModels.MiningBeam, cell = 0.02f, lods = 1 },
+            ["engine_main"] = new Entry { make = HardwareModels.MainEngine, cell = 0.04f, lods = 1 },
+            ["engine_booster"] = new Entry { make = HardwareModels.Booster, cell = 0.04f, lods = 1 },
+            ["utility_scanner"] = new Entry { make = HardwareModels.Scanner, cell = 0.025f, lods = 1 },
+            ["reactor"] = new Entry { make = HardwareModels.Reactor, cell = 0.025f, lods = 1 },
+        };
+
+        static readonly Dictionary<string, VoxelModel> Built = new Dictionary<string, VoxelModel>();
+        static readonly Dictionary<float, Material> Lit = new Dictionary<float, Material>();
+        static Material glass;
+        static GameAssets assets;
+
+        public static IEnumerable<string> Ids => Entries.Keys;
+        public static bool Has(string id) => Entries.ContainsKey(id) || id.StartsWith("prop_");
+        public static void Register(string id, Entry e) => Entries[id] = e;
+
+        public static Entry Get(string id)
+        {
+            if (id.StartsWith("prop_")) return new Entry { make = () => ShipModels.Prop(id.Substring(5)), cell = 0.0125f, lods = 1 };
+            if (!Entries.TryGetValue(id, out var e)) throw new ArgumentException("Unknown voxel model '" + id + "'");
+            return e;
+        }
+
+        public static void Init(GameAssets a)
+        {
+            assets = a; Built.Clear(); Lit.Clear(); glass = null;
+            VoxelPalette.Upload();
+            Shader.SetGlobalTexture("_HsDetail", a.detail);
+            Shader.SetGlobalTexture("_HsDetailN", a.detailNormal);
+        }
+
+        public static string Key(string id, int lod) => lod == 0 ? id : id + "#" + lod;
+        public static VoxelModel Model(string id, int lod = 0) => Built.TryGetValue(Key(id, lod), out var m) ? m : null;
+        public static void Store(string id, int lod, VoxelModel m) => Built[Key(id, lod)] = m;
+
+        /// <summary>Starts building one level of detail. Each level doubles the voxel size.</summary>
+        public static VoxelBuild Begin(string id, int lod = 0)
+        {
+            var e = Get(id);
+            var s = BuildSettings.Default(e.cell * (1 << lod));
+            if (!e.ship) s.chunk = 1024; // one mesh per part keeps draw calls low
+            s.keepReadable = lod == CollisionLod(id);
+            if (e.ship) { s.keepGrid = lod == 0; s.lightVolume = true; s.aoRadius = 0.7f; }
+            return new VoxelBuild(e.make(), s);
+        }
+
+        /// <summary>Level of detail that doubles as the collision mesh, or -1 for parts that never collide.</summary>
+        public static int CollisionLod(string id)
+            => id.StartsWith("rock_") ? 1 : id == "st_anchor_rock" ? 1 : id.StartsWith("st_") ? Math.Min(Get(id).lods, 2) - 1 : -1;
+
+        /// <summary>Blocking build, for tools and tests.</summary>
+        public static VoxelModel Require(string id, int lod = 0)
+        {
+            var m = Model(id, lod);
+            if (m == null) { m = Begin(id, lod).Complete(); Store(id, lod, m); }
+            return m;
+        }
+
+        public static Material LitMaterial(float voxelSize)
+        {
+            if (Lit.TryGetValue(voxelSize, out var m) && m) return m;
+            m = new Material(assets.voxelLit) { name = "VoxelLit " + voxelSize };
+            m.SetFloat("_VoxelSize", voxelSize);
+            m.SetFloat("_PatternScale", voxelSize >= 0.15f ? 4f : 1f);
+            Lit[voxelSize] = m;
+            return m;
+        }
+
+        public static Material GlassMaterial => glass ? glass : glass = new Material(assets.voxelGlass) { name = "VoxelGlass" };
+
+        /// <summary>Creates a GameObject showing a built model, with an LODGroup when several levels exist.</summary>
+        public static GameObject Spawn(string id, Transform parent, Material material = null, bool shadows = true)
+        {
+            var go = new GameObject(id);
+            go.transform.SetParent(parent, false);
+            int lods = Get(id).lods;
+            var groups = new List<Renderer>[lods];
+            for (int l = 0; l < lods; l++) groups[l] = AddRenderers(go.transform, Model(id, l), material ? material : LitMaterial(Get(id).cell), shadows);
+            if (lods > 1)
+            {
+                SetLods(go, groups, Get(id).cell, Model(id).bounds, 0.004f);
+            }
+            return go;
+        }
+
+        /// <summary>
+        /// Switches detail where a voxel shrinks to about two pixels: 300 cell widths away at LOD bias 1. LODGroup wants
+        /// that as a fraction of screen height, which depends on the object's size.
+        /// </summary>
+        public static void SetLods(GameObject go, List<Renderer>[] groups, float cell, Bounds b, float cull)
+        {
+            var lg = go.AddComponent<LODGroup>(); float size = Mathf.Max(b.size.x, b.size.y, b.size.z); var arr = new LOD[groups.Length]; float last = 1;
+            for (int l = 0; l < groups.Length; l++) { float h = l == groups.Length - 1 ? cull : size / (2 * Mathf.Tan(30 * Mathf.Deg2Rad) * 300 * cell * (1 << l)); h = Mathf.Clamp(h, 0.001f, last * 0.9f); last = h; arr[l] = new LOD(h, groups[l].ToArray()); }
+            lg.SetLODs(arr); lg.localReferencePoint = b.center; lg.size = size;
+        }
+
+        public static List<Renderer> AddRenderers(Transform parent, VoxelModel model, Material mat, bool shadows)
+        {
+            var list = new List<Renderer>();
+            foreach (var mesh in model.chunks)
+            {
+                var c = new GameObject(mesh.name);
+                c.transform.SetParent(parent, false);
+                c.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var r = c.AddComponent<MeshRenderer>();
+                r.sharedMaterials = mesh.subMeshCount > 1 ? new[] { mat, GlassMaterial } : new[] { mat };
+                r.shadowCastingMode = shadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
+                r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.Off;
+                r.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
+                list.Add(r);
+            }
+            return list;
+        }
+    }
+}

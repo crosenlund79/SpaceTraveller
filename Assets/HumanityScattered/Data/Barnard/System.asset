@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83e96817d3755f34288e8733caf3e99e, type: 3}
+  m_Name: System
+  m_EditorClassIdentifier: 
+  displayName: Barnard's Star
+  kmPerAU: 60000
+  star: {fileID: 11400000, guid: c22e892955385394c905400ae3ce7393, type: 2}
+  planets:
+  - {fileID: 11400000, guid: 504d9e7c6612aa547992c1947b3e5bdf, type: 2}
+  - {fileID: 11400000, guid: 18634de75e23e9f42923ada91b9cdec7, type: 2}
+  - {fileID: 11400000, guid: 04555d408ff4b2d428fd1dfe786c6d14, type: 2}
+  - {fileID: 11400000, guid: 23197bb570e8e7f489361327e4b05fd9, type: 2}
+  belt:
+    displayName: Barnard Belt
+    orbitKm: 3120
+    halfWidthKm: 60
+    halfHeightKm: 6
+    seed: 4711
+    description: A fictional ring of rock, dirty ice and metal-rich fragments outside
+      the known planets.
+  outpost:
+    id: kessler7
+    displayName: Kessler 7
+    orbitKm: 3120
+    phaseDeg: 0
+    heightKm: 0.4
+    description: Independent mining outpost anchored to a captured asteroid. It cracks
+      ore, sells reaction mass and rents out one landing pad.

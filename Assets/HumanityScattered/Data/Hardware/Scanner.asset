@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea60660cdc3d41843b148c8a52dad259, type: 3}
+  m_Name: Scanner
+  m_EditorClassIdentifier: 
+  id: scanner_s1
+  displayName: S1 scanner dish
+  type: 3
+  size: 0
+  role: 4
+  description: Short-range survey dish. Passive in this prototype.
+  mass: 120
+  power: -4
+  heat: 1
+  signature: 1
+  thrust: 0
+  parts:
+  - id: body
+    parent: 
+    model: utility_scanner
+    position: {x: 0, y: 0, z: 0}
+    joint: 0
+    minAngle: 0
+    maxAngle: 0
+    speed: 0
+    slot: 
+  defaultComponents: []

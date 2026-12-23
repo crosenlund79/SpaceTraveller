@@ -1,0 +1,148 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de9683dc9e7414f45925c50dd09d6b16, type: 3}
+  m_Name: Wayfarer
+  m_EditorClassIdentifier: 
+  id: wayfarer
+  displayName: Wayfarer
+  registry: BN-1187
+  hullClass: 0
+  hullModel: wayfarer_hull
+  hullMass: 24500
+  flight: {fileID: 11400000, guid: 0674b80a72bada34f8820a5072156376, type: 2}
+  mounts:
+  - id: dorsal
+    displayName: Dorsal weapon
+    type: 0
+    size: 0
+    position: {x: 0, y: 2.8, z: 1.6}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    defaultModule: {fileID: 11400000, guid: 71509fce75d331143b41bee24940b9bc, type: 2}
+  - id: engine
+    displayName: Engine bay
+    type: 1
+    size: 1
+    position: {x: 0, y: 0.75, z: -6.7}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    defaultModule: {fileID: 11400000, guid: fdc419bc970f1a04cbf375c1215a783d, type: 2}
+  - id: booster_s
+    displayName: Booster stbd
+    type: 2
+    size: 0
+    position: {x: 3.45, y: 0.6, z: -4.3}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    defaultModule: {fileID: 11400000, guid: 112fb99dae481eb4c9969857596e7c8a, type: 2}
+  - id: booster_p
+    displayName: Booster port
+    type: 2
+    size: 0
+    position: {x: -3.45, y: 0.6, z: -4.3}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 1
+    defaultModule: {fileID: 11400000, guid: 112fb99dae481eb4c9969857596e7c8a, type: 2}
+  - id: utility
+    displayName: Utility
+    type: 3
+    size: 0
+    position: {x: 0, y: 2.75, z: -3.2}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    defaultModule: {fileID: 11400000, guid: e25e47d9708636543a3987e158337c6e, type: 2}
+  - id: reactor
+    displayName: Reactor bay
+    type: 5
+    size: 1
+    position: {x: 0.95, y: 0.12, z: -5.45}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    defaultModule: {fileID: 11400000, guid: 1752c5fe6bf49b747ab8ca5a14864300, type: 2}
+  collision:
+  - m_Center: {x: 0, y: 0.75, z: -1.5}
+    m_Extent: {x: 2, y: 1.75, z: 5.5}
+  - m_Center: {x: 0, y: 0.1, z: 6.1}
+    m_Extent: {x: 1.35, y: 0.85, z: 2.2}
+  - m_Center: {x: 0, y: 0.85, z: -2.6}
+    m_Extent: {x: 3, y: 1.35, z: 2.8}
+  - m_Center: {x: 0, y: 0.6, z: -4.1}
+    m_Extent: {x: 4.65, y: 0.6, z: 1.9}
+  - m_Center: {x: 0, y: -1.2, z: -0.4}
+    m_Extent: {x: 1.7, y: 0.25, z: 4.2}
+  - m_Center: {x: 0, y: 3.2, z: 1.6}
+    m_Extent: {x: 0.6, y: 0.5, z: 1.3}
+  - m_Center: {x: 0, y: 2.9, z: -5.7}
+    m_Extent: {x: 2.2, y: 0.7, z: 0.7}
+  seatPosition: {x: 0, y: 0, z: 4.95}
+  pilotEye: {x: 0, y: 1.24, z: 5.08}
+  standUpPosition: {x: 0, y: 0, z: 4.2}
+  wakePosition: {x: 0.25, y: 0, z: 1.9}
+  wakeYaw: -4
+  hatchPosition: {x: -1.98, y: 0, z: 0.55}
+  doors:
+  - z: 3.7
+    displayName: Cockpit
+  - z: -0.3
+    displayName: Hold
+  - z: -4.1
+    displayName: Engineering
+  props:
+  - modelId: prop_mug
+    position: {x: 0.95, y: 0.74, z: 0.35}
+    yaw: 40
+    scale: 1
+  - modelId: prop_plant
+    position: {x: -1.38, y: 0.92, z: 2.76}
+    yaw: 0
+    scale: 1
+  - modelId: prop_books
+    position: {x: 1.68, y: 1.5, z: 1.75}
+    yaw: -90
+    scale: 1
+  - modelId: prop_photo
+    position: {x: 1.68, y: 1.5, z: 2.6}
+    yaw: -90
+    scale: 1
+  - modelId: prop_boots
+    position: {x: -0.98, y: 0, z: 1.45}
+    yaw: 80
+    scale: 1
+  - modelId: prop_jacket
+    position: {x: -0.95, y: 1.05, z: -0.185}
+    yaw: 0
+    scale: 1
+  - modelId: prop_duffel
+    position: {x: 1.35, y: 0, z: -0.75}
+    yaw: 14
+    scale: 1
+  - modelId: prop_toolbox
+    position: {x: -0.35, y: 0, z: -5.8}
+    yaw: 12
+    scale: 1
+  - modelId: prop_extinguisher
+    position: {x: -0.82, y: 0.02, z: 3.5}
+    yaw: 180
+    scale: 1
+  - modelId: prop_wrench
+    position: {x: -1.49, y: 1.2, z: -4.38}
+    yaw: 90
+    scale: 1
+  - modelId: prop_hammer
+    position: {x: -1.49, y: 1.2, z: -4.29}
+    yaw: 90
+    scale: 1
+  - modelId: prop_bobble
+    position: {x: -0.44, y: 0.87, z: 6.5}
+    yaw: 0
+    scale: 1
+  landedHeight: 1.44

@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0afbebd40bd0fb458403e316daa6419, type: 3}
+  m_Name: Planet b
+  m_EditorClassIdentifier: 
+  id: barnard_b
+  displayName: Barnard b
+  kind: 1
+  astronomy:
+    semiMajorAxisAU: 0.0229
+    periodDays: 3.15
+    minMassEarth: 0.3
+    radiusEarthEstimate: 0.76
+    massSun: 0
+    radiusSun: 0
+    temperatureK: 0
+    distanceLightYears: 0
+    source: Basant et al. 2025; NASA Exoplanet Archive. Minimum masses from radial
+      velocity.
+  radiusKm: 108
+  phaseDeg: -110
+  description: Imagined as basalt plains dusted with sulphur, ochre and bone white
+    from orbit.
+  look:
+    lowland: {r: 0.2901961, g: 0.22745098, b: 0.15686275, a: 1}
+    highland: {r: 0.7882353, g: 0.64705884, b: 0.39607844, a: 1}
+    accent: {r: 0.9372549, g: 0.8862745, b: 0.7058824, a: 1}
+    atmosphere: {r: 0.9098039, g: 0.78431374, b: 0.5411765, a: 1}
+    craters: 0.35
+    ridges: 0.55
+    lava: 0
+    frost: 0
+    atmosphereStrength: 0.12
+    seed: 23

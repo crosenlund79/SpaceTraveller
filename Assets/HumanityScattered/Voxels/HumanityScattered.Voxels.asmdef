@@ -1,0 +1,2 @@
+{ "name": "HumanityScattered.Voxels", "rootNamespace": "HumanityScattered.Voxels",
+  "references": ["Unity.Burst", "Unity.Mathematics"], "allowUnsafeCode": true, "autoReferenced": true }

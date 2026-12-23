@@ -78,7 +78,7 @@ and a gentle compressor on the sum.
 
 ## The sounds and their licence
 
-84 sounds were made with the ElevenLabs sound effects API (`eleven_text_to_sound_v3`) in 138 takes for **8,751 of the
+84 sounds were made with the ElevenLabs sound effects API (`eleven_text_to_sound_v3`) in 141 takes for **9,081 of the
 10,000 credits** allowed; every take is in [`Tools/audio/credits.csv`](../Tools/audio/credits.csv). `Tools/audio.py` generates,
 cuts, levels and closes the loops. It asks for a price first and stops at the budget.
 
@@ -111,8 +111,59 @@ If you want it after listening, the right form is a "headphones" switch in the s
 
 ## Checks
 
-CHECKS_SECTION
+**Nobody has listened to it.** The developer agent cannot hear. Instead, the game records its own final mix
+(`Tools/play.ps1 sound`) in every situation, and `Tools/audio.py mix` measures loudness and timbre and draws
+spectrograms. All on the development laptop (i7-8565U, **NVIDIA Quadro P520 with 2 GB**).
+
+- **Tests:** 68 of 68 pass, 13 of them new: the list, bank and mixer agree, every sound named in code exists, the ships
+  share no engine sound, doors muffle, the engine follows the ship, warnings need real danger.
+- **Sound run:** all checks pass for both ships, four ports, landing, fold, sliders and the voice channel. No sample
+  reached full scale; at most 17 sounds played at once.
+- **Older playtests:** the flight playtest of M001 passes. The trading playtest of M002 passes all
+  34 checks on the unzipped release files.
+
+Loudness of the mix in the cockpit (K-weighted, dB) and where its energy lies:
+
+| | At rest | Accelerating, peak | Holding speed | Boost, peak | Energy below 150 Hz at boost |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Wayfarer | -29 | -22 | -27 | -17 | 14 % |
+| Drayhorse | -28 | -18 | -24 | -15 | 83 % |
+
+Halls: Anvil -28, Kessler 7 -29, Emberline -30 (the brightest), Farlight -38.
+
+The recordings found faults that no other check showed: hot wind playing in deep space, full thrust no louder than idle,
+the small ship sounding deeper than the freighter, thrusters that fired once and then never again, and a false terrain
+warning during guided landings, which M002 already showed as text. All are fixed.
+
+### Performance
+
+Same view, same build, sound switched on and off in turn, Medium unless noted:
+
+| View | With sound | Without |
+| --- | ---: | ---: |
+| Cockpit at full power (High) | 14.2 ms | 14.7 ms |
+| Inside Kessler 7 (High) | 55.9 ms | 56.0 ms |
+| Inside Anvil | 28.0 ms | 28.0 ms |
+
+Sound costs no measurable frame time. Its code takes 0.14 to 0.24 ms per frame, and mixing up to about a tenth of one core on
+other threads. The clips add 9 MB to the project.
+
+**The frame rates themselves cannot be compared with the M002 table.** During these measurements the laptop ran on battery
+and its graphics chip was throttled to about half speed. A direct comparison with the M002 build was tried and gave no
+result. Nothing in drawing was changed.
 
 ## Known limits
 
-LIMITS_SECTION
+- **Nobody has listened to it.** Balance, taste, and whether something becomes annoying after an hour can only be judged
+  by ear. All of it can be changed in `sounds.txt` without code.
+- Loops are 4 to 18 seconds long. A trained ear may notice the repeat in quiet places.
+- A few creaks and hisses are recorded with some noise around them.
+- Traders and clerks are still silent, and the companion writes instead of speaking.
+- Sounds are placed left, right and by distance, not above or behind (see Steam Audio).
+- Tested on one computer. On battery, the first start of a version took about a minute.
+
+## Recommendations for M004
+
+1. **Play this with headphones and with speakers**, both ships and all four ports, and note what is too loud, dull or tiresome.
+2. Decide on the companion's character and voice; the channel is ready.
+3. Then open one closed counter as a small complete loop, as proposed after M002. Mining fits best.

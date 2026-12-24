@@ -14,7 +14,7 @@ namespace HumanityScattered.Dev
 {
     /// <summary>
     /// Runs the real player without a person: -hsPlay (end-to-end playtest through the same input path as the keyboard),
-    /// -hsPorts (the M002 trade route), -hsTour and -hsViews (screenshots), -hsSound (sound checks and recordings of the mix) and -hsBench (frame times). Each takes an output folder and exits with 0 only on success.
+    /// -hsPorts (the M002 trade route), -hsWork (mining, salvage, freight, equipment and ships), -hsTour and -hsViews (screenshots), -hsSound (sound checks and recordings of the mix) and -hsBench (frame times). Each takes an output folder and exits with 0 only on success.
     /// </summary>
     public sealed partial class AutoPlaytest : MonoBehaviour
     {
@@ -22,17 +22,17 @@ namespace HumanityScattered.Dev
 
         public void Init(Game game, string[] args)
         {
-            g = game; for (int i = 0; i < args.Length; i++) if (args[i] == "-hsPlay" || args[i] == "-hsPorts" || args[i] == "-hsTour" || args[i] == "-hsViews" || args[i] == "-hsBench" || args[i] == "-hsSound") { mode = args[i]; dir = i + 1 < args.Length ? args[i + 1] : "."; }
-            if (mode == null) return; Directory.CreateDirectory(dir); Application.runInBackground = true; g.settings = mode == "-hsPlay" || mode == "-hsPorts" ? GameSettings.ForThisMachine() : new GameSettings(); g.settings.vsync = false; if (args.Contains("-hsMedium")) g.settings.SetPreset(Quality.Medium); g.automation = Next; Application.logMessageReceived += OnLog; if (stage == 0) foreach (var f in new[] { "playtest-save.json", "playtest-save.json.bak" }) { var old = Path.Combine(Application.temporaryCachePath, f); if (File.Exists(old)) File.Delete(old); } StartCoroutine(Run());
+            g = game; for (int i = 0; i < args.Length; i++) if (args[i] == "-hsPlay" || args[i] == "-hsPorts" || args[i] == "-hsWork" || args[i] == "-hsTour" || args[i] == "-hsViews" || args[i] == "-hsBench" || args[i] == "-hsSound") { mode = args[i]; dir = i + 1 < args.Length ? args[i + 1] : "."; }
+            if (mode == null) return; Directory.CreateDirectory(dir); Application.runInBackground = true; g.settings = mode == "-hsPlay" || mode == "-hsPorts" || mode == "-hsWork" ? GameSettings.ForThisMachine() : new GameSettings(); g.settings.vsync = false; if (args.Contains("-hsMedium")) g.settings.SetPreset(Quality.Medium); g.automation = Next; Application.logMessageReceived += OnLog; if (stage == 0) foreach (var f in new[] { "playtest-save.json", "playtest-save.json.bak" }) { var old = Path.Combine(Application.temporaryCachePath, f); if (File.Exists(old)) File.Delete(old); } StartCoroutine(Run());
         }
 
         void OnLog(string m, string stack, LogType t) { if (t == LogType.Log || t == LogType.Warning) return; errorCount++; if (errorCount < 20) errors.AppendLine(m + "\n" + stack); }
-        GameInput Next() { var i = next; next.interact = next.view = next.map = next.target = next.cruise = next.dock = next.lights = next.help = next.bench = next.tune = next.pause = next.any = next.fold = next.lab = next.yes = next.newGame = false; next.look = Vector2.zero; return i; }
+        GameInput Next() { var i = next; next.interact = next.view = next.map = next.target = next.cruise = next.dock = next.lights = next.help = next.bench = next.tune = next.pause = next.any = next.fold = next.lab = next.yes = next.newGame = next.scan = next.journal = next.track = next.dev = false; next.tool = 0; next.look = Vector2.zero; return i; }
 
         IEnumerator Run()
         {
             float t0 = Time.realtimeSinceStartup; while (!g.Ready) { if (Time.realtimeSinceStartup - t0 > 60 || errorCount > 0) { Check("Loads within 60 s", false, ""); Finish(); yield break; } yield return null; }
-            Check("Loads", true, $"{g.LoadSeconds:0.0} s"); yield return Wait(1.5f); yield return mode == "-hsPlay" ? Play() : mode == "-hsPorts" ? Ports() : mode == "-hsTour" ? Tour() : mode == "-hsViews" ? Views() : mode == "-hsSound" ? Sound() : Bench(); if (!reloading) Finish();
+            Check("Loads", true, $"{g.LoadSeconds:0.0} s"); yield return Wait(1.5f); yield return mode == "-hsPlay" ? Play() : mode == "-hsPorts" ? Ports() : mode == "-hsWork" ? WorkRoute() : mode == "-hsTour" ? Tour() : mode == "-hsViews" ? Views() : mode == "-hsSound" ? Sound() : Bench(); if (!reloading) Finish();
         }
 
         void Check(string name, bool ok, string detail) { checks.Add($"    {{ \"check\": \"{name}\", \"pass\": {(ok ? "true" : "false")}, \"detail\": \"{detail.Replace("\\", "/").Replace("\"", "'").Replace("\n", " ")}\" }}"); if (!ok) failed++; Debug.Log($"[HS] {(ok ? "PASS" : "FAIL")} {name}: {detail}"); }
@@ -92,7 +92,7 @@ namespace HumanityScattered.Dev
 
             // Turret: aim, fire, detach, attach, swap
             var rock = g.station.Point(new Vector3(-10, -86, 10)); yield return TurnTo(() => rock - s.transform.position, 1.2f, 8); int hits = g.fx.Impacts; next.fire = true; yield return Wait(3); yield return Shot("play-07-firing"); next.fire = false; yield return Wait(1.5f); Check("Turret fires and rounds land", g.fx.Impacts > hits, $"{g.fx.Impacts - hits} impacts");
-            next.bench = true; yield return Wait(0.6f); float full = s.hardware.Mass(s.def.hullMass); g.menus.SweepTest = true; float yaw0 = s.turret.YawAngle, turned = 0, until = Time.time + 3; while (Time.time < until) { yield return null; turned += Mathf.Abs(Mathf.DeltaAngle(yaw0, s.turret.YawAngle)); yaw0 = s.turret.YawAngle; } Check("Turret rotates on the bench", turned > 90, $"turned {turned:0} deg in 3 s"); yield return Shot("play-08-bench"); g.menus.SweepTest = false; g.menus.Detach(); yield return Wait(0.5f); Check("Turret detaches", s.turret == null && s.hardware.Mass(s.def.hullMass) < full - 100, $"mass {full:0} to {s.hardware.Mass(s.def.hullMass):0} kg"); yield return Shot("play-09-detached");
+            g.DevEnable(); next.bench = true; yield return Wait(0.6f); float full = s.hardware.Mass(s.def.hullMass); g.menus.SweepTest = true; float yaw0 = s.turret.YawAngle, turned = 0, until = Time.time + 3; while (Time.time < until) { yield return null; turned += Mathf.Abs(Mathf.DeltaAngle(yaw0, s.turret.YawAngle)); yaw0 = s.turret.YawAngle; } Check("Turret rotates on the bench", turned > 90, $"turned {turned:0} deg in 3 s"); yield return Shot("play-08-bench"); g.menus.SweepTest = false; g.menus.Detach(); yield return Wait(0.5f); Check("Turret detaches", s.turret == null && s.hardware.Mass(s.def.hullMass) < full - 100, $"mass {full:0} to {s.hardware.Mass(s.def.hullMass):0} kg"); yield return Shot("play-09-detached");
             g.menus.Attach(g.assets.modules.First(m => m.role == Data.ModuleRole.Turret)); yield return Wait(0.3f); Check("Turret attaches at its mount", s.turret != null && Vector3.Distance(s.turret.module.root.transform.position, s.transform.TransformPoint(s.def.mounts.First(m => m.type == Data.MountType.Weapon).position)) < 0.001f, ""); g.menus.Swap(g.assets.components.First(c => c.weapon == Data.WeaponKind.Beam)); yield return Wait(0.3f); Check("Weapon component swaps", s.turret.Weapon.weapon == Data.WeaponKind.Beam, s.turret.Weapon.displayName); next.bench = true; yield return Wait(0.5f);
             yield return TurnTo(() => rock - s.transform.position, 1.2f, 6); hits = g.fx.Impacts; next.fire = true; yield return Wait(1.2f); yield return Shot("play-10-beam"); next.fire = false; Check("Mining beam works", g.fx.Impacts > hits, $"{g.fx.Impacts - hits} contacts at {Vector3.Distance(rock, s.transform.position):0} m");
 

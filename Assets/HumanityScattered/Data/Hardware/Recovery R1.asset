@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea60660cdc3d41843b148c8a52dad259, type: 3}
+  m_Name: Recovery R1
+  m_EditorClassIdentifier: 
+  id: recovery_r1
+  displayName: R1 recovery beam
+  type: 3
+  size: 0
+  role: 7
+  description: Cuts loose what a wreck still holds and draws it in. Rough on fragile
+    goods.
+  mass: 240
+  power: -10
+  heat: 5
+  signature: 2
+  tier: 0
+  price: 1300
+  forSale: 1
+  thrust: 0
+  performance: 1
+  scanRange: 0
+  scanSeconds: 0
+  signalKm: 0
+  seams: 0
+  salvageRange: 90
+  salvageRate: 1
+  efficiency: 0.8
+  cargoUnits: 0
+  parts:
+  - id: body
+    parent: 
+    model: utility_recovery
+    position: {x: 0, y: 0, z: 0}
+    joint: 0
+    minAngle: 0
+    maxAngle: 0
+    speed: 0
+    slot: 
+  defaultComponents: []

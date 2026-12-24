@@ -1,0 +1,126 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using HumanityScattered.Data;
+using Unity.Mathematics;
+using Random = Unity.Mathematics.Random;
+
+namespace HumanityScattered.Economy
+{
+    public enum ContractKind { Freight, Mining }
+    public enum ContractState { Available, Accepted, Completed, Failed }
+    public enum ContractResult { Ok, Taken, TooMany, NoSpace, Gone, WrongPlace, NotAccepted, NothingToDeliver }
+
+    /// <summary>One job. Offers are computed; a contract is written down from the moment it is accepted.</summary>
+    [Serializable]
+    public sealed class Contract
+    {
+        public string id = "", origin, destination, commodity, note = ""; public ContractKind kind; public ContractState state; public int units, delivered, difficulty = 1; public long reward, penalty;
+        /// <summary>Hours allowed, 0: no deadline. Deadline and the other times are on the game clock.</summary>
+        public double hours, deadline, accepted, closed;
+        public bool Open => state == ContractState.Accepted; public int Left => units - delivered; public double TimeLeft(double clock) => deadline <= 0 ? double.PositiveInfinity : deadline - clock;
+    }
+
+    /// <summary>
+    /// The contract boards and everything that can happen to a contract. A board is a pure function of the port, the office
+    /// and the clock: reloading never rerolls it, and an offer that was once accepted keeps its number and cannot come back.
+    /// </summary>
+    public static class Contracts
+    {
+        /// <summary>Hours a board stays the same, offers per board, and how many contracts a pilot may have open.</summary>
+        public const double BoardHours = 8; public const int FreightOffers = 6, MiningOffers = 4, MostOpen = 6, History = 60;
+        static long Board(double clock) => (long)Math.Floor(clock / BoardHours);
+
+        public static IEnumerable<Contract> Open(SaveData s) => s.contracts.Where(c => c.Open);
+        public static Contract Find(SaveData s, string id) => string.IsNullOrEmpty(id) ? null : s.contracts.Find(c => c.id == id);
+        public static Contract Tracked(SaveData s) { var c = Find(s, s.tracked); return c != null && c.Open ? c : null; }
+
+        // ------------------------------------------------------------------ offers
+        static uint Seed(string text) { uint h = 2166136261; foreach (char c in text) h = (h ^ c) * 16777619; return math.hash(new uint2(h, 77)) | 1; }
+
+        /// <summary>What hangs on the board now, without what the player has already taken.</summary>
+        public static List<Contract> Offers(SaveData s, GameAssets a, SettlementDefinition site, ContractKind kind)
+        {
+            var list = new List<Contract>(); long board = Board(s.clock); int n = kind == ContractKind.Freight ? FreightOffers : MiningOffers; if (!site.Offers(kind == ContractKind.Freight ? ServiceKind.Freight : ServiceKind.Mining)) return list;
+            for (int i = 0; i < n; i++) { var c = kind == ContractKind.Freight ? Freight(a, site, board, i) : Mining(a, site, board, i); if (c != null && Find(s, c.id) == null) list.Add(c); } return list;
+        }
+
+        static StarSystemDefinition SystemOf(GameAssets a, SettlementDefinition d) => Array.Find(a.systems, x => Array.IndexOf(x.sites, d) >= 0);
+        static float Net(MarketEntry e) => e.production - e.consumption;
+
+        static Contract Freight(GameAssets a, SettlementDefinition from, long board, int slot)
+        {
+            string id = $"F-{from.id}-{board}-{slot}"; var r = new Random(Seed(id)); var home = SystemOf(a, from); var ports = a.Sites.Where(d => d != from && d.Offers(ServiceKind.Freight)).ToArray(); if (ports.Length == 0) return null;
+            var local = ports.Where(d => SystemOf(a, d) == home).ToArray(); var far = ports.Where(d => SystemOf(a, d) != home).ToArray(); bool abroad = far.Length > 0 && (local.Length == 0 || slot % 3 == 2 || slot % 3 == 1 && r.NextFloat() < 0.35f); var to = abroad ? far[r.NextInt(far.Length)] : local[r.NextInt(local.Length)];
+            // Something this port has and the other one wants, if there is such a thing.
+            var goods = from.market.Where(e => e.capacity >= 100 && (Net(e) > 0.05f || to.market.Any(t => t.commodity == e.commodity && Net(t) < -0.05f))).Select(e => e.commodity).ToArray(); if (goods.Length == 0) goods = from.market.Select(e => e.commodity).ToArray(); var good = goods[r.NextInt(goods.Length)];
+            // The first slots always fit a starter ship; the last ones want a freighter.
+            int size = slot < 3 ? 0 : slot < 5 ? 1 : 2, units = size == 0 ? r.NextInt(5, 13) : size == 1 ? r.NextInt(14, 31) : r.NextInt(34, 61); int hurry = r.NextInt(3); // 0 no deadline, 1 normal, 2 express
+            double hours = hurry == 0 ? 0 : (abroad ? 26 : 9) * (hurry == 1 ? 1 : 0.62); double pay = (abroad ? 1000 : 520) + units * ((abroad ? 52 : 25) + good.basePrice * (abroad ? 0.19 : 0.1)); pay *= (hurry == 2 ? 1.35 : hurry == 1 ? 1.1 : 1) * r.NextDouble(0.93, 1.08);
+            long reward = (long)(pay / 10) * 10; return new Contract { id = id, kind = ContractKind.Freight, origin = from.id, destination = to.id, commodity = good.id, units = units, reward = reward, penalty = reward / 5, hours = hours, difficulty = math.clamp(1 + (abroad ? 1 : 0) + (hurry == 2 ? 1 : 0) + (size == 2 ? 1 : 0), 1, 4), note = hurry == 2 ? "Express" : abroad ? "Lane freight" : "Local freight" };
+        }
+
+        static Contract Mining(GameAssets a, SettlementDefinition at, long board, int slot)
+        {
+            string id = $"M-{at.id}-{board}-{slot}"; var r = new Random(Seed(id)); // which mineral: common ones first, one rare order per board
+            string good = slot == 0 ? "ore" : slot == 1 ? (r.NextBool() ? "nickel_iron" : "water") : slot == 2 ? "nickel_iron" : r.NextFloat() < 0.6f ? "rare_earths" : "platinoids"; var c = a.Commodity(good); if (!c) return null;
+            int units = good == "platinoids" ? r.NextInt(2, 5) : good == "rare_earths" ? r.NextInt(3, 8) : slot == 2 ? r.NextInt(16, 31) : r.NextInt(6, 13); bool timed = r.NextFloat() < 0.4f; double pay = 260 + units * (24 + c.basePrice * 1.35); if (timed) pay *= 1.2;
+            return new Contract { id = id, kind = ContractKind.Mining, origin = at.id, destination = at.id, commodity = good, units = units, reward = (long)(pay * r.NextDouble(0.95, 1.08) / 10) * 10, hours = timed ? 20 : 0, difficulty = slot == 3 ? 3 : slot == 2 ? 2 : 1, note = slot == 3 ? "Assay order" : "Supply order" };
+        }
+
+        // ------------------------------------------------------------------ life of a contract
+        public static ContractResult CanAccept(SaveData s, Contract c, int capacity)
+        {
+            if (Find(s, c.id) != null) return ContractResult.Taken; if (c.state != ContractState.Available || c.id.Split('-')[2] != Board(s.clock).ToString()) return ContractResult.Gone; if (Open(s).Count() >= MostOpen) return ContractResult.TooMany;
+            return c.kind == ContractKind.Freight && s.CargoUnits + c.units > capacity ? ContractResult.NoSpace : ContractResult.Ok;
+        }
+
+        /// <summary>Signs an offer. Freight is loaded at once, under the contract's seal.</summary>
+        public static ContractResult Accept(SaveData s, Contract c, int capacity)
+        {
+            var r = CanAccept(s, c, capacity); if (r != ContractResult.Ok) return r; c.state = ContractState.Accepted; c.accepted = s.clock; c.deadline = c.hours > 0 ? s.clock + c.hours : 0; s.contracts.Add(c);
+            if (c.kind == ContractKind.Freight) s.cargo.Add(new CargoLot { id = c.commodity, units = c.units, contract = c.id }); if (Tracked(s) == null) s.tracked = c.id; return r;
+        }
+
+        /// <summary>How many units could be handed over at this port now.</summary>
+        public static int Deliverable(SaveData s, Contract c, string site) => !c.Open || c.destination != site ? 0 : c.kind == ContractKind.Freight ? s.cargo.Where(l => l.contract == c.id).Sum(l => l.units) : Math.Min(c.Left, s.Mined(c.commodity));
+
+        /// <summary>Hands over what there is. Freight goes in one piece; mined goods may come in several trips. Pays once, when complete.</summary>
+        public static ContractResult Deliver(SaveData s, Contract c, string site)
+        {
+            if (!c.Open) return ContractResult.NotAccepted; if (c.destination != site) return ContractResult.WrongPlace; int n = Deliverable(s, c, site); if (n <= 0) return ContractResult.NothingToDeliver;
+            if (c.kind == ContractKind.Freight) s.cargo.RemoveAll(l => l.contract == c.id); else s.earned -= s.Take(c.commodity, n, true); c.delivered += n; if (c.Left > 0) return ContractResult.Ok;
+            Close(s, c, ContractState.Completed, "Delivered"); s.credits += c.reward; s.earned += c.reward; if (c.kind == ContractKind.Freight) s.fromFreight += c.reward; else s.fromMining += c.reward; return ContractResult.Ok;
+        }
+
+        /// <summary>Gives a contract up, or lets it fail. Sealed goods go back to the shipper; goods already mined and delivered are paid at a low rate.</summary>
+        public static void Fail(SaveData s, Contract c, string why, GameAssets a = null)
+        {
+            if (!c.Open) return; s.cargo.RemoveAll(l => l.contract == c.id); if (c.kind == ContractKind.Mining && a && c.delivered > 0) s.credits += (long)(c.delivered * a.Commodity(c.commodity).basePrice * 0.6f);
+            long fee = Math.Min(s.credits, c.penalty); s.credits -= fee; s.earned -= fee; Close(s, c, ContractState.Failed, why);
+        }
+
+        static void Close(SaveData s, Contract c, ContractState to, string why)
+        {
+            c.state = to; c.closed = s.clock; c.note = why; if (s.tracked == c.id) s.tracked = Open(s).OrderBy(x => x.TimeLeft(s.clock)).FirstOrDefault()?.id ?? "";
+            // Old entries may go, but never one whose number is still on a board: that would offer the job again.
+            var done = s.contracts.Where(x => !x.Open).OrderBy(x => x.closed).ToList(); for (int i = 0; i < done.Count - History; i++) if (done[i].accepted < s.clock - BoardHours * 2) s.contracts.Remove(done[i]);
+        }
+
+        /// <summary>Lets deadlines pass. Returns the contracts that failed now.</summary>
+        public static List<Contract> Expire(SaveData s, GameAssets a) { List<Contract> late = null; foreach (var c in s.contracts) if (c.Open && c.deadline > 0 && s.clock > c.deadline) (late = late ?? new List<Contract>()).Add(c); if (late != null) foreach (var c in late) Fail(s, c, "Deadline missed", a); return late; }
+
+        /// <summary>After loading: sealed goods without a contract disappear, a freight contract without its goods has failed.</summary>
+        public static void Repair(SaveData s)
+        {
+            var seen = new HashSet<string>(); s.contracts.RemoveAll(c => c == null || string.IsNullOrEmpty(c.id) || c.units <= 0 || c.state == ContractState.Available || !seen.Add(c.id)); s.cargo.RemoveAll(l => !l.Own && Find(s, l.contract)?.Open != true);
+            foreach (var c in s.contracts.Where(c => c.Open && c.kind == ContractKind.Freight).ToArray()) { var lots = s.cargo.Where(l => l.contract == c.id).ToArray(); if (lots.Length == 1) lots[0].units = c.units; else Fail(s, c, "Cargo lost"); }
+        }
+
+        public static string Explain(ContractResult r) => r switch
+        {
+            ContractResult.Taken => "You have already taken this one", ContractResult.TooMany => $"{MostOpen} open contracts are the limit", ContractResult.NoSpace => "Not enough free space in the hold", ContractResult.Gone => "No longer on the board", ContractResult.WrongPlace => "Not to be delivered here",
+            ContractResult.NotAccepted => "This contract is closed", ContractResult.NothingToDeliver => "Nothing to hand over yet", _ => ""
+        };
+    }
+}

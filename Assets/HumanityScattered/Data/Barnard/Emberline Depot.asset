@@ -65,7 +65,8 @@ MonoBehaviour:
     clerk: Yusuf Amari
     seated: 1
     look: 5
-    greeting: Contracts will come. For now it is cash and carry.
+    greeting: Cells to carry, and people waiting for them in the dark. Pick a line
+      on the board.
   - kind: 1
     service: 0
     clerk: 
@@ -141,5 +142,12 @@ MonoBehaviour:
     production: 0
     consumption: 0.4
     traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 766dfc60148bf9c47aa1ce648e4ada52, type: 2}
+    target: 10
+    capacity: 40
+    production: 0
+    consumption: 0.2
+    traffic: 0.06
   spread: 0.08
   marketSeed: 307
+  equipment: []

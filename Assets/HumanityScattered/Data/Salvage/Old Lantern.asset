@@ -1,0 +1,103 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4e7dfd465c945348810e6d44f860564, type: 3}
+  m_Name: Old Lantern
+  m_EditorClassIdentifier: 
+  id: lantern
+  displayName: Old Lantern
+  kind: DEAD RELAY
+  description: The relay that brought the first lane to Gliese 687. Farlight took
+    its place, and nobody came back to switch it off.
+  body: {fileID: 11400000, guid: 67b12bf5dde444c4283251445a45c7b6, type: 2}
+  offsetKm: {x: -420, y: 60, z: 640}
+  euler: {x: 0, y: 0, z: 0}
+  radius: 130
+  signal: 9
+  pieces:
+  - model: wreck_dish
+    position: {x: 0, y: 11.4, z: 0}
+    euler: {x: 20, y: 0, z: 10}
+    scale: 3.8
+  - model: wreck_truss
+    position: {x: 0, y: -38, z: 7.6}
+    euler: {x: 90, y: 0, z: 0}
+    scale: 3.04
+  - model: wreck_panel
+    position: {x: 38, y: -22.8, z: 0}
+    euler: {x: 0, y: 10, z: 24}
+    scale: 3.4199998
+  - model: wreck_panel
+    position: {x: -41.8, y: -26.6, z: 3.8}
+    euler: {x: 0, y: 170, z: -30}
+    scale: 3.4199998
+  - model: wreck_tank
+    position: {x: 15.2, y: -64.6, z: 19}
+    euler: {x: 0, y: 0, z: 30}
+    scale: 1.9
+  - model: wreck_hull
+    position: {x: -34.2, y: -68.4, z: -30.4}
+    euler: {x: 40, y: 30, z: 0}
+    scale: 1.52
+  items:
+  - label: Relay cores
+    position: {x: 0, y: -24.699999, z: 9.5}
+    commodity: {fileID: 11400000, guid: 65d8a8679ea701a4f9449c950af35782, type: 2}
+    least: 3
+    most: 5
+    modules: []
+    chance: 1
+    work: 2
+  - label: Contacts and mirrors
+    position: {x: 7.6, y: 32.3, z: 3.8}
+    commodity: {fileID: 11400000, guid: 766dfc60148bf9c47aa1ce648e4ada52, type: 2}
+    least: 1
+    most: 3
+    modules: []
+    chance: 0.9
+    work: 2
+  - label: Magnet stock
+    position: {x: 22.8, y: -55.1, z: 26.6}
+    commodity: {fileID: 11400000, guid: f6d570513fed4f6499e8bb41a84386d7, type: 2}
+    least: 2
+    most: 4
+    modules: []
+    chance: 1
+    work: 1
+  - label: Drained cells
+    position: {x: -41.8, y: -57, z: -19}
+    commodity: {fileID: 11400000, guid: e609ef2174313c64eb1aff219f30eda6, type: 2}
+    least: 1
+    most: 3
+    modules: []
+    chance: 1
+    work: 1
+  - label: Its receiver, dark but whole
+    position: {x: 5.7, y: 45.6, z: 11.4}
+    commodity: {fileID: 0}
+    least: 0
+    most: 0
+    modules:
+    - {fileID: 11400000, guid: 770c04c06f2c1de4cb9c88f1ac7b753e, type: 2}
+    chance: 0.6
+    work: 4
+  - label: A service drone's tools
+    position: {x: 45.6, y: -15.2, z: 11.4}
+    commodity: {fileID: 0}
+    least: 0
+    most: 0
+    modules:
+    - {fileID: 11400000, guid: ab79f915bb97ea047bb1614b7abce125, type: 2}
+    - {fileID: 11400000, guid: c6623609339000e41ab269aac37c2dd9, type: 2}
+    chance: 0.5
+    work: 3
+  restockHours: 96
+  seed: 5404

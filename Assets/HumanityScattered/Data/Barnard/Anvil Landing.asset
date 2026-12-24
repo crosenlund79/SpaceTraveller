@@ -66,7 +66,8 @@ MonoBehaviour:
     clerk: Osei Lindqvist
     seated: 0
     look: 4
-    greeting: I keep this place from melting. Ships will have to wait.
+    greeting: I keep this place from melting. A ship is easy after that. Big engines,
+      big reactors, no small talk.
   - kind: 2
     service: 0
     clerk: 
@@ -91,7 +92,8 @@ MonoBehaviour:
     clerk: Pavel Duarte
     seated: 0
     look: 3
-    greeting: Surface claims are frozen. That is a joke. They are suspended.
+    greeting: The furnaces eat faster than the belt boats can feed them. Bring ore,
+      bring nickel, bring more.
   - kind: 1
     service: 0
     clerk: 
@@ -103,7 +105,7 @@ MonoBehaviour:
     clerk: June Castellan
     seated: 1
     look: 5
-    greeting: No freight contracts yet. Load what you can pay for.
+    greeting: The board is open. Read the deadline before you sign, not after.
   sound: {fileID: 11400000, guid: f46b0ecc6fe743c43bba4ef89ed5481e, type: 2}
   market:
   - commodity: {fileID: 11400000, guid: 171dcf68b5879ef4fa2a8d9d86ba71ef, type: 2}
@@ -148,5 +150,43 @@ MonoBehaviour:
     production: 1
     consumption: 2.5
     traffic: 0.06
+  - commodity: {fileID: 11400000, guid: f259b1a7cef0be047bb72e3571e57bfd, type: 2}
+    target: 110
+    capacity: 340
+    production: 0
+    consumption: 3
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: f6d570513fed4f6499e8bb41a84386d7, type: 2}
+    target: 20
+    capacity: 70
+    production: 0
+    consumption: 0.3
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 766dfc60148bf9c47aa1ce648e4ada52, type: 2}
+    target: 12
+    capacity: 44
+    production: 0
+    consumption: 0.25
+    traffic: 0.06
   spread: 0.08
   marketSeed: 211
+  equipment:
+  - {fileID: 11400000, guid: 71509fce75d331143b41bee24940b9bc, type: 2}
+  - {fileID: 11400000, guid: 539350d1851c94f49989e763bb8a9d0c, type: 2}
+  - {fileID: 11400000, guid: c2a5d670e79b746458e01da445cdcd0e, type: 2}
+  - {fileID: 11400000, guid: cfeaec179bc79a642963dd83f8fd3d8a, type: 2}
+  - {fileID: 11400000, guid: 33672889057a1bc41a3056843423d590, type: 2}
+  - {fileID: 11400000, guid: 95f4b83c02e6f1441aaafb4749ec8a5c, type: 2}
+  - {fileID: 11400000, guid: 77f8b1da88f8db845a1d443389f2c119, type: 2}
+  - {fileID: 11400000, guid: ab79f915bb97ea047bb1614b7abce125, type: 2}
+  - {fileID: 11400000, guid: fdc419bc970f1a04cbf375c1215a783d, type: 2}
+  - {fileID: 11400000, guid: f5258a1c28a167345a6fac1dc961736f, type: 2}
+  - {fileID: 11400000, guid: 4531b1d3d6028e941ba08b046ec15472, type: 2}
+  - {fileID: 11400000, guid: 89d755b370efe754786e94422181ffff, type: 2}
+  - {fileID: 11400000, guid: 42d742e9518da964783c714596212336, type: 2}
+  - {fileID: 11400000, guid: ea1290c18ce7fd440bed301bebf5202d, type: 2}
+  - {fileID: 11400000, guid: d85a6f818f7335d459c46bc47111fa7f, type: 2}
+  - {fileID: 11400000, guid: 59b7552215f326642a1fa38ec6085177, type: 2}
+  - {fileID: 11400000, guid: 409efd7d8d7ec014fb5fab68c83078a6, type: 2}
+  - {fileID: 11400000, guid: 425c52f4edee6c346bffa5e85864a2ad, type: 2}
+  - {fileID: 11400000, guid: 4a8619618851bc643951a5b1ab0c1f85, type: 2}

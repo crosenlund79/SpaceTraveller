@@ -106,7 +106,7 @@ namespace HumanityScattered.Models
             r.Loft(Mat.HullDark, 2.9f, float4(0.55f, 0.08f, 0, 2.6f), 0.05f, 3.6f, float4(0.35f, 0.02f, 0, 2.52f), 0.02f);
             r.Cyl(Mat.DarkMetal, float3(0, 2.5f, 1.6f), float3(0, 2.75f, 1.6f), 0.7f, 0.62f);
             r.Cyl(Mat.BareMetal, float3(0, 2.7f, 1.6f), float3(0, 2.8f, 1.6f), 0.55f, 0.55f, 0.35f);
-            r.Cyl(Mat.DarkMetal, float3(0, 2.5f, -3.2f), float3(0, 2.75f, -3.2f), 0.42f, 0.38f);
+            foreach (float z in new[] { -3.2f, -2.1f }) r.Cyl(Mat.DarkMetal, float3(0, 2.5f, z), float3(0, 2.75f, z), 0.42f, 0.38f);
             r.Hard(() =>
             {
                 r.Box(Mat.BareMetal, float3(-0.35f, 2.6f, -1.6f), float3(0.35f, 2.75f, -0.8f));

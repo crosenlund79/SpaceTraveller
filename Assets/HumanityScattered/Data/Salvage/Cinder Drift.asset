@@ -1,0 +1,120 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4e7dfd465c945348810e6d44f860564, type: 3}
+  m_Name: Cinder Drift
+  m_EditorClassIdentifier: 
+  id: cinder
+  displayName: Cinder Drift
+  kind: DEBRIS FIELD
+  description: What is left of a survey platform above Barnard e. Somebody was testing
+    engines here, and somebody else stopped paying for it.
+  body: {fileID: 11400000, guid: 23197bb570e8e7f489361327e4b05fd9, type: 2}
+  offsetKm: {x: 170, y: 26, z: 180}
+  euler: {x: 0, y: 0, z: 0}
+  radius: 170
+  signal: 8
+  pieces:
+  - model: wreck_dish
+    position: {x: 0, y: 0, z: 0}
+    euler: {x: 40, y: 10, z: 25}
+    scale: 2.6599998
+  - model: wreck_truss
+    position: {x: 49.399998, y: 7.6, z: 19}
+    euler: {x: 10, y: 30, z: 0}
+    scale: 2.6599998
+  - model: wreck_truss
+    position: {x: -45.6, y: -17.1, z: 38}
+    euler: {x: 60, y: 110, z: 0}
+    scale: 2.6599998
+  - model: wreck_panel
+    position: {x: 30.4, y: 34.2, z: -38}
+    euler: {x: 24, y: 60, z: 40}
+    scale: 2.6599998
+  - model: wreck_panel
+    position: {x: -57, y: 22.8, z: -30.4}
+    euler: {x: 70, y: 0, z: 15}
+    scale: 2.6599998
+  - model: wreck_tank
+    position: {x: 76, y: -26.6, z: -41.8}
+    euler: {x: 0, y: 40, z: 20}
+    scale: 1.9
+  - model: wreck_hull
+    position: {x: -22.8, y: -38, z: -79.799995}
+    euler: {x: 12, y: 80, z: 30}
+    scale: 1.7099999
+  - model: wreck_truss
+    position: {x: 11.4, y: 49.399998, z: 64.6}
+    euler: {x: 85, y: 20, z: 10}
+    scale: 1.9
+  items:
+  - label: Instrument racks
+    position: {x: 7.6, y: -13.3, z: 11.4}
+    commodity: {fileID: 11400000, guid: 65d8a8679ea701a4f9449c950af35782, type: 2}
+    least: 2
+    most: 4
+    modules: []
+    chance: 1
+    work: 1.5
+  - label: Tile stock
+    position: {x: -53.2, y: -5.7, z: 49.399998}
+    commodity: {fileID: 11400000, guid: 1d6a7277240bae4468556b00607b5f73, type: 2}
+    least: 2
+    most: 5
+    modules: []
+    chance: 1
+    work: 1
+  - label: Loose ingots
+    position: {x: 57, y: 17.1, z: 7.6}
+    commodity: {fileID: 11400000, guid: 171dcf68b5879ef4fa2a8d9d86ba71ef, type: 2}
+    least: 3
+    most: 5
+    modules: []
+    chance: 1
+    work: 1
+  - label: Buffer cells
+    position: {x: 38, y: 45.6, z: -26.6}
+    commodity: {fileID: 11400000, guid: e609ef2174313c64eb1aff219f30eda6, type: 2}
+    least: 3
+    most: 6
+    modules: []
+    chance: 1
+    work: 1
+  - label: Platinum contacts
+    position: {x: -64.6, y: 32.3, z: -15.2}
+    commodity: {fileID: 11400000, guid: 766dfc60148bf9c47aa1ce648e4ada52, type: 2}
+    least: 1
+    most: 2
+    modules: []
+    chance: 0.7
+    work: 2
+  - label: A test article, still in its cradle
+    position: {x: -15.2, y: -22.8, z: -87.4}
+    commodity: {fileID: 0}
+    least: 0
+    most: 0
+    modules:
+    - {fileID: 11400000, guid: 42fc2f93fbeab854596df6c46fc96111, type: 2}
+    - {fileID: 11400000, guid: f5258a1c28a167345a6fac1dc961736f, type: 2}
+    chance: 1
+    work: 4
+  - label: Attitude boosters
+    position: {x: 83.6, y: -15.2, z: -26.6}
+    commodity: {fileID: 0}
+    least: 0
+    most: 0
+    modules:
+    - {fileID: 11400000, guid: 42d742e9518da964783c714596212336, type: 2}
+    - {fileID: 11400000, guid: ea1290c18ce7fd440bed301bebf5202d, type: 2}
+    chance: 0.5
+    work: 3
+  restockHours: 72
+  seed: 5202

@@ -63,7 +63,7 @@ namespace HumanityScattered.Tests
         }
     }
 
-    [TestFixture("wayfarer")] [TestFixture("drayhorse")]
+    [TestFixture("wayfarer")] [TestFixture("drayhorse")] [TestFixture("delver")]
     public class ShipLayoutTests
     {
         readonly string id; VoxelModel hull; ShipDefinition def; public ShipLayoutTests(string ship) { id = ship; }
@@ -87,7 +87,7 @@ namespace HumanityScattered.Tests
             Assert.IsFalse(hull.grid.Overlaps(new float3(x0 - 1.6f, 0.05f, z - 0.75f), new float3(x0 - 0.37f, 2.1f, z + 0.75f)), "room for the gangway's end frame");
         }
 
-        [Test] public void HullHasItsClassSize() { var s = hull.bounds.size; Assert.That(s.z, id == "wayfarer" ? Is.InRange(14f, 18f) : Is.InRange(19f, 28f), "length in metres"); Assert.Less(s.y, 8); }
+        [Test] public void HullHasItsClassSize() { var s = hull.bounds.size; Assert.That(s.z, id != "drayhorse" ? Is.InRange(14f, 18.5f) : Is.InRange(19f, 28f), "length in metres"); Assert.Less(s.y, 8); }
 
         [Test] public void PilotSeesOutsideThroughGlass()
         {
@@ -113,7 +113,7 @@ namespace HumanityScattered.Tests
         {
             var g = Load.Assets; Assert.IsTrue(g && g.system && g.starterShip && g.starterShip.flight);
             foreach (var f in typeof(GameAssets).GetFields()) { var v = f.GetValue(g); if (v is Object o) Assert.IsTrue(o, f.Name); if (v is System.Array a) { Assert.Greater(a.Length, 0, f.Name); foreach (var e in a) Assert.IsTrue((Object)e, f.Name); } }
-            foreach (var m in g.starterShip.mounts) Assert.IsTrue(m.defaultModule == null || ShipHardware.Compatible(m, m.defaultModule, out _), m.id);
+            foreach (var d in g.ships) foreach (var m in d.mounts) Assert.IsTrue(m.defaultModule == null || ShipHardware.Compatible(m, m.defaultModule, out _), m.id);
             foreach (var m in g.modules) foreach (var p in m.parts) { Assert.IsTrue(string.IsNullOrEmpty(p.parent) || m.parts.Any(q => q.id == p.parent), m.id + "/" + p.id); if (!string.IsNullOrEmpty(p.slot)) Assert.IsTrue(m.defaultComponents.Any(c => c.slot == p.slot), m.id + " fills slot " + p.slot); }
         }
 
@@ -283,7 +283,7 @@ namespace HumanityScattered.Tests
 
         [Test] public void ShipsCannotBeDuplicatedAndCargoMovesOrTheSwitchIsRefused()
         {
-            var p = New(); Assert.AreEqual(0, G.Ship("drayhorse").price); Assert.AreEqual(OwnershipResult.NotOwned, Ownership.Switch(p, "drayhorse", 64)); Assert.AreEqual(OwnershipResult.Ok, Ownership.Acquire(p, "drayhorse", 0)); Assert.AreEqual(OwnershipResult.AlreadyOwned, Ownership.Acquire(p, "drayhorse", 0)); Assert.AreEqual(OwnershipResult.AlreadyOwned, Ownership.Acquire(p, "wayfarer", 0)); Assert.AreEqual(2, p.ships.Count); Assert.AreEqual(SaveData.StartCredits, p.credits);
+            var p = New(); Assert.AreEqual(OwnershipResult.NoCredits, Ownership.Acquire(p, "drayhorse", G.Ship("drayhorse").price)); Assert.AreEqual(OwnershipResult.NotOwned, Ownership.Switch(p, "drayhorse", 64)); Assert.AreEqual(OwnershipResult.Ok, Ownership.Acquire(p, "drayhorse", 0)); Assert.AreEqual(OwnershipResult.AlreadyOwned, Ownership.Acquire(p, "drayhorse", 0)); Assert.AreEqual(OwnershipResult.AlreadyOwned, Ownership.Acquire(p, "wayfarer", 0)); Assert.AreEqual(2, p.ships.Count); Assert.AreEqual(SaveData.StartCredits, p.credits);
             Assert.AreEqual(OwnershipResult.Ok, Ownership.Switch(p, "drayhorse", 64)); Assert.AreEqual(OwnershipResult.AlreadyActive, Ownership.Switch(p, "drayhorse", 64)); p.cargo.Add(new CargoLot { id = "energy_cells", units = 17, paid = 100 }); Assert.AreEqual(OwnershipResult.CargoDoesNotFit, Ownership.Switch(p, "wayfarer", Hold)); Assert.AreEqual("drayhorse", p.activeShip); Assert.AreEqual(17, p.CargoUnits); p.cargo[0].units = 16; Assert.AreEqual(OwnershipResult.Ok, Ownership.Switch(p, "wayfarer", Hold)); Assert.AreEqual(16, p.CargoUnits); Assert.AreEqual(2, p.ships.Count);
         }
 

@@ -76,6 +76,22 @@ MonoBehaviour:
     euler: {x: 0, y: 0, z: 0}
     mirrored: 0
     defaultModule: {fileID: 11400000, guid: 59b7552215f326642a1fa38ec6085177, type: 2}
+  - id: utility_2
+    displayName: Utility aft
+    type: 3
+    size: 0
+    position: {x: 0, y: 3.3, z: -2.6}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    defaultModule: {fileID: 0}
+  - id: hold
+    displayName: Hold ceiling
+    type: 6
+    size: 2
+    position: {x: 0, y: 2.44, z: -2.3}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    defaultModule: {fileID: 0}
   collision:
   - m_Center: {x: 0, y: 0.95, z: 8}
     m_Extent: {x: 2.35, y: 1.9, z: 2.5}
@@ -150,7 +166,9 @@ MonoBehaviour:
   cargoCapacity: 64
   description: Light freighter. Four times the hold, twin engines, two bunks. Turns
     like a warehouse, and earns like one.
-  price: 0
+  price: 38000
+  miningBonus: 1
+  purpose: Light freighter
   cargoSlots:
   - {x: -1.88, y: 0.03, z: -5.75}
   - {x: 1.88, y: 0.03, z: -5.75}

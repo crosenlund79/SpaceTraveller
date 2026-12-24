@@ -1,0 +1,117 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4e7dfd465c945348810e6d44f860564, type: 3}
+  m_Name: The Marigold
+  m_EditorClassIdentifier: 
+  id: marigold
+  displayName: The Marigold
+  kind: ORE CARRIER
+  description: She missed her approach to Kessler 7 nineteen years ago. The crew
+    was picked up the same day. The cargo was not.
+  body: {fileID: 0}
+  offsetKm: {x: 3, y: 1.4, z: 21}
+  euler: {x: 8, y: 40, z: -17}
+  radius: 105
+  signal: 1.2
+  pieces:
+  - model: wreck_hull
+    position: {x: 0, y: 0, z: 0}
+    euler: {x: 0, y: 0, z: 0}
+    scale: 2.85
+  - model: wreck_bow
+    position: {x: 11.4, y: -5.7, z: 57}
+    euler: {x: 18, y: 24, z: 40}
+    scale: 2.85
+  - model: wreck_hull
+    position: {x: -26.6, y: 9.5, z: -64.6}
+    euler: {x: 25, y: -38, z: 70}
+    scale: 2.28
+  - model: wreck_tank
+    position: {x: 38, y: 13.3, z: -15.2}
+    euler: {x: 30, y: 10, z: 0}
+    scale: 2.09
+  - model: wreck_truss
+    position: {x: -34.2, y: -15.2, z: 22.8}
+    euler: {x: 12, y: 70, z: 20}
+    scale: 2.4699998
+  - model: wreck_panel
+    position: {x: 26.6, y: -22.8, z: 26.6}
+    euler: {x: 60, y: 20, z: 10}
+    scale: 2.28
+  - model: wreck_truss
+    position: {x: 15.2, y: 24.699999, z: -49.399998}
+    euler: {x: 70, y: 10, z: 0}
+    scale: 1.9
+  items:
+  - label: Ore bins, still strapped down
+    position: {x: 0, y: -1.14, z: 7.6}
+    commodity: {fileID: 11400000, guid: 73108d147659dd542b5974f98fc9c265, type: 2}
+    least: 4
+    most: 7
+    modules: []
+    chance: 1
+    work: 1
+  - label: Ingots from the ballast rack
+    position: {x: -7.6, y: 0.95, z: -36.1}
+    commodity: {fileID: 11400000, guid: 171dcf68b5879ef4fa2a8d9d86ba71ef, type: 2}
+    least: 2
+    most: 4
+    modules: []
+    chance: 1
+    work: 1.3
+  - label: A floating coolant tank
+    position: {x: 47.5, y: 22.8, z: -7.6}
+    commodity: {fileID: 11400000, guid: 725e1f71ecd194e459f6892ca7f90fc0, type: 2}
+    least: 2
+    most: 4
+    modules: []
+    chance: 1
+    work: 1
+  - label: Bridge electronics
+    position: {x: 17.1, y: 7.6, z: 51.3}
+    commodity: {fileID: 11400000, guid: 65d8a8679ea701a4f9449c950af35782, type: 2}
+    least: 1
+    most: 3
+    modules: []
+    chance: 0.8
+    work: 1.5
+  - label: Spare cells
+    position: {x: -39.899998, y: -9.5, z: 32.3}
+    commodity: {fileID: 11400000, guid: e609ef2174313c64eb1aff219f30eda6, type: 2}
+    least: 1
+    most: 4
+    modules: []
+    chance: 0.7
+    work: 1
+  - label: A crate with something heavy in it
+    position: {x: -24.699999, y: 20.9, z: -51.3}
+    commodity: {fileID: 0}
+    least: 0
+    most: 0
+    modules:
+    - {fileID: 11400000, guid: c2a5d670e79b746458e01da445cdcd0e, type: 2}
+    - {fileID: 11400000, guid: 539350d1851c94f49989e763bb8a9d0c, type: 2}
+    - {fileID: 11400000, guid: 8e65614254a170645b1eb7d67b73db51, type: 2}
+    chance: 1
+    work: 2.5
+  - label: Her survey array, almost whole
+    position: {x: 22.8, y: 11.4, z: 70.299995}
+    commodity: {fileID: 0}
+    least: 0
+    most: 0
+    modules:
+    - {fileID: 11400000, guid: 95f4b83c02e6f1441aaafb4749ec8a5c, type: 2}
+    - {fileID: 11400000, guid: 42d742e9518da964783c714596212336, type: 2}
+    chance: 0.35
+    work: 3
+  restockHours: 60
+  seed: 5101

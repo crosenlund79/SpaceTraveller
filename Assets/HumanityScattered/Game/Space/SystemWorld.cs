@@ -13,7 +13,7 @@ namespace HumanityScattered.Space
     /// <summary>Something that can be targeted and travelled to.</summary>
     public sealed class NavTarget
     {
-        public string name, kind, description; public double3 position; public double radius, arrival; public CelestialBodyDefinition body; public Station station;
+        public string name, kind, description; public double3 position; public double radius, arrival; public CelestialBodyDefinition body; public Station station; public Wreck wreck;
         public SettlementDefinition Site => station ? station.site : null;
     }
 
@@ -23,20 +23,21 @@ namespace HumanityScattered.Space
     /// </summary>
     public sealed class SystemWorld : MonoBehaviour
     {
-        public StarSystemDefinition system; public SolarSystemView view; public AsteroidField field; public SurfaceView surface; public readonly List<Station> stations = new List<Station>(); public readonly List<NavTarget> targets = new List<NavTarget>(); public Material decal;
+        public StarSystemDefinition system; public SolarSystemView view; public AsteroidField field; public SurfaceView surface; public readonly List<Station> stations = new List<Station>(); public readonly List<NavTarget> targets = new List<NavTarget>(); public readonly List<Wreck> wrecks = new List<Wreck>(); public Material decal;
 
         /// <summary>Models that must exist before <see cref="Build"/>, largest first.</summary>
         public static IEnumerable<(string id, int lod)> Models(StarSystemDefinition sys)
         {
             var ids = sys.sites.SelectMany(Station.ModelIds); if (sys.HasBelt || sys.sites.Any(s => s.placement == SitePlacement.Surface)) ids = ids.Concat(Enumerable.Range(0, AsteroidField.Variants).Select(AsteroidField.ModelId));
-            foreach (var id in ids.Distinct()) for (int l = 0; l < ModelLibrary.Get(id).lods; l++) yield return (id, l);
+            ids = ids.Concat(sys.salvage.SelectMany(s => s.pieces).Select(p => p.model)); foreach (var id in ids.Distinct()) for (int l = 0; l < ModelLibrary.Get(id).lods; l++) yield return (id, l);
         }
 
         /// <summary>Builds the system in steps, one per frame, so a fold in progress keeps moving.</summary>
         public IEnumerator Build(StarSystemDefinition sys, SaveData save, GameAssets a, int planetTexture)
         {
             system = sys; view = Child<SolarSystemView>("Star and planets"); view.Build(sys, a, planetTexture); view.clock = save.clock;
-            var main = sys.sites[0]; field = Child<AsteroidField>("Asteroids"); field.Init(sys.belt, a, sys.Place(main, save.SkyHours(main.id)).position, 620);
+            var main = sys.sites[0]; field = Child<AsteroidField>("Asteroids"); var home = sys.Place(main, save.SkyHours(main.id)).position; field.Init(sys.belt, a, home, 620, sys.HasBelt ? sys.fields.Select(f => home + (double3)(float3)f.offsetKm * 1000).ToArray() : null, sys.salvage.Select(d => new double4((d.body ? sys.PositionOf(d.body) : home) + (double3)(float3)d.offsetKm * 1000, d.radius + 60)).ToArray());
+            foreach (var r in save.rocks) if (ulong.TryParse(r.rock, System.Globalization.NumberStyles.HexNumber, null, out ulong id)) field.taken[id] = r.taken;
             decal = new Material(a.decal); decal.SetTexture("_Tex", a.decals); decal.SetColor("_Color", Color.white);
             foreach (var b in view.bodies)
             {
@@ -48,6 +49,17 @@ namespace HumanityScattered.Space
                 targets.Add(new NavTarget { name = s.displayName, kind = s.kind, station = st, position = st.Gate, radius = 45, arrival = 2600, description = s.description + (s.placement == SitePlacement.StarOrbit && sys.HasBelt ? "\n\n" + sys.belt.displayName + ": " + sys.belt.description : "") });
                 if (st.OnSurface) { yield return null; surface = Child<SurfaceView>("Surface of " + s.body.displayName); surface.Init(st, view, a); }
             }
+            if (sys.HasBelt) foreach (var f in sys.fields) targets.Add(new NavTarget { name = f.displayName, kind = "PROSPECTING FIELD", description = f.description, position = home + (double3)(float3)f.offsetKm * 1000, radius = 1500, arrival = 1500 });
+            foreach (var d in sys.salvage)
+            {
+                double3 at = (d.body ? sys.PositionOf(d.body) : home) + (double3)(float3)d.offsetKm * 1000; var w = Child<Wreck>(d.displayName); w.Init(d, at, save, a); wrecks.Add(w); if (save.Wreck(d.id) != null) Chart(w);
+            }
+        }
+
+        /// <summary>Puts a wreck on the chart: from now on it can be targeted. Returns false when it already was there.</summary>
+        public bool Chart(Wreck w)
+        {
+            if (targets.Exists(t => t.wreck == w)) return false; w.target = new NavTarget { name = w.def.displayName, kind = w.def.kind, description = w.def.description, position = w.position, radius = w.def.radius, arrival = 700, wreck = w }; targets.Add(w.target); return true;
         }
 
         T Child<T>(string n) where T : Component { var g = new GameObject(n); g.transform.SetParent(transform, false); return g.AddComponent<T>(); }

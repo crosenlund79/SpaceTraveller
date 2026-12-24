@@ -40,7 +40,7 @@ namespace HumanityScattered.Audio
         }
 
         // ------------------------------------------------------------------ every frame
-        public bool beamOn;
+        public bool beamOn, pullOn;
         public void Tick(Game g, float dt)
         {
             if (g.ship != ship) Board(g.ship); if (dt <= 0) return; if (g.Paused) { Levels(g, 0); return; }
@@ -147,7 +147,7 @@ namespace HumanityScattered.Audio
             // Rooms. Each machine stands where the model shows it; doors in between muffle it.
             bool ashore = !aboard && !outside; float ReactorOn() => ship.hardware.mounts.Exists(m => m.point.type == MountType.InteriorReactor && m.module != null) ? 1 : 0; float C(float at) => ashore ? audio.ClosedTo(Place.Ship, at) : Acoustics.Doors(z, at, Doorways()); float room = outside ? 0 : near;
             reactor.Set(room * ReactorOn() * (0.8f + 0.2f * tone.power), 0.97f + 0.08f * tone.power, C(reactorAt.z)); vent.Set(room, 1, C(Mid(ship.def.cabinZone))); ventHold.Set(room * 0.8f, 0.86f, C(Mid(ship.def.cargoZone))); electronics.Set(room, 1, C(ship.def.seatPosition.z)); hold.Set(aboard ? near * Near(z, ship.def.cargoZone, 1.4f) : 0, 1);
-            servo.Set(ship.turret != null ? near * Mathf.Clamp01(ship.turret.Motion) : 0, ship.turret != null ? 0.85f + 0.25f * Mathf.Clamp01(ship.turret.Motion) : 1, body); beam.Set(beamOn ? near : 0, 1, body * 0.5f);
+            servo.Set(ship.turret != null ? near * Mathf.Clamp01(ship.turret.Motion) : 0, ship.turret != null ? 0.85f + 0.25f * Mathf.Clamp01(ship.turret.Motion) : 1, body); beam.Set(beamOn ? near : pullOn ? near * 0.6f : 0, beamOn ? 1 : 1.5f, body * 0.5f);
         }
 
         readonly System.Collections.Generic.List<(float, float)> ways = new System.Collections.Generic.List<(float, float)>();

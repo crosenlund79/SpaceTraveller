@@ -104,15 +104,19 @@ namespace HumanityScattered.Fx
     /// <summary>Weapons fire, impacts, station beacons, dust streaks and docking markers.</summary>
     public sealed class WorldEffects : MonoBehaviour
     {
-        struct Shot { public Vector3 pos, vel; public float life; }
+        struct Shot { public Vector3 pos, vel; public float life, chip; }
+        /// <summary>One continuous beam: the ray, its burning end and the light it throws.</summary>
+        sealed class BeamView { public Transform ray, glow; public Material mat, glowMat; public Light light; public float tick; public bool used; }
+        public struct BeamHit { public bool any, rock; public Vector3 point, normal; public float distance; /* index in the asteroid field, or -1 */ public int index; }
+        struct Chip { public Vector3 pos, vel; public float age, size; public Quaternion turn; }
         readonly List<Shot> shots = new List<Shot>(256); public int LiveShots => shots.Count; public int Impacts { get; private set; } public event System.Action<Vector3, float> Hit;
-        GameAssets assets; Material tracer, beamMat, dustMat, holo, holoFar; Mesh tracerMesh, dustMesh, frameMesh; ParticleSystem sparks, dust, vapourPs; Transform dustT, beamT; readonly List<(Transform t, Material m, int index)> beacons = new List<(Transform, Material, int)>(); readonly List<Transform> frames = new List<Transform>();
-        AsteroidField field; float beamTick; Vector3 dustOffset, dustVel; Unity.Mathematics.double3 dustLast; bool dustReady; Transform beamGlow; Material beamGlowMat;
+        GameAssets assets; Material tracer, dustMat, holo, holoFar; Mesh tracerMesh, dustMesh, frameMesh; ParticleSystem sparks, dust, vapourPs; Transform dustT; readonly List<BeamView> beams = new List<BeamView>(); readonly List<Chip> chips = new List<Chip>(); readonly List<(Transform t, Material m, int index)> beacons = new List<(Transform, Material, int)>(); readonly List<Transform> frames = new List<Transform>();
+        AsteroidField field; Vector3 dustOffset, dustVel; Unity.Mathematics.double3 dustLast; bool dustReady; public int FlyingChips => chips.Count;
 
         /// <summary>Beacons and targets of a newly built system. Shots and dust of the old one are gone.</summary>
         public void SetWorld(SystemWorld w)
         {
-            field = w.field; shots.Clear(); foreach (var (t, m, _) in beacons) { if (t) Destroy(t.gameObject); Destroy(m); } beacons.Clear(); foreach (var ps in new[] { sparks, dust, vapourPs }) ps.Clear();
+            field = w.field; shots.Clear(); chips.Clear(); foreach (var (t, m, _) in beacons) { if (t) Destroy(t.gameObject); Destroy(m); } beacons.Clear(); foreach (var ps in new[] { sparks, dust, vapourPs }) ps.Clear();
             foreach (var st in w.stations) for (int i = 0; i < st.beacons.Count; i++) { var m = new Material(assets.fx); m.SetTexture("_Tex", assets.glow); beacons.Add((ShipEffects.Render("Beacon glow", st.beacons[i], SolarSystemView.QuadMesh(), m), m, i)); }
         }
 
@@ -124,8 +128,6 @@ namespace HumanityScattered.Fx
             assets = a;
             tracerMesh = new Mesh { vertices = new[] { new Vector3(-.5f, 0, 0), new Vector3(.5f, 0, 0), new Vector3(.5f, 0, 1), new Vector3(-.5f, 0, 1), new Vector3(0, -.5f, 0), new Vector3(0, .5f, 0), new Vector3(0, .5f, 1), new Vector3(0, -.5f, 1) }, uv = new[] { new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1), new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1) }, colors = White(8), triangles = new[] { 0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7 }, bounds = new Bounds(new Vector3(0, 0, .5f), Vector3.one) };
             tracer = new Material(a.fx) { enableInstancing = true }; tracer.SetFloat("_Mode", 2); tracer.SetColor("_Color", new Color(4.5f, 2.2f, 0.7f, 1));
-            beamMat = new Material(a.fx); beamMat.SetFloat("_Mode", 2); beamMat.SetColor("_Color", new Color(5f, 1.9f, 0.45f, 1)); beamT = ShipEffects.Render("Mining beam", transform, tracerMesh, beamMat); beamT.gameObject.SetActive(false);
-            beamGlowMat = new Material(a.fx); beamGlowMat.SetTexture("_Tex", a.glow); beamGlowMat.SetColor("_Color", new Color(3, 1.2f, 0.4f, 0.9f)); beamGlow = ShipEffects.Render("Beam glow", transform, SolarSystemView.QuadMesh(), beamGlowMat); beamGlow.gameObject.SetActive(false);
             sparks = Particles("Sparks", a.glow, false); dust = Particles("Rock dust", a.puff, true); vapourPs = Particles("Vapour", a.puff, true);
             dustMat = new Material(a.fx); dustMat.SetFloat("_Mode", 4); dustMat.SetColor("_Color", new Color(0.75f, 0.68f, 0.62f, 0.30f)); dustMesh = DustMesh(1100); dustT = ShipEffects.Render("Speed dust", transform, dustMesh, dustMat);
             frameMesh = FrameMesh();
@@ -169,14 +171,14 @@ namespace HumanityScattered.Fx
 
         public void Vapour(Vector3 p, Vector3 v, float size, int n) { var e = new ParticleSystem.EmitParams(); for (int i = 0; i < n; i++) { e.position = p + Random.insideUnitSphere * 0.3f; e.velocity = v * Random.Range(0.4f, 1.2f) + Random.insideUnitSphere * 1.2f; e.startLifetime = Random.Range(0.8f, 2.2f); e.startSize = size * Random.Range(0.6f, 1.5f); e.startColor = new Color(0.42f, 0.45f, 0.5f, 0.28f); e.rotation = Random.Range(0, 360); vapourPs.Emit(e, 1); } }
 
-        public void Fire(Vector3 from, Vector3 vel, float range) { if (shots.Count < 200) shots.Add(new Shot { pos = from, vel = vel, life = range / vel.magnitude }); }
+        /// <summary>Fires a round. <paramref name="chip"/>: units it breaks out of a rock, lost to space.</summary>
+        public void Fire(Vector3 from, Vector3 vel, float range, float chip = 0) { if (shots.Count < 200) shots.Add(new Shot { pos = from, vel = vel, life = range / vel.magnitude, chip = chip }); }
 
-        bool Trace(Vector3 p, Vector3 d, float len, out Vector3 point, out Vector3 normal, out bool rock)
+        /// <summary>What a ray meets first: exact against everything near the ship, by approximate spheres for far rocks.</summary>
+        public BeamHit Trace(Vector3 p, Vector3 d, float len)
         {
-            rock = false; point = normal = default; float best = len; bool any = false;
-            if (Physics.Raycast(p, d, out var h, len, 1)) { any = true; best = h.distance; point = h.point; normal = h.normal; rock = h.collider.transform.parent == field.transform || h.collider.name == "st_anchor_rock"; }
-            var f = field.Raycast(p, d, best); if (f.any && !any) { any = true; point = f.point; normal = f.normal; rock = true; }
-            return any;
+            var r = new BeamHit { index = -1, distance = len }; if (Physics.Raycast(p, d, out var h, len, 1)) { r.any = true; r.distance = h.distance; r.point = h.point; r.normal = h.normal; r.index = field.RockOf(h.collider); r.rock = r.index >= 0 || h.collider.name == "st_anchor_rock"; return r; }
+            var f = field.Raycast(p, d, len); if (f.any) { r.any = r.rock = true; r.distance = f.distance; r.point = f.point; r.normal = f.normal; r.index = f.index; } return r;
         }
 
         readonly Matrix4x4[] tracerM = new Matrix4x4[200];
@@ -185,12 +187,13 @@ namespace HumanityScattered.Fx
             for (int i = shots.Count - 1; i >= 0; i--)
             {
                 var s = shots[i]; float len = s.vel.magnitude * dt; if (len <= 0) break;
-                if (Trace(s.pos, s.vel.normalized, len, out var p, out var n, out bool rock)) { ImpactAt(p, n, rock ? 1.1f : 0.7f, rock); shots.RemoveAt(i); continue; }
+                var t = Trace(s.pos, s.vel.normalized, len); if (t.any) { ImpactAt(t.point, t.normal, t.rock ? 1.1f : 0.7f, t.rock); if (t.index >= 0 && s.chip > 0) field.Cut(t.index, s.chip); shots.RemoveAt(i); continue; }
                 s.pos += s.vel * dt; s.life -= dt; if (s.life <= 0) shots.RemoveAt(i); else shots[i] = s;
             }
             int c = 0; foreach (var s in shots) { float d = Vector3.Distance(s.pos, cam.transform.position); tracerM[c++] = Matrix4x4.TRS(s.pos, Quaternion.LookRotation(s.vel), new Vector3(0.09f + d * 0.0011f, 0.09f + d * 0.0011f, 11)); }
             if (c > 0) Graphics.RenderMeshInstanced(new RenderParams(tracer) { worldBounds = new Bounds(cam.transform.position, Vector3.one * 8000) }, tracerMesh, 0, tracerM, c);
 
+            TickChips(cam, dt);
             // Dust is anchored to the universe: the wrapped box moves by however far the camera really travelled.
             var camWorld = WorldSpace.ToWorld(cam.transform.position); if (!dustReady) { dustReady = true; dustLast = camWorld; }
             var travelled = Vector3.ClampMagnitude((Vector3)(Unity.Mathematics.float3)(camWorld - dustLast), cruise ? 900 * dt : 400); dustLast = camWorld;
@@ -212,17 +215,51 @@ namespace HumanityScattered.Fx
             }
         }
 
-        public void Beam(bool on, Vector3 from, Vector3 dir, float range, Camera cam, float dt)
+        // ------------------------------------------------------------------ beams
+        BeamView View(int slot)
         {
-            if (beamT.gameObject.activeSelf != on) beamT.gameObject.SetActive(on); if (!on) { beamGlow.gameObject.SetActive(false); return; }
-            bool hit = Trace(from, dir, range, out var p, out var n, out bool rock); float len = hit ? Vector3.Distance(from, p) : range; float w = 0.24f * (0.85f + 0.3f * Mathf.PerlinNoise(Time.time * 40, 0)) + len * 0.0009f;
-            beamT.SetPositionAndRotation(from, Quaternion.LookRotation(dir)); beamT.localScale = new Vector3(w, w, len); beamGlow.gameObject.SetActive(hit); if (!hit) return;
-            beamGlow.position = p + n * 0.2f; ShipEffects.Face(beamGlow, cam); beamGlow.localScale = Vector3.one * (2.2f + len * 0.012f) * (0.85f + 0.3f * Mathf.PerlinNoise(0, Time.time * 30)); beamTick -= dt; if (beamTick <= 0) { beamTick = 0.09f; ImpactAt(p, n, rock ? 0.55f : 0.35f, rock); }
+            while (beams.Count <= slot)
+            {
+                var v = new BeamView { mat = new Material(assets.fx), glowMat = new Material(assets.fx) }; v.mat.SetFloat("_Mode", 2); v.ray = ShipEffects.Render("Beam", transform, tracerMesh, v.mat); v.glowMat.SetTexture("_Tex", assets.glow); v.glow = ShipEffects.Render("Beam glow", transform, SolarSystemView.QuadMesh(), v.glowMat);
+                v.light = new GameObject("Beam light").AddComponent<Light>(); v.light.transform.SetParent(transform, false); v.light.type = LightType.Point; v.light.shadows = LightShadows.None; v.ray.gameObject.SetActive(false); v.glow.gameObject.SetActive(false); v.light.enabled = false; beams.Add(v);
+            }
+            return beams[slot];
+        }
+
+        void Show(BeamView v, Vector3 from, Vector3 to, Vector3 off, bool hit, Color c, float width, Camera cam)
+        {
+            v.used = true; float len = Vector3.Distance(from, to); if (len < 0.05f) return; v.ray.gameObject.SetActive(true); float w = width * (0.85f + 0.3f * Mathf.PerlinNoise(Time.time * 40, width * 9)) + len * 0.0009f; v.ray.SetPositionAndRotation(from, Quaternion.LookRotation(to - from)); v.ray.localScale = new Vector3(w, w, len); v.mat.SetColor("_Color", new Color(c.r * 5, c.g * 5, c.b * 5, 1));
+            v.glow.gameObject.SetActive(hit); v.light.enabled = hit; if (!hit) return; float flicker = 0.85f + 0.3f * Mathf.PerlinNoise(0, Time.time * 30); v.glow.position = to + off * 0.2f; ShipEffects.Face(v.glow, cam); v.glow.localScale = Vector3.one * (2.2f + len * 0.012f) * flicker * (width / 0.24f); v.glowMat.SetColor("_Color", new Color(c.r * 3, c.g * 3, c.b * 3, 0.9f)); v.light.transform.position = to + off * 3.5f; v.light.color = c; v.light.range = 55; v.light.intensity = 42 * flicker * (width / 0.24f);
+        }
+
+        /// <summary>A cutting beam, for this frame. Returns what it touches.</summary>
+        public BeamHit Beam(int slot, Vector3 from, Vector3 dir, float range, Color colour, float width, Camera cam, float dt)
+        {
+            var v = View(slot); var h = Trace(from, dir, range); Show(v, from, h.any ? h.point : from + dir * range, h.normal, h.any, colour, width, cam);
+            if (h.any) { v.tick -= dt; if (v.tick <= 0) { v.tick = 0.09f; ImpactAt(h.point, h.normal, h.rock ? 0.55f : 0.35f, h.rock); } } return h;
+        }
+        /// <summary>A beam between two points, for this frame.</summary>
+        public void Tether(int slot, Vector3 from, Vector3 to, Color colour, float width, Camera cam) => Show(View(slot), from, to, Vector3.zero, true, colour, width, cam);
+        /// <summary>Call once a frame after all beams: those not used go dark.</summary>
+        public void EndBeams() { foreach (var v in beams) { if (!v.used) { v.ray.gameObject.SetActive(false); v.glow.gameObject.SetActive(false); v.light.enabled = false; } v.used = false; } }
+
+        // ------------------------------------------------------------------ cut material on its way to the ship
+        /// <summary>Where loose material flies to: the ship's collector.</summary>
+        public Vector3 collector; readonly Matrix4x4[] chipM = new Matrix4x4[96];
+        public void Chips(Vector3 p, Vector3 n, int count, float size) { for (int i = 0; i < count && chips.Count < chipM.Length; i++) chips.Add(new Chip { pos = p + Random.insideUnitSphere * 0.6f, vel = (n + Random.insideUnitSphere * 0.8f) * Random.Range(9, 26), size = size * Random.Range(0.5f, 1.3f), turn = Random.rotation }); }
+        void TickChips(Camera cam, float dt)
+        {
+            int n = 0; for (int i = chips.Count - 1; i >= 0; i--)
+            {
+                var c = chips[i]; c.age += dt; Vector3 to = collector - c.pos; float d = to.magnitude; if (d < 3 || c.age > 9) { chips.RemoveAt(i); continue; } float pull = Mathf.SmoothStep(0, 1, (c.age - 0.35f) / 0.9f); c.vel = Vector3.Lerp(c.vel, to / d * Mathf.Max(60, d * 1.3f), 1 - Mathf.Exp(-4 * pull * dt)); c.pos += c.vel * dt; chips[i] = c;
+                chipM[n++] = Matrix4x4.TRS(c.pos, c.turn * Quaternion.Euler(c.age * 130, c.age * 90, 0), Vector3.one * c.size * Mathf.Clamp01(d / 50) /* never a boulder in front of the glass */);
+            }
+            if (n > 0) field.DrawChips(chipM, n, cam);
         }
 
         public void OnShift(Vector3 d)
         {
-            for (int i = 0; i < shots.Count; i++) { var s = shots[i]; s.pos += d; shots[i] = s; }
+            for (int i = 0; i < shots.Count; i++) { var s = shots[i]; s.pos += d; shots[i] = s; } for (int i = 0; i < chips.Count; i++) { var c = chips[i]; c.pos += d; chips[i] = c; }
             foreach (var ps in new[] { sparks, dust, vapourPs }) { int n = ps.particleCount; if (n == 0) continue; var a = new ParticleSystem.Particle[n]; ps.GetParticles(a); for (int i = 0; i < n; i++) a[i].position += d; ps.SetParticles(a, n); }
         }
     }
@@ -247,7 +284,7 @@ namespace HumanityScattered.Fx
 
         public static void ForShip(PlayerShip owner, Material m)
         {
-            var ship = owner.transform; if (owner.def.markings != "wayfarer") { Drayhorse(owner, m); return; }
+            var ship = owner.transform; if (owner.def.markings == "delver") { Delver(owner, m); return; } if (owner.def.markings != "wayfarer") { Drayhorse(owner, m); return; }
             Color ink = new Color(0.05f, 0.055f, 0.06f, 0.9f), pale = new Color(0.62f, 0.60f, 0.55f, 0.85f);
             foreach (int s in new[] { 1, -1 })
             {
@@ -267,6 +304,14 @@ namespace HumanityScattered.Fx
                 Vector3 n = Vector3.right * k; float X = 3.012f * k; Name(ship, s.def.displayName.ToUpperInvariant(), new Vector3(X, 1.55f, -2.0f), n, 0.62f, ink); Name(ship, s.def.registry, new Vector3(X, 0.95f, -2.0f), n, 0.26f, ink);
                 Add(ship, m, "warn", new Vector3(X, 0.55f, 1.2f), n, Vector3.up, 0.24f, ink); Add(ship, m, "arrow", new Vector3(X, 0.45f, -5.6f), n, Vector3.up, 0.18f, ink); Add(ship, m, "fuel", new Vector3(X, 0.10f, -4.2f), n, Vector3.up, 0.10f, ink);
             }
+            Vector3 h = s.def.hatchPosition; Add(ship, m, "hatch", new Vector3(h.x - 0.04f, 2.02f, h.z), Vector3.left, Vector3.up, 0.09f, ink);
+        }
+
+        /// <summary>The mining ship has little free plating: name and number under the cab windows, warnings on the pods.</summary>
+        static void Delver(PlayerShip s, Material m)
+        {
+            Color ink = new Color(0.05f, 0.055f, 0.06f, 0.9f); var ship = s.transform;
+            foreach (int k in new[] { 1, -1 }) { Vector3 n = Vector3.right * k; float X = 2.365f * k; Name(ship, s.def.displayName.ToUpperInvariant(), new Vector3(X, 0.72f, 6.95f), n, 0.36f, ink); Name(ship, s.def.registry, new Vector3(X, 0.38f, 6.95f), n, 0.17f, ink); Add(ship, m, "warn", new Vector3(3.55f * k, 1.17f, 6.1f), Vector3.up, Vector3.forward, 0.24f, ink); }
             Vector3 h = s.def.hatchPosition; Add(ship, m, "hatch", new Vector3(h.x - 0.04f, 2.02f, h.z), Vector3.left, Vector3.up, 0.09f, ink);
         }
 

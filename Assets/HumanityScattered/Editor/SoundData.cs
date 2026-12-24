@@ -53,7 +53,13 @@ namespace HumanityScattered.EditorTools
                 s.idle = "ship.drayhorse.idle"; s.thrust = "ship.drayhorse.thrust"; s.strain = "ship.drayhorse.strain"; s.boost = "ship.drayhorse.boost"; s.ignite = "ship.drayhorse.ignite"; s.pitch = new Vector2(0.84f, 1.08f); s.spoolUp = 0.55f; s.spoolDown = 0.4f; s.jet = "ship.drayhorse.rcs"; s.puff = "ship.drayhorse.puff"; s.reactor = "room.reactor.large"; s.creak = "ship.creak.heavy"; s.clamp = "dock.clamp.heavy"; s.body = 0.84f; s.vibration = 0.85f; s.creakEvery = new Vector2(30, 80);
                 s.cockpit = new AcousticSpace(0.35f, -21, 0.4f); s.cabin = new AcousticSpace(0.4f, -20, 0.35f); s.hold = new AcousticSpace(1.5f, -11, 0.7f); s.engineering = new AcousticSpace(0.9f, -13, 0.8f);
             });
-            foreach (var s in g.ships) { s.sound = s.id == "drayhorse" ? heavy : light; EditorUtility.SetDirty(s); }
+            var miner = Data<ShipSoundDefinition>("Sound/Delver Sound", s =>
+            {
+                // No clips of its own: the freighter's low idle under the starter's thrust, both moved in pitch, in a hard, short room.
+                s.idle = "ship.drayhorse.idle"; s.thrust = "ship.wayfarer.thrust"; s.strain = "ship.drayhorse.strain"; s.boost = "ship.wayfarer.boost"; s.ignite = "ship.drayhorse.ignite"; s.pitch = new Vector2(0.68f, 0.92f); s.spoolUp = 1.2f; s.spoolDown = 1.6f; s.jet = "ship.drayhorse.rcs"; s.puff = "ship.wayfarer.puff"; s.reactor = "room.reactor.large"; s.creak = "ship.creak.heavy"; s.clamp = "dock.clamp.heavy"; s.body = 1.12f; s.vibration = 0.75f; s.creakEvery = new Vector2(24, 60);
+                s.cockpit = new AcousticSpace(0.3f, -22, 0.55f); s.cabin = new AcousticSpace(0.3f, -21, 0.5f); s.hold = new AcousticSpace(0.9f, -12, 0.9f); s.engineering = new AcousticSpace(0.7f, -14, 0.9f);
+            });
+            foreach (var s in g.ships) { s.sound = s.id == "drayhorse" ? heavy : s.id == "delver" ? miner : light; EditorUtility.SetDirty(s); }
         }
 
         // ------------------------------------------------------------------ settlements

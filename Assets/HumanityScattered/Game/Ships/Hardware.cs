@@ -105,13 +105,30 @@ namespace HumanityScattered.Ships
         }
 
         public float Mass(float hull) => hull + mounts.Sum(m => m.module?.Mass ?? 0);
-        public float PowerBalance => mounts.Sum(m => m.module?.Power ?? 0);
+        public float PowerSupply => mounts.Sum(m => Mathf.Max(0, m.module?.Power ?? 0)); public float PowerDemand => -mounts.Sum(m => Mathf.Min(0, m.module?.Power ?? 0));
+        public float PowerBalance => PowerSupply - PowerDemand;
+        /// <summary>1 while the reactor covers everything; below that, every consumer gets this share of what it asks for.</summary>
+        public float PowerShare => HumanityScattered.Economy.FitSheet.Share(PowerSupply, PowerDemand);
+        public int CargoUnits => mounts.Sum(m => m.module?.def.cargoUnits ?? 0);
+        /// <summary>The best installed module of a kind.</summary>
+        public ModuleDefinition Best(ModuleRole role, Func<ModuleDefinition, float> by) => Modules(role).Select(m => m.def).OrderByDescending(by).FirstOrDefault();
+
+        /// <summary>Makes the hardware match a written fit: only what differs is exchanged.</summary>
+        public void Match(IEnumerable<HumanityScattered.Economy.MountRecord> fit, GameAssets a)
+        {
+            foreach (var r in fit)
+            {
+                var m = Mount(r.mount); if (m == null) continue; if ((m.module?.def.id ?? "") != (r.module ?? "")) { Remove(m); var d = a.Module(r.module); if (d) Install(m, d); }
+                if (m.module != null) foreach (var c in r.components ?? new string[0]) { var d = a.Component(c); if (d && m.module.Slot(d.slot) is ModulePartInstance p && p.component != d) SwapComponent(m.module, d); }
+            }
+        }
         public float Heat => mounts.Sum(m => m.module?.Heat ?? 0);
 
         public FlightPerformance Performance(ShipDefinition def, in FlightValues v, float cargo = 0)
         {
             int boosterMounts = mounts.Count(m => m.point.type == MountType.Booster);
-            return FlightModel.Evaluate(v, Mass(def.hullMass) + cargo, Modules(ModuleRole.MainEngine).Count(), Modules(ModuleRole.MainEngine).Sum(m => m.def.thrust), Modules(ModuleRole.Booster).Count(), boosterMounts);
+            return FlightModel.Evaluate(v, Mass(def.hullMass) + cargo, Modules(ModuleRole.MainEngine).Count(), Modules(ModuleRole.MainEngine).Sum(m => m.def.thrust), Modules(ModuleRole.Booster).Sum(m => m.def.performance), boosterMounts,
+                Modules(ModuleRole.MainEngine).Select(m => m.def.performance).DefaultIfEmpty(1).Average(), PowerShare);
         }
     }
 

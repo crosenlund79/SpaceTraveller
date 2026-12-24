@@ -40,6 +40,19 @@ namespace HumanityScattered.Data
         [TextArea] public string description;
     }
 
+    /// <summary>A stretch of belt worth flying to. Offset in kilometres from the system's first settlement.</summary>
+    [Serializable] public struct ProspectingField { public string displayName; public Vector3 offsetKm; [TextArea] public string description; }
+
+    /// <summary>One piece of a wreck: a voxel model somewhere around the centre of the site, metres.</summary>
+    [Serializable] public struct WreckPiece { public string model; public Vector3 position, euler; public float scale; }
+    /// <summary>Something that can be recovered. Either a commodity with an amount, or a module with a chance to be there.</summary>
+    [Serializable]
+    public struct SalvageItem
+    {
+        public string label; public Vector3 position; public CommodityDefinition commodity; public int least, most; public ModuleDefinition[] modules;
+        [Range(0, 1), Tooltip("How likely it is that the place still holds something")] public float chance; [Tooltip("Relative work: 1 takes a standard recovery beam eight seconds")] public float work;
+    }
+
     // ------------------------------------------------------------------ settlements
     public enum SitePlacement { StarOrbit, PlanetOrbit, Surface }
     public enum ServiceKind { None, ShipBroker, Commodities, Mercenary, Mining, Engineer, Freight, Administration }
@@ -68,7 +81,9 @@ namespace HumanityScattered.Data
     // ------------------------------------------------------------------ ships and hardware
     public enum MountType { Weapon, MainEngine, Booster, Utility, Defensive, InteriorReactor, InteriorCargo, Docking }
     public enum MountSize { Small, Medium, Large }
-    public enum HullClass { Starter, Fighter, Corvette, Frigate, Cruiser, Capital, Freighter }
+    public enum HullClass { Starter, Fighter, Corvette, Frigate, Cruiser, Capital, Freighter, Miner }
+    /// <summary>How far a piece of equipment is from ordinary yard stock. Not a rarity ladder: see docs/GAME_DESIGN.md, section 7.</summary>
+    public enum EquipmentTier { Standard, Enhanced, Advanced, Prototype, Legacy, Anomaly }
 
     /// <summary>A standardised attachment point. Its transform is where a module's interface lands.</summary>
     [Serializable]
@@ -85,7 +100,7 @@ namespace HumanityScattered.Data
     [Serializable] public struct LampPoint { public Vector3 position; public Color color; public float size; [Tooltip("0 steady, 1 strobe, 2 beacon, 3 lit with the headlights")] public int pattern; }
     [Serializable] public struct DoorPlacement { public float z; public string displayName; }
 
-    public enum ModuleRole { Passive, MainEngine, Booster, Turret, Scanner, Reactor }
+    public enum ModuleRole { Passive, MainEngine, Booster, Turret, Scanner, Reactor, Cargo, Salvage }
     public enum JointKind { Fixed, Yaw, Pitch, Spin }
 
     /// <summary>One physical piece of a module. Pieces form a chain through 'parent'.</summary>

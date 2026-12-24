@@ -16,8 +16,8 @@ namespace HumanityScattered.Ships
     /// <summary>What the installed hardware makes of the hull's tuning. 1 = as designed.</summary>
     public struct FlightPerformance
     {
-        public float thrust, boost, manoeuvre, massFactor; public bool mainEngine;
-        public static FlightPerformance Nominal => new FlightPerformance { thrust = 1, boost = 1, manoeuvre = 1, massFactor = 1, mainEngine = true };
+        public float thrust, boost, manoeuvre, massFactor; /* top speed and cruise, from the engines' quality */ public float speed, cruise; public bool mainEngine;
+        public static FlightPerformance Nominal => new FlightPerformance { thrust = 1, boost = 1, manoeuvre = 1, massFactor = 1, speed = 1, cruise = 1, mainEngine = true };
     }
 
     /// <summary>
@@ -29,7 +29,7 @@ namespace HumanityScattered.Ships
         public static float3 TargetVelocity(in FlightInput i, in FlightValues v, in FlightPerformance p)
         {
             if (i.brake) return 0;
-            float max = p.mainEngine ? v.maxSpeed : v.strafeSpeed;
+            float max = p.mainEngine ? v.maxSpeed * p.speed : v.strafeSpeed;
             float z = i.throttle >= 0 ? i.throttle * max : i.throttle * v.reverseSpeed;
             if (i.boost && p.boost > 0) z = math.lerp(max, v.boostSpeed, p.boost);
             return new float3(i.strafeX * v.strafeSpeed, i.strafeY * v.strafeSpeed, z);
@@ -65,11 +65,11 @@ namespace HumanityScattered.Ships
         }
 
         /// <summary>Combines hull and module data into handling.</summary>
-        public static FlightPerformance Evaluate(in FlightValues v, float mass, int engines, float engineThrust, int boosters, int boosterMounts)
+        public static FlightPerformance Evaluate(in FlightValues v, float mass, int engines, float engineThrust, float boosters, int boosterMounts, float quality = 1, float power = 1)
             => new FlightPerformance
             {
-                mainEngine = engines > 0, thrust = engines > 0 ? engineThrust : 0,
-                boost = boosterMounts > 0 ? (float)boosters / boosterMounts : 0, manoeuvre = 1, massFactor = math.max(0.25f, mass / v.referenceMass)
+                mainEngine = engines > 0, thrust = engines > 0 ? engineThrust * math.lerp(0.6f, 1, power) : 0, speed = 1 + (quality - 1) * 0.5f, cruise = quality * math.lerp(0.7f, 1, power),
+                boost = boosterMounts > 0 ? boosters / boosterMounts : 0, manoeuvre = 1, massFactor = math.max(0.25f, mass / v.referenceMass)
             };
     }
 }

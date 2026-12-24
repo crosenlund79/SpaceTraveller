@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea60660cdc3d41843b148c8a52dad259, type: 3}
+  m_Name: Booster B6
+  m_EditorClassIdentifier: 
+  id: booster_b6
+  displayName: B6 booster
+  type: 2
+  size: 0
+  role: 2
+  description: For people who are late.
+  mass: 860
+  power: -24
+  heat: 46
+  signature: 13
+  tier: 2
+  price: 8800
+  forSale: 1
+  thrust: 0
+  performance: 1.6
+  scanRange: 0
+  scanSeconds: 0
+  signalKm: 0
+  seams: 0
+  salvageRange: 0
+  salvageRate: 0
+  efficiency: 1
+  cargoUnits: 0
+  parts:
+  - id: body
+    parent: 
+    model: engine_booster2
+    position: {x: 0, y: 0, z: 0}
+    joint: 0
+    minAngle: 0
+    maxAngle: 0
+    speed: 0
+    slot: 
+  defaultComponents: []

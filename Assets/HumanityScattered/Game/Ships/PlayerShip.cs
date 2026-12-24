@@ -23,7 +23,7 @@ namespace HumanityScattered.Ships
         public FlightState state; public FlightInput input; public FlightPerformance performance = FlightPerformance.Nominal;
         public float throttle, boostCharge = 1; public bool boosting; public bool controlsLocked;
         public CruiseState cruise; public float cruiseTimer, cruiseSpeed; public string cruiseBlock;
-        public TurretController turret;
+        public readonly List<TurretController> turrets = new List<TurretController>(); /* the first one, for sound and the workshop */ public TurretController turret => turrets.Count > 0 ? turrets[0] : null;
         public Vector3 acceleration; // world, for camera and thruster effects
         public float lastImpact; public event System.Action<float, Vector3> Impact; public event System.Action<CruiseState, CruiseState> CruiseChanged;
         readonly List<BoxCollider> boxes = new List<BoxCollider>(); readonly Collider[] hits = new Collider[24];
@@ -76,12 +76,14 @@ namespace HumanityScattered.Ships
         /// <summary>Shows cargo in the hold: containers in proportion to the units carried, in the order given.</summary>
         public void ShowCargo(IEnumerable<(string model, int units)> cargo)
         {
-            if (def.cargoSlots.Length == 0) return; float perSlot = def.cargoCapacity / (float)def.cargoSlots.Length; var want = new List<string>();
+            if (def.cargoSlots.Length == 0) return; float perSlot = Capacity / (float)def.cargoSlots.Length; var want = new List<string>();
             foreach (var (m, n) in cargo) for (int i = 0; i < Mathf.CeilToInt(n / perSlot) && want.Count < def.cargoSlots.Length; i++) want.Add(m);
             string key = string.Join(",", want); if (key == stackKey) return; stackKey = key; foreach (var g in stacked) Destroy(g); stacked.Clear();
             // Slots fill from the floor up: the list alternates sides, first layer first.
             for (int i = 0; i < want.Count; i++) stacked.Add(Interior(want[i], def.cargoSlots[i], 0, 1));
         }
+        /// <summary>Units of cargo the ship can carry with what is fitted now.</summary>
+        public int Capacity => def.cargoCapacity + hardware.CargoUnits;
         public int StackedCargo => stacked.Count;
         /// <summary>Kilograms of cargo aboard. A full hold makes the ship slower to turn and to speed up.</summary>
         public float CargoMass { get => cargoMass; set { if (Mathf.Approximately(cargoMass, value)) return; cargoMass = value; Refresh(); } } float cargoMass;
@@ -92,8 +94,8 @@ namespace HumanityScattered.Ships
         {
             if (hardware == null) return;
             performance = hardware.Performance(def, tuning, cargoMass);
-            var t = hardware.mounts.Find(m => m.module?.def.role == ModuleRole.Turret)?.module;
-            if (t == null) turret = null; else if (turret == null || turret.module != t) turret = new TurretController(t);
+            var now = hardware.mounts.FindAll(m => m.module?.def.role == ModuleRole.Turret).ConvertAll(m => m.module);
+            if (turrets.Count == now.Count && !turrets.Exists(t => t.module != now[turrets.IndexOf(t)])) return; /* cargo changes come through here too, while the turrets are at work */ turrets.RemoveAll(t => !now.Contains(t.module)); foreach (var m in now) if (!turrets.Exists(t => t.module == m)) turrets.Add(new TurretController(m)); turrets.Sort((a, b) => now.IndexOf(a.module).CompareTo(now.IndexOf(b.module)));
         }
 
         public void ApplyTuning(FlightValues v) { tuning = v; Refresh(); }
@@ -195,7 +197,7 @@ namespace HumanityScattered.Ships
         void TickCruise(float dt)
         {
             if (cruiseMustDrop || input.brake) { SetCruise(CruiseState.Off); return; }
-            float target = Mathf.Min(tuning.cruiseSpeed * cruiseHaul * Mathf.Max(0.05f, throttle), cruiseLimit);
+            float target = Mathf.Min(tuning.cruiseSpeed * performance.cruise * cruiseHaul * Mathf.Max(0.05f, throttle), cruiseLimit);
             // Exponential climb: every second multiplies the speed, so departure is dramatic and arrival controllable.
             cruiseSpeed = target > cruiseSpeed ? Mathf.Min(target, cruiseSpeed + (cruiseSpeed * 1.1f + 60) * dt) : Mathf.Lerp(cruiseSpeed, target, 1 - Mathf.Exp(-3.5f * dt));
             var i = input; i.boost = false; i.pitch *= 0.4f; i.yaw *= 0.4f; i.roll *= 0.6f; i.strafeX = i.strafeY = 0;

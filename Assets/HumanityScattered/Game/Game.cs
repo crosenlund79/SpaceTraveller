@@ -25,7 +25,7 @@ namespace HumanityScattered
     public struct GameInput
     {
         public Vector2 look, move; public float vertical, roll, scroll, throttle; public bool boost, brake, fire, freeLook;
-        public bool interact, view, map, target, cruise, dock, lights, help, bench, perf, tune, pause, any, screenshot, fold, lab, newGame, yes;
+        public bool interact, view, map, target, cruise, dock, lights, help, bench, perf, tune, pause, any, screenshot, fold, lab, newGame, yes, scan, journal, dev, track; /* 1..3: choose a tool */ public int tool;
 
         public static GameInput Read() => new GameInput
         {
@@ -34,7 +34,7 @@ namespace HumanityScattered
             vertical = Axis(KeyCode.Space, KeyCode.C) - (Input.GetKey(KeyCode.LeftControl) ? 1 : 0), roll = Axis(KeyCode.E, KeyCode.Q), scroll = Input.mouseScrollDelta.y,
             boost = Input.GetKey(KeyCode.LeftShift), brake = Input.GetKey(KeyCode.X), fire = Input.GetMouseButton(0), freeLook = Input.GetMouseButton(1),
             interact = Input.GetKeyDown(KeyCode.F), view = Input.GetKeyDown(KeyCode.V), map = Input.GetKeyDown(KeyCode.M), target = Input.GetKeyDown(KeyCode.T), cruise = Input.GetKeyDown(KeyCode.J), dock = Input.GetKeyDown(KeyCode.G), lights = Input.GetKeyDown(KeyCode.L),
-            help = Input.GetKeyDown(KeyCode.F1), bench = Input.GetKeyDown(KeyCode.F2), perf = Input.GetKeyDown(KeyCode.F3), tune = Input.GetKeyDown(KeyCode.F4), screenshot = Input.GetKeyDown(KeyCode.F12), pause = Input.GetKeyDown(KeyCode.Escape), fold = Input.GetKeyDown(KeyCode.K), lab = Input.GetKeyDown(KeyCode.F5), newGame = Input.GetKeyDown(KeyCode.N), yes = Input.GetKeyDown(KeyCode.Y), any = Input.anyKeyDown
+            help = Input.GetKeyDown(KeyCode.F1), bench = Input.GetKeyDown(KeyCode.F2), perf = Input.GetKeyDown(KeyCode.F3), tune = Input.GetKeyDown(KeyCode.F4), screenshot = Input.GetKeyDown(KeyCode.F12), pause = Input.GetKeyDown(KeyCode.Escape), fold = Input.GetKeyDown(KeyCode.K), lab = Input.GetKeyDown(KeyCode.F5), newGame = Input.GetKeyDown(KeyCode.N), yes = Input.GetKeyDown(KeyCode.Y), scan = Input.GetKeyDown(KeyCode.R), journal = Input.GetKeyDown(KeyCode.Tab), track = Input.GetKeyDown(KeyCode.B), dev = Input.GetKeyDown(KeyCode.F6), tool = Input.GetKeyDown(KeyCode.Alpha1) ? 1 : Input.GetKeyDown(KeyCode.Alpha2) ? 2 : Input.GetKeyDown(KeyCode.Alpha3) ? 3 : 0, any = Input.anyKeyDown
         };
         static float Axis(KeyCode a, KeyCode b) => (Input.GetKey(a) ? 1 : 0) - (Input.GetKey(b) ? 1 : 0);
     }
@@ -87,7 +87,7 @@ namespace HumanityScattered
             if (Started && !Paused) Pass(dt * HoursPerSecond);
             if (worldReady && !Docked) docking.Listen(world.Nearest(ship.WorldPosition));
             foreach (var s in world.stations) s.Tick(dt, s == station ? -ship.def.hatchPosition.x + 0.34f : 8.1f); Lap(1);
-            if (worldReady) TravelRules(); docking.Tick(dt); fold.Tick(ship, dt); ship.Tick(dt); if (!Docked) ship.hatchTarget = 0; shipFx.clamped = Docked;
+            if (worldReady) { TravelRules(); foreach (var w in world.wrecks) w.Tick(ship.WorldPosition, rig.cam, dt); } if (Started && !Paused) TickWork(); docking.Tick(dt); fold.Tick(ship, dt); ship.Tick(dt); if (!Docked) ship.hatchTarget = 0; shipFx.clamped = Docked;
             bool walking = Started && !seated; walker.gangwayOpen = Docked && station.gangwayExtend >= 1 && ship.hatchOpen > 0.92f; walker.hall = Docked ? station.hall : null;
             if (walking && !Paused && !busy && !rig.Transitioning && !menus.NeedsCursor) walker.Tick(i.move, new Vector2(i.look.x, -i.look.y) * 2.1f * settings.sensitivity, dt); else walker.velocity = Vector3.zero;
             ship.TickDoors(walker.position, walking && !walker.OutsideShip, dt, audioDirector.ship.Door); ship.CabinLight = Mathf.MoveTowards(ship.CabinLight, cabinTarget, dt * 2.2f); TickHalls(dt, walking);
@@ -136,10 +136,11 @@ namespace HumanityScattered
         void HandleKeys(in GameInput i)
         {
             if (busy) return;
-            if (i.pause) { if (menus.ServiceOpen) menus.CloseService(); else if (menus.LabOpen) menus.ToggleLab(); else if (menus.MapOpen) ToggleMap(); else if (menus.BenchOpen) menus.ShowBench(false); else if (menus.TuneOpen) menus.ToggleTune(); else if (menus.HelpOpen && !Paused) menus.ToggleHelp(); else SetPaused(!Paused); }
-            if (Paused) return; if (i.help) menus.ToggleHelp(); if (menus.ServiceOpen) { if (i.interact) { menus.CloseService(); interactUsed = true; } return; }
-            if (i.lab) menus.ToggleLab(); if (i.map && !fold.InTunnel) ToggleMap(); if (i.bench && !Ashore) menus.ShowBench(!menus.BenchOpen); if (i.tune) menus.ToggleTune(); if (i.lights) { shipFx.headlights = !shipFx.headlights; audioDirector.Play("hand.switch"); }
+            if (i.pause) { if (menus.ServiceOpen) menus.CloseService(); else if (menus.LabOpen) menus.ToggleLab(); else if (menus.MapOpen) ToggleMap(); else if (menus.BenchOpen) menus.ShowBench(false); else if (menus.TuneOpen) menus.ToggleTune(); else if (menus.JournalOpen) menus.ShowJournal(false); else if (menus.DevOpen) menus.ShowDeveloper(false); else if (menus.HelpOpen && !Paused) menus.ToggleHelp(); else SetPaused(!Paused); }
+            if (Paused) return; if (i.help) menus.ToggleHelp(); if (i.journal && !fold.InTunnel) { if (menus.ServiceOpen) menus.CloseService(); if (menus.MapOpen) ToggleMap(); menus.ShowJournal(!menus.JournalOpen); } if (menus.ServiceOpen) { if (i.interact) { menus.CloseService(); interactUsed = true; } return; }
+            if (i.dev) menus.ShowDeveloper(!menus.DevOpen); if (menus.JournalOpen) return; if (i.lab) menus.ToggleLab(); if (i.map && !fold.InTunnel) ToggleMap(); if (i.bench && !Ashore) menus.ShowBench(!menus.BenchOpen); if (i.tune) menus.ToggleTune(); if (i.lights) { shipFx.headlights = !shipFx.headlights; audioDirector.Play("hand.switch"); }
             if (!seated || menus.MapOpen) return;
+            if (i.track) NextContract(); if (i.scan && !Docked && !fold.Busy) tools.Scan(); if (i.tool > 0) tools.Select((Tool)(i.tool - 1));
             if (i.target && targets.Count > 0) { int k = targets.IndexOf(target); SetTarget(targets[(k + 1) % targets.Count]); }
             if (i.view && rig.mode != ViewMode.Inspect && !switching) StartCoroutine(SwitchView()); if (i.fold) FoldKey(); if (fold.Busy) return;
             if (i.dock) { bool ok = docking.State != DockState.None || docking.InRange; hud.Message(docking.Command()); if (!ok) audioDirector.Play("ui.deny"); }
@@ -166,26 +167,21 @@ namespace HumanityScattered
         }
         bool boostHeld;
 
+        /// <summary>Points the turrets and lets the ship's tools work.</summary>
         void Weapons(in GameInput i, float dt)
         {
-            var t = ship.turret; bool beam = false; Vector3 from = default, dir = default;
-            if (t != null)
-            {
-                bool bench = menus.BenchOpen, live = Piloting && !menus.NeedsCursor && ship.cruise == CruiseState.Off && !ship.controlsLocked && !fold.Busy && !Paused; Vector3 aim;
-                if (bench && menus.SweepTest) aim = ship.transform.TransformPoint(Quaternion.Euler(-18 - 16 * Mathf.Sin(Time.time * 1.1f), Time.time * 48, 0) * Vector3.forward * 500);
-                else if (bench) aim = ship.transform.TransformPoint(new Vector3(0, 20, 500));
-                else if (live) { Vector3 eye = rig.transform.position; dir = FreeLooking ? rig.transform.forward : ship.transform.rotation * Quaternion.Euler(-stick.y * 6 * (settings.invert ? -1 : 1), stick.x * 6, 0) * Vector3.forward; Vector3 s = rig.mode == ViewMode.Chase ? ship.transform.position + ship.transform.up * 3 : eye; float range = 900; if (Physics.Raycast(s + dir * 10, dir, out var h, 1400, 1)) range = h.distance + 10; else { var f = field.Raycast(s, dir, 1400); if (f.any) range = f.distance; } aim = s + dir * range; }
-                else aim = ship.transform.TransformPoint(new Vector3(0, 2.9f, 400));
-                t.Aim(aim, dt); bool trigger = dt > 0 && ((live && i.fire) || (bench && menus.FireTest)); var w = t.Weapon;
-                if (t.TryFire(trigger, dt, out from, out dir))
-                {
-                    if (w.weapon == WeaponKind.Beam) beam = true;
-                    else { dir = Quaternion.Euler(Random.insideUnitSphere * 0.12f) * dir; fx.Fire(from, dir * w.projectileSpeed + ship.Velocity, w.range); shipFx.MuzzleFlash(1); audioDirector.ship.Shot(); rig.Shake(rig.mode == ViewMode.Cockpit ? 0.10f : 0.06f); }
-                }
-                fx.Beam(beam, from, dir, w ? w.range : 0, rig.cam, dt);
-            }
-            else fx.Beam(false, default, Vector3.forward, 0, rig.cam, dt);
-            audioDirector.ship.beamOn = beam;
+            bool bench = menus.BenchOpen, live = Piloting && !menus.NeedsCursor && ship.cruise == CruiseState.Off && !ship.controlsLocked && !fold.Busy && !Paused; Vector3 aim, dir = ship.transform.forward, eye = ship.transform.position;
+            if (bench && menus.SweepTest) aim = ship.transform.TransformPoint(Quaternion.Euler(-18 - 16 * Mathf.Sin(Time.time * 1.1f), Time.time * 48, 0) * Vector3.forward * 500);
+            else if (bench) aim = ship.transform.TransformPoint(new Vector3(0, 20, 500));
+            else if (live) { eye = rig.mode == ViewMode.Chase ? ship.transform.position + ship.transform.up * 3 : rig.transform.position; dir = FreeLooking ? rig.transform.forward : ship.transform.rotation * Quaternion.Euler(-stick.y * 6 * (settings.invert ? -1 : 1), stick.x * 6, 0) * Vector3.forward; var h = fx.Trace(eye + dir * 10, dir, 1400); aim = eye + dir * (h.any ? h.distance + 10 : 900); }
+            else aim = ship.transform.TransformPoint(new Vector3(0, 2.9f, 400));
+            tools.Tick(live, i.fire, bench && menus.FireTest, eye, dir, aim, dt); fx.EndBeams(); audioDirector.ship.beamOn = tools.BeamOn; audioDirector.ship.pullOn = tools.Working && tools.tool == Tool.Recovery;
+        }
+
+        /// <summary>One round leaves a barrel.</summary>
+        public void FireRound(ComponentDefinition w, Vector3 from, Vector3 dir)
+        {
+            dir = Quaternion.Euler(Random.insideUnitSphere * 0.12f) * dir; fx.Fire(from, dir * w.projectileSpeed + ship.Velocity, w.range, w.mining / 60 / Mathf.Max(0.1f, w.shotsPerSecond)); shipFx.MuzzleFlash(1); audioDirector.ship.Shot(); rig.Shake(rig.mode == ViewMode.Cockpit ? 0.10f : 0.06f);
         }
 
         // ------------------------------------------------------------------ rules of travel
@@ -204,7 +200,7 @@ namespace HumanityScattered
                 double3 rel = t.position - p; double d = math.length(rel), gap = d - t.radius - t.arrival; float toward = Vector3.Dot(f, (Vector3)(float3)(rel / d)); double pass = d * math.sqrt(math.max(0, 1 - toward * toward));
                 if (t.body == null)
                 {
-                    if (d < 1200) block = "TOO CLOSE TO " + t.name.ToUpperInvariant(); if (toward < 0.05f) continue; if (pass < 6000) limit = math.min(limit, math.max(240, gap * 0.55)); if (gap < 60 && ship.cruiseSpeed < 400 && pass < t.radius + t.arrival) drop = true; continue;
+                    if (t.station ? d < 1200 : t.wreck && d < t.radius + 300) block = "TOO CLOSE TO " + t.name.ToUpperInvariant(); if (!t.station && !t.wreck && t != target) continue; if (toward < 0.05f) continue; if (pass < 6000) limit = math.min(limit, math.max(240, gap * 0.55)); if (gap < 60 && ship.cruiseSpeed < 400 && pass < t.radius + t.arrival) drop = true; continue;
                 }
                 // Heading for the body itself, cruise ends in front of it. Heading elsewhere, it only matters when it is in the way.
                 bool goal = t == target; double open = ClearAhead(d, toward, t.radius, t.arrival, goal); bool port = target?.Site && target.Site.body == t.body; if (d - t.radius < t.radius * (port ? 0.13 : 0.35) && toward > -0.2f) block = "GRAVITY WELL";

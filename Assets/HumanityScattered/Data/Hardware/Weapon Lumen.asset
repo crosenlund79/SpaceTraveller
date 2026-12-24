@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca478ff1090b28f4eb6e65cd479b08ee, type: 3}
+  m_Name: Weapon Lumen
+  m_EditorClassIdentifier: 
+  id: mining_lumen
+  displayName: Lumen head
+  slot: weapon
+  model: weapon_mining_px
+  description: A ring of six cold lenses. The maker's plate has been filed off.
+  mass: 240
+  power: -44
+  heat: 30
+  weapon: 2
+  muzzles:
+  - {x: 0, y: 0.02, z: 1.5}
+  shotsPerSecond: 0
+  projectileSpeed: 0
+  range: 750
+  tracer: {r: 0.45, g: 0.85, b: 1, a: 1}
+  mining: 16
+  efficiency: 0.97

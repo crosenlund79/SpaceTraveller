@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16de2abc5489bfb4ea3ad237949a0a93, type: 3}
+  m_Name: Delver Flight
+  m_EditorClassIdentifier: 
+  values:
+    maxSpeed: 88
+    boostSpeed: 170
+    reverseSpeed: 48
+    strafeSpeed: 42
+    acceleration: 14
+    boostAcceleration: 52
+    braking: 62
+    strafeAcceleration: 34
+    driftCompensation: 44
+    responsiveness: 2.8
+    pitchRate: 44
+    yawRate: 40
+    rollRate: 62
+    angularAcceleration: 150
+    angularResponse: 4.6
+    turnAtFullSpeed: 0.7
+    boostSeconds: 4.5
+    boostRecharge: 9
+    cruiseSpeed: 30000
+    cruiseSpool: 4
+    referenceMass: 48500

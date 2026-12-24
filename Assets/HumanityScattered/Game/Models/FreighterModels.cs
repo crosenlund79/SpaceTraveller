@@ -76,7 +76,7 @@ namespace HumanityScattered.Models
             });
             // Spine: weapon mount over the neck, utility mount and antennas
             r.Cyl(Mat.DarkMetal, float3(0, 2.6f, 4.0f), float3(0, 2.95f, 4.0f), 0.75f, 0.66f); r.Cyl(Mat.BareMetal, float3(0, 2.9f, 4.0f), float3(0, 3.0f, 4.0f), 0.55f, 0.55f, 0.35f);
-            r.Loft(Mat.HullDark, -7.0f, float4(0.7f, 0.12f, 0, 3.08f), 0.05f, 1.8f, float4(0.7f, 0.12f, 0, 3.08f), 0.05f); r.Cyl(Mat.DarkMetal, float3(0, 3.1f, -1.0f), float3(0, 3.3f, -1.0f), 0.42f, 0.38f);
+            r.Loft(Mat.HullDark, -7.0f, float4(0.7f, 0.12f, 0, 3.08f), 0.05f, 1.8f, float4(0.7f, 0.12f, 0, 3.08f), 0.05f); foreach (float z in new[] { -1.0f, -2.6f }) r.Cyl(Mat.DarkMetal, float3(0, 3.1f, z), float3(0, 3.3f, z), 0.42f, 0.38f);
             r.Box(Mat.BareMetal, float3(-0.45f, 3.15f, -5.4f), float3(0.45f, 3.4f, -4.2f), 0.03f); r.Box(Mat.HullAccent, float3(-0.35f, 3.15f, -3.8f), float3(0.35f, 3.32f, -3.2f), 0.02f); r.Pipe(Mat.BareMetal, 0.035f, float3(-0.5f, 3.1f, 1.2f), float3(-0.5f, 4.5f, 0.8f)); r.Pipe(Mat.BareMetal, 0.03f, float3(-0.3f, 3.1f, 1.4f), float3(-0.3f, 3.9f, 1.2f));
             r.Box(Mat.DarkMetal, float3(-0.9f, -0.05f, 10.25f), float3(0.9f, 0.2f, 10.6f), 0.04f); r.Box(Mat.ScreenGlass, float3(-0.8f, 0.0f, 10.55f), float3(0.8f, 0.14f, 10.65f));
             // Stern loading door

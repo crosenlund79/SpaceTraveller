@@ -10,7 +10,11 @@ namespace HumanityScattered.Data
         public string id, displayName; public MountType type; public MountSize size; public ModuleRole role;
         [TextArea] public string description;
         [Header("Engineering")] public float mass; public float power; public float heat; public float signature;
-        [Header("Function")] public float thrust;
+        [Header("Trade")] public EquipmentTier tier; [Tooltip("Credits, with its standard components")] public int price; [Tooltip("Sold at engineers. Otherwise it can only be found")] public bool forSale = true;
+        [Header("Function")] public float thrust; [Tooltip("Boosters: push compared with the standard unit. Engines: cruise speed compared with the standard unit")] public float performance = 1;
+        [Tooltip("Scanner reach in metres, seconds per scan, reach for wreck signals in kilometres, seams shown per rock")] public float scanRange; public float scanSeconds, signalKm; public int seams;
+        [Tooltip("Recovery reach in metres, speed, and share of the goods that survives")] public float salvageRange; public float salvageRate, efficiency = 1;
+        [Tooltip("Cargo modules: extra units")] public int cargoUnits;
         public ModulePart[] parts;
         public ComponentDefinition[] defaultComponents;
     }

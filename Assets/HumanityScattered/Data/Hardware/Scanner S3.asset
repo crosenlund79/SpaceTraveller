@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea60660cdc3d41843b148c8a52dad259, type: 3}
+  m_Name: Scanner S3
+  m_EditorClassIdentifier: 
+  id: scanner_s3
+  displayName: S3 deep array
+  type: 3
+  size: 0
+  role: 4
+  description: Built at Farlight for people who look at quiet things. Shows every
+    seam of a rock.
+  mass: 260
+  power: -14
+  heat: 3
+  signature: 2
+  tier: 2
+  price: 8400
+  forSale: 1
+  thrust: 0
+  performance: 1
+  scanRange: 4500
+  scanSeconds: 1
+  signalKm: 140
+  seams: 3
+  salvageRange: 0
+  salvageRate: 0
+  efficiency: 1
+  cargoUnits: 0
+  parts:
+  - id: body
+    parent: 
+    model: utility_array2
+    position: {x: 0, y: 0, z: 0}
+    joint: 0
+    minAngle: 0
+    maxAngle: 0
+    speed: 0
+    slot: 
+  defaultComponents: []

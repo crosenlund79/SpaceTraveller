@@ -348,6 +348,21 @@ to change after listening:
 
 Details are in [M003_ECHOES_OF_THE_FRONTIER.md](M003_ECHOES_OF_THE_FRONTIER.md).
 
+### M004, The Independent Contractor
+
+Work and progress: mining, freight contracts, salvage, purchasable equipment, a third ship and a contract journal. No
+combat, factions, new systems or story. Settled in the prototype, open to change after playtesting:
+
+- The mining vessel is the *Delver*. Three ships, three jobs: the *Wayfarer* is quick and cheap, the *Drayhorse* carries, the *Delver* mines.
+- The six tiers of section 7 are used as written. Standard to Advanced are sold, Prototype and Legacy are only found, and no Anomaly device exists yet. Every module has fixed values; there is no random loot.
+- A mount takes its own type in its own size or smaller. Power is a real limit: with too little, tools and engines slow down.
+- Contract goods are sealed: they take space, but are never the player's to sell. Mining orders accept only what the player mined.
+- Rocks and wrecks remember what was taken. Wrecks gather new debris after some days, rocks do not grow back.
+- Ships cost money. The free Drayhorse of M002 is now a developer option, and developer options mark the save.
+- Failing a contract costs a fee and nothing else, until there is a reputation system.
+
+Systems, equipment compatibility, prices and test results are in [M004_THE_INDEPENDENT_CONTRACTOR.md](M004_THE_INDEPENDENT_CONTRACTOR.md).
+
 ## 13. Open design decisions / deferred work
 
 - Final commercial title and name clearance; Humanity Scattered is a working title.
@@ -357,6 +372,6 @@ Details are in [M003_ECHOES_OF_THE_FRONTIER.md](M003_ECHOES_OF_THE_FRONTIER.md).
 - Flight controls, assistance modes, speed scales, large-ship handling and travel/jump rules after playtest.
 - Final ship class and equipment tier terms, hull sizes, rarity colors and item generation.
 - Extent of mount conversion and shipyard/hardware designer capabilities.
-- Destructible voxel scope, module disablement, salvage, stealth/boarding detection and interiors.
-- Contract, legal, reputation and advanced economy systems beyond the initial M002 market.
+- Destructible voxel scope, module disablement, salvage from fights, stealth/boarding detection and interiors.
+- Legal, reputation and advanced economy systems beyond the M002 market and the M004 contracts.
 - Long-term map expansion, multiplayer and broader planetary exploration (not presumed commitments).

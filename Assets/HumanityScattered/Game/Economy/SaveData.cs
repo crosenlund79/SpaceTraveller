@@ -5,12 +5,25 @@ using UnityEngine;
 
 namespace HumanityScattered.Economy
 {
-    [Serializable] public sealed class CargoLot { public string id; public int units; [Tooltip("What the units cost in total, for the profit display")] public long paid; }
+    /// <summary>Units of one commodity. Goods under contract are a lot of their own that no market will touch.</summary>
+    [Serializable]
+    public sealed class CargoLot
+    {
+        public string id; public int units; [Tooltip("What the units cost in total, for the profit display")] public long paid;
+        [Tooltip("How many of the units the player mined personally; mining contracts accept only these")] public int mined; [Tooltip("How many were recovered from wrecks")] public int salvaged;
+        [Tooltip("Freight contract these units belong to; empty: the player's own goods")] public string contract = "";
+        public bool Own => string.IsNullOrEmpty(contract);
+    }
     [Serializable] public sealed class MountRecord { public string mount, module; public string[] components = new string[0]; }
     [Serializable] public sealed class OwnedShip { public string id; public List<MountRecord> hardware = new List<MountRecord>(); }
+    /// <summary>Equipment the player owns that is not fitted to a ship.</summary>
+    [Serializable] public sealed class StoredModule { public string module; public string[] components = new string[0]; }
     [Serializable] public sealed class MarketState { public string site; public double clock; public List<string> ids = new List<string>(); public List<double> stock = new List<double>(); }
-
     [Serializable] public sealed class SkyRecord { public string site; public double hours; }
+    /// <summary>What has been cut from one asteroid. Untouched rocks need no record: they follow from the belt's seed.</summary>
+    [Serializable] public sealed class MinedRock { public string rock; public float taken; }
+    /// <summary>What the player knows about a wreck and has taken from it.</summary>
+    [Serializable] public sealed class WreckRecord { public string site; public bool scanned; public int cycle; public double emptied; public List<int> taken = new List<int>(); }
 
     /// <summary>
     /// The whole persistent state of a game. The running game works on this object directly, so what is saved is what is
@@ -19,17 +32,41 @@ namespace HumanityScattered.Economy
     [Serializable]
     public sealed class SaveData
     {
-        public const int Version = 1; public const long StartCredits = 2500;
+        public const int Version = 1; public const long StartCredits = 2500; public const int RockMemory = 800;
         public int version = Version; public double clock = 8; public long credits = StartCredits, earned; public int trades, jumps;
         public string activeShip; public List<OwnedShip> ships = new List<OwnedShip>(); public List<CargoLot> cargo = new List<CargoLot>(); public List<MarketState> markets = new List<MarketState>();
         // Place: docked at a site, or free in space
         public string system, dockedAt = ""; public double x, y, z; public float qx, qy, qz, qw = 1; public List<SkyRecord> skies = new List<SkyRecord>();
         public string target = "", lastDock = "";
+        // Work, since M004. Older saves have none of this and load with empty lists.
+        public List<StoredModule> stores = new List<StoredModule>(); public List<Contract> contracts = new List<Contract>(); public string tracked = "";
+        public List<MinedRock> rocks = new List<MinedRock>(); public List<WreckRecord> wrecks = new List<WreckRecord>();
+        public long fromTrade, fromMining, fromFreight, fromSalvage;
+        [Tooltip("Developer options have been used in this game")] public bool developer;
 
         public static SaveData New(string ship, string system) { var s = new SaveData { activeShip = ship, system = system }; s.ships.Add(new OwnedShip { id = ship }); return s; }
         public OwnedShip Ship(string id) => ships.Find(s => s.id == id);
         public int CargoUnits { get { int n = 0; foreach (var c in cargo) n += c.units; return n; } }
-        public int Units(string id) { var c = cargo.Find(x => x.id == id); return c == null ? 0 : c.units; }
+
+        // ---- the player's own goods; contract goods are never among them ----
+        public CargoLot Lot(string id) => cargo.Find(c => c.id == id && c.Own);
+        public int Units(string id) => Lot(id)?.units ?? 0;
+        public int Mined(string id) => Lot(id)?.mined ?? 0;
+        public CargoLot Add(string id, int units, long paid = 0, int mined = 0, int salvaged = 0) { var l = Lot(id); if (l == null) cargo.Add(l = new CargoLot { id = id }); l.units += units; l.paid += paid; l.mined += mined; l.salvaged += salvaged; return l; }
+        /// <summary>Takes own goods out of the hold and returns what they had cost. Bought units leave before mined ones, unless mined ones are asked for.</summary>
+        public long Take(string id, int units, bool minedFirst = false)
+        {
+            var l = Lot(id); if (l == null || units <= 0 || units > l.units) throw new InvalidOperationException("Not aboard: " + units + " " + id);
+            long cost = l.paid * units / l.units; l.paid -= cost; l.units -= units; if (minedFirst) { int rest = Math.Max(0, units - l.mined); l.mined = Math.Max(0, l.mined - units); l.salvaged = Math.Max(0, Math.Min(l.salvaged, l.salvaged - rest)); }
+            else { l.salvaged = Math.Max(0, Math.Min(l.salvaged, l.units - l.mined)); l.mined = Math.Min(l.mined, l.units); }
+            if (l.units == 0) cargo.Remove(l); return cost;
+        }
+
+        // ---- asteroids and wrecks ----
+        public float Taken(string rock) => rocks.Find(r => r.rock == rock)?.taken ?? 0;
+        /// <summary>The newest record moves to the end; the oldest is forgotten when the memory is full.</summary>
+        public void SetTaken(string rock, float units) { var r = rocks.Find(x => x.rock == rock); if (r != null) rocks.Remove(r); else r = new MinedRock { rock = rock }; r.taken = units; rocks.Add(r); if (rocks.Count > RockMemory) rocks.RemoveAt(0); }
+        public WreckRecord Wreck(string site) => wrecks.Find(w => w.site == site);
 
         /// <summary>Hours of orbital motion a settlement has seen, so its sky is where it was.</summary>
         public double SkyHours(string site) { var r = skies.Find(x => x.site == site); return r == null ? 0 : r.hours; }
@@ -64,6 +101,10 @@ namespace HumanityScattered.Economy
             var seen = new HashSet<string>(); ships.RemoveAll(s => s == null || string.IsNullOrEmpty(s.id) || !seen.Add(s.id)); if (ships.Count == 0) return false;
             if (Ship(activeShip) == null) activeShip = ships[0].id;
             credits = Math.Max(0, credits); cargo.RemoveAll(c => c == null || c.units <= 0); if (double.IsNaN(clock) || clock < 0) clock = 0; if (skies == null) skies = new List<SkyRecord>(); markets.RemoveAll(m => m == null || m.ids.Count != m.stock.Count);
+            stores = stores ?? new List<StoredModule>(); contracts = contracts ?? new List<Contract>(); rocks = rocks ?? new List<MinedRock>(); wrecks = wrecks ?? new List<WreckRecord>(); tracked = tracked ?? "";
+            foreach (var s in ships) s.hardware = s.hardware ?? new List<MountRecord>(); stores.RemoveAll(m => m == null || string.IsNullOrEmpty(m.module)); rocks.RemoveAll(r => r == null || string.IsNullOrEmpty(r.rock) || !(r.taken > 0));
+            seen.Clear(); wrecks.RemoveAll(w => w == null || string.IsNullOrEmpty(w.site) || !seen.Add(w.site)); foreach (var w in wrecks) w.taken = w.taken ?? new List<int>(); foreach (var c in cargo) { c.contract = c.contract ?? ""; c.mined = Math.Max(0, Math.Min(c.mined, c.units)); c.salvaged = Math.Max(0, Math.Min(c.salvaged, c.units - c.mined)); }
+            Contracts.Repair(this);
             if (qx * qx + qy * qy + qz * qz + qw * qw < 0.5f) { qx = qy = qz = 0; qw = 1; }
             return !(double.IsNaN(x) || double.IsNaN(y) || double.IsNaN(z));
         }

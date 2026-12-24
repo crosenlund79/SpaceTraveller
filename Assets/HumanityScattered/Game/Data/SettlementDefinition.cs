@@ -16,6 +16,7 @@ namespace HumanityScattered.Data
         [Header("Concourse: bays from the dock inwards")] public BayDefinition[] left, right;
         [Header("Sound")] public HumanityScattered.Audio.SoundscapeDefinition sound;
         [Header("Trade")] public MarketEntry[] market; [Range(0, 0.3f)] public float spread = 0.08f; public int marketSeed;
+        [Tooltip("What the engineer and the mining office here have on the shelf")] public ModuleDefinition[] equipment = new ModuleDefinition[0];
 
         public string KitStyle => string.IsNullOrEmpty(kitStyle) ? environment.kitStyle : kitStyle;
         public bool Offers(ServiceKind s) => Array.Exists(left, b => b.service == s) || Array.Exists(right, b => b.service == s);

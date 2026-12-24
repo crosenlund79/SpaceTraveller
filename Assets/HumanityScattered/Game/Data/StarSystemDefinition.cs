@@ -12,7 +12,7 @@ namespace HumanityScattered.Data
         public CelestialBodyDefinition star;
         public CelestialBodyDefinition[] planets;
         [Header("Fictional additions")] public BeltDefinition belt;
-        public SettlementDefinition[] sites;
+        public SettlementDefinition[] sites; public ProspectingField[] fields = new ProspectingField[0]; public SalvageSiteDefinition[] salvage = new SalvageSiteDefinition[0];
         [Header("Light at the reference distance")] public Color lightColor = new Color(1f, 0.80f, 0.63f); public float lightIntensity = 2.5f; public double lightReferenceKm = 3120;
         [Tooltip("Where ships leave folded space: site, and offset in kilometres along the site's axes")] public SettlementDefinition arrivalSite; public Vector3 arrivalOffsetKm;
 

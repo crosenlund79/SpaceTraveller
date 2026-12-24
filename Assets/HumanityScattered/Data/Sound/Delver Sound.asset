@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05997b5c2e312cc4cad24ea431e2d02e, type: 3}
+  m_Name: Delver Sound
+  m_EditorClassIdentifier: 
+  idle: ship.drayhorse.idle
+  thrust: ship.wayfarer.thrust
+  strain: ship.drayhorse.strain
+  boost: ship.wayfarer.boost
+  ignite: ship.drayhorse.ignite
+  pitch: {x: 0.68, y: 0.92}
+  spoolUp: 1.2
+  spoolDown: 1.6
+  jet: ship.drayhorse.rcs
+  puff: ship.wayfarer.puff
+  reactor: room.reactor.large
+  creak: ship.creak.heavy
+  clamp: dock.clamp.heavy
+  body: 1.12
+  vibration: 0.75
+  creakEvery: {x: 24, y: 60}
+  cockpit:
+    decay: 0.3
+    wet: -22
+    bright: 0.55
+  cabin:
+    decay: 0.3
+    wet: -21
+    bright: 0.5
+  hold:
+    decay: 0.9
+    wet: -12
+    bright: 0.9
+  engineering:
+    decay: 0.7
+    wet: -14
+    bright: 0.9

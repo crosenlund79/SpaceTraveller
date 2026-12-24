@@ -1,0 +1,121 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4e7dfd465c945348810e6d44f860564, type: 3}
+  m_Name: Longliner Halcyon
+  m_EditorClassIdentifier: 
+  id: halcyon
+  displayName: Longliner Halcyon
+  kind: PASSENGER LINER
+  description: She came from Sol with eleven hundred people, and they walked off
+    her at Kessler in one night. Her name is in a good many families.
+  body: {fileID: 11400000, guid: 04555d408ff4b2d428fd1dfe786c6d14, type: 2}
+  offsetKm: {x: -190, y: -30, z: 210}
+  euler: {x: -14, y: 120, z: 32}
+  radius: 240
+  signal: 7
+  pieces:
+  - model: wreck_hull
+    position: {x: 0, y: 0, z: 0}
+    euler: {x: 0, y: 0, z: 0}
+    scale: 4.18
+  - model: wreck_hull
+    position: {x: 5.7, y: 3.8, z: 83.6}
+    euler: {x: 6, y: 8, z: 20}
+    scale: 4.18
+  - model: wreck_bow
+    position: {x: 19, y: 0, z: 163.4}
+    euler: {x: 10, y: 20, z: 44}
+    scale: 4.18
+  - model: wreck_hull
+    position: {x: -19, y: -11.4, z: -87.4}
+    euler: {x: -14, y: -20, z: 60}
+    scale: 3.8
+  - model: wreck_tank
+    position: {x: 49.399998, y: 22.8, z: 38}
+    euler: {x: 0, y: 30, z: 10}
+    scale: 3.04
+  - model: wreck_tank
+    position: {x: -53.2, y: 15.2, z: -30.4}
+    euler: {x: 20, y: 0, z: 40}
+    scale: 3.04
+  - model: wreck_panel
+    position: {x: 60.8, y: -30.4, z: -57}
+    euler: {x: 40, y: 60, z: 0}
+    scale: 3.04
+  - model: wreck_truss
+    position: {x: -57, y: -26.6, z: 64.6}
+    euler: {x: 20, y: 100, z: 0}
+    scale: 3.04
+  items:
+  - label: The ship's pharmacy
+    position: {x: 3.8, y: 1.9, z: 22.8}
+    commodity: {fileID: 11400000, guid: 4ec5a2916aad6e74495aa57095970308, type: 2}
+    least: 2
+    most: 4
+    modules: []
+    chance: 1
+    work: 1.5
+  - label: Sealed stores
+    position: {x: 7.6, y: 5.7, z: 72.2}
+    commodity: {fileID: 11400000, guid: 156ef0e8c7584b64d9ab196366bae318, type: 2}
+    least: 3
+    most: 7
+    modules: []
+    chance: 1
+    work: 1
+  - label: Cabin systems
+    position: {x: -15.2, y: -7.6, z: -72.2}
+    commodity: {fileID: 11400000, guid: 65d8a8679ea701a4f9449c950af35782, type: 2}
+    least: 2
+    most: 4
+    modules: []
+    chance: 1
+    work: 1.5
+  - label: Radiation tiles
+    position: {x: 64.6, y: 34.2, z: 53.2}
+    commodity: {fileID: 11400000, guid: 1d6a7277240bae4468556b00607b5f73, type: 2}
+    least: 3
+    most: 6
+    modules: []
+    chance: 1
+    work: 1
+  - label: Emergency cells
+    position: {x: -64.6, y: 5.7, z: -15.2}
+    commodity: {fileID: 11400000, guid: e609ef2174313c64eb1aff219f30eda6, type: 2}
+    least: 3
+    most: 6
+    modules: []
+    chance: 1
+    work: 1
+  - label: The purser's strongroom
+    position: {x: 0, y: -3.8, z: -26.6}
+    commodity: {fileID: 0}
+    least: 0
+    most: 0
+    modules:
+    - {fileID: 11400000, guid: 9ce00831bf8448842a0f8e56cd25c749, type: 2}
+    - {fileID: 11400000, guid: c6623609339000e41ab269aac37c2dd9, type: 2}
+    chance: 1
+    work: 5
+  - label: Shuttle bay spares
+    position: {x: 38, y: -19, z: 114}
+    commodity: {fileID: 0}
+    least: 0
+    most: 0
+    modules:
+    - {fileID: 11400000, guid: 95f4b83c02e6f1441aaafb4749ec8a5c, type: 2}
+    - {fileID: 11400000, guid: 42d742e9518da964783c714596212336, type: 2}
+    - {fileID: 11400000, guid: 425c52f4edee6c346bffa5e85864a2ad, type: 2}
+    chance: 0.6
+    work: 3
+  restockHours: 96
+  seed: 5303

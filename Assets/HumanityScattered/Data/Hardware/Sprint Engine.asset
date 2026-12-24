@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea60660cdc3d41843b148c8a52dad259, type: 3}
+  m_Name: Sprint Engine
+  m_EditorClassIdentifier: 
+  id: engine_hd44
+  displayName: HD-44 sprint engine
+  type: 1
+  size: 1
+  role: 1
+  description: An HD-40 with a new throat. More push, more speed, and a hungrier
+    injector.
+  mass: 3000
+  power: -52
+  heat: 72
+  signature: 18
+  tier: 1
+  price: 11500
+  forSale: 1
+  thrust: 1.2
+  performance: 1.15
+  scanRange: 0
+  scanSeconds: 0
+  signalKm: 0
+  seams: 0
+  salvageRange: 0
+  salvageRate: 0
+  efficiency: 1
+  cargoUnits: 0
+  parts:
+  - id: body
+    parent: 
+    model: engine_sprint
+    position: {x: 0, y: 0, z: 0}
+    joint: 0
+    minAngle: 0
+    maxAngle: 0
+    speed: 0
+    slot: 
+  defaultComponents: []

@@ -51,8 +51,8 @@ MonoBehaviour:
     clerk: Bram Holt
     seated: 0
     look: 4
-    greeting: Claims office. The belt is mapped, but licences are not being issued
-      yet.
+    greeting: Claims office. The belt is open to anyone with a cutter. I buy what
+      you bring, and I can sell you the cutter.
   - kind: 1
     service: 0
     clerk: 
@@ -70,8 +70,8 @@ MonoBehaviour:
     clerk: Sanna Reyes
     seated: 1
     look: 0
-    greeting: Freight desk. No contracts on the board today; the lanes are still
-      being registered.
+    greeting: Freight desk. Sealed goods, fixed pay. You bring the hold, I bring
+      the paperwork.
   right:
   - kind: 1
     service: 0
@@ -84,15 +84,14 @@ MonoBehaviour:
     clerk: Teodor Vance
     seated: 0
     look: 2
-    greeting: Looking to move up? I have a hauler on the books, and her papers cost
-      nothing this week.
+    greeting: Looking to move up? A hauler or a digger, depending on how you like
+      to spend your days.
   - kind: 0
     service: 5
     clerk: Mika Sorensen
     seated: 0
     look: 5
-    greeting: Bay is full of our own crushers, sorry. Your bench aboard does the
-      basics.
+    greeting: If it bolts to a hull, I can fit it. If it does not, I can say so politely.
   - kind: 0
     service: 3
     clerk: Captain Aldous Rhee
@@ -144,5 +143,37 @@ MonoBehaviour:
     production: 0.5
     consumption: 2
     traffic: 0.06
+  - commodity: {fileID: 11400000, guid: f259b1a7cef0be047bb72e3571e57bfd, type: 2}
+    target: 60
+    capacity: 220
+    production: 0
+    consumption: 1
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: f6d570513fed4f6499e8bb41a84386d7, type: 2}
+    target: 16
+    capacity: 60
+    production: 0
+    consumption: 0.3
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 766dfc60148bf9c47aa1ce648e4ada52, type: 2}
+    target: 8
+    capacity: 36
+    production: 0
+    consumption: 0.1
+    traffic: 0.06
   spread: 0.08
   marketSeed: 101
+  equipment:
+  - {fileID: 11400000, guid: 71509fce75d331143b41bee24940b9bc, type: 2}
+  - {fileID: 11400000, guid: c2a5d670e79b746458e01da445cdcd0e, type: 2}
+  - {fileID: 11400000, guid: cfeaec179bc79a642963dd83f8fd3d8a, type: 2}
+  - {fileID: 11400000, guid: e25e47d9708636543a3987e158337c6e, type: 2}
+  - {fileID: 11400000, guid: 95f4b83c02e6f1441aaafb4749ec8a5c, type: 2}
+  - {fileID: 11400000, guid: 77f8b1da88f8db845a1d443389f2c119, type: 2}
+  - {fileID: 11400000, guid: fdc419bc970f1a04cbf375c1215a783d, type: 2}
+  - {fileID: 11400000, guid: 4531b1d3d6028e941ba08b046ec15472, type: 2}
+  - {fileID: 11400000, guid: 112fb99dae481eb4c9969857596e7c8a, type: 2}
+  - {fileID: 11400000, guid: 1752c5fe6bf49b747ab8ca5a14864300, type: 2}
+  - {fileID: 11400000, guid: 59b7552215f326642a1fa38ec6085177, type: 2}
+  - {fileID: 11400000, guid: 8e65614254a170645b1eb7d67b73db51, type: 2}
+  - {fileID: 11400000, guid: 425c52f4edee6c346bffa5e85864a2ad, type: 2}

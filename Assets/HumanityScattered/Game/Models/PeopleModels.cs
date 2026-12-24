@@ -106,6 +106,9 @@ namespace HumanityScattered.Models
                 case "cargo_food": Frame(Mat.PaintGreen, Mat.White); break;
                 case "cargo_electronics": Frame(Mat.White, Mat.PaintBlue); r.Box(Mat.GlowGreen, float3(-0.3f, 0.3f, 0.46f), float3(-0.24f, 0.36f, 0.485f)); break;
                 case "cargo_ice": r.Cyl(Mat.White, float3(0, 0.05f, 0), float3(0, 0.7f, 0), 0.4f); r.Ball(Mat.White, float3(0, 0.7f, 0), float3(0.4f, 0.14f, 0.4f)); r.Cyl(Mat.PaintBlue, float3(0, 0.3f, 0), float3(0, 0.45f, 0), 0.415f); r.Box(Mat.DarkMetal, float3(-0.42f, 0, -0.42f), float3(0.42f, 0.07f, 0.42f)); break;
+                case "cargo_nickel": Frame(Mat.StationDark, Mat.BareMetal); for (int i = 0; i < 6; i++) r.Ball(Mat.BareMetal, float3(-0.2f + i % 3 * 0.2f, 0.82f, -0.12f + i / 3 * 0.25f), float3(0.11f, 0.07f, 0.11f)); break;
+                case "cargo_rare": Frame(Mat.PaintGreen, Mat.GlowAmber); r.Box(Mat.ScreenGlass, float3(-0.2f, 0.25f, 0.46f), float3(0.2f, 0.45f, 0.485f)); break;
+                case "cargo_platinum": r.Box(Mat.DarkMetal, float3(-0.42f, 0, -0.45f), float3(0.42f, 0.1f, 0.45f), 0.02f); r.Box(Mat.White, float3(-0.34f, 0.1f, -0.36f), float3(0.34f, 0.62f, 0.36f), 0.06f); r.Box(Mat.PaintBlue, float3(-0.35f, 0.3f, -0.37f), float3(0.35f, 0.4f, 0.37f)); r.Box(Mat.BareMetal, float3(-0.12f, 0.62f, -0.05f), float3(0.12f, 0.7f, 0.05f), 0.02f); r.Box(Mat.GlowCool, float3(-0.05f, 0.45f, 0.35f), float3(0.05f, 0.5f, 0.375f)); break;
                 case "cargo_pharma": Frame(Mat.White, Mat.ClothRed); break;
                 case "cargo_shielding": Frame(Mat.Ceramic, Mat.Copper); break;
                 default: Frame(Mat.StationPaint, Mat.StationAccent); break;

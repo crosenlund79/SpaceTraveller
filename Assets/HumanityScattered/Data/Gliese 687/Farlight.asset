@@ -76,7 +76,8 @@ MonoBehaviour:
     clerk: Piotr Sandoval
     seated: 1
     look: 5
-    greeting: Contracts are filed on paper this month, to save power. None are open.
+    greeting: Contracts are filed on paper, to save power. They pay in the usual
+      way.
   - kind: 1
     service: 0
     clerk: 
@@ -94,7 +95,8 @@ MonoBehaviour:
     clerk: Ruben Achterberg
     seated: 0
     look: 4
-    greeting: I can lend you a blanket. Repairs need power.
+    greeting: We build the good scanners here. Fitting one takes an hour and most
+      of my heating.
   - kind: 1
     service: 0
     clerk: 
@@ -145,5 +147,33 @@ MonoBehaviour:
     production: 0
     consumption: 0.8
     traffic: 0.06
+  - commodity: {fileID: 11400000, guid: f6d570513fed4f6499e8bb41a84386d7, type: 2}
+    target: 34
+    capacity: 110
+    production: 0
+    consumption: 1.1
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 766dfc60148bf9c47aa1ce648e4ada52, type: 2}
+    target: 16
+    capacity: 56
+    production: 0
+    consumption: 0.45
+    traffic: 0.06
   spread: 0.08
   marketSeed: 409
+  equipment:
+  - {fileID: 11400000, guid: 539350d1851c94f49989e763bb8a9d0c, type: 2}
+  - {fileID: 11400000, guid: c2a5d670e79b746458e01da445cdcd0e, type: 2}
+  - {fileID: 11400000, guid: e25e47d9708636543a3987e158337c6e, type: 2}
+  - {fileID: 11400000, guid: 95f4b83c02e6f1441aaafb4749ec8a5c, type: 2}
+  - {fileID: 11400000, guid: 770c04c06f2c1de4cb9c88f1ac7b753e, type: 2}
+  - {fileID: 11400000, guid: 77f8b1da88f8db845a1d443389f2c119, type: 2}
+  - {fileID: 11400000, guid: ab79f915bb97ea047bb1614b7abce125, type: 2}
+  - {fileID: 11400000, guid: f5258a1c28a167345a6fac1dc961736f, type: 2}
+  - {fileID: 11400000, guid: 112fb99dae481eb4c9969857596e7c8a, type: 2}
+  - {fileID: 11400000, guid: 42d742e9518da964783c714596212336, type: 2}
+  - {fileID: 11400000, guid: 1752c5fe6bf49b747ab8ca5a14864300, type: 2}
+  - {fileID: 11400000, guid: d85a6f818f7335d459c46bc47111fa7f, type: 2}
+  - {fileID: 11400000, guid: 8e65614254a170645b1eb7d67b73db51, type: 2}
+  - {fileID: 11400000, guid: 425c52f4edee6c346bffa5e85864a2ad, type: 2}
+  - {fileID: 11400000, guid: 4a8619618851bc643951a5b1ab0c1f85, type: 2}

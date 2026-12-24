@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea60660cdc3d41843b148c8a52dad259, type: 3}
+  m_Name: Recovery R2
+  m_EditorClassIdentifier: 
+  id: recovery_r2
+  displayName: R2 recovery beam
+  type: 3
+  size: 0
+  role: 7
+  description: Longer reach, a gentler grip and nearly twice the pull.
+  mass: 300
+  power: -16
+  heat: 7
+  signature: 2
+  tier: 1
+  price: 4600
+  forSale: 1
+  thrust: 0
+  performance: 1
+  scanRange: 0
+  scanSeconds: 0
+  signalKm: 0
+  seams: 0
+  salvageRange: 160
+  salvageRate: 1.8
+  efficiency: 0.92
+  cargoUnits: 0
+  parts:
+  - id: body
+    parent: 
+    model: utility_recovery2
+    position: {x: 0, y: 0, z: 0}
+    joint: 0
+    minAngle: 0
+    maxAngle: 0
+    speed: 0
+    slot: 
+  defaultComponents: []

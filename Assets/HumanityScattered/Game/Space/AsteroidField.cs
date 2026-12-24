@@ -24,11 +24,15 @@ namespace HumanityScattered.Space
         static readonly int[] Capacity = { 400, 1200, 3000, 6000 }; // instances per variant and level
         static int Start(int variant, int lod) { int per = 0, at = 0; for (int i = 0; i < Lods; i++) { if (i < lod) at += Capacity[i]; per += Capacity[i]; } return variant * per + at; }
 
-        public struct Rock { public double3 position; public float radius; public float3 axis; public float spin, phase; public int variant; }
+        public struct Rock { public double3 position; /* as it is now, 0: mined away */ public float radius; public float3 axis; public float spin, phase; public int variant; /* as it was before anybody cut it */ public float full; /* the same rock always has the same number */ public ulong id; }
 
-        public struct Hit { public bool any; public float distance; public Vector3 point, normal; public Rock rock; }
+        public struct Hit { public bool any; public float distance; public Vector3 point, normal; public Rock rock; public int index; }
 
-        BeltDefinition belt; double3 safeCenter; float safeRadius;
+        BeltDefinition belt; double3 safeCenter; double3[] rich = new double3[0]; float safeRadius; /* places without rocks: centre in metres, radius */ double4[] clear = new double4[0];
+        /// <summary>What has been taken from rocks, by number. The saved game keeps the same list.</summary>
+        public readonly Dictionary<ulong, float> taken = new Dictionary<ulong, float>();
+        /// <summary>Rocks cut since the game was last saved.</summary>
+        public readonly HashSet<ulong> touched = new HashSet<ulong>();
         NativeArray<Rock> rocks; int count; int3 lastCell = int.MinValue;
         NativeArray<Matrix4x4> instances; NativeArray<int> counts, starts, capacity; Material material;
         readonly List<(MeshCollider col, int rock)> colliders = new List<(MeshCollider, int)>();
@@ -70,9 +74,9 @@ namespace HumanityScattered.Space
             return r;
         }
 
-        public void Init(BeltDefinition b, GameAssets a, double3 clearCenter, float clearRadius)
+        public void Init(BeltDefinition b, GameAssets a, double3 clearCenter, float clearRadius, double3[] richFields = null, double4[] clearings = null)
         {
-            belt = b; safeCenter = clearCenter; safeRadius = clearRadius;
+            belt = b; rich = richFields ?? rich; clear = clearings ?? clear; safeCenter = clearCenter; safeRadius = clearRadius;
             material = new Material(a.asteroid) { enableInstancing = true }; material.SetFloat("_VoxelSize", 0.036f);
             rocks = new NativeArray<Rock>(24000, Allocator.Persistent);
             instances = new NativeArray<Matrix4x4>(Start(Variants, 0), Allocator.Persistent);
@@ -132,13 +136,38 @@ namespace HumanityScattered.Space
             UpdateColliders(shipWorld);
         }
 
+        // ------------------------------------------------------------------ single rocks
+        /// <summary>Radius, in metres, under which an emptied rock falls apart instead of staying behind as a husk.</summary>
+        public const float Crumbles = 18;
+        /// <summary>Rocks near a mapped field are richer. Kilometres.</summary>
+        public const float FieldReach = 14;
+        public Rock this[int i] => rocks[i];
+        /// <summary>Index of a rock that is loaded now, or -1. Indices change when the ship crosses into another cell.</summary>
+        public int Find(ulong id) { for (int i = 0; i < count; i++) if (rocks[i].id == id) return i; return -1; }
+        public int RockOf(Collider c) { foreach (var (col, rock) in colliders) if (col == c) return rock; return -1; }
+        public Quaternion RotationOf(in Rock r) => CullJob.Rotation(r, time);
+        /// <summary>How much richer than the rest of the belt this place is, 0..0.3.</summary>
+        public float Richness(double3 at) { float best = 0; foreach (var f in rich) best = math.max(best, 0.3f * (float)math.saturate(1.4 - math.distance(at, f) / (FieldReach * 1000))); return best; }
+        public HumanityScattered.Economy.RockContent Content(in Rock r) => HumanityScattered.Economy.Minerals.Of(r.id, r.variant, r.full, Richness(r.position));
+        public float Taken(ulong id) => taken.TryGetValue(id, out float t) ? t : 0;
+
+        /// <summary>Cuts material out of a rock: it shrinks, and in the end a small one is gone. Returns what really came out.</summary>
+        public float Cut(int index, float units)
+        {
+            var r = rocks[index]; var c = Content(r); float before = Taken(r.id), now = math.min(c.units, before + units); if (now <= before) return 0; taken[r.id] = now; touched.Add(r.id); rocks[index] = Worn(r, c, now); return now - before;
+        }
+        /// <summary>Draws loose fragments with the rocks' own meshes.</summary>
+        public void DrawChips(Matrix4x4[] at, int n, Camera cam) { foreach (var mesh in ModelLibrary.Model(Ids[0], 3).chunks) Graphics.RenderMeshInstanced(new RenderParams(material) { worldBounds = new Bounds(cam.transform.position, Vector3.one * 4000), receiveShadows = false }, mesh, 0, at, n); }
+        static Rock Worn(Rock r, in HumanityScattered.Economy.RockContent c, float taken) { r.radius = taken >= c.units - 0.001f && r.full < Crumbles ? 0 : r.full * HumanityScattered.Economy.Minerals.Scale(taken, c.units); return r; }
+        public void Restore() { taken.Clear(); lastCell = int.MinValue; }
+
         /// <summary>Loads the rocks around a place immediately.</summary>
         public void Prime(double3 world) { lastCell = (int3)math.floor(world / CellSize); Populate(lastCell); }
 
         /// <summary>Distance from a point to the nearest loaded rock surface.</summary>
         public float Clearance(double3 world)
         {
-            double best = 1e6; for (int i = 0; i < count; i++) best = math.min(best, math.length(rocks[i].position - world) - rocks[i].radius * 1.4f); return (float)best;
+            double best = 1e6; for (int i = 0; i < count; i++) if (rocks[i].radius > 0) best = math.min(best, math.length(rocks[i].position - world) - rocks[i].radius * 1.4f); return (float)best;
         }
 
         void DisableColliders() { for (int i = 0; i < colliders.Count; i++) if (colliders[i].rock >= 0) { colliders[i].col.enabled = false; colliders[i] = (colliders[i].col, -1); } }
@@ -147,7 +176,7 @@ namespace HumanityScattered.Space
         {
             var c = new NativeArray<int>(1, Allocator.TempJob);
             new PopulateJob { rocks = rocks, center = center, orbit = belt.orbitKm * 1000, halfW = belt.halfWidthKm * 1000, halfH = belt.halfHeightKm * 1000, seed = belt.seed, safe = safeCenter, safeRadius = safeRadius, count = c }.Run();
-            count = c[0]; c.Dispose();
+            count = c[0]; c.Dispose(); foreach (var p in clear) for (int i = 0; i < count; i++) if (math.distance(rocks[i].position, p.xyz) < p.w + rocks[i].radius) { var gone = rocks[i]; gone.radius = 0; rocks[i] = gone; } if (taken.Count > 0) for (int i = 0; i < count; i++) if (rocks[i].radius > 0 && taken.TryGetValue(rocks[i].id, out float t)) rocks[i] = Worn(rocks[i], Content(rocks[i]), t);
             DisableColliders();
         }
 
@@ -158,7 +187,7 @@ namespace HumanityScattered.Space
             for (int i = 0; i < count; i++)
             {
                 var r = rocks[i]; double3 dd = r.position - ship;
-                if (math.abs(dd.x) > 700 || math.abs(dd.y) > 700 || math.abs(dd.z) > 700) continue;
+                if (r.radius <= 0 || math.abs(dd.x) > 700 || math.abs(dd.y) > 700 || math.abs(dd.z) > 700) continue;
                 float gap = (float)math.length(dd) - r.radius * 1.4f;
                 if (gap < 160) near.Add((gap, i));
             }
@@ -179,8 +208,9 @@ namespace HumanityScattered.Space
                 if (slot < 0) break;
                 var (col, id) = colliders[slot]; var r = rocks[near[k].i];
                 var t = col.transform; t.position = WorldSpace.ToLocal(r.position); t.rotation = CullJob.Rotation(r, time);
+                if (Mathf.Abs(t.localScale.x - r.radius) > r.radius * 0.004f) t.localScale = Vector3.one * r.radius;
                 if (id == near[k].i) continue;
-                t.localScale = Vector3.one * r.radius; col.sharedMesh = ModelLibrary.Model(Ids[r.variant], 1).chunks[0]; col.enabled = true;
+                col.sharedMesh = ModelLibrary.Model(Ids[r.variant], 1).chunks[0]; col.enabled = true;
                 colliders[slot] = (col, near[k].i);
             }
         }
@@ -195,11 +225,11 @@ namespace HumanityScattered.Space
             for (int i = 0; i < count; i++)
             {
                 var r = rocks[i]; float3 c = (float3)(r.position - o); float t = math.dot(c, d);
-                if (t < 0 || t - r.radius > h.distance) continue;
+                if (r.radius <= 0 || t < 0 || t - r.radius > h.distance) continue;
                 float rr = r.radius * 0.74f; float q = math.lengthsq(c) - t * t;
                 if (q > rr * rr) continue;
                 float e = t - math.sqrt(rr * rr - q);
-                if (e < h.distance && e > 0) { h.any = true; h.distance = e; h.point = from + dir * e; h.normal = (Vector3)math.normalize(d * e - c); h.rock = r; }
+                if (e < h.distance && e > 0) { h.any = true; h.distance = e; h.point = from + dir * e; h.normal = (Vector3)math.normalize(d * e - c); h.rock = r; h.index = i; }
             }
             return h;
         }
@@ -224,6 +254,7 @@ namespace HumanityScattered.Space
                     position = ((double3)cell + (double3)rnd.NextFloat3()) * CellSize, radius = math.min(size, 330), axis = rnd.NextFloat3Direction(),
                     spin = rnd.NextFloat(-1, 1) * 0.9f / math.sqrt(size), phase = rnd.NextFloat(6.283f), variant = rnd.NextInt(Variants)
                 };
+                r.full = r.radius; r.id = (ulong)math.hash(new int4(cell, i)) << 32 | math.hash(new int4(cell.zyx, i * 31 + seed));
                 if (math.length(r.position - safe) < safeRadius + r.radius * 1.5f) continue;
                 output[at++] = r;
             }

@@ -69,13 +69,13 @@ namespace HumanityScattered.Space
             var c = new Clerk { facing = facing, phase = i * 3.7f + side }; Transform Part(string m, float3 joint) => props.Spawn($"npc_{m}_{b.look}", at + facing * new Vector3(joint.x, joint.y - (m == "body" || m == "seated" ? 0 : low), joint.z), facing, 1, detail).transform;
             var sh = PeopleModels.Shoulder; c.body = Part(b.seated ? "seated" : "body", 0); c.head = Part("head", PeopleModels.Neck); c.armR = Part("armr", sh); c.armL = Part("arml", new float3(-sh.x, sh.y, sh.z)); c.Remember();
             desks.Add(new Desk { bay = b, front = new Vector3(2.75f * side, 1.25f, z + 1.95f), person = at + Vector3.up * (1.6f - low), clerk = c });
-            if (b.service == ServiceKind.ShipBroker) Sign("Offer", new Vector3((ConcourseKit.Back - 0.14f) * side, 1.9f, z + (side > 0 ? 2.85f : 1.0f)), 90 * side, new Vector2(1.15f, 0.42f), "DRAYHORSE", "64 UNITS  /  PAPERS FREE", Tone.Accent);
+            if (b.service == ServiceKind.ShipBroker) Sign("Offer", new Vector3((ConcourseKit.Back - 0.14f) * side, 1.9f, z + (side > 0 ? 2.85f : 1.0f)), 90 * side, new Vector2(1.15f, 0.42f), "SHIPS FOR SALE", "HAULERS  /  MINING VESSELS", Tone.Accent);
             Sign("Sign " + b.service, new Vector3((ConcourseKit.Aisle - 0.075f) * side, 2.725f, z + 2), 90 * side, new Vector2(3.0f, 0.42f), Title(b.service), b.clerk.ToUpperInvariant() + (Works(b.service) ? "" : "   /   NOT TAKING ORDERS"), Works(b.service) ? Tone.Accent : Tone.Dim);
         }
 
         public static string Title(ServiceKind k) => k switch { ServiceKind.ShipBroker => "SHIP BROKER", ServiceKind.Commodities => "COMMODITIES", ServiceKind.Mercenary => "MERCENARY OFFICE", ServiceKind.Mining => "MINING OFFICE", ServiceKind.Engineer => "SHIP ENGINEER", ServiceKind.Freight => "FREIGHT OFFICE", ServiceKind.Administration => "ADMINISTRATION", _ => "" };
         /// <summary>Services that do something in this version. The others are staffed and say so.</summary>
-        public static bool Works(ServiceKind k) => k == ServiceKind.ShipBroker || k == ServiceKind.Commodities || k == ServiceKind.Administration;
+        public static bool Works(ServiceKind k) => k != ServiceKind.None && k != ServiceKind.Mercenary;
 
         Text Sign(string n, Vector3 pos, float yaw, Vector2 size, string title, string sub, Color color)
         {

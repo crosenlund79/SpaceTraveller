@@ -44,15 +44,19 @@ MonoBehaviour:
   ships:
   - {fileID: 11400000, guid: e713c709924f37d418245658af0aee57, type: 2}
   - {fileID: 11400000, guid: 0386bc4ff19861f4984f342ad332dced, type: 2}
+  - {fileID: 11400000, guid: a8f15ed20d92dcf42ae1beb9cf0bb018, type: 2}
   commodities:
   - {fileID: 11400000, guid: e609ef2174313c64eb1aff219f30eda6, type: 2}
   - {fileID: 11400000, guid: 73108d147659dd542b5974f98fc9c265, type: 2}
+  - {fileID: 11400000, guid: f259b1a7cef0be047bb72e3571e57bfd, type: 2}
   - {fileID: 11400000, guid: 171dcf68b5879ef4fa2a8d9d86ba71ef, type: 2}
   - {fileID: 11400000, guid: 725e1f71ecd194e459f6892ca7f90fc0, type: 2}
   - {fileID: 11400000, guid: 156ef0e8c7584b64d9ab196366bae318, type: 2}
   - {fileID: 11400000, guid: 65d8a8679ea701a4f9449c950af35782, type: 2}
   - {fileID: 11400000, guid: 4ec5a2916aad6e74495aa57095970308, type: 2}
   - {fileID: 11400000, guid: 1d6a7277240bae4468556b00607b5f73, type: 2}
+  - {fileID: 11400000, guid: f6d570513fed4f6499e8bb41a84386d7, type: 2}
+  - {fileID: 11400000, guid: 766dfc60148bf9c47aa1ce648e4ada52, type: 2}
   environments:
   - {fileID: 11400000, guid: 6affde9930adf784a8e0b3696ac32c70, type: 2}
   - {fileID: 11400000, guid: ffcf067e4e6f6ce4a8cfc041a9cc05c2, type: 2}
@@ -68,9 +72,33 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 1752c5fe6bf49b747ab8ca5a14864300, type: 2}
   - {fileID: 11400000, guid: 59b7552215f326642a1fa38ec6085177, type: 2}
   - {fileID: 11400000, guid: e25e47d9708636543a3987e158337c6e, type: 2}
+  - {fileID: 11400000, guid: 539350d1851c94f49989e763bb8a9d0c, type: 2}
+  - {fileID: 11400000, guid: c2a5d670e79b746458e01da445cdcd0e, type: 2}
+  - {fileID: 11400000, guid: cfeaec179bc79a642963dd83f8fd3d8a, type: 2}
+  - {fileID: 11400000, guid: 33672889057a1bc41a3056843423d590, type: 2}
+  - {fileID: 11400000, guid: c6623609339000e41ab269aac37c2dd9, type: 2}
+  - {fileID: 11400000, guid: 95f4b83c02e6f1441aaafb4749ec8a5c, type: 2}
+  - {fileID: 11400000, guid: 770c04c06f2c1de4cb9c88f1ac7b753e, type: 2}
+  - {fileID: 11400000, guid: 77f8b1da88f8db845a1d443389f2c119, type: 2}
+  - {fileID: 11400000, guid: ab79f915bb97ea047bb1614b7abce125, type: 2}
+  - {fileID: 11400000, guid: 9ce00831bf8448842a0f8e56cd25c749, type: 2}
+  - {fileID: 11400000, guid: f5258a1c28a167345a6fac1dc961736f, type: 2}
+  - {fileID: 11400000, guid: 42fc2f93fbeab854596df6c46fc96111, type: 2}
+  - {fileID: 11400000, guid: 89d755b370efe754786e94422181ffff, type: 2}
+  - {fileID: 11400000, guid: 42d742e9518da964783c714596212336, type: 2}
+  - {fileID: 11400000, guid: ea1290c18ce7fd440bed301bebf5202d, type: 2}
+  - {fileID: 11400000, guid: d85a6f818f7335d459c46bc47111fa7f, type: 2}
+  - {fileID: 11400000, guid: 409efd7d8d7ec014fb5fab68c83078a6, type: 2}
+  - {fileID: 11400000, guid: 8e65614254a170645b1eb7d67b73db51, type: 2}
+  - {fileID: 11400000, guid: 425c52f4edee6c346bffa5e85864a2ad, type: 2}
+  - {fileID: 11400000, guid: 4a8619618851bc643951a5b1ab0c1f85, type: 2}
   components:
   - {fileID: 11400000, guid: 6c4e4d13ff96d9247a1d1170a018278c, type: 2}
   - {fileID: 11400000, guid: 472678870eb76e44eb9999ed3cc726c8, type: 2}
+  - {fileID: 11400000, guid: b63147156fb76b44380142ebf8702330, type: 2}
+  - {fileID: 11400000, guid: 970733616ea87274bb8bbdfbde8ea499, type: 2}
+  - {fileID: 11400000, guid: d42ce92967b0d154b9cfe4596ddffaa5, type: 2}
+  - {fileID: 11400000, guid: 29e82ac6a728cc94c819bf2c0fa0ab5c, type: 2}
   pipelines:
   - {fileID: 11400000, guid: 1a193dfd800af044ca22e8f5d03467f9, type: 2}
   - {fileID: 11400000, guid: 9e89fdb1b4c31d5478f9ef96d2f5fca3, type: 2}

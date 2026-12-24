@@ -31,6 +31,9 @@ MonoBehaviour:
     description: 
   sites:
   - {fileID: 11400000, guid: 43d7977534c45d44caa10b5c6a66b523, type: 2}
+  fields: []
+  salvage:
+  - {fileID: 11400000, guid: 970aa41a05197a54e908e8205dd676b9, type: 2}
   lightColor: {r: 1, g: 0.86, b: 0.72, a: 1}
   lightIntensity: 1.75
   lightReferenceKm: 6990

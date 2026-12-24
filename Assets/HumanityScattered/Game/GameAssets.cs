@@ -24,6 +24,10 @@ namespace HumanityScattered
         public ShipDefinition Ship(string id) => System.Array.Find(ships, s => s.id == id);
         public StarSystemDefinition FindSystem(string id) => System.Array.Find(systems, s => s.id == id);
         public CommodityDefinition Commodity(string id) => System.Array.Find(commodities, c => c.id == id);
+        public ModuleDefinition Module(string id) => string.IsNullOrEmpty(id) ? null : System.Array.Find(modules, m => m.id == id);
+        public ComponentDefinition Component(string id) => System.Array.Find(components, c => c.id == id);
+        public SettlementDefinition Site(string id) { foreach (var s in Sites) if (s.id == id) return s; return null; }
+        public StarSystemDefinition SystemOf(string siteId) => System.Array.Find(systems, s => s.Site(siteId));
         public System.Collections.Generic.IEnumerable<SettlementDefinition> Sites { get { foreach (var s in systems) foreach (var x in s.sites) yield return x; } }
     }
 }

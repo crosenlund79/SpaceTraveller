@@ -22,7 +22,19 @@ MonoBehaviour:
   power: 260
   heat: 38
   signature: 9
+  tier: 0
+  price: 9000
+  forSale: 1
   thrust: 0
+  performance: 1
+  scanRange: 0
+  scanSeconds: 0
+  signalKm: 0
+  seams: 0
+  salvageRange: 0
+  salvageRate: 0
+  efficiency: 1
+  cargoUnits: 0
   parts:
   - id: body
     parent: 

@@ -17,12 +17,25 @@ MonoBehaviour:
   type: 3
   size: 0
   role: 4
-  description: Short-range survey dish. Passive in this prototype.
+  description: Short-range survey dish. Tells you what a rock is made of, if you
+    are patient.
   mass: 120
   power: -4
   heat: 1
   signature: 1
+  tier: 0
+  price: 600
+  forSale: 1
   thrust: 0
+  performance: 1
+  scanRange: 1400
+  scanSeconds: 3
+  signalKm: 25
+  seams: 1
+  salvageRange: 0
+  salvageRate: 0
+  efficiency: 1
+  cargoUnits: 0
   parts:
   - id: body
     parent: 

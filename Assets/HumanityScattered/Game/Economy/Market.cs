@@ -82,15 +82,14 @@ namespace HumanityScattered.Economy
         public TradeResult Buy(SaveData p, int capacity, int i, int units)
         {
             var r = CanBuy(p, capacity, i, units); if (r != TradeResult.Ok) return r;
-            long cost = CostToBuy(i, units); string id = site.market[i].commodity.id; var lot = p.cargo.Find(c => c.id == id); if (lot == null) p.cargo.Add(lot = new CargoLot { id = id });
-            p.credits -= cost; lot.units += units; lot.paid += cost; SetStock(i, Stock(i) - units); p.trades++; return r;
+            long cost = CostToBuy(i, units); p.credits -= cost; p.Add(site.market[i].commodity.id, units, cost); SetStock(i, Stock(i) - units); p.trades++; return r;
         }
 
         public TradeResult Sell(SaveData p, int i, int units)
         {
             var r = CanSell(p, i, units); if (r != TradeResult.Ok) return r;
-            long pay = PaidForSelling(i, units); string id = site.market[i].commodity.id; var lot = p.cargo.Find(c => c.id == id); long cost = lot.paid * units / lot.units;
-            p.credits += pay; p.earned += pay - cost; lot.paid -= cost; lot.units -= units; if (lot.units == 0) p.cargo.Remove(lot); SetStock(i, Stock(i) + units); p.trades++; return r;
+            long pay = PaidForSelling(i, units); string id = site.market[i].commodity.id; int mined = p.Mined(id), found = p.Lot(id).salvaged; long cost = p.Take(id, units); mined -= p.Mined(id); found -= p.Lot(id)?.salvaged ?? 0;
+            p.credits += pay; p.earned += pay - cost; p.fromMining += pay * mined / units; p.fromSalvage += pay * found / units; p.fromTrade += pay * (units - mined - found) / units - cost; SetStock(i, Stock(i) + units); p.trades++; return r;
         }
 
         int Most(int limit, Func<int, bool> ok) { int lo = 0, hi = Math.Max(0, limit); while (lo < hi) { int m = (lo + hi + 1) / 2; if (ok(m)) lo = m; else hi = m - 1; } return lo; }

@@ -36,6 +36,19 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 089aed651c7aaa34aafcf4dd0a3d5ad2, type: 2}
   - {fileID: 11400000, guid: 95c5707fa0528fa4f8951e904ed01f00, type: 2}
   - {fileID: 11400000, guid: 93ed6be6f9fea1e4c849da8e0d410e62, type: 2}
+  fields:
+  - displayName: Tally Field
+    offsetKm: {x: -4, y: 0, z: 44}
+    description: The nearest dense part of the belt. Every miner on Kessler 7 started
+      here.
+  - displayName: Coldwater Reach
+    offsetKm: {x: 6, y: -2, z: -122}
+    description: Two hours of old claims, then rocks that nobody has marked. Rich,
+      and far from help.
+  salvage:
+  - {fileID: 11400000, guid: 1e1915540c2c3cc48818ef34b61bb05d, type: 2}
+  - {fileID: 11400000, guid: 0276ff939b890e347ac0591e3ef2347e, type: 2}
+  - {fileID: 11400000, guid: fe7e8bd342091ed438ddd5babe70bc0a, type: 2}
   lightColor: {r: 1, g: 0.8, b: 0.63, a: 1}
   lightIntensity: 2.5
   lightReferenceKm: 3120

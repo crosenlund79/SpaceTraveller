@@ -27,3 +27,5 @@ MonoBehaviour:
   projectileSpeed: 0
   range: 650
   tracer: {r: 1, g: 0.5, b: 0.15, a: 1}
+  mining: 8
+  efficiency: 0.8

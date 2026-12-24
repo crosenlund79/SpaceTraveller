@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea60660cdc3d41843b148c8a52dad259, type: 3}
+  m_Name: Turret Mk2
+  m_EditorClassIdentifier: 
+  id: turret_mk2
+  displayName: Mk 2 long gun
+  type: 0
+  size: 1
+  role: 3
+  description: Reach and flat fire for ships with a medium mount. Chips rock, but
+    the chips are lost.
+  mass: 460
+  power: -6
+  heat: 3
+  signature: 2
+  tier: 1
+  price: 3200
+  forSale: 1
+  thrust: 0
+  performance: 1
+  scanRange: 0
+  scanSeconds: 0
+  signalKm: 0
+  seams: 0
+  salvageRange: 0
+  salvageRate: 0
+  efficiency: 1
+  cargoUnits: 0
+  parts:
+  - id: adapter
+    parent: 
+    model: turret_adapter
+    position: {x: 0, y: 0, z: 0}
+    joint: 0
+    minAngle: 0
+    maxAngle: 0
+    speed: 0
+    slot: 
+  - id: yoke
+    parent: adapter
+    model: turret_yoke
+    position: {x: 0, y: 0.15, z: 0}
+    joint: 1
+    minAngle: -180
+    maxAngle: 180
+    speed: 110
+    slot: 
+  - id: weapon
+    parent: yoke
+    model: 
+    position: {x: 0, y: 0.42, z: 0}
+    joint: 2
+    minAngle: -7
+    maxAngle: 78
+    speed: 85
+    slot: weapon
+  defaultComponents:
+  - {fileID: 11400000, guid: b63147156fb76b44380142ebf8702330, type: 2}

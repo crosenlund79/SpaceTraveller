@@ -18,6 +18,7 @@ namespace HumanityScattered.Models
         {
             ["wayfarer_hull"] = new Entry { make = ShipModels.Hull, cell = 0.05f, lods = 2, ship = true },
             ["drayhorse_hull"] = new Entry { make = FreighterModels.Hull, cell = 0.05f, lods = 2, ship = true },
+            ["delver_hull"] = new Entry { make = MinerModels.Hull, cell = 0.05f, lods = 2, ship = true },
             ["door_leaf"] = new Entry { make = ShipModels.DoorLeaf, cell = 0.02f, lods = 1 },
             ["hatch_door"] = new Entry { make = ShipModels.HatchDoor, cell = 0.02f, lods = 1 },
             ["pilot_seat"] = new Entry { make = ShipModels.PilotSeat, cell = 0.02f, lods = 1 },
@@ -25,11 +26,30 @@ namespace HumanityScattered.Models
             ["turret_yoke"] = new Entry { make = HardwareModels.TurretYoke, cell = 0.025f, lods = 1 },
             ["weapon_autocannon"] = new Entry { make = HardwareModels.TwinCannon, cell = 0.02f, lods = 1 },
             ["weapon_mining_beam"] = new Entry { make = HardwareModels.MiningBeam, cell = 0.02f, lods = 1 },
-            ["engine_main"] = new Entry { make = HardwareModels.MainEngine, cell = 0.04f, lods = 1 },
-            ["engine_heavy"] = new Entry { make = HardwareModels.HeavyEngine, cell = 0.04f, lods = 1 },
-            ["engine_booster"] = new Entry { make = HardwareModels.Booster, cell = 0.04f, lods = 1 },
+            ["engine_main"] = new Entry { make = () => HardwareModels.MainEngine(), cell = 0.04f, lods = 1 },
+            ["engine_heavy"] = new Entry { make = () => HardwareModels.HeavyEngine(), cell = 0.04f, lods = 1 },
+            ["engine_booster"] = new Entry { make = () => HardwareModels.Booster(), cell = 0.04f, lods = 1 },
             ["utility_scanner"] = new Entry { make = HardwareModels.Scanner, cell = 0.025f, lods = 1 },
             ["reactor"] = new Entry { make = HardwareModels.Reactor, cell = 0.025f, lods = 1 },
+            ["weapon_longgun"] = new Entry { make = HardwareModels.LongGun, cell = 0.02f, lods = 1 },
+            ["weapon_mining_m2"] = new Entry { make = () => HardwareModels.Cutter("weapon_mining_m2", 1), cell = 0.02f, lods = 1 },
+            ["weapon_mining_m3"] = new Entry { make = () => HardwareModels.Cutter("weapon_mining_m3", 3), cell = 0.02f, lods = 1 },
+            ["weapon_mining_px"] = new Entry { make = () => HardwareModels.Cutter("weapon_mining_px", 0), cell = 0.02f, lods = 1 },
+            ["engine_sprint"] = new Entry { make = () => HardwareModels.MainEngine("engine_sprint", Mat.PaintBlue, true), cell = 0.04f, lods = 1 },
+            ["engine_kestrel"] = new Entry { make = () => HardwareModels.MainEngine("engine_kestrel", Mat.White, true), cell = 0.04f, lods = 1 },
+            ["engine_heavy2"] = new Entry { make = () => HardwareModels.HeavyEngine("engine_heavy2", Mat.PaintBlue), cell = 0.04f, lods = 1 },
+            ["engine_booster2"] = new Entry { make = () => HardwareModels.Booster("engine_booster2", Mat.PaintBlue), cell = 0.04f, lods = 1 },
+            ["utility_array"] = new Entry { make = () => HardwareModels.Array("utility_array", 3), cell = 0.025f, lods = 1 },
+            ["utility_array2"] = new Entry { make = () => HardwareModels.Array("utility_array2", 5), cell = 0.025f, lods = 1 },
+            ["utility_recovery"] = new Entry { make = () => HardwareModels.Recovery("utility_recovery", Mat.StationAccent), cell = 0.025f, lods = 1 },
+            ["utility_recovery2"] = new Entry { make = () => HardwareModels.Recovery("utility_recovery2", Mat.PaintBlue), cell = 0.025f, lods = 1 },
+            ["hold_rack"] = new Entry { make = HardwareModels.HoldRack, cell = 0.025f, lods = 1 },
+            ["wreck_hull"] = new Entry { make = WreckModels.Hull, cell = 0.1f, lods = 3 },
+            ["wreck_bow"] = new Entry { make = WreckModels.Bow, cell = 0.1f, lods = 3 },
+            ["wreck_tank"] = new Entry { make = WreckModels.Tank, cell = 0.08f, lods = 3 },
+            ["wreck_truss"] = new Entry { make = WreckModels.Truss, cell = 0.08f, lods = 3 },
+            ["wreck_panel"] = new Entry { make = WreckModels.Panel, cell = 0.08f, lods = 3 },
+            ["wreck_dish"] = new Entry { make = WreckModels.Dish, cell = 0.08f, lods = 3 },
         };
 
         static readonly Dictionary<string, VoxelModel> Built = new Dictionary<string, VoxelModel>();
@@ -76,7 +96,7 @@ namespace HumanityScattered.Models
 
         /// <summary>Level of detail that doubles as the collision mesh, or -1 for parts that never collide.</summary>
         public static int CollisionLod(string id)
-            => id.StartsWith("rock_") ? 1 : id == "st_anchor_rock" ? 1 : id.StartsWith("hall_") ? 2 : id.StartsWith("st_") ? Math.Min(Get(id).lods, 2) - 1 : -1;
+            => id.StartsWith("rock_") ? 1 : id == "st_anchor_rock" ? 1 : id.StartsWith("hall_") ? 2 : id.StartsWith("wreck_") ? 2 : id.StartsWith("st_") ? Math.Min(Get(id).lods, 2) - 1 : -1;
 
         /// <summary>Blocking build, for tools and tests.</summary>
         public static VoxelModel Require(string id, int lod = 0)

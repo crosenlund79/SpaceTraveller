@@ -190,7 +190,41 @@ visit and runs dry; that is on purpose. If it turns out too generous, `restockHo
 
 ## Checks
 
-@@CHECKS@@
+All on the development laptop (i7-8565U, **NVIDIA Quadro P520 with 2 GB**), which ran on battery.
+
+**Still to do before release:** the work playtest and the sound test passed on a build of commit `c3079ab`; the flight and
+trading playtests passed on an earlier development build. The final build (`96ad234` or later) has not been playtested yet.
+
+- **Tests:** 98 of 98 pass, 30 of them new: contracts, exploits, equipment moves, saves from older versions, rocks, wrecks and earnings.
+- **Work playtest** (`Tools/play.ps1 work`), 45 checks on the unzipped release files, played through the same inputs as a
+  person: a new pilot buys a laser, takes an ore order and a freight job, mines, *reloads the game in space*, delivers,
+  searches the Marigold and hauls the freight to Anvil Landing. Then, with developer credits, the pilot buys and fits
+  the Delver, mines with two lasers, folds to Gliese 687 to deliver a contract, and misses a deadline on purpose.
+- **Older playtests:** flight (M001), trading loop (M002) and sound (M003) pass. The trading test now uses the developer
+  option for its Drayhorse, because the ship costs money.
+
+After the first ore order, one freight job, one visit to the Marigold and about 2,800 credits of equipment, the
+scripted pilot had 2,378 credits, close to the 2,500 it began with, plus a laser, a recovery beam and a gun to sell.
+
+The playtests found faults that the unit tests did not: a crash while cutting rock, wrecks no larger than the player's
+ship, overlapping names on the chart, and a fault from M002 where a plotted course could graze a planet and leave the ship crawling
+at 240 m/s for minutes. All are fixed.
+
+### Performance
+
+M003 and M004 measured one after the other on the same views, Medium:
+
+| View | M003 | M004 |
+| --- | ---: | ---: |
+| Cabin | 31 fps | 33 fps |
+| Cockpit, port ahead | 38 fps | 37 fps |
+| Outside, at the port | 34 fps | 35 fps |
+| Outside, in the belt | 29 fps | 29 fps |
+| Outside, at a wreck | - | 46 fps |
+
+**Compare the columns, not the numbers with older tables:** on a low battery this laptop throttles heavily. The same
+views ran about twice as fast on a fuller battery, and faster still on mains power. A first version searched for
+targets every frame and was measurably slower; it now does so twelve times a second.
 
 ## Limits
 

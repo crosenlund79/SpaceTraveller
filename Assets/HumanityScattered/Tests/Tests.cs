@@ -160,6 +160,7 @@ namespace HumanityScattered.Tests
         {
             double Aim(double d, double pass) => System.Math.Sqrt(1 - pass / d * (pass / d)); // cosine of the angle that passes this far from the middle
             Assert.AreEqual(double.MaxValue, Game.ClearAhead(1e6, Aim(1e6, 3e5), 2e5, 0, false), "rounding a star clear of it costs no speed"); Assert.AreEqual(double.MaxValue, Game.ClearAhead(3e5, -0.5, 2e5, 0, false), "nor does leaving it behind");
+            foreach (double k in new[] { Space.SystemWorld.BodyClearance, Space.SystemWorld.StarClearance }) Assert.AreEqual(double.MaxValue, Game.ClearAhead(1e6, Aim(1e6, 1e5 * k), 1e5, 0, false), "the plotted course never leads through the slow zone"); Assert.Greater(Space.SystemWorld.BodyClearance, Game.SlowInside);
             double hit = Game.ClearAhead(1e6, 1, 2e5, 0, false); Assert.AreEqual(7.2e5, hit, 1, "straight at it, the space ends before the surface"); Assert.AreEqual(1e6 - 2e5 - 5e4, Game.ClearAhead(1e6, 1, 2e5, 5e4, true), 1, "a goal is approached up to its arrival distance");
         }
 

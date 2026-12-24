@@ -185,10 +185,12 @@ namespace HumanityScattered
         }
 
         // ------------------------------------------------------------------ rules of travel
+        /// <summary>A passing ship slows down inside this many radii of a planet or star.</summary>
+        public const double SlowInside = 1.4;
         /// <summary>Metres of open space along the path before a body matters to cruise; MaxValue when the ship passes clear of it.</summary>
         public static double ClearAhead(double d, double toward, double radius, double arrival, bool goal)
         {
-            double pass = d * math.sqrt(math.max(0, 1 - toward * toward)), near = radius * (goal ? 2.6 : 1.4); if (toward <= 0.05 || pass >= near) return double.MaxValue;
+            double pass = d * math.sqrt(math.max(0, 1 - toward * toward)), near = radius * (goal ? 2.6 : SlowInside); if (toward <= 0.05 || pass >= near) return double.MaxValue;
             return goal ? d - radius - arrival : d * toward - math.sqrt(math.max(0, near * near - pass * pass));
         }
 

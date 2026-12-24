@@ -68,8 +68,8 @@ namespace HumanityScattered.Dev
 
         static string WorkDiffers(SaveData a, SaveData b)
         {
-            string s = Differs(a, b); if (s != null) return s; string C(SaveData d) => string.Join(";", d.contracts.Select(c => JsonUtility.ToJson(c))) + d.tracked; string H(SaveData d) => string.Join(";", d.ships.Select(o => JsonUtility.ToJson(o))) + string.Join(";", d.stores.Select(o => JsonUtility.ToJson(o))); string W(SaveData d) => string.Join(";", d.wrecks.Select(o => JsonUtility.ToJson(o))); string R(SaveData d) => string.Join(";", d.rocks.Select(r => r.rock + r.taken.ToString("0.000"))); string L(SaveData d) => string.Join(";", d.cargo.Select(o => JsonUtility.ToJson(o)));
-            return C(a) != C(b) ? "contracts" : H(a) != H(b) ? "equipment" : W(a) != W(b) ? "wrecks" : R(a) != R(b) ? "rocks" : L(a) != L(b) ? "cargo marks" : null;
+            string s = Differs(a, b); if (s != null) return s; string C(SaveData d) => string.Join(";", d.contracts.Select(c => $"{c.id} {c.kind} {c.state} {c.commodity} {c.delivered}/{c.units} {c.reward} {c.penalty} {c.note} {c.deadline:0.00000} {c.accepted:0.00000} {c.closed:0.00000}")) + " " + d.tracked; string H(SaveData d) => string.Join(";", d.ships.Select(o => JsonUtility.ToJson(o))) + string.Join(";", d.stores.Select(o => JsonUtility.ToJson(o))); string W(SaveData d) => string.Join(";", d.wrecks.Select(o => JsonUtility.ToJson(o))); string R(SaveData d) => string.Join(";", d.rocks.Select(r => r.rock + r.taken.ToString("0.000"))); string L(SaveData d) => string.Join(";", d.cargo.Select(o => JsonUtility.ToJson(o)));
+            return C(a) != C(b) ? "contracts: " + C(a) + " <> " + C(b) : H(a) != H(b) ? "equipment" : W(a) != W(b) ? "wrecks" : R(a) != R(b) ? "rocks" : L(a) != L(b) ? "cargo marks" : null;
         }
 
         IEnumerator AfterWorkReload()

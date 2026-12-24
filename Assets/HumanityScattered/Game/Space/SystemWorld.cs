@@ -83,12 +83,13 @@ namespace HumanityScattered.Space
         /// <summary>
         /// Where to steer now: the target itself, or a point beside the star or planet that is in the way.
         /// </summary>
+        public const double StarClearance = 1.7, BodyClearance = 1.5; /* wider than Game.SlowInside, or the course would lead through the crawl */
         public double3 Route(double3 from, NavTarget t, out CelestialBodyDefinition around)
         {
             around = null; double3 to = t.position, d = to - from; double len = math.length(d), nearest = double.MaxValue; double3 via = to; if (len < 1) return to; d /= len;
             foreach (var b in view.bodies)
             {
-                if (b.def == t.body) continue; double along = math.dot(b.position - from, d); if (along < 0 || along > len || along > nearest) continue; double3 foot = from + d * along, off = foot - b.position; double pass = math.length(off), clear = b.radius * (b.def.kind == BodyKind.Star ? 1.7 : 1.3);
+                if (b.def == t.body) continue; double along = math.dot(b.position - from, d); if (along < 0 || along > len || along > nearest) continue; double3 foot = from + d * along, off = foot - b.position; double pass = math.length(off), clear = b.radius * (b.def.kind == BodyKind.Star ? StarClearance : BodyClearance);
                 bool own = t.station && t.station.site.body == b.def; if (own) clear = math.min(clear, math.length(to - b.position) * 0.96); if (pass >= clear) continue;
                 nearest = along; around = b.def; double3 side = pass > 1 ? off / pass : new double3(0, 1, 0); via = b.position + side * b.radius * 1.9;
             }

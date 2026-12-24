@@ -109,7 +109,7 @@ namespace HumanityScattered.Ships
         }
 
         // ------------------------------------------------------------------ frame
-        readonly float[] loose = new float[Minerals.Ids.Length]; float chipTick, quiet; ulong working; Loot pulling; public string LastYield { get; private set; } = ""; public float yieldUntil; readonly Dictionary<string, int> haul = new Dictionary<string, int>();
+        readonly float[] loose = new float[Minerals.Ids.Length]; float chipTick, quiet, lookNext; ulong working; Loot pulling; public string LastYield { get; private set; } = ""; public float yieldUntil; readonly Dictionary<string, int> haul = new Dictionary<string, int>();
         /// <summary>0..1 how far the thing under the recovery beam has been cut free.</summary>
         public float Freed => pulling != null ? pulling.freed : 0;
 
@@ -117,7 +117,7 @@ namespace HumanityScattered.Ships
         /// <param name="test">a workshop test: everything fires, nothing is cut</param>
         public void Tick(bool live, bool fire, bool test, Vector3 eye, Vector3 dir, Vector3 aim, float dt)
         {
-            if (live) Look(eye, dir); else { LooksAtRock = false; Looked = null; LookedWreck = null; } TickScan(dt); Working = false; Blocked = null; var cam = g.rig.cam; var utility = hw.mounts.Find(m => m.module?.def == Recovery && Recovery)?.transform; g.fx.collector = ship.transform.position - ship.transform.up * 1.2f; int slot = 0; bool cutting = false;
+            if (live) { if (Time.time >= lookNext) { lookNext = Time.time + 0.08f; /* it asks every rock around */ Look(eye, dir); } } else { lookNext = 0; LooksAtRock = false; Looked = null; LookedWreck = null; } TickScan(dt); Working = false; Blocked = null; var cam = g.rig.cam; var utility = hw.mounts.Find(m => m.module?.def == Recovery && Recovery)?.transform; g.fx.collector = ship.transform.position - ship.transform.up * 1.2f; int slot = 0; bool cutting = false;
             foreach (var t in ship.turrets)
             {
                 t.Aim(aim, dt); var w = t.Weapon; bool cut = Cuts(t), use = dt > 0 && w && (test || live && fire && tool == (cut ? Tool.Mining : Tool.Guns));
@@ -152,7 +152,7 @@ namespace HumanityScattered.Ships
         static readonly Color Pull = new Color(0.35f, 0.85f, 1f);
         void TickRecovery(bool fire, Transform from, Camera cam, ref int slot, float dt)
         {
-            if (!fire || !from) { pulling = null; return; } var beam = Recovery; if (pulling != null && (!pulling.root || pulling.loose || Vector3.Distance(from.position, pulling.root.position) > beam.salvageRange * 1.1f)) pulling = null; if (pulling == null) pulling = Looked;
+            if (!fire || !from) { pulling = null; return; } var beam = Recovery; if (pulling != null && (!pulling.root || pulling.loose || Vector3.Distance(from.position, pulling.root.position) > beam.salvageRange * 1.1f)) pulling = null; if (pulling == null && Looked != null && Looked.root && !Looked.loose) pulling = Looked;
             if (pulling == null) { Blocked = Near && Near.loot.Count > 0 ? "NOTHING UNDER THE RETICLE" : "NOTHING TO RECOVER HERE"; return; }
             float d = Vector3.Distance(from.position, pulling.root.position); if (d > beam.salvageRange) { Blocked = $"OUT OF REACH: {d:0} M, BEAM REACHES {beam.salvageRange:0} M"; pulling = null; return; }
             var f = pulling.find; if (!f.module && g.save.CargoUnits + Salvage.Survives(f, beam) > ship.Capacity) { Blocked = "NO SPACE FOR " + f.Name.ToUpperInvariant(); pulling = null; return; }

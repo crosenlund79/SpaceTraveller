@@ -192,8 +192,38 @@ visit and runs dry; that is on purpose. If it turns out too generous, `restockHo
 
 All on the development laptop (i7-8565U, **NVIDIA Quadro P520 with 2 GB**), which ran on battery.
 
-**Still to do before release:** the work playtest and the sound test passed on a build of commit `c3079ab`; the flight and
-trading playtests passed on an earlier development build. The final build (`96ad234` or later) has not been playtested yet.
+**Not released yet. Paused on 2026-12-25 with an open failure in the work playtest.** The results listed further down
+are from earlier builds; this is where the final build stands.
+
+The final build was made from `7e08578` (game code of `96ad234`) with 0 errors and 0 warnings, zipped, and unzipped again for
+the playtests. SHA-256 of the zip: `c9e449817ab54a4fbbf4feee98f4192cb7ce14f86faa382a6fc702276449003f`.
+
+| Playtest | Build | Graphics | Result |
+| --- | --- | --- | --- |
+| Flight (`play`) | final | Intel UHD 620, battery | Passed |
+| Work (`work`) | final | Intel UHD 620, battery | **3 checks failed** |
+| Work, repeated | final | Quadro P520, mains | **The same 3 failed** |
+| Work, for comparison | `c3079ab`, which had passed once | Quadro P520, mains | **Stuck at the same place**; the player closed without a crash after 140 s of it, before the end |
+| Trading (`ports`), sound (`sound`) | final | - | Not run |
+
+What is known about the failure:
+
+- After salvaging the Marigold the ship stays pressed against the wreck at 0 m/s, so the freight for Anvil Landing misses its deadline
+  (2 checks). The scripted pilot holds full throttle and "up" for 170 s and never reverses.
+- The older build does it too, so the last code change (`96ad234`) did not introduce it. The earlier pass was luck.
+- The third check, the Delver mining 0 units, follows from the first: the pilot never released "up" after the failed trip and
+  drifted away at 42 m/s. This is read from the code and the pictures, not yet confirmed by a passing run.
+- **Not proven:** that a player who is caught there can reverse out. The controls allow it, but nothing has tested it.
+
+**Outstanding for M004, in this order:**
+
+1. Take over the pilot fix from branch `wip/m004-playtest-pilot` (`71e83b0`). It reverses when caught, checks that this frees
+   the ship, and releases its keys. It has not been compiled or run. If the ship cannot get free, that is a fault in the
+   game and needs a fix there.
+2. Run the 98 tests and make a new release build and zip. The scripted pilot is part of the player, so the present zip is then out of date.
+3. Run all four playtests, `play`, `work`, `ports` and `sound`, on the unzipped release files, one at a time and on mains power.
+4. Update this section, finish the release notes, tag `m004`, publish the pre-release with the zip, and check the download.
+5. Record the commission as completed in GameDevTracker. Builds and test results, including the failures, are recorded already.
 
 - **Tests:** 98 of 98 pass, 30 of them new: contracts, exploits, equipment moves, saves from older versions, rocks, wrecks and earnings.
 - **Work playtest** (`Tools/play.ps1 work`), 45 checks on the unzipped release files, played through the same inputs as a

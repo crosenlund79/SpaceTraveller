@@ -1,12 +1,12 @@
 # Changelog
 
-## 0.4.0, M004: The Independent Contractor (2026-12-24)
+## 0.4.0, M004: The Independent Contractor (2026-12-26)
 
 Three new ways to earn: scan and mine asteroids that stay mined, haul sealed freight on contract, recover goods and
 working modules from wrecks. Mining Office, Freight Office and Ship Engineer are open. 27 modules in five tiers can be
 bought or found, fitted, stored and sold, and change how a ship flies and works; each ship keeps its own. A third ship, the mining
 vessel Delver. Ships now cost money. A journal, contract tracking and guidance through chart, companion and cockpit.
-Developer options (F6), which mark the save. Details in
+Developer options (F6), which mark the save. A ship can no longer get wedged into a wreck. Details in
 [docs/M004_THE_INDEPENDENT_CONTRACTOR.md](docs/M004_THE_INDEPENDENT_CONTRACTOR.md).
 
 ## 0.3.0, M003: Echoes of the Frontier (2026-12-23)

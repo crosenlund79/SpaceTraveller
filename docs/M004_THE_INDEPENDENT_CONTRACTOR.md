@@ -192,40 +192,32 @@ visit and runs dry; that is on purpose. If it turns out too generous, `restockHo
 
 All on the development laptop (i7-8565U, **NVIDIA Quadro P520 with 2 GB**), which ran on battery.
 
-**Not released yet. Paused on 2026-12-25 with an open failure in the work playtest.** The results listed further down
-are from earlier builds; this is where the final build stands.
+The released build was made from `d13c923` with 0 errors, zipped, and unzipped again for the playtests.
+SHA-256 of the zip: `8029c16a50e57ecac09c2ed62d52a78c525b2042c2b7d193e4d3a55b9e854296`.
 
-The final build was made from `7e08578` (game code of `96ad234`) with 0 errors and 0 warnings, zipped, and unzipped again for
-the playtests. SHA-256 of the zip: `c9e449817ab54a4fbbf4feee98f4192cb7ce14f86faa382a6fc702276449003f`.
+All of this is automated. **No person has played the build.**
 
-| Playtest | Build | Graphics | Result |
-| --- | --- | --- | --- |
-| Flight (`play`) | final | Intel UHD 620, battery | Passed |
-| Work (`work`) | final | Intel UHD 620, battery | **3 checks failed** |
-| Work, repeated | final | Quadro P520, mains | **The same 3 failed** |
-| Work, for comparison | `c3079ab`, which had passed once | Quadro P520, mains | **Stuck at the same place**; the player closed without a crash after 140 s of it, before the end |
-| Trading (`ports`), sound (`sound`) | final | - | Not run |
+| Check | Graphics | Result |
+| --- | --- | --- |
+| Rules (EditMode tests, on the source of the build) | - | 100 of 100 passed |
+| Flight (`play`) | Quadro P520, battery | 36 of 36 checks passed. Largest jitter 0.5 mm |
+| Work (`work`) | Quadro P520, battery | 45 of 45 checks passed |
+| Trading (`ports`) | Quadro P520, battery | 34 of 34 checks passed |
+| Sound (`sound`) | Quadro P520, battery | 34 of 34 checks passed |
 
-What is known about the failure:
+**Two failures on the way here, and what they were:**
 
-- After salvaging the Marigold the ship stays pressed against the wreck at 0 m/s, so the freight for Anvil Landing misses its deadline
-  (2 checks). The scripted pilot holds full throttle and "up" for 170 s and never reverses.
-- The older build does it too, so the last code change (`96ad234`) did not introduce it. The earlier pass was luck.
-- The third check, the Delver mining 0 units, follows from the first: the pilot never released "up" after the failed trip and
-  drifted away at 42 m/s. This is read from the code and the pictures, not yet confirmed by a passing run.
-- **Not proven:** that a player who is caught there can reverse out. The controls allow it, but nothing has tested it.
+- *A fault in the game.* In the work playtest the ship got wedged into the wreck of the Marigold and could not leave. The hull
+  is now pushed out of whatever it touches. Where that is impossible, between two walls for example, it goes back to its last free
+  position, so the way it came in always stays open. After 1.5 seconds the cockpit says "HULL CAUGHT. BACK OUT THE WAY YOU CAME".
+  Two new tests cover both cases.
+- *A fault in the playtest.* The flight test once measured 26.6 mm of cabin jitter, with 20 mm allowed. It braked for a fixed four
+  seconds, which is too short from full speed, and measured a ship that was still creeping. It now waits until the ship has
+  stopped. The limit is unchanged.
 
-**Outstanding for M004, in this order:**
+The four playtests ran on the unzipped release files. What they cover:
 
-1. Take over the pilot fix from branch `wip/m004-playtest-pilot` (`71e83b0`). It reverses when caught, checks that this frees
-   the ship, and releases its keys. It has not been compiled or run. If the ship cannot get free, that is a fault in the
-   game and needs a fix there.
-2. Run the 98 tests and make a new release build and zip. The scripted pilot is part of the player, so the present zip is then out of date.
-3. Run all four playtests, `play`, `work`, `ports` and `sound`, on the unzipped release files, one at a time and on mains power.
-4. Update this section, finish the release notes, tag `m004`, publish the pre-release with the zip, and check the download.
-5. Record the commission as completed in GameDevTracker. Builds and test results, including the failures, are recorded already.
-
-- **Tests:** 98 of 98 pass, 30 of them new: contracts, exploits, equipment moves, saves from older versions, rocks, wrecks and earnings.
+- **Tests:** 100, of which 32 are new: contracts, exploits, equipment moves, saves from older versions, rocks, wrecks and earnings.
 - **Work playtest** (`Tools/play.ps1 work`), 45 checks on the unzipped release files, played through the same inputs as a
   person: a new pilot buys a laser, takes an ore order and a freight job, mines, *reloads the game in space*, delivers,
   searches the Marigold and hauls the freight to Anvil Landing. Then, with developer credits, the pilot buys and fits
@@ -242,7 +234,8 @@ at 240 m/s for minutes. All are fixed.
 
 ### Performance
 
-M003 and M004 measured one after the other on the same views, Medium:
+M003 and M004 measured one after the other on the same views, Medium. This was on 24 December, before the wreck fix, and was not
+repeated for the final build:
 
 | View | M003 | M004 |
 | --- | ---: | ---: |

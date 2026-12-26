@@ -5,7 +5,7 @@
   bash .claude/gdt/gdt.sh run --kind test -- powershell -NoProfile -ExecutionPolicy Bypass -File Tools/play.ps1 play -Build C:/FrogBox/Builds/SpaceTraveller/dev
 #>
 param(
-    [Parameter(Mandatory = $true)][ValidateSet('play', 'ports', 'work', 'tour', 'views', 'bench', 'sound', 'combat')][string]$Mode,
+    [Parameter(Mandatory = $true)][ValidateSet('play', 'ports', 'work', 'tour', 'views', 'bench', 'sound', 'combat', 'warship')][string]$Mode,
     [Parameter(Mandatory = $true)][string]$Build,
     [int]$Width = 1600, [int]$Height = 900, [int]$TimeoutMinutes = 25, [string]$Out = ''
 )
@@ -16,7 +16,7 @@ if (-not (Test-Path $exe)) { Write-Host "NOT RUN: $exe does not exist."; exit 3 
 if (-not $Out) { $Out = Join-Path $root "Logs/$Mode" }
 New-Item -ItemType Directory -Force $Out | Out-Null
 Get-ChildItem $Out -File | Where-Object { $_.Extension -in '.png', '.json', '.log', '.wav', '.tsv' } | Remove-Item -Force
-$flag = @{ play = '-hsPlay'; ports = '-hsPorts'; work = '-hsWork'; tour = '-hsTour'; views = '-hsViews'; bench = '-hsBench'; sound = '-hsSound'; combat = '-hsCombat' }[$Mode]
+$flag = @{ play = '-hsPlay'; ports = '-hsPorts'; work = '-hsWork'; tour = '-hsTour'; views = '-hsViews'; bench = '-hsBench'; sound = '-hsSound'; combat = '-hsCombat'; warship = '-hsWarship' }[$Mode]
 $log = Join-Path $Out 'player.log'
 $p = Start-Process -FilePath $exe -PassThru -ArgumentList @($flag, "`"$Out`"", '-screen-fullscreen', '0', '-screen-width', $Width, '-screen-height', $Height, '-logFile', "`"$log`"")
 $null = $p.Handle

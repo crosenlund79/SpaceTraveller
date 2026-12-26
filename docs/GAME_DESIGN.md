@@ -363,6 +363,19 @@ combat, factions, new systems or story. Settled in the prototype, open to change
 
 Systems, equipment compatibility, prices and test results are in [M004_THE_INDEPENDENT_CONTRACTOR.md](M004_THE_INDEPENDENT_CONTRACTOR.md).
 
+### M005, Hostile Territory
+
+Traffic, small-ship combat and security work. No factions, large warships or story. Settled in the prototype, open to change after playtesting:
+
+- Everybody follows a plan; only ships near the player are simulated in full. Nothing is spawned beside the player.
+- Combat values come only from hull and installed modules, for the player and everybody else alike.
+- Shields return, hulls do not. Energy limits the strongest guns.
+- Defeat costs at most 1,500 credits, the cargo and hull condition. It never costs a ship, equipment or progress.
+- The fighter is the *Shrike*: best in a fight, worst hold. The *Wayfarer* keeps the fastest cruise.
+- Reputation is one number per star system. Factions can later have their own entries in the same list.
+
+Numbers and test results are in [M005_HOSTILE_TERRITORY.md](M005_HOSTILE_TERRITORY.md).
+
 ## 13. Open design decisions / deferred work
 
 - Final commercial title and name clearance; Humanity Scattered is a working title.
@@ -373,5 +386,5 @@ Systems, equipment compatibility, prices and test results are in [M004_THE_INDEP
 - Final ship class and equipment tier terms, hull sizes, rarity colors and item generation.
 - Extent of mount conversion and shipyard/hardware designer capabilities.
 - Destructible voxel scope, module disablement, salvage from fights, stealth/boarding detection and interiors.
-- Legal, reputation and advanced economy systems beyond the M002 market and the M004 contracts.
+- Legal, faction and advanced economy systems beyond the M002 market, the M004 contracts and the local reputation of M005.
 - Long-term map expansion, multiplayer and broader planetary exploration (not presumed commitments).

@@ -92,6 +92,9 @@ namespace HumanityScattered.Economy
             p.credits += pay; p.earned += pay - cost; p.fromMining += pay * mined / units; p.fromSalvage += pay * found / units; p.fromTrade += pay * (units - mined - found) / units - cost; SetStock(i, Stock(i) + units); p.trades++; return r;
         }
 
+        /// <summary>Other people bring or fetch goods: the stock changes, within what the store can hold. Nobody is paid here.</summary>
+        public void Haul(string commodity, int units) { int i = Find(commodity); if (i >= 0) SetStock(i, Math.Max(0, Math.Min(site.market[i].capacity, Stock(i) + units))); }
+
         int Most(int limit, Func<int, bool> ok) { int lo = 0, hi = Math.Max(0, limit); while (lo < hi) { int m = (lo + hi + 1) / 2; if (ok(m)) lo = m; else hi = m - 1; } return lo; }
         public int MostToBuy(SaveData p, int capacity, int i) => Most(Math.Min((int)Stock(i), capacity - p.CargoUnits), n => CanBuy(p, capacity, i, n) == TradeResult.Ok);
         public int MostToSell(SaveData p, int i) => Most(p.Units(site.market[i].commodity.id), n => CanSell(p, i, n) == TradeResult.Ok);

@@ -15,7 +15,7 @@ namespace HumanityScattered.Economy
         public bool Own => string.IsNullOrEmpty(contract);
     }
     [Serializable] public sealed class MountRecord { public string mount, module; public string[] components = new string[0]; }
-    [Serializable] public sealed class OwnedShip { public string id; public List<MountRecord> hardware = new List<MountRecord>(); }
+    [Serializable] public sealed class OwnedShip { public string id; [Tooltip("Share of the hull integrity that is missing")] public float damage; public List<MountRecord> hardware = new List<MountRecord>(); }
     /// <summary>Equipment the player owns that is not fitted to a ship.</summary>
     [Serializable] public sealed class StoredModule { public string module; public string[] components = new string[0]; }
     [Serializable] public sealed class MarketState { public string site; public double clock; public List<string> ids = new List<string>(); public List<double> stock = new List<double>(); }
@@ -24,6 +24,9 @@ namespace HumanityScattered.Economy
     [Serializable] public sealed class MinedRock { public string rock; public float taken; }
     /// <summary>What the player knows about a wreck and has taken from it.</summary>
     [Serializable] public sealed class WreckRecord { public string site; public bool scanned; public int cycle; public double emptied; public List<int> taken = new List<int>(); }
+
+    /// <summary>What is left of a ship that was destroyed: somewhere to salvage for a while.</summary>
+    [Serializable] public sealed class HulkRecord { public string id, name, system, vessel, cargo = ""; public int units, seed; public double x, y, z, expires; }
 
     /// <summary>
     /// The whole persistent state of a game. The running game works on this object directly, so what is saved is what is
@@ -42,6 +45,8 @@ namespace HumanityScattered.Economy
         public List<StoredModule> stores = new List<StoredModule>(); public List<Contract> contracts = new List<Contract>(); public string tracked = "";
         public List<MinedRock> rocks = new List<MinedRock>(); public List<WreckRecord> wrecks = new List<WreckRecord>();
         public long fromTrade, fromMining, fromFreight, fromSalvage;
+        // Conflict, since M005
+        public List<StandingRecord> standing = new List<StandingRecord>(); public List<HulkRecord> hulks = new List<HulkRecord>(); public long fromSecurity; public int kills, losses, hulkSerial;
         [Tooltip("Developer options have been used in this game")] public bool developer;
 
         public static SaveData New(string ship, string system) { var s = new SaveData { activeShip = ship, system = system }; s.ships.Add(new OwnedShip { id = ship }); return s; }
@@ -104,6 +109,7 @@ namespace HumanityScattered.Economy
             stores = stores ?? new List<StoredModule>(); contracts = contracts ?? new List<Contract>(); rocks = rocks ?? new List<MinedRock>(); wrecks = wrecks ?? new List<WreckRecord>(); tracked = tracked ?? "";
             foreach (var s in ships) s.hardware = s.hardware ?? new List<MountRecord>(); stores.RemoveAll(m => m == null || string.IsNullOrEmpty(m.module)); rocks.RemoveAll(r => r == null || string.IsNullOrEmpty(r.rock) || !(r.taken > 0));
             seen.Clear(); wrecks.RemoveAll(w => w == null || string.IsNullOrEmpty(w.site) || !seen.Add(w.site)); foreach (var w in wrecks) w.taken = w.taken ?? new List<int>(); foreach (var c in cargo) { c.contract = c.contract ?? ""; c.mined = Math.Max(0, Math.Min(c.mined, c.units)); c.salvaged = Math.Max(0, Math.Min(c.salvaged, c.units - c.mined)); }
+            Standing.Repair(this); hulks = hulks ?? new List<HulkRecord>(); hulks.RemoveAll(h => h == null || string.IsNullOrEmpty(h.id) || string.IsNullOrEmpty(h.system) || h.expires < clock || double.IsNaN(h.x + h.y + h.z)); foreach (var s in ships) s.damage = float.IsNaN(s.damage) ? 0 : Math.Max(0, Math.Min(0.95f, s.damage));
             Contracts.Repair(this);
             if (qx * qx + qy * qy + qz * qz + qw * qw < 0.5f) { qx = qy = qz = 0; qw = 1; }
             return !(double.IsNaN(x) || double.IsNaN(y) || double.IsNaN(z));

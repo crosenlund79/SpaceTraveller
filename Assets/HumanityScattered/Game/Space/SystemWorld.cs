@@ -29,7 +29,7 @@ namespace HumanityScattered.Space
         public static IEnumerable<(string id, int lod)> Models(StarSystemDefinition sys)
         {
             var ids = sys.sites.SelectMany(Station.ModelIds); if (sys.HasBelt || sys.sites.Any(s => s.placement == SitePlacement.Surface)) ids = ids.Concat(Enumerable.Range(0, AsteroidField.Variants).Select(AsteroidField.ModelId));
-            ids = ids.Concat(sys.salvage.SelectMany(s => s.pieces).Select(p => p.model)); foreach (var id in ids.Distinct()) for (int l = 0; l < ModelLibrary.Get(id).lods; l++) yield return (id, l);
+            ids = ids.Concat(sys.salvage.SelectMany(s => s.pieces).Select(p => p.model)); ids = ids.Concat(new[] { "wreck_hull", "wreck_bow", "wreck_panel", "wreck_truss" }); foreach (var id in ids.Distinct()) for (int l = 0; l < ModelLibrary.Get(id).lods; l++) yield return (id, l);
         }
 
         /// <summary>Builds the system in steps, one per frame, so a fold in progress keeps moving.</summary>
@@ -54,6 +54,13 @@ namespace HumanityScattered.Space
             {
                 double3 at = (d.body ? sys.PositionOf(d.body) : home) + (double3)(float3)d.offsetKm * 1000; var w = Child<Wreck>(d.displayName); w.Init(d, at, save, a); wrecks.Add(w); if (save.Wreck(d.id) != null) Chart(w);
             }
+            Hulks.Expire(save); foreach (var h in save.hulks.Where(h => h.system == sys.id).ToArray()) { var w = AddHulk(h, save, a); if (save.Wreck(h.id) != null) Chart(w); }
+        }
+
+        /// <summary>What is left of a destroyed ship becomes a wreck like any other.</summary>
+        public Wreck AddHulk(HulkRecord h, SaveData save, GameAssets a)
+        {
+            var d = Hulks.Site(h, a); var w = Child<Wreck>(d.displayName); w.Init(d, new double3(h.x, h.y, h.z), save, a); wrecks.Add(w); foreach (var old in wrecks.Where(x => x.def.id.StartsWith("hulk_") && !save.hulks.Exists(k => k.id == x.def.id)).ToArray()) { wrecks.Remove(old); targets.RemoveAll(t => t.wreck == old); Destroy(old.gameObject); } return w;
         }
 
         /// <summary>Puts a wreck on the chart: from now on it can be targeted. Returns false when it already was there.</summary>

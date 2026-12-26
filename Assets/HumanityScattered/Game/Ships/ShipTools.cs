@@ -121,9 +121,9 @@ namespace HumanityScattered.Ships
             foreach (var t in ship.turrets)
             {
                 t.Aim(aim, dt); var w = t.Weapon; bool cut = Cuts(t), use = dt > 0 && w && (test || live && fire && tool == (cut ? Tool.Mining : Tool.Guns));
-                if (use && cut && !test && Full) { Blocked = "HOLD FULL"; use = false; } if (!t.TryFire(use, dt, out var from, out var to)) continue;
+                if (use && cut && !test && Full) { Blocked = "HOLD FULL"; use = false; } if (use && !cut && !test && w.energy > g.fighter.Body.energy) { Blocked = "CAPACITOR EMPTY"; use = false; } if (!t.TryFire(use, dt, out var from, out var to)) continue;
                 if (w.weapon == WeaponKind.Beam) { var h = g.fx.Beam(slot++, from, to, w.range, w.tracer, 0.24f * Mathf.Sqrt(Mathf.Max(6, w.mining) / 8), cam, dt); cutting = true; if (h.index >= 0 && !test) Cut(w, h, dt); else if (h.any) Blocked = "NOTHING TO MINE HERE"; }
-                else g.FireRound(w, from, to);
+                else { if (!test) g.fighter.Body.Spend(w.energy); g.FireRound(w, from, to); }
             }
             if (cutting && !Working && Blocked == null && LooksAtRock) Blocked = LookDistance > ship.turrets.Where(Cuts).Max(t => t.Weapon.range) ? "OUT OF RANGE" : null;
             BeamOn = cutting; TickRecovery(live && fire && dt > 0 && tool == Tool.Recovery, utility, cam, ref slot, dt); TickLoose(dt); if (Time.time > yieldUntil && haul.Count > 0) haul.Clear();

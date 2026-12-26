@@ -15,13 +15,14 @@ namespace HumanityScattered
         [Header("Data")]
         public StarSystemDefinition system; public ShipDefinition starterShip; // where and with what a new game begins
         public StarSystemDefinition[] systems; public ShipDefinition[] ships; public CommodityDefinition[] commodities; public EnvironmentProfile[] environments; public StarCatalogue catalogue;
-        public ModuleDefinition[] modules; public ComponentDefinition[] components;
+        [Tooltip("Ships only others fly: they are never for sale")] public ShipDefinition[] npcShips = new ShipDefinition[0]; public ModuleDefinition[] modules; public ComponentDefinition[] components;
         [Header("Rendering: low, medium, high")]
         public UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset[] pipelines;
         [Header("Audio")]
         public HumanityScattered.Audio.SoundBank sounds;
 
         public ShipDefinition Ship(string id) => System.Array.Find(ships, s => s.id == id);
+        public ShipDefinition Npc(string id) => System.Array.Find(npcShips, s => s.id == id);
         public StarSystemDefinition FindSystem(string id) => System.Array.Find(systems, s => s.id == id);
         public CommodityDefinition Commodity(string id) => System.Array.Find(commodities, c => c.id == id);
         public ModuleDefinition Module(string id) => string.IsNullOrEmpty(id) ? null : System.Array.Find(modules, m => m.id == id);

@@ -1,0 +1,41 @@
+using System.Collections.Generic;
+using HumanityScattered.Combat;
+using HumanityScattered.Data;
+using HumanityScattered.Ships;
+using Unity.Mathematics;
+using UnityEngine;
+
+namespace HumanityScattered.Space
+{
+    public enum Job { Haul, Mine, Patrol, Raid, /* moved by a contract */ Scripted }
+    public enum Phase { Docked, Leaving, Cruise, Arriving, Mining, Watching, Lurking, Hunting, Fighting, Fleeing, Holding }
+
+    /// <summary>
+    /// One ship of the traffic. This is all there is while it is far away: a position, a plan and what it can take. Near the
+    /// player it also has a <see cref="NpcShip"/>, which flies it for real; the plan stays the same.
+    /// </summary>
+    public sealed class Vessel : IFighter
+    {
+        public int id; public string name = "", captain = ""; public ShipDefinition def; public Side side; public Job job; public Phase phase; public uint seed;
+        public double3 position; public Quaternion heading = Quaternion.identity; public float3 velocity; public float cruise; /* m/s while the cruise drive runs, 0: off */ public Combatant body = new Combatant(); public List<InstalledModule> loadout; public float dps;
+        // plan
+        public Station from, to; public int berth; public double3 goal; public float wait; public string cargo; public int units, trips;
+        public IFighter foe; public float grudge; /* seconds until it looks for another opponent */ public Vessel leader; /* wingmen follow */
+        // contracts
+        public string contract; public bool prize; /* the one a bounty is for */ public bool holdFire;
+        public NpcShip ship; public float next, skill = 0.45f; public bool gone; public float attackedAt = -999; public IFighter lastHitBy; public bool playerHelped, reported;
+
+        public string Name => name; public Side Side => side; public Combatant Body => body; public bool Alive => !gone && !body.Dead; public double3 At => position; public float3 Speed => velocity; public float Radius => def.collision.Length > 0 ? def.collision[0].extents.magnitude : 8;
+        public bool Inside => phase == Phase.Docked && to && to.OnSurface; /// <summary>True while it is being shot at, or has been a moment ago.</summary>
+        public bool UnderAttack => Time.time - attackedAt < 12;
+        public System.Action<Vessel, IFighter> Hurt; public System.Action<Vessel, IFighter> Lost;
+
+        public void Equip() { loadout = Loadout.Of(def); body.Fit(def, loadout, Loadout.PowerShare(loadout), true); dps = Loadout.Dps(loadout); }
+
+        public void Struck(in Blow b, Vector3 point, Vector3 normal, IFighter by, InstalledModule part)
+        {
+            if (!Alive) return; attackedAt = Time.time; if (by != null) lastHitBy = by; float before = body.Strength; var r = body.Take(b); if (ship) ship.Show(r, point, normal, b, before - body.Strength); Hurt?.Invoke(this, by); if (r == HitResult.Destroyed) { gone = true; Lost?.Invoke(this, by ?? lastHitBy); }
+        }
+        public string Doing => phase switch { Phase.Docked => "moored", Phase.Leaving => "leaving port", Phase.Cruise => "under way", Phase.Arriving => "on approach", Phase.Mining => "mining", Phase.Watching => "on patrol", Phase.Lurking => "drifting", Phase.Hunting => "closing in", Phase.Fighting => "fighting", Phase.Fleeing => "running", _ => "holding position" };
+    }
+}

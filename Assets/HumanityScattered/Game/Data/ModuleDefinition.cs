@@ -14,6 +14,8 @@ namespace HumanityScattered.Data
         [Header("Function")] public float thrust; [Tooltip("Boosters: push compared with the standard unit. Engines: cruise speed compared with the standard unit")] public float performance = 1;
         [Tooltip("Scanner reach in metres, seconds per scan, reach for wreck signals in kilometres, seams shown per rock")] public float scanRange; public float scanSeconds, signalKm; public int seams;
         [Tooltip("Recovery reach in metres, speed, and share of the goods that survives")] public float salvageRange; public float salvageRate, efficiency = 1;
+        [Tooltip("Shield generators: capacity, points regained per second, and seconds without a hit before that starts")] public float shield; public float shieldRegen, shieldDelay;
+        [Tooltip("Armour: points of hull integrity it adds")] public float armour;
         [Tooltip("Cargo modules: extra units")] public int cargoUnits;
         public ModulePart[] parts;
         public ComponentDefinition[] defaultComponents;

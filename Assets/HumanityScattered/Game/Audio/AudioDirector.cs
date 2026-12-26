@@ -29,7 +29,7 @@ namespace HumanityScattered.Audio
         readonly Dictionary<string, SoundDefinition> sounds = new Dictionary<string, SoundDefinition>(); readonly Dictionary<string, AudioClip[]> clips = new Dictionary<string, AudioClip[]>(); readonly Dictionary<string, float> last = new Dictionary<string, float>(); readonly Dictionary<string, int> lastClip = new Dictionary<string, int>(); readonly Dictionary<string, AnimationCurve> curves = new Dictionary<string, AnimationCurve>();
         readonly List<Loop> loops = new List<Loop>(); readonly List<Voice> voices = new List<Voice>(); int serial; SoundBank bank; Transform ear; readonly List<string> unknown = new List<string>();
 
-        public ShipAudio ship { get; private set; } public PlaceAudio places { get; private set; } public VoiceChannel voice { get; private set; } public MusicDirector music { get; private set; }
+        public ShipAudio ship { get; private set; } public PlaceAudio places { get; private set; } public CombatAudio combat { get; private set; } public VoiceChannel voice { get; private set; } public MusicDirector music { get; private set; }
         /// <summary>Sounds that were asked for and are not in the bank, or have no clip.</summary>
         public int Missing => unknown.Count; public string MissingNames => string.Join(", ", unknown);
         public int Playing { get; private set; } public int LoopsPlaying { get; private set; } public int Shots { get; private set; } public System.Action<string> Played; public IReadOnlyList<Loop> Loops => loops;
@@ -43,7 +43,7 @@ namespace HumanityScattered.Audio
         {
             bank = a.sounds; foreach (var s in bank.sounds) Register(s); ear = listener.transform; if (!listener.GetComponent<AudioListener>()) listener.AddComponent<AudioListener>(); AudioListener.volume = 1;
             for (int i = 0; i < Voices; i++) { var (s, low) = Source("Voice " + i); s.priority = 140; voices.Add(new Voice { source = s, low = low }); }
-            voice = new VoiceChannel(this); music = new MusicDirector(this); ship = new ShipAudio(this); places = new PlaceAudio(this);
+            voice = new VoiceChannel(this); music = new MusicDirector(this); ship = new ShipAudio(this); combat = new CombatAudio(this); places = new PlaceAudio(this);
         }
 
         (AudioSource, AudioLowPassFilter) Source(string n)

@@ -4,6 +4,9 @@ using UnityEngine;
 
 namespace HumanityScattered.Data
 {
+    /// <summary>How many ships live in a system: freighters, miners, patrols and bands of raiders.</summary>
+    [Serializable] public struct TrafficPlan { public int haulers, miners, patrols, raiders; }
+
     [CreateAssetMenu(menuName = "Humanity Scattered/Star system")]
     public sealed class StarSystemDefinition : ScriptableObject
     {
@@ -13,6 +16,7 @@ namespace HumanityScattered.Data
         public CelestialBodyDefinition[] planets;
         [Header("Fictional additions")] public BeltDefinition belt;
         public SettlementDefinition[] sites; public ProspectingField[] fields = new ProspectingField[0]; public SalvageSiteDefinition[] salvage = new SalvageSiteDefinition[0];
+        [Header("Traffic")] public TrafficPlan traffic;
         [Header("Light at the reference distance")] public Color lightColor = new Color(1f, 0.80f, 0.63f); public float lightIntensity = 2.5f; public double lightReferenceKm = 3120;
         [Tooltip("Where ships leave folded space: site, and offset in kilometres along the site's axes")] public SettlementDefinition arrivalSite; public Vector3 arrivalOffsetKm;
 

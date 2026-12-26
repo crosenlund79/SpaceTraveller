@@ -100,7 +100,7 @@ namespace HumanityScattered.Data
     [Serializable] public struct LampPoint { public Vector3 position; public Color color; public float size; [Tooltip("0 steady, 1 strobe, 2 beacon, 3 lit with the headlights")] public int pattern; }
     [Serializable] public struct DoorPlacement { public float z; public string displayName; }
 
-    public enum ModuleRole { Passive, MainEngine, Booster, Turret, Scanner, Reactor, Cargo, Salvage }
+    public enum ModuleRole { Passive, MainEngine, Booster, Turret, Scanner, Reactor, Cargo, Salvage, Shield, Armour }
     public enum JointKind { Fixed, Yaw, Pitch, Spin }
 
     /// <summary>One physical piece of a module. Pieces form a chain through 'parent'.</summary>

@@ -27,7 +27,7 @@ namespace HumanityScattered.Ships
         public Vector3 acceleration; // world, for camera and thruster effects
         public float lastImpact; public event System.Action<float, Vector3> Impact; public event System.Action<CruiseState, CruiseState> CruiseChanged;
         readonly List<BoxCollider> boxes = new List<BoxCollider>(); readonly Collider[] hits = new Collider[24];
-        LitProps props;
+        LitProps props; public IReadOnlyList<BoxCollider> Boxes => boxes;
         public const int ShipLayer = 8;
 
         public Vector3 Velocity { get => state.velocity; set => state.velocity = value; }

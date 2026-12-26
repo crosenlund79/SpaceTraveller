@@ -12,6 +12,7 @@ namespace HumanityScattered.Data
         public FlightTuning flight;
         public MountPoint[] mounts;
         public Bounds[] collision;
+        [Header("Combat")] [Tooltip("Hull integrity before armour")] public float hullPoints = 400;
         [Header("Interior")]
         public Vector3 seatPosition, pilotEye, standUpPosition, wakePosition; public float wakeYaw;
         public Vector3 hatchPosition; public DoorPlacement[] doors; public PropPlacement[] props;

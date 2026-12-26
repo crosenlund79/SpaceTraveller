@@ -7,9 +7,9 @@ using Random = Unity.Mathematics.Random;
 
 namespace HumanityScattered.Economy
 {
-    public enum ContractKind { Freight, Mining }
+    public enum ContractKind { Freight, Mining, Bounty, Escort, Protection, Distress }
     public enum ContractState { Available, Accepted, Completed, Failed }
-    public enum ContractResult { Ok, Taken, TooMany, NoSpace, Gone, WrongPlace, NotAccepted, NothingToDeliver }
+    public enum ContractResult { Ok, Taken, TooMany, NoSpace, Gone, WrongPlace, NotAccepted, NothingToDeliver, NoTrust }
 
     /// <summary>One job. Offers are computed; a contract is written down from the moment it is accepted.</summary>
     [Serializable]
@@ -18,6 +18,8 @@ namespace HumanityScattered.Economy
         public string id = "", origin, destination, commodity, note = ""; public ContractKind kind; public ContractState state; public int units, delivered, difficulty = 1; public long reward, penalty;
         /// <summary>Hours allowed, 0: no deadline. Deadline and the other times are on the game clock.</summary>
         public double hours, deadline, accepted, closed;
+        /// <summary>Security work: whom it is about, how many opponents, and where, in metres from the star.</summary>
+        public string foe = "", ward = ""; public int foes; public double x, y, z; public bool Security => kind >= ContractKind.Bounty; public double3 Place => new double3(x, y, z);
         public bool Open => state == ContractState.Accepted; public int Left => units - delivered; public double TimeLeft(double clock) => deadline <= 0 ? double.PositiveInfinity : deadline - clock;
     }
 
@@ -28,7 +30,7 @@ namespace HumanityScattered.Economy
     public static class Contracts
     {
         /// <summary>Hours a board stays the same, offers per board, and how many contracts a pilot may have open.</summary>
-        public const double BoardHours = 8; public const int FreightOffers = 6, MiningOffers = 4, MostOpen = 6, History = 60;
+        public const double BoardHours = 8; public const int FreightOffers = 6, MiningOffers = 4, SecurityOffers = 6, MostOpen = 6, History = 60;
         static long Board(double clock) => (long)Math.Floor(clock / BoardHours);
 
         public static IEnumerable<Contract> Open(SaveData s) => s.contracts.Where(c => c.Open);
@@ -41,6 +43,7 @@ namespace HumanityScattered.Economy
         /// <summary>What hangs on the board now, without what the player has already taken.</summary>
         public static List<Contract> Offers(SaveData s, GameAssets a, SettlementDefinition site, ContractKind kind)
         {
+            if (kind >= ContractKind.Bounty) return SecurityBoard(s, a, site).Where(c => c.kind == kind).ToList();
             var list = new List<Contract>(); long board = Board(s.clock); int n = kind == ContractKind.Freight ? FreightOffers : MiningOffers; if (!site.Offers(kind == ContractKind.Freight ? ServiceKind.Freight : ServiceKind.Mining)) return list;
             for (int i = 0; i < n; i++) { var c = kind == ContractKind.Freight ? Freight(a, site, board, i) : Mining(a, site, board, i); if (c != null && Find(s, c.id) == null) list.Add(c); } return list;
         }
@@ -68,10 +71,47 @@ namespace HumanityScattered.Economy
             return new Contract { id = id, kind = ContractKind.Mining, origin = at.id, destination = at.id, commodity = good, units = units, reward = (long)(pay * r.NextDouble(0.95, 1.08) / 10) * 10, hours = timed ? 20 : 0, difficulty = slot == 3 ? 3 : slot == 2 ? 2 : 1, note = slot == 3 ? "Assay order" : "Supply order" };
         }
 
+        // ------------------------------------------------------------------ security work
+        static readonly string[] Names = { "Harl Vetch", "Odile Crane", "Bones Marwick", "Tam Skerry", "Lise Corvane", "Uncle Pell", "Dragan Moss", "The Widow Ansel", "Kit Farrow", "Joss Ravel", "Silent Ruiz", "Ma Tolliver" }, Wards = { "Patient Mile", "Golden Kettle", "Second Harvest", "Anna's Promise", "Fair Copper", "Long Morning", "Honest Margin", "Quiet Lantern" };
+
+        /// <summary>Everything on the board of a mercenary office, without what was taken. Whether a pilot is trusted with it is decided at the desk.</summary>
+        public static List<Contract> SecurityBoard(SaveData s, GameAssets a, SettlementDefinition site)
+        {
+            var list = new List<Contract>(); if (!site.Offers(ServiceKind.Mercenary)) return list; long board = Board(s.clock); for (int i = 0; i < SecurityOffers; i++) { var c = Security(a, site, board, i); if (c != null && Find(s, c.id) == null) list.Add(c); } return list;
+        }
+
+        static Contract Security(GameAssets a, SettlementDefinition at, long board, int slot)
+        {
+            var sys = SystemOf(a, at); var others = sys.sites.Where(d => d != at).ToArray(); var kind = slot switch { 0 => ContractKind.Bounty, 1 => ContractKind.Escort, 2 => ContractKind.Protection, 3 => ContractKind.Distress, 4 => ContractKind.Bounty, _ => ContractKind.Escort };
+            if (kind == ContractKind.Escort && others.Length == 0) kind = slot == 5 ? ContractKind.Bounty : ContractKind.Distress; if (kind == ContractKind.Protection && !sys.HasBelt) kind = ContractKind.Distress; string id = $"S-{at.id}-{board}-{slot}"; var r = new Random(Seed(id));
+            int hard = slot == 0 ? 1 : slot == 1 ? 1 : slot == 2 ? r.NextInt(1, 3) : slot == 3 ? 2 : slot == 4 ? 3 : 3; int foes = kind == ContractKind.Bounty ? hard : hard + 1; double3 home = sys.Place(at).position, place = home; string to = at.id, ward = Wards[r.NextInt(Wards.Length)]; string note;
+            switch (kind)
+            {
+                case ContractKind.Bounty: place = Clear(sys, home, ref r, 90, 260); note = hard >= 3 ? "Wanted, with company" : "Wanted"; break;
+                case ContractKind.Escort: to = others[r.NextInt(others.Length)].id; note = "Escort"; break;
+                case ContractKind.Protection: { var d = r.NextFloat2Direction(); place = home + new double3(d.x * 9000, 400, d.y * 9000); note = "Guard duty"; break; }
+                default: place = Clear(sys, home, ref r, 70, 190); note = "Distress call"; break;
+            }
+            double pay = kind switch { ContractKind.Bounty => 700 + 650 * foes, ContractKind.Escort => 900 + 420 * foes, ContractKind.Protection => 800 + 480 * foes, _ => 950 + 430 * foes }; long reward = (long)(pay * r.NextDouble(0.93, 1.1) / 10) * 10;
+            return new Contract { id = id, kind = kind, origin = at.id, destination = to, commodity = "", units = 1, foes = foes, foe = Names[r.NextInt(Names.Length)], ward = ward, x = place.x, y = place.y, z = place.z, reward = reward, penalty = reward / 10, hours = kind == ContractKind.Distress ? 14 : 0, difficulty = hard, note = note };
+        }
+
+        /// <summary>A place in open space, some kilometres from a port and well clear of the star and every planet.</summary>
+        static double3 Clear(StarSystemDefinition sys, double3 from, ref Random r, float least, float most)
+        {
+            double3 p = from; for (int i = 0; i < 40; i++) { var d = r.NextFloat2Direction(); p = from + new double3(d.x, r.NextFloat(-0.06f, 0.06f), d.y) * r.NextFloat(least, most) * 1000; bool ok = math.length(p) > sys.star.radiusKm * 2500; foreach (var b in sys.planets) ok &= math.distance(p, sys.PositionOf(b)) > b.radiusKm * 2000; foreach (var w in sys.salvage) ok &= math.distance(p, (w.body ? sys.PositionOf(w.body) : sys.OutpostPosition) + (double3)(float3)w.offsetKm * 1000) > 20000; if (ok) return p; } return p;
+        }
+
+        /// <summary>The work is done. Pays exactly once, wherever the pilot is.</summary>
+        public static bool Complete(SaveData s, GameAssets a, Contract c, string why)
+        {
+            if (!c.Open || !c.Security || !s.contracts.Contains(c)) return false; c.delivered = c.units; Close(s, c, ContractState.Completed, why); s.credits += c.reward; s.earned += c.reward; s.fromSecurity += c.reward; Standing.Add(s, a.SystemOf(c.origin).id, Standing.Reward(c.difficulty)); return true;
+        }
+
         // ------------------------------------------------------------------ life of a contract
         public static ContractResult CanAccept(SaveData s, Contract c, int capacity)
         {
-            if (Find(s, c.id) != null) return ContractResult.Taken; if (c.state != ContractState.Available || c.id.Split('-')[2] != Board(s.clock).ToString()) return ContractResult.Gone; if (Open(s).Count() >= MostOpen) return ContractResult.TooMany;
+            if (Find(s, c.id) != null) return ContractResult.Taken; if (c.state != ContractState.Available || c.id.Split('-')[2] != Board(s.clock).ToString()) return ContractResult.Gone; if (Open(s).Count() >= MostOpen) return ContractResult.TooMany; if (c.Security && Standing.Of(s, s.system) < Standing.Needed(c.difficulty)) return ContractResult.NoTrust;
             return c.kind == ContractKind.Freight && s.CargoUnits + c.units > capacity ? ContractResult.NoSpace : ContractResult.Ok;
         }
 
@@ -83,7 +123,7 @@ namespace HumanityScattered.Economy
         }
 
         /// <summary>How many units could be handed over at this port now.</summary>
-        public static int Deliverable(SaveData s, Contract c, string site) => !c.Open || c.destination != site ? 0 : c.kind == ContractKind.Freight ? s.cargo.Where(l => l.contract == c.id).Sum(l => l.units) : Math.Min(c.Left, s.Mined(c.commodity));
+        public static int Deliverable(SaveData s, Contract c, string site) => !c.Open || c.Security || c.destination != site ? 0 : c.kind == ContractKind.Freight ? s.cargo.Where(l => l.contract == c.id).Sum(l => l.units) : Math.Min(c.Left, s.Mined(c.commodity));
 
         /// <summary>Hands over what there is. Freight goes in one piece; mined goods may come in several trips. Pays once, when complete.</summary>
         public static ContractResult Deliver(SaveData s, Contract c, string site)
@@ -97,7 +137,7 @@ namespace HumanityScattered.Economy
         public static void Fail(SaveData s, Contract c, string why, GameAssets a = null)
         {
             if (!c.Open) return; s.cargo.RemoveAll(l => l.contract == c.id); if (c.kind == ContractKind.Mining && a && c.delivered > 0) s.credits += (long)(c.delivered * a.Commodity(c.commodity).basePrice * 0.6f);
-            long fee = Math.Min(s.credits, c.penalty); s.credits -= fee; s.earned -= fee; Close(s, c, ContractState.Failed, why);
+            if (c.Security && a) Standing.Add(s, a.SystemOf(c.origin).id, Standing.Broken); long fee = Math.Min(s.credits, c.penalty); s.credits -= fee; s.earned -= fee; Close(s, c, ContractState.Failed, why);
         }
 
         static void Close(SaveData s, Contract c, ContractState to, string why)
@@ -120,7 +160,7 @@ namespace HumanityScattered.Economy
         public static string Explain(ContractResult r) => r switch
         {
             ContractResult.Taken => "You have already taken this one", ContractResult.TooMany => $"{MostOpen} open contracts are the limit", ContractResult.NoSpace => "Not enough free space in the hold", ContractResult.Gone => "No longer on the board", ContractResult.WrongPlace => "Not to be delivered here",
-            ContractResult.NotAccepted => "This contract is closed", ContractResult.NothingToDeliver => "Nothing to hand over yet", _ => ""
+            ContractResult.NoTrust => "They do not know you well enough for this one", ContractResult.NotAccepted => "This contract is closed", ContractResult.NothingToDeliver => "Nothing to hand over yet", _ => ""
         };
     }
 }

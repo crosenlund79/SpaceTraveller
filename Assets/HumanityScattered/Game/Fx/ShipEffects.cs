@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using HumanityScattered.Combat;
 using HumanityScattered.Data;
 using HumanityScattered.Ships;
 using HumanityScattered.Space;
@@ -62,7 +63,7 @@ namespace HumanityScattered.Fx
         }
 
         /// <summary>Unit exhaust: opening at the origin, one metre along -Z, three crossed sheets.</summary>
-        static Mesh CrossMesh()
+        internal static Mesh CrossMesh()
         {
             var v = new List<Vector3>(); var uv = new List<Vector2>(); var tr = new List<int>(); var c = new List<Color>();
             for (int i = 0; i < 4; i++)
@@ -104,7 +105,10 @@ namespace HumanityScattered.Fx
     /// <summary>Weapons fire, impacts, station beacons, dust streaks and docking markers.</summary>
     public sealed class WorldEffects : MonoBehaviour
     {
-        struct Shot { public Vector3 pos, vel; public float life, chip; }
+        struct Shot { public Vector3 pos, vel; public float life, chip, size; public IFighter owner; public Blow blow; public int colour; }
+        /// <summary>A light that swells and fades: hits on shields, explosions, shock waves.</summary>
+        sealed class Flare { public Transform t; public Material m; public Color c; public float age = 9, life = 1, from, to; public Vector3 vel; public Transform follow; public Vector3 at; public bool flat; }
+        readonly List<Flare> flares = new List<Flare>(); Light blast; float blastLife; readonly Color[] colours = { new Color(4.5f, 2.2f, 0.7f, 1), new Color(5f, 0.9f, 0.5f, 1), new Color(1.1f, 2.6f, 5f, 1), new Color(1.4f, 4.6f, 3.2f, 1) }; Material[] tracers; public int Blasts { get; private set; } public int HitsOnShips { get; private set; }
         /// <summary>One continuous beam: the ray, its burning end and the light it throws.</summary>
         sealed class BeamView { public Transform ray, glow; public Material mat, glowMat; public Light light; public float tick; public bool used; }
         public struct BeamHit { public bool any, rock; public Vector3 point, normal; public float distance; /* index in the asteroid field, or -1 */ public int index; }
@@ -116,7 +120,7 @@ namespace HumanityScattered.Fx
         /// <summary>Beacons and targets of a newly built system. Shots and dust of the old one are gone.</summary>
         public void SetWorld(SystemWorld w)
         {
-            field = w.field; shots.Clear(); chips.Clear(); foreach (var (t, m, _) in beacons) { if (t) Destroy(t.gameObject); Destroy(m); } beacons.Clear(); foreach (var ps in new[] { sparks, dust, vapourPs }) ps.Clear();
+            field = w.field; shots.Clear(); chips.Clear(); foreach (var f in flares) f.age = 99; foreach (var (t, m, _) in beacons) { if (t) Destroy(t.gameObject); Destroy(m); } beacons.Clear(); foreach (var ps in new[] { sparks, dust, vapourPs }) ps.Clear();
             foreach (var st in w.stations) for (int i = 0; i < st.beacons.Count; i++) { var m = new Material(assets.fx); m.SetTexture("_Tex", assets.glow); beacons.Add((ShipEffects.Render("Beacon glow", st.beacons[i], SolarSystemView.QuadMesh(), m), m, i)); }
         }
 
@@ -127,7 +131,7 @@ namespace HumanityScattered.Fx
         {
             assets = a;
             tracerMesh = new Mesh { vertices = new[] { new Vector3(-.5f, 0, 0), new Vector3(.5f, 0, 0), new Vector3(.5f, 0, 1), new Vector3(-.5f, 0, 1), new Vector3(0, -.5f, 0), new Vector3(0, .5f, 0), new Vector3(0, .5f, 1), new Vector3(0, -.5f, 1) }, uv = new[] { new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1), new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1) }, colors = White(8), triangles = new[] { 0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7 }, bounds = new Bounds(new Vector3(0, 0, .5f), Vector3.one) };
-            tracer = new Material(a.fx) { enableInstancing = true }; tracer.SetFloat("_Mode", 2); tracer.SetColor("_Color", new Color(4.5f, 2.2f, 0.7f, 1));
+            tracer = new Material(a.fx) { enableInstancing = true }; tracer.SetFloat("_Mode", 2); tracers = System.Array.ConvertAll(colours, c => { var m = new Material(tracer); m.SetColor("_Color", c); return m; });
             sparks = Particles("Sparks", a.glow, false); dust = Particles("Rock dust", a.puff, true); vapourPs = Particles("Vapour", a.puff, true);
             dustMat = new Material(a.fx); dustMat.SetFloat("_Mode", 4); dustMat.SetColor("_Color", new Color(0.75f, 0.68f, 0.62f, 0.30f)); dustMesh = DustMesh(1100); dustT = ShipEffects.Render("Speed dust", transform, dustMesh, dustMat);
             frameMesh = FrameMesh();
@@ -172,7 +176,22 @@ namespace HumanityScattered.Fx
         public void Vapour(Vector3 p, Vector3 v, float size, int n) { var e = new ParticleSystem.EmitParams(); for (int i = 0; i < n; i++) { e.position = p + Random.insideUnitSphere * 0.3f; e.velocity = v * Random.Range(0.4f, 1.2f) + Random.insideUnitSphere * 1.2f; e.startLifetime = Random.Range(0.8f, 2.2f); e.startSize = size * Random.Range(0.6f, 1.5f); e.startColor = new Color(0.42f, 0.45f, 0.5f, 0.28f); e.rotation = Random.Range(0, 360); vapourPs.Emit(e, 1); } }
 
         /// <summary>Fires a round. <paramref name="chip"/>: units it breaks out of a rock, lost to space.</summary>
-        public void Fire(Vector3 from, Vector3 vel, float range, float chip = 0) { if (shots.Count < 200) shots.Add(new Shot { pos = from, vel = vel, life = range / vel.magnitude, chip = chip }); }
+        public void Fire(IFighter owner, ComponentDefinition w, Vector3 from, Vector3 dir, Vector3 carrier, float chip = 0)
+        {
+            if (shots.Count >= MaxShots) return; dir = Quaternion.Euler(Random.insideUnitSphere * w.spread) * dir; int c = owner == null || owner.Side == Side.Player ? w.shieldFactor > 1.05f ? 3 : 0 : owner.Side == Side.Pirate ? 1 : 2;
+            shots.Add(new Shot { pos = from, vel = dir * w.projectileSpeed + carrier, life = w.range / Mathf.Max(1, w.projectileSpeed), chip = chip, size = Mathf.Max(0.4f, w.calibre), owner = owner, blow = Blow.From(w), colour = c });
+        }
+        const int MaxShots = 400;
+
+        /// <summary>What a round meets on this piece of its way: a ship, or the world. Its own hull does not count.</summary>
+        bool Meets(in Shot s, Vector3 p, Vector3 d, float len, out RaycastHit h, out IFighter who, out InstalledModule part)
+        {
+            who = null; part = null; for (int i = 0; i < 4; i++)
+            {
+                if (!Physics.Raycast(p, d, out h, len, HitBoxes.ShotMask)) return false; if (h.collider.gameObject.layer == 0) return true; who = HitBoxes.Owner(h.collider, out part); if (who != null && who != s.owner) return true; float on = h.distance + 0.3f; p += d * on; len -= on; who = null; if (len <= 0) return false;
+            }
+            h = default; return false;
+        }
 
         /// <summary>What a ray meets first: exact against everything near the ship, by approximate spheres for far rocks.</summary>
         public BeamHit Trace(Vector3 p, Vector3 d, float len)
@@ -181,17 +200,61 @@ namespace HumanityScattered.Fx
             var f = field.Raycast(p, d, len); if (f.any) { r.any = r.rock = true; r.distance = f.distance; r.point = f.point; r.normal = f.normal; r.index = f.index; } return r;
         }
 
-        readonly Matrix4x4[] tracerM = new Matrix4x4[200];
+        readonly Matrix4x4[] tracerM = new Matrix4x4[MaxShots];
+
+        // ------------------------------------------------------------------ hits and explosions
+        Flare Glow(Vector3 p, Color c, float from, float to, float life, Vector3 vel, Transform follow = null)
+        {
+            Flare f = null; foreach (var x in flares) if (x.age >= x.life) { f = x; break; } if (f == null) { if (flares.Count >= 40) f = flares[Random.Range(0, 40)]; else { var m = new Material(assets.fx); m.SetTexture("_Tex", assets.glow); flares.Add(f = new Flare { m = m, t = ShipEffects.Render("Flare", transform, SolarSystemView.QuadMesh(), m) }); } }
+            f.age = 0; f.life = life; f.c = c; f.from = from; f.to = to; f.vel = vel; f.follow = follow; f.at = follow ? follow.InverseTransformPoint(p) : p; f.t.gameObject.SetActive(true); return f;
+        }
+
+        void TickFlares(Camera cam, float dt)
+        {
+            foreach (var f in flares)
+            {
+                if (f.age >= f.life) { if (f.t.gameObject.activeSelf) f.t.gameObject.SetActive(false); continue; } f.age += dt; float k = Mathf.Clamp01(f.age / f.life); f.at += f.follow ? Vector3.zero : f.vel * dt; f.t.position = f.follow ? f.follow.TransformPoint(f.at) : f.at; ShipEffects.Face(f.t, cam); f.t.localScale = Vector3.one * Mathf.Lerp(f.from, f.to, 1 - (1 - k) * (1 - k)); var c = f.c; c.a *= (1 - k) * (1 - k); f.m.SetColor("_Color", c);
+            }
+            if (!blast) return; blastLife -= dt; blast.enabled = blastLife > 0; blast.intensity = Mathf.Max(0, blastLife) * 900;
+        }
+
+        /// <summary>A hit on a ship: a shield lights up in blue and spreads it, bare metal throws sparks.</summary>
+        public void Struck(HitResult r, Vector3 p, Vector3 n, float size, Transform hull, float radius)
+        {
+            var e = new ParticleSystem.EmitParams(); if (r == HitResult.Shield || r == HitResult.ShieldDown)
+            {
+                Glow(p, new Color(0.5f, 1.4f, 3f, 0.9f), 1.5f, 5 * size, 0.28f, Vector3.zero, hull); Glow(hull.position, new Color(0.25f, 0.7f, 1.6f, r == HitResult.ShieldDown ? 0.5f : 0.16f), radius * 2.4f, radius * (r == HitResult.ShieldDown ? 5 : 2.9f), r == HitResult.ShieldDown ? 0.7f : 0.3f, Vector3.zero, hull);
+                for (int i = 0; i < (r == HitResult.ShieldDown ? 34 : 6); i++) { e.position = p; e.velocity = Vector3.ProjectOnPlane(Random.onUnitSphere, n).normalized * Random.Range(8, 26) + n * 3; e.startLifetime = Random.Range(0.15f, 0.45f); e.startSize = Random.Range(0.10f, 0.25f) * size; e.startColor = new Color(0.5f, 0.9f, 1, 1); sparks.Emit(e, 1); } if (r == HitResult.Shield) return;
+            }
+            else { Glow(p, new Color(2.6f, 1.3f, 0.5f, 0.9f), 0.8f, 2.6f * size, 0.16f, Vector3.zero, hull); Sparks(p, n * 14, size); }
+        }
+
+        public void Sparks(Vector3 p, Vector3 v, float size) { var e = new ParticleSystem.EmitParams(); for (int i = 0; i < 12; i++) { e.position = p; e.velocity = v + Random.insideUnitSphere * 16 * size; e.startLifetime = Random.Range(0.2f, 0.7f); e.startSize = Random.Range(0.08f, 0.26f) * size; e.startColor = new Color(1, Random.Range(0.55f, 0.85f), 0.35f, 1); sparks.Emit(e, 1); } }
+        /// <summary>Something burns: a dark puff that stays behind.</summary>
+        public void Smoke(Vector3 p, Vector3 v, float size) { var e = new ParticleSystem.EmitParams { position = p, velocity = v * 0.85f + Random.insideUnitSphere * 2, startLifetime = Random.Range(1.2f, 2.8f), startSize = Mathf.Clamp(size, 1, 9) * Random.Range(0.7f, 1.4f), startColor = new Color(0.11f, 0.10f, 0.10f, 0.5f), rotation = Random.Range(0, 360) }; dust.Emit(e, 1); }
+
+        /// <summary>A ship breaks up: a flash, fire that rolls outwards, sparks, smoke, and pieces that drift on.</summary>
+        public void Explosion(Vector3 p, Vector3 v, float radius)
+        {
+            Blasts++; float s = radius / 9; Glow(p, new Color(6, 4.4f, 2.6f, 1), radius * 2, radius * 11, 0.35f, v); Glow(p, new Color(3.2f, 1.2f, 0.35f, 0.9f), radius, radius * 6, 1.1f, v); Glow(p, new Color(0.9f, 0.8f, 1.1f, 0.35f), radius * 2, radius * 26, 0.8f, v); for (int i = 0; i < 5; i++) Glow(p + Random.insideUnitSphere * radius, new Color(3.4f, 1.5f, 0.5f, 0.9f), radius * 0.4f, radius * Random.Range(1.4f, 3), Random.Range(0.35f, 1.5f), v + Random.insideUnitSphere * 14 * s);
+            var e = new ParticleSystem.EmitParams(); for (int i = 0; i < 90; i++) { e.position = p; e.velocity = v + Random.onUnitSphere * Random.Range(12, 95) * Mathf.Sqrt(s); e.startLifetime = Random.Range(0.4f, 1.9f); e.startSize = Random.Range(0.2f, 0.7f) * s; e.startColor = new Color(1, Random.Range(0.5f, 0.9f), 0.35f, 1); sparks.Emit(e, 1); } for (int i = 0; i < 26; i++) Smoke(p + Random.insideUnitSphere * radius, v + Random.insideUnitSphere * 16 * s, radius * 0.7f);
+            for (int i = 0; i < 4; i++) Chips(p + Random.insideUnitSphere * radius * 0.6f, Random.onUnitSphere, 7, 0.8f * s); if (!blast) { blast = new GameObject("Blast light").AddComponent<Light>(); blast.transform.SetParent(transform, false); blast.type = LightType.Point; blast.shadows = LightShadows.None; blast.color = new Color(1, 0.72f, 0.42f); } blast.transform.position = p; blast.range = radius * 45; blastLife = 0.9f;
+        }
+
         public void Tick(Camera cam, float dt, Vector3 shipVelocity, bool cruise, bool frozen)
         {
             for (int i = shots.Count - 1; i >= 0; i--)
             {
                 var s = shots[i]; float len = s.vel.magnitude * dt; if (len <= 0) break;
-                var t = Trace(s.pos, s.vel.normalized, len); if (t.any) { ImpactAt(t.point, t.normal, t.rock ? 1.1f : 0.7f, t.rock); if (t.index >= 0 && s.chip > 0) field.Cut(t.index, s.chip); shots.RemoveAt(i); continue; }
+                Vector3 way = s.vel / (len / dt); if (Meets(s, s.pos, way, len, out var on, out var who, out var part) && who != null) { HitsOnShips++; who.Struck(s.blow, on.point, on.normal, s.owner, part); shots.RemoveAt(i); continue; } var t = Trace(s.pos, way, len); if (t.any) { ImpactAt(t.point, t.normal, (t.rock ? 1.1f : 0.7f) * s.size, t.rock); if (t.index >= 0 && s.chip > 0) field.Cut(t.index, s.chip); shots.RemoveAt(i); continue; }
                 s.pos += s.vel * dt; s.life -= dt; if (s.life <= 0) shots.RemoveAt(i); else shots[i] = s;
             }
-            int c = 0; foreach (var s in shots) { float d = Vector3.Distance(s.pos, cam.transform.position); tracerM[c++] = Matrix4x4.TRS(s.pos, Quaternion.LookRotation(s.vel), new Vector3(0.09f + d * 0.0011f, 0.09f + d * 0.0011f, 11)); }
-            if (c > 0) Graphics.RenderMeshInstanced(new RenderParams(tracer) { worldBounds = new Bounds(cam.transform.position, Vector3.one * 8000) }, tracerMesh, 0, tracerM, c);
+            for (int k = 0; k < tracers.Length; k++)
+            {
+                int c = 0; foreach (var s in shots) { if (s.colour != k) continue; float d = Vector3.Distance(s.pos, cam.transform.position), w = (0.09f + d * 0.0011f) * s.size; tracerM[c++] = Matrix4x4.TRS(s.pos, Quaternion.LookRotation(s.vel), new Vector3(w, w, 11 * Mathf.Sqrt(s.size))); }
+                if (c > 0) Graphics.RenderMeshInstanced(new RenderParams(tracers[k]) { worldBounds = new Bounds(cam.transform.position, Vector3.one * 8000) }, tracerMesh, 0, tracerM, c);
+            }
+            TickFlares(cam, dt);
 
             TickChips(cam, dt);
             // Dust is anchored to the universe: the wrapped box moves by however far the camera really travelled.
@@ -259,6 +322,7 @@ namespace HumanityScattered.Fx
 
         public void OnShift(Vector3 d)
         {
+            foreach (var f in flares) if (!f.follow) f.at += d; if (blast) blast.transform.position += d;
             for (int i = 0; i < shots.Count; i++) { var s = shots[i]; s.pos += d; shots[i] = s; } for (int i = 0; i < chips.Count; i++) { var c = chips[i]; c.pos += d; chips[i] = c; }
             foreach (var ps in new[] { sparks, dust, vapourPs }) { int n = ps.particleCount; if (n == 0) continue; var a = new ParticleSystem.Particle[n]; ps.GetParticles(a); for (int i = 0; i < n; i++) a[i].position += d; ps.SetParticles(a, n); }
         }

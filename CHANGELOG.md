@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0, M005: Hostile Territory (2026-12-26)
+
+Other ships: freighters that trade, diggers that mine, wardens and raiders, who live and fight without the player. Shields,
+hull integrity, a weapon capacitor, lead marks, opponents that attack, dodge and run. Eight new modules for guns and
+defence. The Shrike, a fighter. The Mercenary Office opens with bounties, escorts, guard duty and distress calls, paid
+once and judged by a local reputation. Destroyed ships leave wrecks to salvage. Losing a fight costs money and cargo,
+never the game. Details in [docs/M005_HOSTILE_TERRITORY.md](docs/M005_HOSTILE_TERRITORY.md).
+
 ## 0.4.0, M004: The Independent Contractor (2026-12-24)
 
 Three new ways to earn: scan and mine asteroids that stay mined, haul sealed freight on contract, recover goods and

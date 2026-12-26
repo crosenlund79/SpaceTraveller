@@ -14,6 +14,8 @@ $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $exe = Join-Path $Build 'HumanityScattered.exe'
 if (-not (Test-Path $exe)) { Write-Host "NOT RUN: $exe does not exist."; exit 3 }
 if (-not $Out) { $Out = Join-Path $root "Logs/$Mode" }
+# The player looks for relative paths beside its own data folder, not here.
+if (-not [IO.Path]::IsPathRooted($Out)) { $Out = Join-Path $root $Out }
 New-Item -ItemType Directory -Force $Out | Out-Null
 Get-ChildItem $Out -File | Where-Object { $_.Extension -in '.png', '.json', '.log', '.wav', '.tsv' } | Remove-Item -Force
 $flag = @{ play = '-hsPlay'; ports = '-hsPorts'; work = '-hsWork'; tour = '-hsTour'; views = '-hsViews'; bench = '-hsBench'; sound = '-hsSound'; combat = '-hsCombat' }[$Mode]

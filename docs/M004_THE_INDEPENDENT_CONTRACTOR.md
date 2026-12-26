@@ -192,7 +192,7 @@ visit and runs dry; that is on purpose. If it turns out too generous, `restockHo
 
 All on the development laptop (i7-8565U, **NVIDIA Quadro P520 with 2 GB**), which ran on battery.
 
-The released build was made from `d13c923` with 0 errors, zipped, and unzipped again for the playtests.
+**Not released yet: one sound check is open.** The release build was made from `d13c923` with 0 errors, zipped, and unzipped again for the playtests.
 SHA-256 of the zip: `8029c16a50e57ecac09c2ed62d52a78c525b2042c2b7d193e4d3a55b9e854296`.
 
 All of this is automated. **No person has played the build.**
@@ -203,7 +203,25 @@ All of this is automated. **No person has played the build.**
 | Flight (`play`) | Quadro P520, battery | 36 of 36 checks passed. Largest jitter 0.5 mm |
 | Work (`work`) | Quadro P520, battery | 45 of 45 checks passed |
 | Trading (`ports`) | Quadro P520, battery | 34 of 34 checks passed |
-| Sound (`sound`) | Quadro P520, battery | 34 of 35 checks passed, **1 failed**: cost of sound inside Kessler 7, 7.6 ms per frame measured, 1.5 ms allowed. Being repeated |
+| Sound (`sound`) | Quadro P520, battery | 34 of 35 checks passed, **1 failed**: cost of sound inside Kessler 7, 7.6 ms per frame measured, 1.5 ms allowed. See below |
+
+**The open check.** It compares frame times with and without sound, inside Kessler 7. Repeated alone on the same files, on a battery
+between 30 and 27 %:
+
+| Run | With sound | Without | Result |
+| --- | ---: | ---: | --- |
+| 1 | 88.8 ms | 79.6 ms | Failed |
+| 2 | 83.9 ms | 80.4 ms | Failed |
+| 3 | 64.2 ms | 79.1 ms | Passed |
+| 4 | 64.4 ms | 56.4 ms | Failed |
+| 5 | 79.6 ms | 64.9 ms | Failed |
+
+- Single measurements jump between 56 and 105 ms, with sound and without. That is too unsteady to judge a limit of 1.5 ms, so these
+  runs neither prove nor rule out that sound costs time here.
+- In the cockpit the same check passed in all five runs. The sound code itself takes about 0.25 ms per frame.
+- The port is slow in the build from before the wreck fix too (88 ms on average against 66 ms, two runs each, alternating). The
+  fix is not the cause. On 24 December the same place took 40 ms.
+- **To do:** repeat the whole sound playtest on mains power. The limit stays. If it fails there, it is a fault to repair.
 
 **Two failures on the way here, and what they were:**
 

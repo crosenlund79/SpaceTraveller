@@ -163,3 +163,7 @@ date,file,seconds,credits,model
 2026-12-26,explosion.large_2.wav,6.5,72,eleven_text_to_sound_v3
 2026-12-26,explosion.small_1.wav,4.0,44,eleven_text_to_sound_v3
 2026-12-26,explosion.large_1.wav,6.5,72,eleven_text_to_sound_v3
+2026-12-26,turret.battery_1.wav,2.5,28,eleven_text_to_sound_v3
+2026-12-26,vent.blowout_1.wav,2.5,28,eleven_text_to_sound_v3
+2026-12-26,system.destroyed_1.wav,3.0,33,eleven_text_to_sound_v3
+2026-12-26,warship.groan_1.wav,5.0,55,eleven_text_to_sound_v3

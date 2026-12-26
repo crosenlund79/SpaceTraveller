@@ -26,7 +26,7 @@ namespace HumanityScattered.Space
             {
                 var m = s.hardware.Mount(sub.mount.id); sub.live = m.module; sys.Write(sub); Box(m, sub); if (sub.kind == SystemKind.Turret && sub.Weapon && sub.Weapon.damage > 0) posts.Add(new Post { gunner = new Gunner(sub, v.seed + (uint)posts.Count * 977), gun = new TurretController(m.module) }); if (!sub.Working) Ruin(sub, false);
             }
-            drive = g.audioDirector.AddLoop("warship.drive", s.transform, new Vector3(0, 0, v.def.collision[0].min.z)); drive.rise = 0.6f; drive.fall = 0.4f;
+            drive = g.audioDirector.AddLoop("ship.drayhorse.thrust" /* a freighter, an octave lower */, s.transform, new Vector3(0, 0, v.def.collision[0].min.z)); drive.rise = 0.6f; drive.fall = 0.4f;
         }
 
         /// <summary>A box around what is visible of a module, so that a round knows it has hit exactly this.</summary>
@@ -70,7 +70,7 @@ namespace HumanityScattered.Space
 
         public void Look(float dt)
         {
-            if (dt <= 0) return; drive.Set(v.systems.Thrust * (0.55f + 0.45f * Mathf.Clamp01(ship.Throttle)), 0.8f + 0.2f * v.systems.Power); var all = v.systems.all; if (all.Count == 0) return; float far = Vector3.Distance(ship.transform.position, g.rig.transform.position); if (far > 5000) return; float share = far > 2000 ? 0.35f : 1; // a few puffs per frame at most, going round
+            if (dt <= 0) return; drive.Set(v.systems.Thrust * (0.55f + 0.45f * Mathf.Clamp01(ship.Throttle)), 0.45f + 0.1f * v.systems.Power); var all = v.systems.all; if (all.Count == 0) return; float far = Vector3.Distance(ship.transform.position, g.rig.transform.position); if (far > 5000) return; float share = far > 2000 ? 0.35f : 1; // a few puffs per frame at most, going round
             for (int n = 0; n < 2; n++)
             {
                 var s = all[smoker++ % all.Count]; if (s.Condition > 0.55f) continue; Vector3 p = At(s), up = ship.transform.rotation * Quaternion.Euler(s.mount.euler) * (s.kind == SystemKind.Engine ? Vector3.back : Vector3.up); float rate = (s.Working ? (0.55f - s.Condition) * 14 : 12) * share * dt * all.Count / 2; if (Random.value < rate) g.fx.Smoke(p, (Vector3)ship.state.velocity + up * (s.kind == SystemKind.Vent ? 26 : 9), s.Working ? 2.2f : 4); if (Random.value < rate * 0.16f) g.fx.Sparks(p, (Vector3)ship.state.velocity + up * 6, 0.9f); if (!s.Working && s.kind == SystemKind.Vent && Random.value < rate) g.fx.Vapour(p, (Vector3)ship.state.velocity + up * 40, 1.6f, 2);

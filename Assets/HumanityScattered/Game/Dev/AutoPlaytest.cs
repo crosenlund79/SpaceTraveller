@@ -175,6 +175,7 @@ namespace HumanityScattered.Dev
                 var h = g.station.HoldPose; s.Teleport(WorldSpace.ToWorld(h.position), h.rotation); g.rig.mode = ViewMode.Chase; g.rig.SnapChase(); yield return Measure(q, "exterior view at the outpost");
                 s.Teleport(o + new double3(2500, 300, 9000), Quaternion.LookRotation(new Vector3(-0.8f, 0.02f, -0.5f))); g.rig.SnapChase(); yield return Measure(q, "exterior view in the belt");
                 g.DevSpawn("raider", Side.Pirate, 4); g.DevSpawn("patrol", Side.Law, 2); yield return Wait(2); yield return Measure(q, "exterior view in a fight, six other ships"); foreach (var v in g.traffic.all.Where(v => v.def.id == "raider" || v.def.id == "patrol").ToArray()) g.traffic.Remove(v); g.DevHeal();
+                g.DevSpawn("harrow", Side.Pirate, 1); g.DevSpawn("raider", Side.Pirate, 2); yield return Wait(2); yield return Measure(q, "exterior view, warship and two raiders"); foreach (var v in g.traffic.all.Where(v => v.def.id == "raider" || v.def.Capital).ToArray()) g.traffic.Remove(v); g.DevHeal();
                 var w = g.world.wrecks[0]; s.Teleport(w.position + new double3(-90, 30, -190), Quaternion.LookRotation(new Vector3(90, -30, 190))); g.rig.SnapChase(); yield return Measure(q, "exterior view at a wreck");
             }
 

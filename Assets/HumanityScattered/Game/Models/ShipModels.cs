@@ -137,7 +137,7 @@ namespace HumanityScattered.Models
             r.Box(Mat.DarkMetal, float3(-2.3f, -0.05f, 0.05f), float3(-2.1f, 2.05f, 1.05f));
         }
 
-        static void RcsBlock(VoxelRecipe r, float3 c)
+        internal static void RcsBlock(VoxelRecipe r, float3 c)
         {
             r.Box(Mat.DarkMetal, c - float3(0.12f, 0.2f, 0.25f), c + float3(0.22f, 0.2f, 0.25f), 0.03f);
             r.Cyl(Mat.BareMetal, c + float3(0.2f, 0, 0), c + float3(0.32f, 0, 0), 0.07f, 0.1f, 0.05f);

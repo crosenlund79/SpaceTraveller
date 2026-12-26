@@ -6,6 +6,7 @@ using HumanityScattered.Models;
 using HumanityScattered.Ships;
 using Unity.Mathematics;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace HumanityScattered.Space
 {

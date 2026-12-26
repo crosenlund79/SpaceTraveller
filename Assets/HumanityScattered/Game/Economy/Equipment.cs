@@ -12,7 +12,7 @@ namespace HumanityScattered.Economy
     public struct FitSheet
     {
         public float mass, supply, demand, thrust, boost, cruise, mining, miningYield; public int cargo; public ModuleDefinition scanner, salvage;
-        public float Balance => supply - demand; public float Power => FitSheet.Share(supply, demand);
+        public float shield, hull, damage; public float Balance => supply - demand; public float Power => FitSheet.Share(supply, demand);
         /// <summary>1 while the reactor covers everything; below that, tools and engines get their share of what there is.</summary>
         public static float Share(float supply, float demand) => demand <= 0 ? 1 : supply <= 0 ? 0.25f : Math.Max(0.25f, Math.Min(1, supply / demand));
     }
@@ -46,18 +46,18 @@ namespace HumanityScattered.Economy
 
         public static FitSheet Sheet(SaveData s, ShipDefinition d, GameAssets a, string replaceMount = null, ModuleDefinition with = null)
         {
-            var f = new FitSheet { mass = d.hullMass, cargo = d.cargoCapacity }; int engines = 0, boosters = d.mounts.Count(m => m.type == MountType.Booster); float yield = 0;
+            var f = new FitSheet { mass = d.hullMass, hull = d.hullPoints, cargo = d.cargoCapacity }; int engines = 0, boosters = d.mounts.Count(m => m.type == MountType.Booster); float yield = 0;
             foreach (var r in Fit(s, d))
             {
                 bool swap = r.mount == replaceMount; var m = swap ? with : a.Module(r.module); if (!m) continue; var parts = (swap ? Components(m) : r.components ?? new string[0]).Select(a.Component).Where(c => c).ToArray();
-                f.mass += m.mass + parts.Sum(c => c.mass); foreach (float p in parts.Select(c => c.power).Prepend(m.power)) if (p > 0) f.supply += p; else f.demand -= p; f.cargo += m.cargoUnits;
+                f.mass += m.mass + parts.Sum(c => c.mass); foreach (float p in parts.Select(c => c.power).Prepend(m.power)) if (p > 0) f.supply += p; else f.demand -= p; f.cargo += m.cargoUnits; f.shield += m.shield; f.hull += m.armour;
                 switch (m.role)
                 {
                     case ModuleRole.MainEngine: engines++; f.thrust += m.thrust; f.cruise += m.performance; break;
                     case ModuleRole.Booster: f.boost += m.performance / Math.Max(1, boosters); break;
                     case ModuleRole.Scanner: if (!f.scanner || m.scanRange > f.scanner.scanRange) f.scanner = m; break;
                     case ModuleRole.Salvage: if (!f.salvage || m.salvageRate > f.salvage.salvageRate) f.salvage = m; break;
-                    case ModuleRole.Turret: foreach (var c in parts) if (c.weapon == WeaponKind.Beam) { f.mining += c.mining; yield += c.mining * c.efficiency; } break;
+                    case ModuleRole.Turret: foreach (var c in parts) if (c.damage > 0) f.damage += c.damage * c.shotsPerSecond; else if (c.weapon == WeaponKind.Beam) { f.mining += c.mining; yield += c.mining * c.efficiency; } break;
                 }
             }
             if (engines > 0) f.cruise /= engines; if (f.mining > 0) f.miningYield = yield / f.mining; return f;

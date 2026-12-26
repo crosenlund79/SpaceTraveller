@@ -14,7 +14,8 @@ namespace HumanityScattered.Space
     public sealed class NavTarget
     {
         public string name, kind, description; public double3 position; public double radius, arrival; public CelestialBodyDefinition body; public Station station; public Wreck wreck;
-        public SettlementDefinition Site => station ? station.site : null;
+        /// <summary>A place that belongs to a contract or a call for help, not to the map.</summary>
+        public bool Passing => kind == "CONTRACT" || kind == "DISTRESS CALL"; public SettlementDefinition Site => station ? station.site : null;
     }
 
     /// <summary>

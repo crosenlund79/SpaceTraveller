@@ -42,17 +42,18 @@ namespace HumanityScattered
         void Head(in WorkStep s) { if (s.system != null) course = s.system; else if (course != null && s.target != null) course = null; if (s.target != null && target != s.target) SetTarget(s.target); }
 
         /// <summary>"12 Ore to Anvil Landing"</summary>
-        public string Describe(Contract c) => $"{c.units} {assets.Commodity(c.commodity).displayName} {(c.kind == ContractKind.Freight ? "to" : "for")} {assets.Site(c.destination).displayName}";
+        public string Describe(Contract c) => c.Security ? Combat.Missions.Describe(c, assets) : $"{c.units} {assets.Commodity(c.commodity).displayName} {(c.kind == ContractKind.Freight ? "to" : "for")} {assets.Site(c.destination).displayName}";
         static string Sources(string mineral) => mineral switch { "ore" => "stony rocks", "nickel_iron" => "metallic and stony-iron rocks", "water" => "icy rocks", "rare_earths" => "carbonaceous rocks, at the seams", _ => "metallic rocks, at the seams" };
 
         /// <summary>The next step of a contract from where the ship is now.</summary>
         public WorkStep Step(Contract c)
         {
+            if (c.Security) return missions.Step(c);
             var to = assets.Site(c.destination); var sys = assets.SystemOf(c.destination); var good = assets.Commodity(c.commodity); string name = good.displayName.ToUpperInvariant(); int have = c.kind == ContractKind.Mining ? save.Mined(c.commodity) : c.units;
             if (have < c.Left)
             {
                 string mine = $"MINE {c.Left - have} MORE {name}"; if (!system.HasBelt) { var belt = System.Array.Find(assets.systems, x => x.HasBelt); return new WorkStep { key = "belt", text = $"FOLD TO {belt.displayName.ToUpperInvariant()} TO MINE", detail = mine, system = belt }; }
-                if (!tools.Has(Tool.Mining)) return new WorkStep { key = "laser", text = "FIT A MINING LASER", detail = "Mining offices and engineers sell them" }; double3 at = ship.WorldPosition; bool there = !Docked && field.InBelt(at) > 0.35f; NavTarget go = there ? null : targets.Where(t => t.body == null && !t.station && !t.wreck).OrderBy(t => math.distance(t.position, at)).FirstOrDefault();
+                if (!tools.Has(Tool.Mining)) return new WorkStep { key = "laser", text = "FIT A MINING LASER", detail = "Mining offices and engineers sell them" }; double3 at = ship.WorldPosition; bool there = !Docked && field.InBelt(at) > 0.35f; NavTarget go = there ? null : targets.Where(t => t.body == null && !t.station && !t.wreck && !t.Passing).OrderBy(t => math.distance(t.position, at)).FirstOrDefault();
                 return new WorkStep { key = there ? "mine" : "field", text = there ? mine : $"FLY TO THE BELT: {go?.name.ToUpperInvariant()}", detail = "Found in " + Sources(c.commodity) + ". [R] surveys and scans", target = go };
             }
             string office = c.kind == ContractKind.Freight ? "FREIGHT OFFICE" : "MINING OFFICE"; if (sys != system) return new WorkStep { key = "fold", text = $"FOLD TO {sys.displayName.ToUpperInvariant()}", detail = $"Then dock at {to.displayName}", system = sys };
@@ -71,9 +72,9 @@ namespace HumanityScattered
         }
         public void Abandon(Contract c) { Contracts.Fail(save, c, "Given up", assets); ShowCargo(); stepKey = ""; nextWork = 0; Save(); }
         public void Track(Contract c, bool on = true) { c = Contracts.Find(save, c.id) ?? c; save.tracked = on && c.Open ? c.id : ""; stepKey = ""; nextWork = 0; if (on && c.Open) { var s = Step(c); Head(s); stepKey = c.id + s.key; hud.Message("TRACKING: " + Describe(c).ToUpperInvariant()); } }
-        void NextContract() { var open = Contracts.Open(save).ToList(); if (open.Count == 0) { hud.Message("NO OPEN CONTRACTS. FREIGHT AND MINING OFFICES HAVE WORK"); audioDirector.Play("ui.deny"); return; } audioDirector.Play("ui.move"); Track(open[(open.FindIndex(c => c.id == save.tracked) + 1) % open.Count]); }
+        void NextContract() { var open = Contracts.Open(save).ToList(); if (open.Count == 0) { hud.Message("NO OPEN CONTRACTS. FREIGHT, MINING AND MERCENARY OFFICES HAVE WORK"); audioDirector.Play("ui.deny"); return; } audioDirector.Play("ui.move"); Track(open[(open.FindIndex(c => c.id == save.tracked) + 1) % open.Count]); }
         /// <summary>Open contracts that lead to a place, for the chart.</summary>
-        public int WorkAt(string site) => Contracts.Open(save).Count(c => c.destination == site);
+        public int WorkAt(string site) => Contracts.Open(save).Count(c => !c.Security && c.destination == site);
         /// <summary>Hours to the nearest deadline.</summary>
         public double NextDeadline { get { double h = double.PositiveInfinity; foreach (var c in Contracts.Open(save)) h = System.Math.Min(h, c.TimeLeft(save.clock)); return h; } }
 
@@ -98,7 +99,7 @@ namespace HumanityScattered
 
         // ------------------------------------------------------------------ developer options (F6). Not part of normal play: using one marks the saved game.
         public bool Developer => save.developer;
-        void Cheat(string what) { save.developer = true; hud.Message("DEVELOPER: " + what); audioDirector.Play("ui.ok"); Save(); }
+        bool Cheat(string what) { save.developer = true; hud.Message("DEVELOPER: " + what); audioDirector.Play("ui.ok"); Save(); return true; }
         public void DevEnable() { if (!save.developer) Cheat("OPTIONS ENABLED, THIS GAME IS MARKED"); }
         public void DevCredits(long n) { save.credits += n; Cheat($"{n:#,0} CREDITS ADDED"); }
         public void DevShip(string id) { var r = Ownership.Acquire(save, id, 0); Cheat(r == OwnershipResult.Ok ? assets.Ship(id).displayName.ToUpperInvariant() + " GRANTED" : "ALREADY OWNED"); }

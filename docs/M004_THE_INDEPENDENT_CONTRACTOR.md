@@ -203,7 +203,7 @@ All of this is automated. **No person has played the build.**
 | Flight (`play`) | Quadro P520, battery | 36 of 36 checks passed. Largest jitter 0.5 mm |
 | Work (`work`) | Quadro P520, battery | 45 of 45 checks passed |
 | Trading (`ports`) | Quadro P520, battery | 34 of 34 checks passed |
-| Sound (`sound`) | Quadro P520, battery | 34 of 34 checks passed |
+| Sound (`sound`) | Quadro P520, battery | 34 of 35 checks passed, **1 failed**: cost of sound inside Kessler 7, 7.6 ms per frame measured, 1.5 ms allowed. Being repeated |
 
 **Two failures on the way here, and what they were:**
 

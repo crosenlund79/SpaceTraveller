@@ -26,7 +26,8 @@ namespace HumanityScattered.Ships
         public readonly List<TurretController> turrets = new List<TurretController>(); /* the first one, for sound and the workshop */ public TurretController turret => turrets.Count > 0 ? turrets[0] : null;
         public Vector3 acceleration; // world, for camera and thruster effects
         public float lastImpact; public event System.Action<float, Vector3> Impact; public event System.Action<CruiseState, CruiseState> CruiseChanged;
-        readonly List<BoxCollider> boxes = new List<BoxCollider>(); readonly Collider[] hits = new Collider[24];
+        readonly List<BoxCollider> boxes = new List<BoxCollider>(); HullCollision solid; bool held; /// <summary>Seconds the hull has been caught between things.</summary>
+        public float HeldFor { get; private set; }
         LitProps props;
         public const int ShipLayer = 8;
 
@@ -51,7 +52,7 @@ namespace HumanityScattered.Ships
             hatch = Interior("hatch_door", d.hatchPosition, 0, 1).transform;
             var body = gameObject.AddComponent<Rigidbody>(); body.isKinematic = true; body.useGravity = false;
             var shell = new GameObject("Collision") { layer = ShipLayer }; shell.transform.SetParent(transform, false);
-            foreach (var b in d.collision) { var c = shell.AddComponent<BoxCollider>(); c.center = b.center; c.size = b.size; boxes.Add(c); }
+            foreach (var b in d.collision) { var c = shell.AddComponent<BoxCollider>(); c.center = b.center; c.size = b.size; boxes.Add(c); } solid = new HullCollision(transform, boxes);
             state.rotation = transform.rotation;
         }
 
@@ -103,12 +104,12 @@ namespace HumanityScattered.Ships
         // ------------------------------------------------------------------ flight
         public void Teleport(double3 world, Quaternion rot)
         {
-            transform.SetPositionAndRotation(WorldSpace.ToLocal(world), rot); state.rotation = rot; state.velocity = 0; state.angularVelocity = 0; throttle = 0; SetCruise(CruiseState.Off);
+            transform.SetPositionAndRotation(WorldSpace.ToLocal(world), rot); state.rotation = rot; state.velocity = 0; state.angularVelocity = 0; throttle = 0; SetCruise(CruiseState.Off); solid.Forget();
             Recenter(true);
         }
 
         void Recenter(bool force = false) { if (force || transform.position.sqrMagnitude > WorldSpace.ShiftDistance * WorldSpace.ShiftDistance) { WorldSpace.Recenter(transform.position); } }
-        public void OnShift(Vector3 delta) => transform.position += delta;
+        public void OnShift(Vector3 delta) { transform.position += delta; solid?.OnShift(delta); }
 
         public void Tick(float dt)
         {
@@ -124,13 +125,14 @@ namespace HumanityScattered.Ships
                 boosting = input.boost && boostCharge > 0.02f && performance.boost > 0 && !input.brake;
                 var i = input; i.boost = boosting;
                 boostCharge = Mathf.Clamp01(boostCharge + (boosting ? -dt / tuning.boostSeconds : dt / tuning.boostRecharge));
-                int steps = Mathf.Clamp(Mathf.CeilToInt(Mathf.Max(math.length(state.velocity) * dt / 1.5f, dt / 0.02f)), 1, 12); float h = dt / steps;
+                held = false; int steps = Mathf.Clamp(Mathf.CeilToInt(Mathf.Max(math.length(state.velocity) * dt / 1.5f, dt / 0.02f)), 1, 12); float h = dt / steps;
                 for (int s = 0; s < steps; s++)
                 {
                     FlightModel.Step(ref state, i, tuning, performance, h);
                     transform.SetPositionAndRotation(transform.position + (Vector3)state.velocity * h, state.rotation);
                     Collide();
                 }
+                HeldFor = held ? HeldFor + dt : 0;
             }
             acceleration = dt > 0 ? (Vector3)((float3)state.velocity - before) / dt : Vector3.zero;
             TickHatchAndDoors(dt);
@@ -157,27 +159,7 @@ namespace HumanityScattered.Ships
 
         void Collide()
         {
-            Physics.SyncTransforms();
-            Vector3 p0 = transform.position; bool any = false; Vector3 normal = Vector3.zero;
-            foreach (var b in boxes)
-            {
-                Vector3 c = b.transform.TransformPoint(b.center);
-                int n = Physics.OverlapBoxNonAlloc(c, b.size * 0.5f, hits, b.transform.rotation, 1);
-                for (int k = 0; k < n; k++)
-                {
-                    var o = hits[k];
-                    if (!Physics.ComputePenetration(b, b.transform.position, b.transform.rotation, o, o.transform.position, o.transform.rotation, out var dir, out float dist) || dist < 0.0005f) continue;
-                    transform.position += dir * (dist + 0.002f); normal += dir; any = true;
-                }
-            }
-            if (!any) return;
-            normal = normal.sqrMagnitude > 1e-6f ? normal.normalized : (p0 - transform.position).normalized;
-            float into = -Vector3.Dot(state.velocity, normal);
-            if (into <= 0) return;
-            state.velocity += (float3)(normal * into * 1.25f);
-            state.velocity *= Mathf.Lerp(1, 0.75f, Mathf.Clamp01(into / 40));
-            Vector3 kick = transform.InverseTransformDirection(Vector3.Cross(normal, transform.forward)) * Mathf.Clamp(into * 0.012f, 0, 0.6f);
-            state.angularVelocity += (float3)kick;
+            float into = solid.Touch(ref state, 1, out var normal); held |= solid.Held;
             if (into > 1.5f) { throttle *= into > 25 ? 0 : 0.6f; Impact?.Invoke(into, transform.position - normal * 2.5f); lastImpact = Time.time; }
         }
 

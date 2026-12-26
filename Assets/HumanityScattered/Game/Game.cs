@@ -87,7 +87,7 @@ namespace HumanityScattered
             if (Started && !Paused) Pass(dt * HoursPerSecond);
             if (worldReady && !Docked) docking.Listen(world.Nearest(ship.WorldPosition));
             foreach (var s in world.stations) s.Tick(dt, s == station ? -ship.def.hatchPosition.x + 0.34f : 8.1f); Lap(1);
-            if (worldReady) { TravelRules(); foreach (var w in world.wrecks) w.Tick(ship.WorldPosition, rig.cam, dt); } if (Started && !Paused) TickWork(); docking.Tick(dt); fold.Tick(ship, dt); ship.Tick(dt); if (!Docked) ship.hatchTarget = 0; shipFx.clamped = Docked;
+            if (worldReady) { TravelRules(); foreach (var w in world.wrecks) w.Tick(ship.WorldPosition, rig.cam, dt); } if (Started && !Paused) TickWork(); docking.Tick(dt); fold.Tick(ship, dt); float held = ship.HeldFor; ship.Tick(dt); if (held <= 1.5f && ship.HeldFor > 1.5f) hud.Message("HULL CAUGHT. BACK OUT THE WAY YOU CAME", 4); if (!Docked) ship.hatchTarget = 0; shipFx.clamped = Docked;
             bool walking = Started && !seated; walker.gangwayOpen = Docked && station.gangwayExtend >= 1 && ship.hatchOpen > 0.92f; walker.hall = Docked ? station.hall : null;
             if (walking && !Paused && !busy && !rig.Transitioning && !menus.NeedsCursor) walker.Tick(i.move, new Vector2(i.look.x, -i.look.y) * 2.1f * settings.sensitivity, dt); else walker.velocity = Vector3.zero;
             ship.TickDoors(walker.position, walking && !walker.OutsideShip, dt, audioDirector.ship.Door); ship.CabinLight = Mathf.MoveTowards(ship.CabinLight, cabinTarget, dt * 2.2f); TickHalls(dt, walking);

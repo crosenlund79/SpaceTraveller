@@ -26,7 +26,7 @@ namespace HumanityScattered.Dev
             if (mode == null) return; Directory.CreateDirectory(dir); Application.runInBackground = true; g.settings = mode == "-hsPlay" || mode == "-hsPorts" || mode == "-hsWork" ? GameSettings.ForThisMachine() : new GameSettings(); g.settings.vsync = false; if (args.Contains("-hsMedium")) g.settings.SetPreset(Quality.Medium); g.automation = Next; Application.logMessageReceived += OnLog; if (stage == 0) foreach (var f in new[] { "playtest-save.json", "playtest-save.json.bak" }) { var old = Path.Combine(Application.temporaryCachePath, f); if (File.Exists(old)) File.Delete(old); } StartCoroutine(Run());
         }
 
-        void OnLog(string m, string stack, LogType t) { if (t == LogType.Log || t == LogType.Warning) return; errorCount++; if (errorCount < 20) errors.AppendLine(m + "\n" + stack); }
+        void OnLog(string m, string stack, LogType t) { if (t == LogType.Log || t == LogType.Warning) return; errorCount++; if (errorCount < 20) errors.AppendLine(m + "\n" + stack); if (t == LogType.Exception && !reloading && !ended && (stack ?? "").Contains("AutoPlaytest+")) { Check("The playtest script itself keeps running", false, m); Finish(); } } bool ended;
         GameInput Next() { var i = next; next.interact = next.view = next.map = next.target = next.cruise = next.dock = next.lights = next.help = next.bench = next.tune = next.pause = next.any = next.fold = next.lab = next.yes = next.newGame = next.scan = next.journal = next.track = next.dev = false; next.tool = 0; next.look = Vector2.zero; return i; }
 
         IEnumerator Run()
@@ -38,7 +38,7 @@ namespace HumanityScattered.Dev
         void Check(string name, bool ok, string detail) { checks.Add($"    {{ \"check\": \"{name}\", \"pass\": {(ok ? "true" : "false")}, \"detail\": \"{detail.Replace("\\", "/").Replace("\"", "'").Replace("\n", " ")}\" }}"); if (!ok) failed++; Debug.Log($"[HS] {(ok ? "PASS" : "FAIL")} {name}: {detail}"); }
 
         void Finish()
-        {
+        { ended = true;
             Check("No errors logged", errorCount == 0, errorCount + " errors " + errors); File.WriteAllText(Path.Combine(dir, mode.Substring(3).ToLowerInvariant() + "-results.json"), $"{{\n  \"mode\": \"{mode}\", \"gpu\": \"{SystemInfo.graphicsDeviceName}\", \"cpu\": \"{SystemInfo.processorType.Trim()}\", \"resolution\": \"{Screen.width}x{Screen.height}\", \"version\": \"{Application.version}\",\n  \"failed\": {failed},\n  \"checks\": [\n{string.Join(",\n", checks)}\n  ]\n}}\n"); Application.Quit(failed == 0 ? 0 : 1);
         }
 
@@ -112,12 +112,22 @@ namespace HumanityScattered.Dev
 
         IEnumerator Travel(NavTarget t)
         {
-            var s = g.ship; maxSpeedSeen = 0; g.SetTarget(t); float end = Time.time + 170, began = Time.time, report = 0; double from = g.DistanceTo(t); float strafe = 1;
+            var s = g.ship; maxSpeedSeen = 0; g.SetTarget(t); float end = Time.time + 170, began = Time.time, report = 0; double from = g.DistanceTo(t); float caught = 0; int tries = 0; // up, then down, right and left around whatever is in the way
             while (Time.time < end)
             {
-                double d = g.DistanceTo(t); if (s.cruise == CruiseState.Off && (t.body != null ? d < t.radius * 1.7 : d < 9000)) { Debug.Log($"[HS] Travel: {from / 1000:0} km to {t.name} in {Time.time - began:0} s"); yield break; }
-                float a = Aim(g.DirectionTo(t)); if (Time.time > report) { report = Time.time + 10; Debug.Log($"[HS]   {d / 1000:0} km left, {s.Speed:0} m/s of {s.cruiseLimit:0}, {s.cruise}, {a:0.0} deg off, {s.cruiseBlock} {g.hud.LastMessage}"); } next.throttle = s.throttle < 0.97f ? 1 : 0; maxSpeedSeen = Mathf.Max(maxSpeedSeen, s.Speed); if (s.cruise == CruiseState.Off && a < 3 && s.cruiseBlock == null && Time.frameCount % 60 == 0) { next.cruise = true; strafe = -strafe; } next.vertical = s.cruise == CruiseState.Off && a < 10 ? 1 : 0; yield return null;
+                double d = g.DistanceTo(t); if (s.cruise == CruiseState.Off && (t.body != null ? d < t.radius * 1.7 : d < 9000)) { Debug.Log($"[HS] Travel: {from / 1000:0} km to {t.name} in {Time.time - began:0} s"); next.vertical = 0; next.move = Vector2.zero; yield break; }
+                float a = Aim(g.DirectionTo(t)); if (Time.time > report) { report = Time.time + 10; Debug.Log($"[HS]   {d / 1000:0} km left, {s.Speed:0} m/s of {s.cruiseLimit:0}, {s.cruise}, {a:0.0} deg off, {s.cruiseBlock} {g.hud.LastMessage}"); } next.throttle = s.throttle < 0.97f ? 1 : 0; maxSpeedSeen = Mathf.Max(maxSpeedSeen, s.Speed); if (s.cruise == CruiseState.Off && a < 3 && s.cruiseBlock == null && Time.frameCount % 60 == 0) next.cruise = true; bool round = s.cruise == CruiseState.Off && a < 10; next.vertical = !round ? 0 : tries % 4 == 0 ? 1 : tries % 4 == 1 ? -1 : 0; next.move = !round || tries % 4 < 2 ? Vector2.zero : new Vector2(tries % 4 == 2 ? 1 : -1, 0);
+                caught = round && s.Speed < 3 ? caught + Time.deltaTime : 0; if (caught > 4) { double pause = Time.time; yield return BackOff(); end += (float)(Time.time - pause); caught = 0; tries++; }
+                yield return null;
             }
+            next.throttle = next.vertical = 0; next.move = Vector2.zero; // a key left down would spoil everything that follows
+        }
+
+        /// <summary>Pressed against something: reverse until clear of it, as a person would. Failing to is a trap in the game.</summary>
+        IEnumerator BackOff()
+        {
+            var s = g.ship; var from = s.WorldPosition; next.vertical = 0; next.move = Vector2.zero; float end = Time.time + 15; double gone = 0; while (Time.time < end && gone < 60) { next.throttle = -1; gone = math.distance(s.WorldPosition, from); yield return null; }
+            next.throttle = 0; Check("Backs away from what it was caught on", gone >= 60, $"{gone:0} m, {s.cruiseBlock}"); yield return Throttle(0);
         }
 
         // ------------------------------------------------------------------ screenshots

@@ -12,6 +12,7 @@
 param(
     [Parameter(Mandatory = $true)][ValidateSet('check', 'setup', 'rebuild', 'test', 'build', 'preview')][string]$Mode,
     [string]$Output = '',
+    [string]$Filter = '', # only the tests whose full name contains this, while working on something
     [int]$TimeoutMinutes = 60
 )
 $ErrorActionPreference = 'Stop'
@@ -36,7 +37,7 @@ switch ($Mode) {
     'preview' { $a += @('-executeMethod', 'HumanityScattered.EditorTools.ModelPreview.RunBatch') }
     'test'  { $results = Join-Path $root 'Logs/test-results.xml'
               if (Test-Path $results) { Remove-Item $results -Force }
-              $a += @('-runTests', '-testPlatform', 'EditMode', '-testResults', "`"$results`"") }
+              $a += @('-runTests', '-testPlatform', 'EditMode', '-testResults', "`"$results`""); if ($Filter) { $a += @('-testFilter', $Filter) } }
     'build' { if (-not $Output) { Write-Host 'NOT RUN: -Output is required.'; exit 3 }
               $a += @('-executeMethod', 'HumanityScattered.EditorTools.PlayerBuilder.BuildBatch', '-hsOutput', "`"$Output`"") }
 }

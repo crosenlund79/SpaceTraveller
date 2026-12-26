@@ -348,7 +348,7 @@ namespace HumanityScattered.Fx
 
         public static void ForShip(PlayerShip owner, Material m)
         {
-            var ship = owner.transform; if (owner.def.markings == "delver") { Delver(owner, m); return; } if (owner.def.markings != "wayfarer") { Drayhorse(owner, m); return; }
+            var ship = owner.transform; if (owner.def.markings == "delver") { Delver(owner, m); return; } if (owner.def.markings == "shrike") { Shrike(owner, m); return; } if (owner.def.markings != "wayfarer") { Drayhorse(owner, m); return; }
             Color ink = new Color(0.05f, 0.055f, 0.06f, 0.9f), pale = new Color(0.62f, 0.60f, 0.55f, 0.85f);
             foreach (int s in new[] { 1, -1 })
             {
@@ -357,6 +357,13 @@ namespace HumanityScattered.Fx
                 Add(ship, m, "warn", new Vector3(X, 0.72f, -2.4f), n, Vector3.up, 0.22f, ink); Add(ship, m, "fuel", new Vector3(X, 0.05f, -1.0f), n, Vector3.up, 0.09f, ink); Add(ship, m, "target", new Vector3(x, 0.0f, 1.85f), n, Vector3.up, 0.18f, ink); Add(ship, m, "arrow", new Vector3(X, 0.15f, -3.8f), n, Vector3.up, 0.16f, ink);
             }
             Add(ship, m, "hatch", new Vector3(-2.012f, 1.72f, 1.62f), Vector3.left, Vector3.up, 0.09f, ink); Add(ship, m, "nostep", new Vector3(0.85f, 2.56f, -0.9f), Vector3.up, Vector3.forward, 0.09f, pale); Add(ship, m, "nostep", new Vector3(-0.85f, 2.56f, 0.4f), Vector3.up, Vector3.forward, 0.09f, pale);
+        }
+
+        static void Shrike(PlayerShip s, Material m)
+        {
+            Color ink = new Color(0.05f, 0.055f, 0.06f, 0.9f), red = new Color(0.55f, 0.10f, 0.06f, 0.9f); var ship = s.transform;
+            foreach (int k in new[] { 1, -1 }) { Vector3 n = Vector3.right * k; float x = 2.012f * k; Name(ship, s.def.displayName.ToUpperInvariant(), new Vector3(x, 1.35f, 3.0f), n, 0.36f, red); Name(ship, s.def.registry, new Vector3(x, 0.95f, 3.0f), n, 0.15f, ink); Add(ship, m, "warn", new Vector3(x, 0.45f, 0.4f), n, Vector3.up, 0.2f, ink); Add(ship, m, "arrow", new Vector3(x, 0.1f, -1.2f), n, Vector3.up, 0.14f, ink); }
+            Vector3 h = s.def.hatchPosition; Add(ship, m, "hatch", new Vector3(-2.26f, 2.06f, h.z), Vector3.left, Vector3.up, 0.07f, ink);
         }
 
         /// <summary>The freighter shares the stencil sheet; its own name is written with the interface font.</summary>

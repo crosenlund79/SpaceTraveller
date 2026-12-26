@@ -376,6 +376,19 @@ Traffic, small-ship combat and security work. No factions, large warships or sto
 
 Numbers and test results are in [M005_HOSTILE_TERRITORY.md](M005_HOSTILE_TERRITORY.md).
 
+### M006, Guns for Hire
+
+Large warships as opponents, section 9 in practice. No playable large ships, boarding or factions. Settled in the prototype, open to change after playtesting:
+
+- A warship is a list of hull sections and a list of modules. Different modules make a different opponent.
+- Five kinds of systems can be lost: turrets, main engines, drive vents, sensors, shield generators. The shield covers all of them until it is down.
+- Blind sides follow from where guns are mounted and from the hull in their way. Nothing is scripted.
+- The readout names only what the scanner has found. Better scanners see more and further.
+- Sparing equipment pays: a crew that gives up leaves everything that works. An explosion ruins about two thirds of it.
+- Damage swaps models and adds effects; the hull is not cut.
+
+Numbers and test results are in [M006_GUNS_FOR_HIRE.md](M006_GUNS_FOR_HIRE.md).
+
 ## 13. Open design decisions / deferred work
 
 - Final commercial title and name clearance; Humanity Scattered is a working title.

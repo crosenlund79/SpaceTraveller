@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0, M006: Guns for Hire (2026-12-26)
+
+Large warships in three fits, made from shared hull sections. Every turret aims and fires by itself, in bursts, in turn or
+slowly and heavily, and every ship has sides its guns do not cover. Turrets, engines, vents, sensors and shield generators can be found
+by scanner, picked, shot out and, if spared, salvaged and mounted on your own ship. The companion reads out what is really
+fitted. Warship contracts ask to blind, stop, disarm or destroy. Details in
+[docs/M006_GUNS_FOR_HIRE.md](docs/M006_GUNS_FOR_HIRE.md).
+
 ## 0.5.0, M005: Hostile Territory (2026-12-26)
 
 Other ships: freighters that trade, diggers that mine, wardens and raiders, who live and fight without the player. Shields,

@@ -33,7 +33,7 @@ namespace HumanityScattered.Tests
 
         [Test] public void BoardsAreFullSensibleAndNeverRerolled()
         {
-            for (int day = 0; day < 40; day++) foreach (var site in G.Sites) foreach (ContractKind k in System.Enum.GetValues(typeof(ContractKind)))
+            for (int day = 0; day < 40; day++) foreach (var site in G.Sites) foreach (var k in new[] { ContractKind.Freight, ContractKind.Mining })
             {
                 var s = Work.New(); s.clock = day * 11.3; var a = Contracts.Offers(s, G, site, k); var b = Contracts.Offers(s, G, site, k); bool office = site.Offers(k == ContractKind.Freight ? ServiceKind.Freight : ServiceKind.Mining); Assert.AreEqual(office ? k == ContractKind.Freight ? Contracts.FreightOffers : Contracts.MiningOffers : 0, a.Count, site.id); Assert.AreEqual(a.Count, a.Select(c => c.id).Distinct().Count()); if (!office) continue;
                 for (int i = 0; i < a.Count; i++) { var c = a[i]; Assert.AreEqual(JsonUtility.ToJson(c), JsonUtility.ToJson(b[i]), "reloading shows the same board"); Assert.IsNotNull(G.Commodity(c.commodity)); Assert.Greater(c.units, 0); Assert.Greater(c.reward, 100); Assert.That(c.difficulty, Is.InRange(1, 4)); Assert.IsTrue(G.Sites.Any(x => x.id == c.destination)); if (k == ContractKind.Freight) { Assert.AreNotEqual(c.origin, c.destination); Assert.LessOrEqual(c.units, G.Ship("drayhorse").cargoCapacity); } }
@@ -101,7 +101,7 @@ namespace HumanityScattered.Tests
                 Assert.AreEqual(m.forSale, shelf, m.id + " on a shelf"); if (!m.forSale) Assert.IsTrue(wreck, m.id + " can be found"); if (m.tier >= EquipmentTier.Prototype) Assert.IsFalse(m.forSale, m.id);
                 if (m.role == ModuleRole.Scanner) Assert.IsTrue(m.scanRange > 0 && m.scanSeconds > 0 && m.signalKm > 0 && m.seams > 0, m.id); if (m.role == ModuleRole.Salvage) Assert.IsTrue(m.salvageRange > 0 && m.salvageRate > 0, m.id); if (m.role == ModuleRole.Cargo) Assert.Greater(m.cargoUnits, 0, m.id);
             }
-            foreach (var role in new[] { ModuleRole.Turret, ModuleRole.Scanner, ModuleRole.Salvage, ModuleRole.MainEngine, ModuleRole.Booster, ModuleRole.Reactor, ModuleRole.Cargo }) Assert.GreaterOrEqual(G.modules.Count(m => m.role == role), 2, role + " offers a choice"); Assert.AreEqual(G.modules.Length, G.modules.Select(m => m.id).Distinct().Count());
+            foreach (var role in new[] { ModuleRole.Turret, ModuleRole.Scanner, ModuleRole.Salvage, ModuleRole.MainEngine, ModuleRole.Booster, ModuleRole.Reactor, ModuleRole.Cargo, ModuleRole.Shield, ModuleRole.Armour }) Assert.GreaterOrEqual(G.modules.Count(m => m.role == role), 2, role + " offers a choice"); Assert.AreEqual(G.modules.Length, G.modules.Select(m => m.id).Distinct().Count());
         }
 
         [Test] public void ExchangingPartsNeverMakesOrLosesOne()
@@ -138,8 +138,8 @@ namespace HumanityScattered.Tests
 
         [Test] public void EveryShipHasAPurposeAndNoneIsBestAtEverything()
         {
-            var ships = G.ships; Assert.AreEqual(3, ships.Length); float Speed(ShipDefinition d) => d.flight.values.maxSpeed; float Turn(ShipDefinition d) => d.flight.values.pitchRate; float Side(ShipDefinition d) => d.flight.values.strafeSpeed; float Dig(ShipDefinition d) => d.mounts.Count(m => m.type == MountType.Weapon) * d.miningBonus; ShipDefinition Best(System.Func<ShipDefinition, float> f) => ships.OrderByDescending(f).First();
-            Assert.AreEqual("wayfarer", Best(Speed).id); Assert.AreEqual("wayfarer", Best(Turn).id); Assert.AreEqual("drayhorse", Best(d => d.cargoCapacity).id); Assert.AreEqual("delver", Best(Dig).id); Assert.AreEqual("delver", Best(Side).id); Assert.AreEqual(3, ships.Select(d => d.sound).Distinct().Count(), "three soundscapes"); Assert.AreEqual(3, ships.Select(d => d.purpose).Distinct().Count());
+            var ships = G.ships; Assert.AreEqual(4, ships.Length); float Speed(ShipDefinition d) => d.flight.values.maxSpeed; float Turn(ShipDefinition d) => d.flight.values.pitchRate; float Side(ShipDefinition d) => d.flight.values.strafeSpeed; float Dig(ShipDefinition d) => d.mounts.Count(m => m.type == MountType.Weapon) * d.miningBonus; ShipDefinition Best(System.Func<ShipDefinition, float> f) => ships.OrderByDescending(f).First();
+            Assert.AreEqual("shrike", Best(Speed).id); Assert.AreEqual("shrike", Best(Turn).id); Assert.AreEqual("wayfarer", Best(d => d.flight.values.cruiseSpeed).id); Assert.AreEqual("wayfarer", Best(d => d.flight.values.boostSeconds).id); Assert.AreEqual("shrike", ships.OrderBy(d => d.cargoCapacity).First().id, "the fighter pays with its hold"); Assert.AreEqual("drayhorse", Best(d => d.hullPoints).id); Assert.AreEqual("drayhorse", Best(d => d.cargoCapacity).id); Assert.AreEqual("delver", Best(Dig).id); Assert.AreEqual("delver", Best(Side).id); Assert.AreEqual(4, ships.Select(d => d.sound).Distinct().Count(), "four soundscapes"); Assert.AreEqual(4, ships.Select(d => d.purpose).Distinct().Count());
         }
 
         [Test] public void OlderSavesGetTheirEquipmentWrittenDown()

@@ -32,6 +32,11 @@ ship.drayhorse.rcs     | 1 | 5  | loop | hull | 3d | -14 | 6 | 90  | 0 | 0 | rcs
 ship.drayhorse.puff    | 4 | 1.5 | once | hull | 3d | -10 | 6 | 90 | 6 | 0.25 | none | One heavy pneumatic blast of a large manoeuvring thruster, deep thump then a wide release of gas, close, dry, one-shot
 
 ## Shared flight systems
+ship.shrike.idle       | 1 | 10 | loop | hull | 3d | -11 | 16 | 160 | 0 | 0 | eng_low    | Twin engine fighter spacecraft idling, tense aggressive turbine growl with a tight fast flutter, middle frequencies, steady, dry, no music, seamless loop
+ship.shrike.thrust     | 1 | 10 | loop | hull | 3d | -2 | 16 | 320 | 0 | 0 | eng_low    | Fighter jet at full military power heard from the cockpit, hard tearing roar with a ripping edge and strong turbine howl, constant, dry, no music, seamless loop
+ship.shrike.boost      | 1 | 8  | loop | hull | 3d | -1 | 16 | 340 | 0 | 0 | boost_loop | Fighter jet afterburner at maximum, violent ripping crackling roar, very fast and fierce, constant, dry, no music, seamless loop
+ship.shrike.ignite     | 1 | 2  | once | hull | 3d | -7 | 16 | 340 | 4 | 1 | boost_start | Fighter afterburner lights with a hard explosive bang and a tearing whoosh, close, dry, one-shot
+
 ship.retro.loop        | 1 | 6  | loop | hull | 3d | -11 | 7 | 160 | 0 | 0 | rcs_loop   | Forward-facing braking rockets of a spacecraft firing steadily, rough low blowtorch roar, constant, dry, no music, seamless loop
 ship.cruise.spool      | 1 | 5  | once | hull | 2d | -12 | 9 | 90  | 0 | 1 | cruise_spool | Science fiction space drive spooling up, deep electromagnetic hum rising steadily in pitch and power for five seconds, tense, dry, no music, one-shot
 ship.cruise.enter      | 1 | 3.5 | once | hull | 2d | -10 | 9 | 90 | 0 | 1 | cruise_enter | Spacecraft lunges into very high speed, deep bass impact and a rushing whoosh pulling away, powerful, no music, one-shot
@@ -43,6 +48,13 @@ ship.creak.heavy       | 4 | 3.5 | once | rooms | 3d | -13 | 5 | 50 | 5 | 4 | no
 
 ## Turret
 turret.cannon          | 5 | 1  | once | hull | 3d | -12 | 8 | 200 | 5 | 0 | cannon_1,cannon_2,cannon_3 | Single shot of a 30 mm autocannon mounted on a hull, tight punchy metallic thump with a short mechanical action, close, dry, one shot only
+turret.pulse           | 3 | 1  | once | hull | 3d | -13 | 8 | 220 | 6 | 0 | cannon_1,cannon_2 | Single shot of a science fiction plasma pulse gun mounted on a hull, sharp electric crack with a short bright fizzing tail, tight, close, dry, one-shot
+turret.heavy           | 3 | 2  | once | hull | 3d | -7 | 14 | 420 | 5 | 0 | cannon_1,cannon_3 | Single shot of a huge 90 mm naval cannon felt through a steel hull, massive deep thump with heavy recoil mechanism, close, dry, one-shot
+shield.hit             | 3 | 1  | once | hull | 3d | -12 | 14 | 320 | 9 | 0.04 | impact_metal | Energy shield absorbs a bullet, short soft electric ripple with a dull glassy thud, close, dry, one-shot
+shield.down            | 1 | 2.5 | once | hull | 3d | -7 | 20 | 420 | 3 | 1 | module_release | Energy shield collapses, electric crackle breaking apart and a falling power-down hum, tense, dry, one-shot
+hull.hit               | 4 | 1  | once | hull | 3d | -9 | 14 | 360 | 9 | 0.05 | impact_metal,hull_thud | Bullet punches into spaceship armour plate, hard metallic clang with a short ringing hull, heard from inside, close, dry, one-shot
+explosion.small        | 2 | 4  | once | hull | 3d | -4 | 60 | 1600 | 6 | 0.1 | hull_thud | Small spaceship explodes, sharp crack then a deep rolling blast with metal debris raining, powerful, no music, one-shot
+explosion.large        | 2 | 6.5 | once | hull | 3d | -1 | 110 | 3200 | 4 | 0.2 | hull_thud | Huge spaceship reactor explodes, enormous deep double detonation with long rumbling sub bass and tearing steel, no music, one-shot
 turret.servo           | 1 | 4  | loop | hull | 3d | -26 | 5 | 40  | 0 | 0 | servo_loop | Electric servo motor turning a heavy gun turret at constant speed, smooth geared whirr, steady, dry, seamless loop
 turret.beam            | 1 | 6  | loop | hull | 3d | -17 | 8 | 160 | 0 | 0 | beam_loop  | Industrial mining laser beam cutting continuously, thick electrical buzz with searing sizzle, constant, dry, no music, seamless loop
 

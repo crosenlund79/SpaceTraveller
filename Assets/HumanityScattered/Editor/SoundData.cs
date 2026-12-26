@@ -59,7 +59,12 @@ namespace HumanityScattered.EditorTools
                 s.idle = "ship.drayhorse.idle"; s.thrust = "ship.wayfarer.thrust"; s.strain = "ship.drayhorse.strain"; s.boost = "ship.wayfarer.boost"; s.ignite = "ship.drayhorse.ignite"; s.pitch = new Vector2(0.68f, 0.92f); s.spoolUp = 1.2f; s.spoolDown = 1.6f; s.jet = "ship.drayhorse.rcs"; s.puff = "ship.wayfarer.puff"; s.reactor = "room.reactor.large"; s.creak = "ship.creak.heavy"; s.clamp = "dock.clamp.heavy"; s.body = 1.12f; s.vibration = 0.75f; s.creakEvery = new Vector2(24, 60);
                 s.cockpit = new AcousticSpace(0.3f, -22, 0.55f); s.cabin = new AcousticSpace(0.3f, -21, 0.5f); s.hold = new AcousticSpace(0.9f, -12, 0.9f); s.engineering = new AcousticSpace(0.7f, -14, 0.9f);
             });
-            foreach (var s in g.ships) { s.sound = s.id == "drayhorse" ? heavy : s.id == "delver" ? miner : light; EditorUtility.SetDirty(s); }
+            var fighter = Data<ShipSoundDefinition>("Sound/Shrike Sound", s =>
+            {
+                s.idle = "ship.shrike.idle"; s.thrust = "ship.shrike.thrust"; s.strain = "ship.wayfarer.strain"; s.boost = "ship.shrike.boost"; s.ignite = "ship.shrike.ignite"; s.pitch = new Vector2(0.88f, 1.3f); s.spoolUp = 3.2f; s.spoolDown = 2.4f; s.jet = "ship.wayfarer.rcs"; s.puff = "ship.wayfarer.puff"; s.reactor = "room.reactor.small"; s.creak = "ship.creak.light"; s.clamp = "dock.clamp.light"; s.body = 0.94f; s.vibration = 0.8f; s.creakEvery = new Vector2(35, 90);
+                s.cockpit = new AcousticSpace(0.2f, -23, 0.55f); s.cabin = new AcousticSpace(0.25f, -22, 0.5f); s.hold = new AcousticSpace(0.3f, -20, 0.5f); s.engineering = new AcousticSpace(0.45f, -15, 0.95f);
+            });
+            foreach (var s in g.ships) { s.sound = s.id == "shrike" ? fighter : s.id == "drayhorse" ? heavy : s.id == "delver" ? miner : light; EditorUtility.SetDirty(s); }
         }
 
         // ------------------------------------------------------------------ settlements

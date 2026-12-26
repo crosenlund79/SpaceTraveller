@@ -111,7 +111,7 @@ namespace HumanityScattered.Models
                 r.Cyl(Mat.DarkMetal, float3(1.05f, 0.75f, -3.35f), float3(1.05f, 0.75f, -2.8f), 0.98f); r.Cyl(Mat.Air, float3(1.05f, 0.75f, -3.6f), float3(1.05f, 0.75f, -3.1f), 0.84f, -1, 0, OpMode.Cut); r.Cyl(Mat.BareMetal, float3(1.05f, 0.75f, -3.15f), float3(1.05f, 0.75f, -3.25f), 0.6f, 0.6f, 0.42f);
                 foreach (float z in new[] { 3.0f, -1.6f }) { r.Box(Mat.DarkMetal, float3(1.2f, -1.3f, z - 0.2f), float3(1.5f, -0.7f, z + 0.2f)); } r.Loft(Mat.BareMetal, -2.4f, float4(0.15f, 0.06f, 1.35f, -1.38f), 0.03f, 3.8f, float4(0.15f, 0.06f, 1.35f, -1.38f), 0.03f); r.Box(Mat.DarkMetal, float3(0.55f, -0.5f, 8.0f), float3(0.88f, -0.2f, 8.4f), 0.03f); r.Box(Mat.GlowFlood, float3(0.6f, -0.45f, 8.36f), float3(0.83f, -0.25f, 8.45f)); r.Pipe(Mat.Copper, 0.05f, float3(1.1f, 2.5f, -2.0f), float3(1.1f, 2.5f, 2.6f));
             });
-            foreach (float z in new[] { 2.5f, 0.6f, -0.9f }) { r.Cyl(Mat.DarkMetal, float3(0, 2.35f, z), float3(0, 2.6f, z), 0.44f, 0.4f); r.Cyl(Mat.BareMetal, float3(0, 2.56f, z), float3(0, 2.64f, z), 0.3f); }
+            foreach (float z in new[] { 2.5f, 1.6f, 0.6f, -0.9f }) { r.Cyl(Mat.DarkMetal, float3(0, 2.35f, z), float3(0, 2.6f, z), 0.44f, 0.4f); r.Cyl(Mat.BareMetal, float3(0, 2.56f, z), float3(0, 2.64f, z), 0.3f); }
             r.Box(Mat.DarkMetal, float3(-2.2f, -0.2f, HatchZ - 0.6f), float3(-1.7f, 2.2f, HatchZ + 0.6f), 0.08f); r.Box(Mat.Hazard, float3(-2.25f, -0.15f, HatchZ - 0.55f), float3(-2.1f, 2.15f, HatchZ + 0.55f)); r.Box(Mat.DarkMetal, float3(-2.3f, -0.05f, HatchZ - 0.5f), float3(-2.1f, 2.05f, HatchZ + 0.5f));
         }
 

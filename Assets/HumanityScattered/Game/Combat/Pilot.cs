@@ -18,7 +18,7 @@ namespace HumanityScattered.Combat
         public float skill = 0.5f; /// <summary>Hull share below which this pilot gives up; 0: never.</summary>
         public float nerve = 0.3f; public float range = 1400, closest = 160;
         /// <summary>Slow, heavy ships keep a distance and turn a side instead of making passes.</summary>
-        public bool heavy;
+        public bool heavy; /* a large ship: turns its side to the enemy and lets the turrets work */ public bool capital;
         public Manoeuvre doing { get; private set; } public float Timer { get; private set; } public float3 Aim { get; private set; } /// <summary>The guns may fire: in reach and roughly in front.</summary>
         public bool Firing { get; private set; }
         Random random; float3 spot, error, errorWant, seen; float errorNext, jink, jinkNext; bool sees; float struck;
@@ -26,7 +26,7 @@ namespace HumanityScattered.Combat
         public Pilot(uint seed) { random = new Random(seed | 1); }
         public void Do(Manoeuvre m, float seconds) { doing = m; Timer = seconds; }
         /// <summary>A hit has landed: the pilot flinches, sooner when it was heavy.</summary>
-        public void Struck(float share) { struck += share; if (doing == Manoeuvre.Attack && struck > 0.12f + 0.2f * skill) { struck = 0; Do(Manoeuvre.Evade, random.NextFloat(1.6f, 3.2f)); jinkNext = 0; } }
+        public void Struck(float share) { if (capital) return; struck += share; if (doing == Manoeuvre.Attack && struck > 0.12f + 0.2f * skill) { struck = 0; Do(Manoeuvre.Evade, random.NextFloat(1.6f, 3.2f)); jinkNext = 0; } }
 
         /// <summary>Steers for a point and stops there, or passes at a speed.</summary>
         public FlightInput GoTo(in FlightState s, in Contact me, float3 to, float stop, float cruise, float topSpeed, float dt, float braking = 30)
@@ -41,6 +41,10 @@ namespace HumanityScattered.Combat
             Timer -= dt; struck = math.max(0, struck - dt * 0.05f); float3 to = foe.position - me.position; float dist = math.length(to); float3 dir = dist > 1 ? to / dist : new float3(0, 0, 1); Track(foe, dt);
             if (nerve > 0 && hull < nerve && doing != Manoeuvre.Retreat) Do(Manoeuvre.Retreat, 60);
             float3 lead = Combat.Lead.Point(me.position, me.velocity, seen, foe.velocity, roundSpeed), forward = math.mul(s.rotation, new float3(0, 0, 1)); Aim = lead + error * dist; float3 aimDir = math.normalizesafe(lead - me.position, dir); float off = Angle(s, aimDir); var i = default(FlightInput);
+            if (capital && doing != Manoeuvre.Retreat)
+            {
+                if (doing != Manoeuvre.Attack) Do(Manoeuvre.Attack, 30); float keep = range * 0.5f; float3 side = math.normalizesafe(math.cross(new float3(0, 1, 0), dir), new float3(1, 0, 0)); if (math.dot(side, forward) < 0) side = -side; float3 way = dist > range * 1.2f ? dir : math.normalizesafe(side + dir * math.clamp((dist - keep) / keep, -0.5f, 0.8f), dir); way.y *= 0.5f; i = Steer(s, math.normalizesafe(way, dir), 0, dt); i.throttle = dist > range ? 1 : 0.6f; Boosting = false; Firing = dist < range * 1.6f; return i;
+            }
             switch (doing)
             {
                 case Manoeuvre.Retreat: i = Steer(s, -dir, 1, dt); i.throttle = 1; i.boost = boost > 0.3f || boost > 0.05f && Boosting; Weave(ref i, dt, 0.5f); break;

@@ -27,7 +27,7 @@ namespace HumanityScattered.Dev
         }
 
         void OnLog(string m, string stack, LogType t) { if (t == LogType.Log || t == LogType.Warning) return; errorCount++; if (errorCount < 20) errors.AppendLine(m + "\n" + stack); if (t == LogType.Exception && !reloading && !ended && (stack ?? "").Contains("AutoPlaytest+")) { Check("The playtest script itself keeps running", false, m); Finish(); } } bool ended;
-        GameInput Next() { var i = next; next.interact = next.view = next.map = next.target = next.cruise = next.dock = next.lights = next.help = next.bench = next.tune = next.pause = next.any = next.fold = next.lab = next.yes = next.newGame = next.scan = next.journal = next.track = next.dev = next.ship = false; next.tool = 0; next.look = Vector2.zero; return i; }
+        GameInput Next() { var i = next; next.interact = next.view = next.map = next.target = next.cruise = next.dock = next.lights = next.help = next.bench = next.tune = next.pause = next.any = next.fold = next.lab = next.yes = next.newGame = next.scan = next.journal = next.track = next.dev = next.ship = next.system = false; next.tool = 0; next.look = Vector2.zero; return i; }
 
         IEnumerator Run()
         {

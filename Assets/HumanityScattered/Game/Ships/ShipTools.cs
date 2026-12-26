@@ -1,3 +1,4 @@
+using HumanityScattered.Combat;
 using System.Collections.Generic;
 using System.Linq;
 using HumanityScattered.Data;
@@ -9,7 +10,7 @@ using UnityEngine;
 namespace HumanityScattered.Ships
 {
     public enum Tool { Guns, Mining, Recovery }
-    public enum ScanKind { None, Rock, Wreck, Survey }
+    public enum ScanKind { None, Rock, Wreck, Survey, Ship }
 
     /// <summary>A rock the last survey pointed out.</summary>
     public struct RockMark { public ulong id; public double3 position; public float radius, value; public RockKind kind; public string grade; }
@@ -65,13 +66,30 @@ namespace HumanityScattered.Ships
         public void Scan()
         {
             var s = Scanner; if (scanning != ScanKind.None) { Stop(); return; } if (!s) { Deny("NO SCANNER FITTED"); return; } if (ship.cruise != CruiseState.Off) { Deny("SCANNER NEEDS NORMAL SPEED"); return; }
-            if (LookedWreck && !LookedWreck.Scanned) { if (Distance(LookedWreck) > s.scanRange) { Deny($"TOO FAR TO SCAN. {Name(s)} REACHES {s.scanRange:0} M"); return; } scanning = ScanKind.Wreck; scanWreck = LookedWreck; }
+            if (g.Locked?.systems != null && g.Locked.ship) { if (!ShipInReach(s, out string why)) { Deny(why); return; } if (Tactical.Next(g.Locked.def, g.Locked.systems, g.FromHere(g.Locked), Level(s)) == null) { Report(g.Locked, s); return; } scanning = ScanKind.Ship; }
+            else if (LookedWreck && !LookedWreck.Scanned) { if (Distance(LookedWreck) > s.scanRange) { Deny($"TOO FAR TO SCAN. {Name(s)} REACHES {s.scanRange:0} M"); return; } scanning = ScanKind.Wreck; scanWreck = LookedWreck; }
             else if (LooksAtRock && !Scanned(looked.id)) { if (LookDistance > s.scanRange) { Deny($"TOO FAR TO SCAN. {Name(s)} REACHES {s.scanRange:0} M"); return; } scanning = ScanKind.Rock; scanId = looked.id; }
             else scanning = ScanKind.Survey; ScanProgress = 0; g.audioDirector.Play("fold.plot", 0.45f, 1.5f);
         }
         static string Name(ModuleDefinition m) => m.displayName.ToUpperInvariant();
         double Distance(Wreck w) => math.max(0, math.distance(w.position, ship.WorldPosition) - w.def.radius);
         void Deny(string why) { g.hud.Message(why); g.audioDirector.Play("ui.deny"); }
+        /// <summary>1 to 3. The same number that says how many seams a scanner shows in a rock.</summary>
+        static int Level(ModuleDefinition s) => Mathf.Clamp(s.seams, 1, 3);
+        /// <summary>A hundred metres of steel show up from further away than a rock.</summary>
+        public const float ShipReach = 2; /// <summary>Seconds per system, as a share of an ordinary scan.</summary>
+        public const float PerSystem = 0.45f;
+        bool ShipInReach(ModuleDefinition s, out string why) { why = null; var v = g.Locked; if (v?.systems == null || !v.ship) return false; float d = Vector3.Distance(v.ship.transform.position, ship.transform.position), reach = s.scanRange * ShipReach; if (d > reach) { why = $"TOO FAR TO SCAN HER. {Name(s)} REACHES {reach / 1000:0.0} KM"; return false; } if (Vector3.Angle(ship.transform.forward, v.ship.transform.position - ship.transform.position) > 75) { why = "KEEP HER AHEAD TO SCAN"; return false; } return true; }
+
+        void FinishSystem(ModuleDefinition s)
+        {
+            var v = g.Locked; Vector3 from = g.FromHere(v); var found = Tactical.Next(v.def, v.systems, from, Level(s)); if (found != null) { found.detail = Tactical.Depth(Level(s), found, from); g.hud.Message((found.detail >= 2 ? "IDENTIFIED: " : "FOUND: ") + Tactical.Name(v.def, found).ToUpperInvariant(), 2.5f); } if (Tactical.Next(v.def, v.systems, from, Level(s)) != null) { scanning = ScanKind.Ship; return; } Report(v, s);
+        }
+        /// <summary>The companion sums up what has been found, and says when the hull still hides something.</summary>
+        void Report(Vessel v, ModuleDefinition s)
+        {
+            var lines = Tactical.Readout(v.def, v.systems); int hidden = Tactical.Hidden(v.systems); string more = hidden == 0 ? "" : Level(s) >= 2 ? $" {hidden} MORE BEHIND THE HULL. TRY ANOTHER SIDE." : " THERE MAY BE MORE ON THE OTHER SIDE."; g.Companion("tactical", (lines.Count == 0 ? "NOTHING TO SEE FROM HERE." : string.Join(" ", lines).ToUpperInvariant()) + more, 9, 1);
+        }
         void Stop() { scanning = ScanKind.None; ScanProgress = 0; }
 
         void TickScan(float dt)
@@ -79,8 +97,9 @@ namespace HumanityScattered.Ships
             if (scanning == ScanKind.None) return; var s = Scanner; if (!s || ship.cruise != CruiseState.Off || g.Docked || g.fold.Busy) { Stop(); return; }
             if (scanning == ScanKind.Rock) { int i = field.Find(scanId); if (i < 0) { Stop(); return; } var r = field[i]; Vector3 to = WorldSpace.ToLocal(r.position) - ship.transform.position; if (to.magnitude - r.radius > s.scanRange * 1.1f || Vector3.Angle(ship.transform.forward, to) > 40) { Stop(); g.hud.Message("SCAN LOST. KEEP THE ROCK AHEAD"); return; } }
             if (scanning == ScanKind.Wreck && (!scanWreck || Distance(scanWreck) > s.scanRange * 1.1f)) { Stop(); g.hud.Message("SCAN LOST. STAY CLOSER"); return; }
-            ScanProgress += dt / Mathf.Max(0.1f, s.scanSeconds) * Power; if (ScanProgress < 1) return; var kind = scanning; Stop(); g.audioDirector.Play("ui.ok", 1, 1.1f);
-            if (kind == ScanKind.Rock) FinishRock(s); else if (kind == ScanKind.Wreck) FinishWreck(scanWreck); else FinishSurvey(s);
+            if (scanning == ScanKind.Ship && !ShipInReach(s, out string lost)) { Stop(); g.hud.Message(lost ?? "SCAN LOST"); return; }
+            ScanProgress += dt / Mathf.Max(0.1f, s.scanSeconds * (scanning == ScanKind.Ship ? PerSystem : 1)) * Power; if (ScanProgress < 1) return; var kind = scanning; Stop(); g.audioDirector.Play("ui.ok", 1, 1.1f);
+            if (kind == ScanKind.Ship) FinishSystem(s); else if (kind == ScanKind.Rock) FinishRock(s); else if (kind == ScanKind.Wreck) FinishWreck(scanWreck); else FinishSurvey(s);
         }
 
         void FinishRock(ModuleDefinition s)

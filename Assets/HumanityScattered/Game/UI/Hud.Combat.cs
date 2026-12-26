@@ -15,7 +15,8 @@ namespace HumanityScattered.UI
     /// </summary>
     public sealed partial class Hud
     {
-        RectTransform fight; Text shieldText, hullText, capText, lockName, lockInfo; readonly List<Text> ships = new List<Text>(); const int ShipMarks = 12; readonly List<(Vector3 from, float until, bool hull)> hurts = new List<(Vector3, float, bool)>(); int shipsUsed;
+        RectTransform fight; Text shieldText, hullText, capText, lockName, lockInfo; readonly List<Text> ships = new List<Text>(); const int ShipMarks = 12; readonly List<(Vector3 from, float until, bool hull)> hurts = new List<(Vector3, float, bool)>(); int shipsUsed; Text partName, partList; readonly System.Text.StringBuilder partText = new System.Text.StringBuilder(); /// <summary>The tactical readout as it stands on the screen.</summary>
+        public string PartsText => partList.enabled ? partList.text : "";
         public static Color StanceColour(Stance s) => s == Stance.Hostile ? Tone.Bad : s == Stance.Friendly ? Tone.Good : Tone.Text;
         public int ShipsShown => shipsUsed; /// <summary>Text of the panel about the picked ship.</summary>
         public string LockText => lockInfo.enabled ? lockName.text + " " + lockInfo.text : "";
@@ -24,6 +25,7 @@ namespace HumanityScattered.UI
         {
             var c = new Vector2(.5f, .5f); Text L(float y) => Ui.Place(Ui.Label(flight, "", 15, Tone.Dim, TextAnchor.MiddleRight, Ui.Face.Heading), c, new Vector2(-306, y), new Vector2(160, 18), new Vector2(1, .5f)); shieldText = L(-98); hullText = L(-118); capText = L(-138);
             lockName = Ui.Place(Ui.Label(flight, "", 21, Tone.Bad, TextAnchor.MiddleLeft, Ui.Face.Heading), c, new Vector2(196, -84), new Vector2(360, 26), new Vector2(0, .5f)); lockInfo = Ui.Place(Ui.Label(flight, "", 16, Tone.Dim, TextAnchor.UpperLeft, Ui.Face.Heading), c, new Vector2(196, -122), new Vector2(360, 44), new Vector2(0, 1));
+            partName = Ui.Place(Ui.Label(flight, "", 15, Tone.Accent, TextAnchor.MiddleCenter, Ui.Face.Heading), c, Vector2.zero, new Vector2(320, 20)); partList = Ui.Place(Ui.Label(flight, "", 15, Tone.Dim, TextAnchor.UpperLeft, Ui.Face.Body), c, new Vector2(196, -172), new Vector2(380, 330), new Vector2(0, 1)); Ui.Shadow(partName); Ui.Shadow(partList);
             for (int i = 0; i < ShipMarks; i++) ships.Add(Ui.Place(Ui.Label(flight, "", 15, Tone.Text, TextAnchor.UpperCenter, Ui.Face.Heading), c, Vector2.zero, new Vector2(240, 38), new Vector2(.5f, 1))); foreach (var t in ships.Concat(new[] { shieldText, hullText, capText, lockName, lockInfo })) Ui.Shadow(t);
         }
 
@@ -50,9 +52,22 @@ namespace HumanityScattered.UI
             {
                 var c = StanceColour(g.StanceOf(locked)); lockName.text = locked.name.ToUpperInvariant(); lockName.color = c; double d = math.distance(locked.position, held); Bar(new Vector2(197, -102), 180, locked.body.ShieldShare, Tone.Info, 5); Bar(new Vector2(197, -111), 180, locked.body.HullShare, c, 5); float closing = -math.dot((float3)math.normalizesafe(locked.position - held), locked.velocity - g.fighter.Speed); lockInfo.text = $"{locked.def.displayName.ToUpperInvariant()}, {g.StanceOf(locked).ToString().ToUpperInvariant()}\n{Format.Distance(d)}  {(closing >= 0 ? "CLOSING" : "OPENING")} {Mathf.Abs(closing):0} M/S  {locked.Doing.ToUpperInvariant()}";
             }
+            Parts(open, panel);
             // Where to shoot. Inside the ring the guns follow by themselves; it turns green when a round fired now would arrive.
             if (open && g.LeadValid && locked != null && Project(g.LeadPoint, out var lead)) { bool good = g.ship.turrets.Any(t => t.Weapon && t.Weapon.damage > 0 && Vector3.Angle(t.Barrel.forward, g.LeadPoint - t.Barrel.position) < 1.2f); var c = good ? Tone.Good : Tone.Accent; lines.Circle(lead, 13, 2, c, 24); lines.Circle(lead, 2.5f, 2.5f, c, 8); if (Project(WorldSpace.ToLocal(locked.position), out var body)) lines.Line(body, lead, 1, c.A(0.35f)); }
             for (int i = hurts.Count - 1; i >= 0; i--) { var h = hurts[i]; float left = (h.until - Time.time) / 0.8f; if (left <= 0) { hurts.RemoveAt(i); continue; } Vector3 l = g.ship.transform.InverseTransformPoint(h.from); float a = Mathf.Atan2(l.y, l.x) * Mathf.Rad2Deg; if (open) lines.Circle(nose, 172, 7, (h.hull ? Tone.Bad : Tone.Info).A(left * 0.85f), 16, a - 22, a + 22); }
+        }
+
+        /// <summary>Everything the scanner has found on a large ship: marks on the hull and a list beside the panel.</summary>
+        void Parts(bool open, bool panel)
+        {
+            var v = g.Locked; bool on = open && v?.systems != null && v.ship; partList.enabled = on && panel; partName.enabled = false; if (!on) return; partText.Clear(); int hidden = 0; foreach (var s in v.systems.all)
+            {
+                if (s.detail == 0) { hidden++; continue; } bool picked = s == g.Picked; var c = !s.Working ? Tone.Dim : picked ? Tone.Accent : s.kind == SystemKind.Turret ? Tone.Bad : Tone.Info; string name = Tactical.Name(v.def, s); partText.Append(picked ? "<color=#F2A33A>" : s.Working ? "<color=#D6E4E6>" : "<color=#5F7178>").Append(picked ? "> " : "   ").Append(char.ToUpperInvariant(name[0])).Append(name, 1, name.Length - 1).Append(s.Working ? s.detail > 1 ? $"  {s.Condition * 100:0}%" : "" : "  out").Append("</color>\n");
+                if (!Project(v.ship.transform.TransformPoint(s.Centre), out var q)) continue; bool masked = !Tactical.Visible(v.def, s, g.FromHere(v)); if (!s.Working) { lines.Line(q + new Vector2(-5, -5), q + new Vector2(5, 5), 1.6f, c.A(0.6f)); lines.Line(q + new Vector2(-5, 5), q + new Vector2(5, -5), 1.6f, c.A(0.6f)); continue; }
+                lines.Circle(q, picked ? 16 : 6, picked ? 2.4f : 1.6f, c.A(masked ? 0.28f : 0.95f), picked ? 6 : 4); if (!picked) continue; Bar(q + new Vector2(-24, 24), 48, s.Condition, c, 4); partName.enabled = true; Set(partName, q + new Vector2(0, 38)); partName.text = name.ToUpperInvariant() + (masked ? "  /  BEHIND THE HULL" : ""); partName.color = masked ? Tone.Bad : c;
+            }
+            if (hidden > 0) partText.Append("<color=#7FD6D8>   ").Append(hidden == v.systems.all.Count ? "Unknown hardware. [R] scans her" : "More not found yet").Append("</color>"); else partText.Append("<color=#7FD6D8>   [U] picks a system</color>"); partList.text = partText.ToString();
         }
 
         void Off(Vector2 nose, Vector3 at, Color c) { Vector3 l = g.rig.transform.InverseTransformPoint(at); var d = new Vector2(l.x, l.y); if (d.sqrMagnitude < 1e-4f) d = Vector2.up; d.Normalize(); Vector2 p = nose + d * 330, side = new Vector2(-d.y, d.x) * 9; lines.Line(p, p - d * 18 + side, 2.4f, c); lines.Line(p, p - d * 18 - side, 2.4f, c); }

@@ -33,11 +33,12 @@ namespace HumanityScattered
     {
         [System.NonSerialized] public Traffic traffic; [System.NonSerialized] public Missions missions; [System.NonSerialized] public GameFighter fighter;
         /// <summary>The ship the player has picked out.</summary>
-        public Vessel Locked { get; private set; } public Vector3 LeadPoint { get; private set; } public bool LeadValid { get; private set; } public bool Down { get; private set; } /* shot down, waiting for the tug */ public float ReputationHere => Standing.Of(save, system.id); float alarmNext; public const double LockReach = 20000; readonly Dictionary<int, NavTarget> calls = new Dictionary<int, NavTarget>();
+        public Vessel Locked { get; private set; } /// <summary>The part of a large ship the guns are laid on; null: the middle of the ship.</summary>
+        public HullSystem Picked { get; private set; } public Vector3 LeadPoint { get; private set; } public bool LeadValid { get; private set; } public bool Down { get; private set; } /* shot down, waiting for the tug */ public float ReputationHere => Standing.Of(save, system.id); float alarmNext; public const double LockReach = 20000; readonly Dictionary<int, NavTarget> calls = new Dictionary<int, NavTarget>();
 
         void InitCombat()
         {
-            fighter = new GameFighter(this); traffic = new Traffic(this); missions = new Missions(this); traffic.Attacked += OnAttack; traffic.Lost += OnVesselLost; traffic.Saved += OnSaved;
+            fighter = new GameFighter(this); traffic = new Traffic(this); missions = new Missions(this); traffic.Attacked += OnAttack; traffic.Lost += OnVesselLost; traffic.Saved += OnSaved; traffic.SystemLost += OnSystemLost;
         }
 
         /// <summary>Limits of the player's ship from what is fitted now. fresh: another ship, or a loaded game.</summary>
@@ -47,12 +48,28 @@ namespace HumanityScattered
         {
             if (Docked) { fighter.Body.shield = Mathf.MoveTowards(fighter.Body.shield, fighter.Body.shieldMax, dt * 30); fighter.Body.energy = fighter.Body.energyMax; } fighter.Body.Tick(dt); fighter.wanted = Mathf.Max(0, fighter.wanted - dt);
             if (dt > 0 && worldReady && !fold.Busy) { traffic.Tick(dt); if (Started) missions.Tick(dt); foreach (var id in calls.Keys.ToArray()) { var v = traffic.all.Find(x => x.id == id); if (v == null || !v.Alive || !v.UnderAttack && !v.reported) Drop(id); else calls[id].position = v.position; } }
-            if (Locked != null && (!Locked.Alive || Locked.Inside || Locked.cruise > 4000 || math.distance(Locked.position, ship.WorldPosition) > LockReach * 1.3)) Locked = null; LeadValid = false; if (Locked == null || !Locked.ship || Docked) return;
-            var w = ship.turrets.Select(t => t.Weapon).FirstOrDefault(x => x && x.damage > 0 && x.weapon == WeaponKind.Projectile); if (w == null) return; LeadPoint = (Vector3)Lead.Point(ship.transform.position, ship.state.velocity, WorldSpace.ToLocal(Locked.position), Locked.velocity, w.projectileSpeed); LeadValid = Vector3.Distance(LeadPoint, ship.transform.position) < w.range * 1.25f;
+            if (Locked != null && (!Locked.Alive || Locked.Inside || Locked.cruise > 4000 || math.distance(Locked.position, ship.WorldPosition) > LockReach * 1.3)) Lock(null); if (Picked != null && (Locked?.systems == null || !Picked.Working)) Picked = null; LeadValid = false; if (Locked == null || !Locked.ship || Docked) return;
+            var w = ship.turrets.Select(t => t.Weapon).FirstOrDefault(x => x && x.damage > 0 && x.weapon == WeaponKind.Projectile); if (w == null) return; LeadPoint = (Vector3)Lead.Point(ship.transform.position, ship.state.velocity, AimAt(Locked), Locked.velocity, w.projectileSpeed); LeadValid = Vector3.Distance(LeadPoint, ship.transform.position) < w.range * 1.25f;
         }
 
         public bool Friend(Vessel v) => v.contract != null && v.side == Side.Civil; public Stance StanceOf(Vessel v) => Sides.Toward(v.side, fighter.Wanted, Friend(v));
-        public void Lock(Vessel v) { Locked = v; if (v != null) { audioDirector.Play("ui.move"); if (tools.Has(Tool.Guns) && StanceOf(v) == Stance.Hostile) tools.tool = Tool.Guns; } }
+        /// <summary>Where on a ship the player's guns should go.</summary>
+        public Vector3 AimAt(Vessel v) => Picked != null && v == Locked && v.ship ? v.ship.transform.TransformPoint(Picked.Centre) : WorldSpace.ToLocal(v.position);
+        /// <summary>The hull of the ship itself is between the player and the picked system.</summary>
+        public bool PickedMasked => Picked != null && Locked != null && Locked.ship && !Tactical.Visible(Locked.def, Picked, FromHere(Locked)); public Vector3 FromHere(Vessel v) => v.ship.transform.InverseTransformPoint(ship.transform.position);
+        public void Pick(HullSystem s) { Picked = s; audioDirector.Play("ui.move"); }
+        /// <summary>One key: through everything the scanner has found that still works, then back to the hull as a whole.</summary>
+        void NextSystem()
+        {
+            if (Locked?.systems == null) { hud.Message(Locked == null ? "NO SHIP PICKED. [H]" : "TOO SMALL TO PICK PARTS OF"); audioDirector.Play("ui.deny"); return; } var known = Locked.systems.all.Where(s => s.detail > 0 && s.Working).OrderBy(s => s.kind).ToList(); if (known.Count == 0) { hud.Message(Locked.systems.all.Exists(s => s.Working && s.detail == 0) ? "NOTHING IDENTIFIED YET. SCAN HER [R]" : "NOTHING LEFT TO PICK"); audioDirector.Play("ui.deny"); return; } int i = known.IndexOf(Picked); Pick(i + 1 < known.Count ? known[i + 1] : null);
+        }
+        void OnSystemLost(Vessel v, HullSystem s, IFighter by)
+        {
+            if (v.ship) audioDirector.combat.Groan(v.ship.transform.position); if (by != fighter) return; s.detail = 2; string what = Tactical.Name(v.def, s).ToUpperInvariant(); hud.Message(what + " DESTROYED", 4); Standing.Add(save, system.id, v.side == Side.Pirate ? 0.4f : 0); if (s.kind == SystemKind.Engine && v.systems.Count(SystemKind.Engine) == 0) Companion("war_drift", "SHE HAS LOST HER DRIVE. SHE CANNOT TURN AFTER US ANY MORE", 6, 1); else if (s.kind == SystemKind.Sensor && v.systems.Count(SystemKind.Sensor) == 0) Companion("war_blind", "SHE IS SHOOTING BLIND", 5, 1); else if (s.kind == SystemKind.Shield && v.systems.Count(SystemKind.Shield) == 0) Companion("war_bare", "HER SHIELD WILL NOT COME BACK", 5, 1); else if (s.kind == SystemKind.Turret && v.systems.Count(SystemKind.Turret) == 0) Companion("war_silent", "THAT WAS HER LAST GUN", 5, 1);
+            if (v.systems.Crippled && v.contract == null) { traffic.Strand(v, by); Companion("war_left", $"THE CREW OF THE {v.name.ToUpperInvariant()} IS TAKING TO THE BOATS", 6, 1); }
+        }
+
+        public void Lock(Vessel v) { if (v != Locked) Picked = null; Locked = v; if (v != null) { audioDirector.Play("ui.move"); if (tools.Has(Tool.Guns) && StanceOf(v) == Stance.Hostile) tools.tool = Tool.Guns; } }
         /// <summary>One key: the nearest hostile, then the next one; without hostiles, whoever is around.</summary>
         void NextShip()
         {
@@ -90,7 +107,7 @@ namespace HumanityScattered
         {
             bool mine = by == fighter; Drop(v.id); if (mine)
             {
-                if (v.side == Side.Pirate) { save.kills++; long bonus = v.def.id == "brute" ? 260 : 120; if (v.contract == null || !v.prize) { save.credits += bonus; save.earned += bonus; save.fromSecurity += bonus; hud.Message($"{v.name.ToUpperInvariant()} DESTROYED. {bonus} CREDITS FROM THE WARDENS", 5); } Standing.Add(save, system.id, Standing.Kill); }
+                if (v.side == Side.Pirate) { save.kills++; long bonus = v.def.Capital ? 1800 : v.def.id == "brute" ? 260 : 120; if (v.contract == null || !v.prize) { save.credits += bonus; save.earned += bonus; save.fromSecurity += bonus; hud.Message($"{v.name.ToUpperInvariant()} {(v.stranded ? "ABANDONED" : "DESTROYED")}. {bonus} CREDITS FROM THE WARDENS", 5); } Standing.Add(save, system.id, Standing.Kill); }
                 else { Standing.Add(save, system.id, Standing.Murder); fighter.wanted = 300; Companion("murder", $"THAT WAS THE {v.name.ToUpperInvariant()}. NOBODY HERE WILL FORGET IT", 7, 1); }
             }
             if (v == Locked) Locked = traffic.near.Where(x => x != v && x.Alive && StanceOf(x) == Stance.Hostile).OrderBy(x => math.distance(x.position, ship.WorldPosition)).FirstOrDefault(); if (v.ship || mine || math.distance(v.position, ship.WorldPosition) < 120000) LeaveHulk(v);
@@ -103,7 +120,7 @@ namespace HumanityScattered
 
         void LeaveHulk(Vessel v)
         {
-            var h = Hulks.Leave(save, system.id, v.name, v.def.id, v.cargo, v.units, v.position); var w = world.AddHulk(h, save, assets); if (w && math.distance(v.position, ship.WorldPosition) < 40000) { world.Chart(w); NewTargets(); }
+            var h = v.systems == null ? Hulks.Leave(save, system.id, v.name, v.def.id, v.cargo, v.units, v.position) : Hulks.Leave(save, system.id, v.name, v.def.id, null, 0, v.position, Hulks.Surviving(v.systems, v.stranded, v.seed), v.stranded, (float3)v.heading.eulerAngles); var w = world.AddHulk(h, save, assets); if (w && math.distance(v.position, ship.WorldPosition) < 40000) { world.Chart(w); NewTargets(); }
         }
 
         // ------------------------------------------------------------------ developer options
@@ -111,13 +128,16 @@ namespace HumanityScattered
         /// <summary>Puts ships in front of the player.</summary>
         public Vessel DevSpawn(string def, Side side, int count = 1, bool attack = true)
         {
-            if (Docked || !Cheat($"{count} {def.ToUpperInvariant()}")) return null; Vessel first = null; for (int i = 0; i < count; i++) { var v = traffic.Add(def, side, side == Side.Pirate ? Job.Raid : side == Side.Law ? Job.Patrol : Job.Haul, ship.WorldPosition + (double3)(float3)(ship.transform.forward * 1500 + ship.transform.right * (i * 180 - 90 * (count - 1)))); v.from = v.to = station; v.heading = Quaternion.LookRotation(-ship.transform.forward); v.phase = side == Side.Pirate ? Phase.Lurking : side == Side.Law ? Phase.Watching : Phase.Leaving; v.wait = 60; v.goal = v.position; if (attack && side == Side.Pirate) traffic.Engage(v, fighter); first = first ?? v; } if (first != null) Lock(first); return first;
+            if (Docked || !Cheat($"{count} {def.ToUpperInvariant()}")) return null; Vessel first = null; for (int i = 0; i < count; i++) { var v = traffic.Add(def, side, side == Side.Pirate ? Job.Raid : side == Side.Law ? Job.Patrol : Job.Haul, ship.WorldPosition + (double3)(float3)(ship.transform.forward * 1500 + ship.transform.right * (i * 180 - 90 * (count - 1)))); v.from = v.to = station; v.heading = Quaternion.LookRotation(-ship.transform.forward); if (v.def.Capital) { v.position += (double3)(float3)(ship.transform.forward * 1300); v.heading = Quaternion.LookRotation(ship.transform.right); } v.phase = side == Side.Pirate ? Phase.Lurking : side == Side.Law ? Phase.Watching : Phase.Leaving; v.wait = 60; v.goal = v.position; if (attack && side == Side.Pirate) traffic.Engage(v, fighter); first = first ?? v; } if (first != null) Lock(first); return first;
         }
         /// <summary>A security contract of a kind, signed at once.</summary>
         public Contract DevContract(ContractKind kind)
         {
             var site = system.sites.FirstOrDefault(s => s.Offers(ServiceKind.Mercenary)); if (!site || !Cheat(kind.ToString().ToUpperInvariant() + " CONTRACT")) return null; var c = Contracts.SecurityBoard(save, assets, site).Find(x => x.kind == kind); if (c == null) { hud.Message("NONE LEFT ON THE BOARD"); return null; } if (ReputationHere < Standing.Needed(c.difficulty)) Standing.Add(save, system.id, Standing.Needed(c.difficulty) - ReputationHere); if (Accept(c) != ContractResult.Ok) return null; Track(c); return c;
         }
+        /// <summary>For trying out what the loss of a system does to a large ship.</summary>
+        public void DevSystems(SystemKind? kind, float share = 1) { var v = Locked; if (v?.systems == null) { hud.Message("PICK A LARGE SHIP FIRST [H]"); return; } if (!Cheat("SYSTEMS OF " + v.name.ToUpperInvariant())) return; foreach (var s in kind == null ? new[] { Picked } : v.systems.all.Where(x => x.kind == kind).ToArray()) if (s != null && s.Working) { if (v.systems.Damage(s, s.hpMax * share)) { if (v.ship) v.ship.crew?.Ruin(s, true); v.systems.Fit(v.body); OnSystemLost(v, s, fighter); } } }
+        public void DevReadAll() { if (Locked?.systems != null && Cheat("EVERY SYSTEM IDENTIFIED")) foreach (var s in Locked.systems.all) s.detail = 2; }
         public void DevStanding(float by) { if (Cheat($"STANDING {by:+0;-0}")) Standing.Add(save, system.id, by); }
     }
 }

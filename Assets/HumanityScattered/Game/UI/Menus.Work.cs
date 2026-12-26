@@ -111,7 +111,7 @@ namespace HumanityScattered.UI
         /// <summary>Contract the board shows, by number.</summary>
         public void Pick(string id) { picked = id; boardNote = ""; boardFill?.Invoke(); }
         public string Picked => picked;
-        static Color KindColour(ContractKind k) => k switch { ContractKind.Bounty => Tone.Bad, ContractKind.Escort => Tone.Info, ContractKind.Protection => Tone.Good, _ => Tone.Accent };
+        static Color KindColour(ContractKind k) => k switch { ContractKind.Bounty => Tone.Bad, ContractKind.Escort => Tone.Info, ContractKind.Protection => Tone.Good, ContractKind.Warship => new Color(0.85f, 0.45f, 0.95f), _ => Tone.Accent };
         /// <summary>What hangs on a board here. All security work shares one.</summary>
         List<Contract> OnBoard(ContractKind kind) => kind >= ContractKind.Bounty ? Contracts.SecurityBoard(g.save, g.assets, g.station.site) : Contracts.Offers(g.save, g.assets, g.station.site, kind);
         public ContractResult Sign()
@@ -133,9 +133,9 @@ namespace HumanityScattered.UI
 
         void Security(Transform p, Contract c, float w)
         {
-            Ui.Place(Ui.Box(p, KindColour(c.kind)), new Vector2(0, 1), Vector2.zero, new Vector2(w + 40, 3)); Cell(p, (c.kind == ContractKind.Bounty ? c.foe : c.kind == ContractKind.Protection ? "Guard duty" : c.ward).ToUpperInvariant(), 20, -18, w, 30, Tone.Text, TextAnchor.MiddleLeft, Ui.Face.Bold); Cell(p, c.kind.ToString().ToUpperInvariant() + (c.state == ContractState.Completed || c.state == ContractState.Failed ? "" : "  /  " + c.note.ToUpperInvariant()), 20, -50, w, 16, Tone.Dim, TextAnchor.MiddleLeft, Ui.Face.Heading); float y = -88;
+            Ui.Place(Ui.Box(p, KindColour(c.kind)), new Vector2(0, 1), Vector2.zero, new Vector2(w + 40, 3)); Cell(p, (c.kind == ContractKind.Bounty || c.kind == ContractKind.Warship ? c.foe : c.kind == ContractKind.Protection ? "Guard duty" : c.ward).ToUpperInvariant(), 20, -18, w, 30, Tone.Text, TextAnchor.MiddleLeft, Ui.Face.Bold); Cell(p, c.kind.ToString().ToUpperInvariant() + (c.state == ContractState.Completed || c.state == ContractState.Failed ? "" : "  /  " + c.note.ToUpperInvariant()), 20, -50, w, 16, Tone.Dim, TextAnchor.MiddleLeft, Ui.Face.Heading); float y = -88;
             void Fact(string n, string v, Color? col = null) { Cell(p, n, 20, y, 150, 17, Tone.Dim, TextAnchor.MiddleLeft, Ui.Face.Heading); Cell(p, v, 150, y, w - 130, 17, col ?? Tone.Text, TextAnchor.MiddleRight, Ui.Face.Body); y -= 27; }
-            var home = g.assets.SystemOf(c.origin); var site = g.assets.Site(c.origin); Fact("SIGNED WITH", $"{site.displayName}, {home.displayName}"); if (c.kind == ContractKind.Escort) Fact("TO", g.assets.Site(c.destination).displayName); else Fact("PLACE", $"{math.distance(c.Place, home.Place(site).position) / 1000:0} km from {site.displayName}"); Fact("OPPONENTS", c.kind == ContractKind.Bounty ? c.foes == 1 ? "one" : $"{c.foes}, one of them worth money" : $"{c.foes} expected", Tone.Bad); Fact("DIFFICULTY", Pips(c.difficulty), Tone.Accent); Fact("ASKS FOR", Standing.Needed(c.difficulty) <= Standing.Least ? "anybody" : "a pilot who is " + Standing.Name(Standing.Needed(c.difficulty)).ToLowerInvariant());
+            var home = g.assets.SystemOf(c.origin); var site = g.assets.Site(c.origin); Fact("SIGNED WITH", $"{site.displayName}, {home.displayName}"); if (c.kind == ContractKind.Escort) Fact("TO", g.assets.Site(c.destination).displayName); else Fact("PLACE", $"{math.distance(c.Place, home.Place(site).position) / 1000:0} km from {site.displayName}"); Fact("OPPONENTS", c.kind == ContractKind.Warship ? g.assets.Npc(c.vessel).displayName + (c.foes > 1 ? " and a raider" : "") : c.kind == ContractKind.Bounty ? c.foes == 1 ? "one" : $"{c.foes}, one of them worth money" : $"{c.foes} expected", Tone.Bad); Fact("DIFFICULTY", Pips(c.difficulty), Tone.Accent); Fact("ASKS FOR", Standing.Needed(c.difficulty) <= Standing.Least ? "anybody" : "a pilot who is " + Standing.Name(Standing.Needed(c.difficulty)).ToLowerInvariant());
             Fact("DEADLINE", c.Open ? Hours(c.TimeLeft(g.save.clock)) + (c.deadline > 0 ? " left" : "") : c.state == ContractState.Available ? c.hours > 0 ? $"{c.hours:0} hours after signing" : "none" : "closed"); bool failed = c.state == ContractState.Failed; if (!failed) Fact(c.state == ContractState.Completed ? "PAID" : "PAYS", $"{c.reward:#,0} credits", Tone.Good); if (c.penalty > 0 && c.state != ContractState.Completed) Fact(failed ? "COST YOU UP TO" : "IF IT FAILS", $"{c.penalty:#,0} credits", Tone.Bad); if (!c.Open && c.state != ContractState.Available) return; Para(p, Combat.Missions.Brief(c), 20, y - 8, w, 90, 16).color = Tone.Dim;
         }
 
@@ -186,15 +186,16 @@ namespace HumanityScattered.UI
 
         void TickJournal() { if (journal && Time.unscaledTime > journalNext) { journalNext = Time.unscaledTime + 5; if (confirm == "" && !Input.GetMouseButton(0)) journalFill?.Invoke(); } }
 
-        void Combatants(System.Action<string> H, System.Action<string, System.Action, int, int> B)
+        void Combatants(System.Action<string> H, System.Action<string, System.Action, int, int> B, System.Action y1)
         {
             var f = DevFoes[devFoe % DevFoes.Length]; H("PUT SHIPS IN FRONT OF ME (IN SPACE)"); B("<", () => devFoe += DevFoes.Length - 1, 0, 2); B(">", () => devFoe++, 1, 2); foreach (int n in new[] { 1, 2, 4 }) { int k = n; B($"{k} {f.id.ToUpperInvariant()}", () => g.DevSpawn(f.id, f.side, k), n == 1 ? 0 : n == 2 ? 1 : 2, 3); } B(g.traffic.Raids ? "RAIDS ARE ON: SWITCH OFF" : "RAIDS ARE OFF: SWITCH ON", () => g.traffic.Raids = !g.traffic.Raids, 0, 1);
-            H("SIGN A SECURITY CONTRACT"); int i = 0; foreach (var k in new[] { ContractKind.Bounty, ContractKind.Escort, ContractKind.Protection, ContractKind.Distress }) { var x = k; B(k.ToString().ToUpperInvariant(), () => g.DevContract(x), i++ % 2, 2); }
+            H("SIGN A SECURITY CONTRACT"); int i = 0; foreach (var k in new[] { ContractKind.Bounty, ContractKind.Escort, ContractKind.Protection, ContractKind.Distress, ContractKind.Warship }) { var x = k; B(k.ToString().ToUpperInvariant(), () => g.DevContract(x), i++ % 3, 3); } if (i % 3 != 0) y1();
+            H("SYSTEMS OF THE PICKED LARGE SHIP"); B("SHOW ALL", g.DevReadAll, 0, 3); B("PICKED: HALF", () => g.DevSystems(null, 0.5f), 1, 3); B("PICKED: OUT", () => g.DevSystems(null), 2, 3); B("GUNS OUT", () => g.DevSystems(SystemKind.Turret), 0, 4); B("DRIVE", () => g.DevSystems(SystemKind.Engine), 1, 4); B("SENSORS", () => g.DevSystems(SystemKind.Sensor), 2, 4); B("SHIELD", () => g.DevSystems(SystemKind.Shield), 3, 4);
             H("MY SHIP"); B("REPAIR AND RECHARGE", g.DevHeal, 0, 1); H("STANDING HERE"); B("-20", () => g.DevStanding(-20), 0, 2); B("+20", () => g.DevStanding(20), 1, 2);
         }
 
         // ------------------------------------------------------------------ developer options
-        GameObject dev; int devModule, devFoe; static readonly (string id, Side side)[] DevFoes = { ("raider", Side.Pirate), ("brute", Side.Pirate), ("patrol", Side.Law), ("hauler", Side.Civil), ("digger", Side.Civil) }; public bool DevOpen => dev;
+        GameObject dev; int devModule, devFoe; static readonly (string id, Side side)[] DevFoes = { ("raider", Side.Pirate), ("brute", Side.Pirate), ("patrol", Side.Law), ("hauler", Side.Civil), ("digger", Side.Civil), ("harrow", Side.Pirate), ("harrow_refit", Side.Pirate), ("palisade", Side.Pirate) }; public bool DevOpen => dev;
         public void ShowDeveloper(bool on)
         {
             if (dev) { Destroy(dev); dev = null; } if (!on) return; dev = Root("Developer options"); var t = Ui.Place(Ui.Panel(dev.transform, "Panel", "DEVELOPER OPTIONS"), new Vector2(0, .5f), new Vector2(40, 0), new Vector2(450, g.Developer ? 850 : 300)).transform; Ui.Place(Ui.Box(t, Tone.Bad), new Vector2(0, 1), Vector2.zero, new Vector2(450, 4)); void Again() => ShowDeveloper(true); float y = -58;
@@ -204,7 +205,7 @@ namespace HumanityScattered.UI
             H("EQUIPMENT"); var m = g.assets.modules[devModule % g.assets.modules.Length]; B("<", () => devModule += g.assets.modules.Length - 1, 0, 2); B(">", () => devModule++, 1, 2); B("GRANT " + m.displayName.ToUpperInvariant(), () => g.DevModule(m)); B("FREE HARDWARE BENCH  [F2]", () => { ShowDeveloper(false); ShowBench(true); });
             H("CONTRACTS"); B("ADD THE GOODS THE TRACKED ONE NEEDS", g.DevGoods); B("LET ITS DEADLINE PASS", g.DevExpire); B("NEW BOARDS (+8 HOURS)", g.DevBoards); H("ROCKS AND WRECKS"); B("CHART ALL WRECKS", g.DevReveal, 0, 2); B("RENEW ALL", g.DevRestock, 1, 2);
             // A second panel for everything that shoots
-            t = Ui.Place(Ui.Panel(dev.transform, "Panel 2", "CONFLICT"), new Vector2(0, .5f), new Vector2(500, 0), new Vector2(450, 850)).transform; Ui.Place(Ui.Box(t, Tone.Bad), new Vector2(0, 1), Vector2.zero, new Vector2(450, 4)); y = -58; Combatants(H, (n, a, col, cols) => B(n, a, col, cols));
+            t = Ui.Place(Ui.Panel(dev.transform, "Panel 2", "CONFLICT"), new Vector2(0, .5f), new Vector2(500, 0), new Vector2(450, 850)).transform; Ui.Place(Ui.Box(t, Tone.Bad), new Vector2(0, 1), Vector2.zero, new Vector2(450, 4)); y = -58; Combatants(H, (n, a, col, cols) => B(n, a, col, cols), () => y -= 44);
         }
     }
 }

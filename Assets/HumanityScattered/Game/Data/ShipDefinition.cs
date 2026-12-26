@@ -13,6 +13,7 @@ namespace HumanityScattered.Data
         public MountPoint[] mounts;
         public Bounds[] collision;
         [Header("Combat")] [Tooltip("Hull integrity before armour")] public float hullPoints = 400;
+        [Header("Large ships")] [Tooltip("Hull put together from sections; hullModel stays empty")] public PropPlacement[] sections = new PropPlacement[0]; public bool Capital => hullClass == HullClass.Frigate || hullClass == HullClass.Cruiser || hullClass == HullClass.Capital;
         [Header("Interior")]
         public Vector3 seatPosition, pilotEye, standUpPosition, wakePosition; public float wakeYaw;
         public Vector3 hatchPosition; public DoorPlacement[] doors; public PropPlacement[] props;

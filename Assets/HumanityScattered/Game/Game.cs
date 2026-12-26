@@ -25,7 +25,7 @@ namespace HumanityScattered
     public struct GameInput
     {
         public Vector2 look, move; public float vertical, roll, scroll, throttle; public bool boost, brake, fire, freeLook;
-        public bool interact, view, map, target, cruise, dock, lights, help, bench, perf, tune, pause, any, screenshot, fold, lab, newGame, yes, scan, journal, dev, track, ship; /* 1..3: choose a tool */ public int tool;
+        public bool interact, view, map, target, cruise, dock, lights, help, bench, perf, tune, pause, any, screenshot, fold, lab, newGame, yes, scan, journal, dev, track, ship, system; /* 1..3: choose a tool */ public int tool;
 
         public static GameInput Read() => new GameInput
         {
@@ -34,7 +34,7 @@ namespace HumanityScattered
             vertical = Axis(KeyCode.Space, KeyCode.C) - (Input.GetKey(KeyCode.LeftControl) ? 1 : 0), roll = Axis(KeyCode.E, KeyCode.Q), scroll = Input.mouseScrollDelta.y,
             boost = Input.GetKey(KeyCode.LeftShift), brake = Input.GetKey(KeyCode.X), fire = Input.GetMouseButton(0), freeLook = Input.GetMouseButton(1),
             interact = Input.GetKeyDown(KeyCode.F), view = Input.GetKeyDown(KeyCode.V), map = Input.GetKeyDown(KeyCode.M), target = Input.GetKeyDown(KeyCode.T), cruise = Input.GetKeyDown(KeyCode.J), dock = Input.GetKeyDown(KeyCode.G), lights = Input.GetKeyDown(KeyCode.L),
-            help = Input.GetKeyDown(KeyCode.F1), bench = Input.GetKeyDown(KeyCode.F2), perf = Input.GetKeyDown(KeyCode.F3), tune = Input.GetKeyDown(KeyCode.F4), screenshot = Input.GetKeyDown(KeyCode.F12), pause = Input.GetKeyDown(KeyCode.Escape), fold = Input.GetKeyDown(KeyCode.K), lab = Input.GetKeyDown(KeyCode.F5), newGame = Input.GetKeyDown(KeyCode.N), yes = Input.GetKeyDown(KeyCode.Y), scan = Input.GetKeyDown(KeyCode.R), journal = Input.GetKeyDown(KeyCode.Tab), track = Input.GetKeyDown(KeyCode.B), ship = Input.GetKeyDown(KeyCode.H), dev = Input.GetKeyDown(KeyCode.F6), tool = Input.GetKeyDown(KeyCode.Alpha1) ? 1 : Input.GetKeyDown(KeyCode.Alpha2) ? 2 : Input.GetKeyDown(KeyCode.Alpha3) ? 3 : 0, any = Input.anyKeyDown
+            help = Input.GetKeyDown(KeyCode.F1), bench = Input.GetKeyDown(KeyCode.F2), perf = Input.GetKeyDown(KeyCode.F3), tune = Input.GetKeyDown(KeyCode.F4), screenshot = Input.GetKeyDown(KeyCode.F12), pause = Input.GetKeyDown(KeyCode.Escape), fold = Input.GetKeyDown(KeyCode.K), lab = Input.GetKeyDown(KeyCode.F5), newGame = Input.GetKeyDown(KeyCode.N), yes = Input.GetKeyDown(KeyCode.Y), scan = Input.GetKeyDown(KeyCode.R), journal = Input.GetKeyDown(KeyCode.Tab), track = Input.GetKeyDown(KeyCode.B), ship = Input.GetKeyDown(KeyCode.H), system = Input.GetKeyDown(KeyCode.U), dev = Input.GetKeyDown(KeyCode.F6), tool = Input.GetKeyDown(KeyCode.Alpha1) ? 1 : Input.GetKeyDown(KeyCode.Alpha2) ? 2 : Input.GetKeyDown(KeyCode.Alpha3) ? 3 : 0, any = Input.anyKeyDown
         };
         static float Axis(KeyCode a, KeyCode b) => (Input.GetKey(a) ? 1 : 0) - (Input.GetKey(b) ? 1 : 0);
     }
@@ -141,7 +141,7 @@ namespace HumanityScattered
             if (i.dev) menus.ShowDeveloper(!menus.DevOpen); if (menus.JournalOpen) return; if (i.lab) menus.ToggleLab(); if (i.map && !fold.InTunnel) ToggleMap(); if (i.bench && !Ashore) menus.ShowBench(!menus.BenchOpen); if (i.tune) menus.ToggleTune(); if (i.lights) { shipFx.headlights = !shipFx.headlights; audioDirector.Play("hand.switch"); }
             if (!seated || menus.MapOpen) return;
             if (i.track) NextContract(); if (i.scan && !Docked && !fold.Busy) tools.Scan(); if (i.tool > 0) tools.Select((Tool)(i.tool - 1));
-            if (i.ship) NextShip(); if (i.target && targets.Count > 0) { int k = targets.IndexOf(target); SetTarget(targets[(k + 1) % targets.Count]); }
+            if (i.ship) NextShip(); if (i.system) NextSystem(); if (i.target && targets.Count > 0) { int k = targets.IndexOf(target); SetTarget(targets[(k + 1) % targets.Count]); }
             if (i.view && rig.mode != ViewMode.Inspect && !switching) StartCoroutine(SwitchView()); if (i.fold) FoldKey(); if (fold.Busy) return;
             if (i.dock) { bool ok = docking.State != DockState.None || docking.InRange; hud.Message(docking.Command()); if (!ok) audioDirector.Play("ui.deny"); }
             if (i.cruise && !ship.controlsLocked) { if (ship.cruise == CruiseState.Off && ship.cruiseBlock == null && PathBlocked()) { hud.Message("CRUISE: PATH OBSTRUCTED. TURN CLEAR FIRST"); audioDirector.Play("ui.deny"); } else if (ship.cruise == CruiseState.Off && ship.cruiseBlock != null) { hud.Message("CRUISE LOCKED: " + ship.cruiseBlock); audioDirector.Play("ui.deny"); } else ship.ToggleCruise(); }

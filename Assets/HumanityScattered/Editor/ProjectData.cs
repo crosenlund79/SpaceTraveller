@@ -83,7 +83,7 @@ namespace HumanityScattered.EditorTools
             });
             g.ships = new[] { g.starterShip, drayhorse, BuildDelver(g), BuildShrike(g) }; var small = Find(g, "shield_s1");
             Defend(g.starterShip, 420, Mount("shield", "Defence", MountType.Defensive, MountSize.Small, new Vector3(0, 2.76f, -1.2f), small)); Defend(drayhorse, 820, Mount("shield", "Defence fore", MountType.Defensive, MountSize.Medium, new Vector3(0, 3.3f, 0.6f), small), Mount("shield_2", "Defence aft", MountType.Defensive, MountSize.Medium, new Vector3(0, 3.3f, -4.4f), null)); Defend(g.ships[2], 560, Mount("shield", "Defence", MountType.Defensive, MountSize.Medium, new Vector3(0, 2.92f, 1.2f), small));
-            BuildVessels(g); BuildWorldData(g); BuildWorkplaces(g); BuildConflict(g);
+            BuildVessels(g); BuildWarships(g); BuildWorldData(g); BuildWorkplaces(g); BuildConflict(g);
         }
 
         /// <summary>The usual set: red port light (its green twin is mirrored), strobe, belly beacon and a pair of headlights.</summary>
@@ -127,7 +127,7 @@ namespace HumanityScattered.EditorTools
 
         static void PlayerDefaults()
         {
-            PlayerSettings.productName = "Humanity Scattered"; PlayerSettings.companyName = "FrogBox Games"; PlayerSettings.bundleVersion = "0.5.0"; PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow; PlayerSettings.defaultScreenWidth = 1920; PlayerSettings.defaultScreenHeight = 1080; PlayerSettings.resizableWindow = true; PlayerSettings.enableFrameTimingStats = true; PlayerSettings.runInBackground = true;
+            PlayerSettings.productName = "Humanity Scattered"; PlayerSettings.companyName = "FrogBox Games"; PlayerSettings.bundleVersion = "0.6.0"; PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow; PlayerSettings.defaultScreenWidth = 1920; PlayerSettings.defaultScreenHeight = 1080; PlayerSettings.resizableWindow = true; PlayerSettings.enableFrameTimingStats = true; PlayerSettings.runInBackground = true;
         }
     }
 }

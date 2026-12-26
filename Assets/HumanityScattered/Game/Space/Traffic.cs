@@ -20,7 +20,7 @@ namespace HumanityScattered.Space
         public const double ShowAt = 13000, HideAt = 16000; public const float CruiseSpeed = 24000, RaiderCruise = 30000, FarStep = 0.5f, HelpReach = 900000; const double Interdict = 3500;
         readonly Game g; public readonly List<Vessel> all = new List<Vessel>(); public readonly List<Vessel> near = new List<Vessel>(); SystemWorld world => g.world; Random random = new Random(1); int serial; float refill, playerSpared = 240; readonly HashSet<string> names = new HashSet<string>();
         public int Destroyed { get; private set; } public int Attacks { get; private set; } public int Rescues { get; private set; } public int Deliveries { get; private set; } public int Mined { get; private set; }
-        public event System.Action<Vessel, IFighter> Attacked, Lost; public event System.Action<Vessel> Saved;
+        public event System.Action<Vessel, IFighter> Attacked, Lost; public event System.Action<Vessel> Saved; public event System.Action<Vessel, HullSystem, IFighter> SystemLost;
         public bool Raids = true; // development and tests: nobody starts a fight on their own
 
         public Traffic(Game game) { g = game; }
@@ -40,7 +40,7 @@ namespace HumanityScattered.Space
         /// <summary>Adds a ship. Everything else about it is up to the caller.</summary>
         public Vessel Add(string def, Side side, Job job, double3 at, string name = null)
         {
-            var d = g.assets.Npc(def); if (!d) { Debug.LogError("[HS] No such vessel: " + def); return null; } var v = new Vessel { id = ++serial, def = d, side = side, job = job, position = at, goal = at, seed = random.NextUInt() | 1, name = name ?? Name(side), next = Time.time + random.NextFloat(FarStep) }; v.Equip(); v.Hurt = OnHurt; v.Lost = OnLost; all.Add(v); return v;
+            var d = g.assets.Npc(def); if (!d) { Debug.LogError("[HS] No such vessel: " + def); return null; } var v = new Vessel { id = ++serial, def = d, side = side, job = job, position = at, goal = at, seed = random.NextUInt() | 1, name = name ?? Name(side), next = Time.time + random.NextFloat(FarStep) }; v.Equip(); v.Hurt = OnHurt; v.Lost = OnLost; v.SystemLost = (a, b, c) => SystemLost?.Invoke(a, b, c); all.Add(v); return v;
         }
 
         public void Remove(Vessel v) { Hide(v); v.gone = true; all.Remove(v); names.Remove(v.name); }
@@ -207,9 +207,12 @@ namespace HumanityScattered.Space
             foreach (var w in all) if (w != v && w.side == v.side && w.side != Side.Civil && w.foe == null && w.Alive && math.distance(w.position, v.position) < 6000) Engage(w, by);
         }
 
+        /// <summary>The crew takes to the boats: no explosion, and everything that still works is left behind.</summary>
+        public void Strand(Vessel v, IFighter by) { if (!v.Alive) return; v.stranded = true; v.gone = true; OnLost(v, by); }
+
         void OnLost(Vessel v, IFighter by)
         {
-            Destroyed++; if (v.ship) g.fx.Explosion(v.ship.transform.position, v.velocity, v.Radius); if (v.ship) g.audioDirector.combat.Exploded(v.ship.transform.position, v.Radius); Lost?.Invoke(v, by); foreach (var w in all) if (w.foe == v) { w.foe = null; if (w.phase == Phase.Fighting || w.phase == Phase.Hunting) StandDown(w); }
+            Destroyed++; if (v.ship && !v.stranded) g.fx.Explosion(v.ship.transform.position, v.velocity, v.Radius); if (v.ship && !v.stranded) g.audioDirector.combat.Exploded(v.ship.transform.position, v.Radius); Lost?.Invoke(v, by); foreach (var w in all) if (w.foe == v) { w.foe = null; if (w.phase == Phase.Fighting || w.phase == Phase.Hunting) StandDown(w); }
             foreach (var s in all) if (s.side == Side.Civil && s.reported && s.Alive && s.lastHitBy == v && !all.Exists(p => p != v && p.Alive && p.foe == s)) { s.reported = false; if (by == g.fighter) { s.playerHelped = true; } Rescues++; Saved?.Invoke(s); s.playerHelped = false; }
         }
     }

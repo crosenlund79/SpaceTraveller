@@ -31,11 +31,15 @@ namespace HumanityScattered.Combat
         {
             if (!Here(c)) return null; if (marks.TryGetValue(c.id, out var t)) return t; t = new NavTarget { name = Title(c), kind = "CONTRACT", description = Brief(c), position = Place(c), radius = 60, arrival = c.kind == ContractKind.Protection ? 1500 : 2200 }; marks[c.id] = t; g.world.targets.Add(t); g.NewTargets(); return t;
         }
-        static string Title(Contract c) => c.kind switch { ContractKind.Bounty => c.foe, ContractKind.Protection => "Guard post", _ => c.ward };
+        static string Title(Contract c) => c.kind switch { ContractKind.Bounty => c.foe, ContractKind.Warship => c.foe, ContractKind.Protection => "Guard post", _ => c.ward };
 
-        public static string Describe(Contract c, GameAssets a) => c.kind switch { ContractKind.Bounty => $"Bounty: {c.foe}", ContractKind.Escort => $"Escort {c.ward} to {a.Site(c.destination).displayName}", ContractKind.Protection => "Protect the diggers in the belt", _ => $"Help the {c.ward}" };
+        public static string Describe(Contract c, GameAssets a) => c.kind switch { ContractKind.Bounty => $"Bounty: {c.foe}", ContractKind.Escort => $"Escort {c.ward} to {a.Site(c.destination).displayName}", ContractKind.Protection => "Protect the diggers in the belt", ContractKind.Warship => Order(c.Goal) + " the " + c.foe.Replace("The ", ""), _ => $"Help the {c.ward}" };
+        static string Order(Objective o) => o switch { Objective.Propulsion => "Stop", Objective.Weapons => "Disarm", Objective.Sensors => "Blind", _ => "Destroy" };
+        /// <summary>What a warship contract pays when the ship was blown up although the client wanted her in one piece.</summary>
+        public const double Blunt = 0.6;
         public static string Brief(Contract c) => c.kind switch
         {
+            ContractKind.Warship => c.Goal switch { Objective.Propulsion => "Knock out her main engines so that she can be boarded by people who are paid for that.", Objective.Weapons => "Silence every turret she has. The rest is somebody else's business.", Objective.Sensors => "Destroy her fire control arrays. A blind ship cannot threaten a port.", _ => "She has been warned. Destroy her, or shoot her up until the crew leaves." } + (c.Goal == Objective.Destroy ? "" : " If she blows up instead, the client pays 60 percent.") + " Scan her first [R], pick a system [U], and stay where her guns do not reach. What still works afterwards is yours to salvage.",
             ContractKind.Bounty => c.foes > 1 ? $"{c.foe} was last seen out there with {(c.foes == 2 ? "a wingman" : c.foes - 1 + " wingmen")}. Only {c.foe} is worth money." : $"{c.foe} was last seen out there, alone. The bounty is paid when the ship is gone.",
             ContractKind.Escort => $"The {c.ward} waits outside the port. Stay with her, and keep raiders off her until she arrives.", ContractKind.Protection => "Two diggers are working a rich patch and have been threatened. Stay until nobody comes any more.", _ => $"The {c.ward} is under attack and cannot run. Drive the raiders off before she breaks up."
         };
@@ -57,6 +61,7 @@ namespace HumanityScattered.Combat
         {
             var s = new Scene { c = c, place = Place(c) }; scenes[c.id] = s; var r = new Unity.Mathematics.Random(math.hash(new int2(c.id.GetHashCode(), 5)) | 1); switch (c.kind)
             {
+                case ContractKind.Warship: { var w = traffic.Add(c.vessel, Side.Pirate, Job.Scripted, c.Place, c.foe); w.contract = c.id; w.prize = true; w.phase = Phase.Holding; w.skill = c.difficulty >= 4 ? 0.6f : 0.42f; s.foes.Add(w); for (int i = 1; i < c.foes; i++) Foe(s, "raider", c.Place + new double3(260, 80 * i, -300), false); break; }
                 case ContractKind.Bounty: for (int i = 0; i < c.foes; i++) Foe(s, i == 0 ? c.difficulty >= 3 ? "brute" : "raider" : "raider", c.Place + (double3)r.NextFloat3Direction() * (i == 0 ? 60 : 350), i == 0); break;
                 case ContractKind.Escort: Ward(s, "hauler", Place(c), c.ward); break;
                 case ContractKind.Protection: for (int i = 0; i < 2; i++) { var w = Ward(s, "digger", c.Place + new double3(300 * i - 150, 60 * i, 200), i == 0 ? "Digger " + c.ward.Split(' ')[0] : "Digger Two"); w.phase = Phase.Mining; } break;
@@ -74,6 +79,11 @@ namespace HumanityScattered.Combat
             var c = s.c; double d = math.distance(g.ship.WorldPosition, s.place); bool clear = !s.foes.Exists(v => v.Alive && v.contract == c.id); var mark = marks[c.id]; var player = g.fighter; if (c.kind != ContractKind.Bounty && s.wards.Count > 0 && !s.wards.Exists(w => w.Alive)) { Lost(c, c.kind == ContractKind.Protection ? "THE DIGGERS ARE GONE" : $"WE LOST THE {c.ward.ToUpperInvariant()}"); return; }
             switch (c.kind)
             {
+                case ContractKind.Warship:
+                    var big = s.foes[0]; mark.position = s.place = big.position; if (!big.Alive) { if (big.stranded || c.Goal == Objective.Destroy) Won(c, $"THE {c.foe.ToUpperInvariant().Replace("THE ", "")} IS OUT OF THE WAR"); else Won(c, $"THE {c.foe.ToUpperInvariant().Replace("THE ", "")} IS GONE. NOT WHAT THEY ASKED FOR", Blunt); return; }
+                    if (big.systems.Reached(c.Goal) || big.systems.Crippled) { s.t = s.stage < 2 ? 0 : s.t; s.stage = 2; big.holdFire = true; big.foe = null; big.phase = Phase.Holding; if (s.t > 3) { traffic.Strand(big, player); Won(c, $"THE {c.foe.ToUpperInvariant().Replace("THE ", "")} STRIKES HER COLOURS. THE CREW IS LEAVING"); } return; }
+                    if (s.stage == 0 && (d < 7000 && player.Reachable || s.foes.Exists(v => v.UnderAttack))) { s.stage = 1; foreach (var v in s.foes) if (v.Alive) Attack(v, player); g.Companion("warship_seen", $"THAT IS THE {c.foe.ToUpperInvariant().Replace("THE ", "")}. SCAN HER BEFORE WE GET CLOSE", 7, 1); }
+                    else if (s.stage == 1 && player.Reachable) foreach (var v in s.foes) if (v.Alive && v.foe == null && v.contract == c.id && math.distance(v.position, player.At) < 9000) Attack(v, player); break;
                 case ContractKind.Bounty:
                     var p = s.foes.Find(v => v.prize); if (p == null || !p.Alive) { Won(c, $"{c.foe.ToUpperInvariant()} IS DOWN"); return; } mark.position = s.place = p.position; if (s.stage == 0 && (d < 6500 && player.Reachable || s.foes.Exists(v => v.UnderAttack))) { s.stage = 1; foreach (var v in s.foes) if (v.Alive) Attack(v, player); g.Companion("bounty_seen", $"THAT IS {c.foe.ToUpperInvariant()}. THEY HAVE SEEN US", 6, 1); }
                     else if (s.stage == 1 && player.Reachable) foreach (var v in s.foes) if (v.Alive && v.foe == null && v.contract == c.id && math.distance(v.position, player.At) < 9000) Attack(v, player); break;
@@ -100,8 +110,12 @@ namespace HumanityScattered.Combat
             double3 a = traffic.Lane(From(c)), b = traffic.Lane(To(c)); float at = 0.4f; for (int i = 0; i < 8; i++) { double3 p = math.lerp(a, b, at); bool free = true; foreach (var x in g.view.bodies) free &= math.distance(p, x.position) > x.radius * 2.2; if (free) return p; at = at < 0.5f ? at - 0.06f : at + 0.06f; } return math.lerp(a, b, 0.06f);
         }
 
-        void Won(Contract c, string what) { End(c); Unmark(c); if (!Contracts.Complete(g.save, g.assets, c, "Done")) return; g.Companion("security_paid", $"{what}. {c.reward:#,0} CREDITS PAID", 8, 1); g.audioDirector.Play("ui.trade"); g.Save(); }
+        void Won(Contract c, string what, double share = 1) { End(c); Unmark(c); if (!Contracts.Complete(g.save, g.assets, c, share < 1 ? "Done, roughly" : "Done", share)) return; g.Companion("security_paid", $"{what}. {c.reward:#,0} CREDITS PAID", 8, 1); g.audioDirector.Play("ui.trade"); g.Save(); }
         void Lost(Contract c, string what) { End(c); Unmark(c); Contracts.Fail(g.save, c, "Lost", g.assets); g.Companion("security_failed", $"{what}. THE CONTRACT HAS FAILED", 8, 1); g.audioDirector.Play("warn.caution"); g.Save(); }
+        (string, string, string) Large(Contract c)
+        {
+            var v = scenes[c.id].foes[0]; string order = Order(c.Goal).ToUpperInvariant() + " THE " + c.foe.ToUpperInvariant().Replace("THE ", ""); if (v.systems.all.All(x => x.detail == 0)) return ("scan", order, "[H] targets her, [R] scans her"); if (c.Goal == Objective.Destroy) return ("kill", order, $"Hull {v.body.HullShare * 100:0} percent. [U] picks a system"); var (done, of) = v.systems.Progress(c.Goal); return ("part" + done, order, $"{(c.Goal == Objective.Propulsion ? "Main engines" : c.Goal == Objective.Weapons ? "Turrets" : "Sensor arrays")} out of action: {done} of {of}. [U] picks a system");
+        }
         /// <summary>The player was shot down: everything goes back to the beginning.</summary>
         public void Reset() { foreach (var s in scenes.Values.ToArray()) { End(s.c, false); if (marks.TryGetValue(s.c.id, out var m)) m.position = Place(s.c); } }
 
@@ -110,6 +124,7 @@ namespace HumanityScattered.Combat
         {
             var sys = g.assets.SystemOf(c.origin); if (sys != g.system) return new WorkStep { key = "fold", text = $"FOLD TO {sys.displayName.ToUpperInvariant()}", detail = Describe(c, g.assets), system = sys }; var m = Mark(c); int st = Stage(c), left = FoesLeft(c); string many = left == 1 ? "1 RAIDER LEFT" : left + " RAIDERS LEFT"; (string key, string text, string detail) = c.kind switch
             {
+                ContractKind.Warship => st < 1 ? ("find", $"FIND THE {c.foe.ToUpperInvariant().Replace("THE ", "")}", "Fly to her last known position") : st == 2 ? ("yield", "SHE IS GIVING UP", "Keep clear") : Large(c),
                 ContractKind.Bounty => st < 1 ? ("find", $"FIND {c.foe.ToUpperInvariant()}", "Fly to the last known position") : ("kill", $"DESTROY {c.foe.ToUpperInvariant()}", left > 1 ? $"{left - 1} in company. [H] targets the nearest" : "[H] targets the nearest hostile"),
                 ContractKind.Escort => st < 1 ? ("meet", $"MEET THE {c.ward.ToUpperInvariant()}", "She waits outside the port") : st == 1 ? ("follow", $"FOLLOW THE {c.ward.ToUpperInvariant()}", "Cruise after her") : st == 2 ? ("catch", $"CATCH UP WITH THE {c.ward.ToUpperInvariant()}", "She has dropped out of cruise") : st == 3 ? ("fight", $"PROTECT THE {c.ward.ToUpperInvariant()}", many) : ("arrive", $"SEE THE {c.ward.ToUpperInvariant()} HOME", $"To {g.assets.Site(c.destination).displayName}"),
                 ContractKind.Protection => st < 1 ? ("post", "JOIN THE DIGGERS", "In the belt, close to the port") : st == 1 ? ("watch", "KEEP WATCH OVER THE DIGGERS", scenes[c.id].wave == 0 ? "First visitors expected soon" : "One more wave expected") : ("fight" + scenes[c.id].wave, "PROTECT THE DIGGERS", many),

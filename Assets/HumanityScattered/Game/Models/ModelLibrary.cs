@@ -58,6 +58,22 @@ namespace HumanityScattered.Models
             ["utility_recovery"] = new Entry { make = () => HardwareModels.Recovery("utility_recovery", Mat.StationAccent), cell = 0.025f, lods = 1 },
             ["utility_recovery2"] = new Entry { make = () => HardwareModels.Recovery("utility_recovery2", Mat.PaintBlue), cell = 0.025f, lods = 1 },
             ["hold_rack"] = new Entry { make = HardwareModels.HoldRack, cell = 0.025f, lods = 1 },
+            ["war_s_ram"] = new Entry { make = WarshipModels.Ram, cell = 0.25f, lods = 3 },
+            ["war_s_blunt"] = new Entry { make = WarshipModels.Blunt, cell = 0.25f, lods = 3 },
+            ["war_s_mid"] = new Entry { make = WarshipModels.Mid, cell = 0.25f, lods = 3 },
+            ["war_s_stern"] = new Entry { make = WarshipModels.Stern, cell = 0.25f, lods = 3 },
+            ["war_s_sponson"] = new Entry { make = WarshipModels.Sponson, cell = 0.25f, lods = 3 },
+            ["war_s_tower"] = new Entry { make = WarshipModels.Tower, cell = 0.2f, lods = 3 },
+            ["war_engine"] = new Entry { make = WarshipModels.Engine, cell = 0.1f, lods = 2 },
+            ["war_vent"] = new Entry { make = WarshipModels.Vent, cell = 0.08f, lods = 2 },
+            ["war_sensor"] = new Entry { make = WarshipModels.Sensor, cell = 0.08f, lods = 2 },
+            ["war_shield"] = new Entry { make = WarshipModels.Shield, cell = 0.08f, lods = 2 },
+            ["war_barbette"] = new Entry { make = WarshipModels.Barbette, cell = 0.08f, lods = 2 },
+            ["war_house"] = new Entry { make = WarshipModels.House, cell = 0.08f, lods = 2 },
+            ["weapon_battery"] = new Entry { make = WarshipModels.Battery, cell = 0.06f, lods = 2 },
+            ["weapon_flak"] = new Entry { make = WarshipModels.Flak, cell = 0.025f, lods = 1 },
+            ["weapon_chain"] = new Entry { make = WarshipModels.Chain, cell = 0.025f, lods = 1 },
+            ["war_ruin"] = new Entry { make = WarshipModels.Ruin, cell = 0.08f, lods = 2 },
             ["wreck_hull"] = new Entry { make = WreckModels.Hull, cell = 0.1f, lods = 3 },
             ["wreck_bow"] = new Entry { make = WreckModels.Bow, cell = 0.1f, lods = 3 },
             ["wreck_tank"] = new Entry { make = WreckModels.Tank, cell = 0.08f, lods = 3 },
@@ -110,7 +126,7 @@ namespace HumanityScattered.Models
 
         /// <summary>Level of detail that doubles as the collision mesh, or -1 for parts that never collide.</summary>
         public static int CollisionLod(string id)
-            => id.StartsWith("rock_") ? 1 : id == "st_anchor_rock" ? 1 : id.StartsWith("hall_") ? 2 : id.StartsWith("wreck_") ? 2 : id.StartsWith("st_") ? Math.Min(Get(id).lods, 2) - 1 : -1;
+            => id.StartsWith("rock_") ? 1 : id == "st_anchor_rock" ? 1 : id.StartsWith("hall_") ? 2 : id.StartsWith("wreck_") || id.StartsWith("war_s_") ? 2 : id.StartsWith("st_") ? Math.Min(Get(id).lods, 2) - 1 : -1;
 
         /// <summary>Blocking build, for tools and tests.</summary>
         public static VoxelModel Require(string id, int lod = 0)

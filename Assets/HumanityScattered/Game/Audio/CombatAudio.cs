@@ -22,6 +22,10 @@ namespace HumanityScattered.Audio
                 case HitResult.Shield: audio.PlayAt("shield.hit", null, at, v); break; case HitResult.ShieldDown: audio.PlayAt("shield.down", null, at, own ? 1 : 0.6f); break; case HitResult.Hull: audio.PlayAt("hull.hit", null, at, v); break;
             }
         }
+        /// <summary>One system of a large ship fails. Vents blow off, everything else tears.</summary>
+        public void SystemLost(HullSystem s, Vector3 at) => audio.PlayAt(s.kind == SystemKind.Vent ? "vent.blowout" : "system.destroyed", null, at, 1);
+        /// <summary>A large hull complains when it is hurt.</summary>
+        public void Groan(Vector3 at) => audio.PlayAt("warship.groan", null, at, 1);
         /// <summary>A big reactor takes its time.</summary>
         public void Exploded(Vector3 at, float radius) => audio.PlayAt(radius > 14 ? "explosion.large" : "explosion.small", null, at, 1);
     }

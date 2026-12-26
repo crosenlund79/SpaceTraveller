@@ -79,7 +79,7 @@ namespace HumanityScattered.Data
     }
 
     // ------------------------------------------------------------------ ships and hardware
-    public enum MountType { Weapon, MainEngine, Booster, Utility, Defensive, InteriorReactor, InteriorCargo, Docking }
+    public enum MountType { Weapon, MainEngine, Booster, Utility, Defensive, InteriorReactor, InteriorCargo, Docking, /* heat outlets of a big reactor */ Drive }
     public enum MountSize { Small, Medium, Large }
     public enum HullClass { Starter, Fighter, Corvette, Frigate, Cruiser, Capital, Freighter, Miner }
     /// <summary>How far a piece of equipment is from ordinary yard stock. Not a rarity ladder: see docs/GAME_DESIGN.md, section 7.</summary>
@@ -90,7 +90,7 @@ namespace HumanityScattered.Data
     public struct MountPoint
     {
         public string id, displayName; public MountType type; public MountSize size;
-        public Vector3 position, euler; public bool mirrored;
+        public Vector3 position, euler; public bool mirrored; [Tooltip("Turret mounts: half of the sector it may turn in, in degrees. 0: all round")] public float arc; [Tooltip("Size of the housing on large ships, 0: 1")] public float scale;
         [Tooltip("Module installed when the ship is new. Empty: mount starts empty.")] public ModuleDefinition defaultModule;
     }
 
@@ -100,7 +100,7 @@ namespace HumanityScattered.Data
     [Serializable] public struct LampPoint { public Vector3 position; public Color color; public float size; [Tooltip("0 steady, 1 strobe, 2 beacon, 3 lit with the headlights")] public int pattern; }
     [Serializable] public struct DoorPlacement { public float z; public string displayName; }
 
-    public enum ModuleRole { Passive, MainEngine, Booster, Turret, Scanner, Reactor, Cargo, Salvage, Shield, Armour }
+    public enum ModuleRole { Passive, MainEngine, Booster, Turret, Scanner, Reactor, Cargo, Salvage, Shield, Armour, Sensor, Vent }
     public enum JointKind { Fixed, Yaw, Pitch, Spin }
 
     /// <summary>One physical piece of a module. Pieces form a chain through 'parent'.</summary>

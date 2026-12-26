@@ -26,7 +26,7 @@ namespace HumanityScattered.Economy
     [Serializable] public sealed class WreckRecord { public string site; public bool scanned; public int cycle; public double emptied; public List<int> taken = new List<int>(); }
 
     /// <summary>What is left of a ship that was destroyed: somewhere to salvage for a while.</summary>
-    [Serializable] public sealed class HulkRecord { public string id, name, system, vessel, cargo = ""; public int units, seed; public double x, y, z, expires; }
+    [Serializable] public sealed class HulkRecord { public string id, name, system, vessel, cargo = ""; public int units, seed; public double x, y, z, expires; /* large ships: what still works, and whether the crew left her in one piece */ public string[] modules = new string[0]; public bool intact; public float ex, ey, ez; }
 
     /// <summary>
     /// The whole persistent state of a game. The running game works on this object directly, so what is saved is what is

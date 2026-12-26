@@ -16,6 +16,7 @@ namespace HumanityScattered.Data
         [Tooltip("Recovery reach in metres, speed, and share of the goods that survives")] public float salvageRange; public float salvageRate, efficiency = 1;
         [Tooltip("Shield generators: capacity, points regained per second, and seconds without a hit before that starts")] public float shield; public float shieldRegen, shieldDelay;
         [Tooltip("Armour: points of hull integrity it adds")] public float armour;
+        [Tooltip("What it takes, as a part of a large ship, before it fails. 0: by size")] public float structure;
         [Tooltip("Cargo modules: extra units")] public int cargoUnits;
         public ModulePart[] parts;
         public ComponentDefinition[] defaultComponents;

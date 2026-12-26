@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca478ff1090b28f4eb6e65cd479b08ee, type: 3}
+  m_Name: Weapon Heavy Cannon
+  m_EditorClassIdentifier: 
+  id: cannon_heavy
+  displayName: 90 mm cannon
+  slot: weapon
+  model: weapon_heavy
+  description: One shell a second, slow enough to watch. Lead well.
+  mass: 900
+  power: -28
+  heat: 44
+  weapon: 1
+  muzzles:
+  - {x: 0, y: 0.03, z: 2.25}
+  shotsPerSecond: 1.1
+  projectileSpeed: 760
+  range: 2700
+  tracer: {r: 1, g: 0.7, b: 0.3, a: 1}
+  damage: 64
+  spread: 0.1
+  energy: 7
+  shieldFactor: 0.65
+  hullFactor: 1.3
+  calibre: 2.6
+  sound: turret.heavy
+  mining: 0
+  efficiency: 1

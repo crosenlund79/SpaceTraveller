@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16de2abc5489bfb4ea3ad237949a0a93, type: 3}
+  m_Name: Raider Flight
+  m_EditorClassIdentifier: 
+  values:
+    maxSpeed: 155
+    boostSpeed: 330
+    reverseSpeed: 35
+    strafeSpeed: 33
+    acceleration: 44
+    boostAcceleration: 100
+    braking: 55
+    strafeAcceleration: 30
+    driftCompensation: 39
+    responsiveness: 2.4
+    pitchRate: 58
+    yawRate: 46
+    rollRate: 120
+    angularAcceleration: 230
+    angularResponse: 5
+    turnAtFullSpeed: 0.72
+    boostSeconds: 4
+    boostRecharge: 9
+    cruiseSpeed: 40000
+    cruiseSpool: 3
+    referenceMass: 19500

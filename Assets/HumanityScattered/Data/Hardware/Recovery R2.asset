@@ -34,6 +34,10 @@ MonoBehaviour:
   salvageRange: 160
   salvageRate: 1.8
   efficiency: 0.92
+  shield: 0
+  shieldRegen: 0
+  shieldDelay: 0
+  armour: 0
   cargoUnits: 0
   parts:
   - id: body

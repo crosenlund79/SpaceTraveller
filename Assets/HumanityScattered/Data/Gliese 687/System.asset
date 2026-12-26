@@ -34,6 +34,11 @@ MonoBehaviour:
   fields: []
   salvage:
   - {fileID: 11400000, guid: 970aa41a05197a54e908e8205dd676b9, type: 2}
+  traffic:
+    haulers: 1
+    miners: 0
+    patrols: 1
+    raiders: 1
   lightColor: {r: 1, g: 0.86, b: 0.72, a: 1}
   lightIntensity: 1.75
   lightReferenceKm: 6990

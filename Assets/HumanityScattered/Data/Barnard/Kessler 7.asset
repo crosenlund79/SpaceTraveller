@@ -84,8 +84,8 @@ MonoBehaviour:
     clerk: Teodor Vance
     seated: 0
     look: 2
-    greeting: Looking to move up? A hauler or a digger, depending on how you like
-      to spend your days.
+    greeting: Looking to move up? A hauler, a digger, or something with teeth, depending
+      on how you like to spend your days.
   - kind: 0
     service: 5
     clerk: Mika Sorensen
@@ -97,8 +97,8 @@ MonoBehaviour:
     clerk: Captain Aldous Rhee
     seated: 1
     look: 3
-    greeting: Security contracts. Nothing I can offer a pilot I do not know. Not
-      yet.
+    greeting: Security contracts. Bring them back alive, or do not come back. The
+      easy ones are for new faces.
   - kind: 1
     service: 0
     clerk: 
@@ -177,3 +177,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 59b7552215f326642a1fa38ec6085177, type: 2}
   - {fileID: 11400000, guid: 8e65614254a170645b1eb7d67b73db51, type: 2}
   - {fileID: 11400000, guid: 425c52f4edee6c346bffa5e85864a2ad, type: 2}
+  - {fileID: 11400000, guid: 28af26e3a5252564c8e1320fb79c42f3, type: 2}
+  - {fileID: 11400000, guid: 7ac702993491b2b47b96e3a229994e70, type: 2}
+  - {fileID: 11400000, guid: 616a3d1804c225449899e5bb2af4973d, type: 2}
+  - {fileID: 11400000, guid: 4b0789dbce2fa8e43a3e69d68107ba46, type: 2}

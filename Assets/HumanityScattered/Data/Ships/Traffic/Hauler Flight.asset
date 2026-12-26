@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16de2abc5489bfb4ea3ad237949a0a93, type: 3}
+  m_Name: Hauler Flight
+  m_EditorClassIdentifier: 
+  values:
+    maxSpeed: 90
+    boostSpeed: 130
+    reverseSpeed: 35
+    strafeSpeed: 7.7000003
+    acceleration: 9
+    boostAcceleration: 14
+    braking: 14
+    strafeAcceleration: 7
+    driftCompensation: 9.099999
+    responsiveness: 1.1
+    pitchRate: 11
+    yawRate: 9
+    rollRate: 16
+    angularAcceleration: 22
+    angularResponse: 1.8
+    turnAtFullSpeed: 0.72
+    boostSeconds: 6
+    boostRecharge: 14
+    cruiseSpeed: 40000
+    cruiseSpool: 3
+    referenceMass: 165000

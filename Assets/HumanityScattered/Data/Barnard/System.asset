@@ -49,6 +49,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 1e1915540c2c3cc48818ef34b61bb05d, type: 2}
   - {fileID: 11400000, guid: 0276ff939b890e347ac0591e3ef2347e, type: 2}
   - {fileID: 11400000, guid: fe7e8bd342091ed438ddd5babe70bc0a, type: 2}
+  traffic:
+    haulers: 4
+    miners: 3
+    patrols: 2
+    raiders: 2
   lightColor: {r: 1, g: 0.8, b: 0.63, a: 1}
   lightIntensity: 2.5
   lightReferenceKm: 3120

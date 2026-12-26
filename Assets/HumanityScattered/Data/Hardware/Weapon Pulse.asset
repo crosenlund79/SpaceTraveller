@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca478ff1090b28f4eb6e65cd479b08ee, type: 3}
+  m_Name: Weapon Pulse
+  m_EditorClassIdentifier: 
+  id: pulse_lance
+  displayName: Pulse lance
+  slot: weapon
+  model: weapon_pulse
+  description: Bolts of plasma, almost as fast as the eye. Strips a shield, tickles
+    a hull.
+  mass: 260
+  power: -30
+  heat: 26
+  weapon: 1
+  muzzles:
+  - {x: 0, y: 0.02, z: 1.55}
+  shotsPerSecond: 4
+  projectileSpeed: 2400
+  range: 2100
+  tracer: {r: 0.4, g: 1, b: 0.8, a: 1}
+  damage: 11
+  spread: 0.05
+  energy: 5.5
+  shieldFactor: 1.7
+  hullFactor: 0.55
+  calibre: 1.1
+  sound: turret.pulse
+  mining: 0
+  efficiency: 1

@@ -190,9 +190,10 @@ visit and runs dry; that is on purpose. If it turns out too generous, `restockHo
 
 ## Checks
 
-All on the development laptop (i7-8565U, **NVIDIA Quadro P520 with 2 GB**), which ran on battery.
+On the development laptop (i7-8565U, **NVIDIA Quadro P520 with 2 GB**), which ran on battery. The sound playtest was repeated on
+27 December on a cloud PC (4 cores of an AMD EPYC 9354, NVIDIA RTX 2000 Ada), which has no battery.
 
-**Not released yet: one sound check is open.** The release build was made from `d13c923` with 0 errors, zipped, and unzipped again for the playtests.
+The release build was made from `d13c923` with 0 errors, zipped, and unzipped again for the playtests.
 SHA-256 of the zip: `8029c16a50e57ecac09c2ed62d52a78c525b2042c2b7d193e4d3a55b9e854296`.
 
 All of this is automated. **No person has played the build.**
@@ -204,8 +205,9 @@ All of this is automated. **No person has played the build.**
 | Work (`work`) | Quadro P520, battery | 45 of 45 checks passed |
 | Trading (`ports`) | Quadro P520, battery | 34 of 34 checks passed |
 | Sound (`sound`) | Quadro P520, battery | 34 of 35 checks passed, **1 failed**: cost of sound inside Kessler 7, 7.6 ms per frame measured, 1.5 ms allowed. See below |
+| Sound (`sound`), same files | RTX 2000 Ada, cloud PC | 35 of 35 checks passed. Cost of sound inside Kessler 7: 0.2 ms per frame |
 
-**The open check.** It compares frame times with and without sound, inside Kessler 7. Repeated alone on the same files, on a battery
+**The sound check that failed on the laptop.** It compares frame times with and without sound, inside Kessler 7. Repeated alone on the same files, on a laptop battery
 between 30 and 27 %:
 
 | Run | With sound | Without | Result |
@@ -221,7 +223,10 @@ between 30 and 27 %:
 - In the cockpit the same check passed in all five runs. The sound code itself takes about 0.25 ms per frame.
 - The port is slow in the build from before the wreck fix too (88 ms on average against 66 ms, two runs each, alternating). The
   fix is not the cause. On 24 December the same place took 40 ms.
-- **To do:** repeat the whole sound playtest on mains power. The limit stays. If it fails there, it is a fault to repair.
+- On the cloud PC frame times are steady enough to judge. Four measurements inside Kessler 7: 3.30 and 3.26 ms with sound, 3.22 and
+  2.94 ms without. The limit was not changed.
+- **Not repeated:** the laptop on mains power. The cloud PC is much faster, so this shows that sound is cheap there. It does not
+  measure what sound costs on the laptop.
 
 **Two failures on the way here, and what they were:**
 

@@ -50,7 +50,7 @@ namespace HumanityScattered.Combat
 
         void End(Contract c, bool keepFoes = true)
         {
-            if (scenes.TryGetValue(c.id, out var s)) { foreach (var v in s.foes) if (v.Alive) { v.contract = null; v.prize = false; v.job = Job.Raid; v.leader = null; if (!keepFoes || !v.ship) traffic.Remove(v); else { v.foe = null; v.phase = Phase.Fleeing; } } foreach (var w in s.wards) if (w.Alive) { w.contract = null; w.job = Job.Haul; w.from = From(c); w.to = To(c) ?? From(c); w.phase = Phase.Cruise; w.goal = traffic.Lane(w.to); w.cruise = 1; w.foe = null; if (!w.ship) traffic.Remove(w); } scenes.Remove(c.id); }
+            if (scenes.TryGetValue(c.id, out var s)) { foreach (var v in s.foes) if (v.Alive) { v.contract = null; v.prize = false; v.job = Job.Raid; v.leader = null; if (!keepFoes || !v.ship) traffic.Remove(v); else if (v.systems != null && v.systems.Thrust <= 0) { v.foe = null; v.job = Job.Scripted; v.phase = Phase.Holding; v.goal = v.position; } else { v.foe = null; v.phase = Phase.Fleeing; } } foreach (var w in s.wards) if (w.derelict) { w.contract = null; if (!w.ship) traffic.Remove(w); } else if (w.Alive) { w.contract = null; w.job = Job.Haul; w.from = From(c); w.to = To(c) ?? From(c); w.phase = Phase.Cruise; w.goal = traffic.Lane(w.to); w.cruise = 1; w.foe = null; if (!w.ship) traffic.Remove(w); } scenes.Remove(c.id); }
         }
         void Unmark(Contract c) { if (!marks.TryGetValue(c.id, out var t)) return; marks.Remove(c.id); g.world.targets.Remove(t); if (g.target == t) g.target = g.world.TargetOf(g.station) ?? g.targets[0]; g.NewTargets(); }
 

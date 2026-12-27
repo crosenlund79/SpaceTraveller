@@ -43,6 +43,8 @@ namespace HumanityScattered.Dev
             Check("No errors logged", errorCount == 0, errorCount + " errors " + errors); File.WriteAllText(Path.Combine(dir, mode.Substring(3).ToLowerInvariant() + "-results.json"), $"{{\n  \"mode\": \"{mode}\", \"gpu\": \"{SystemInfo.graphicsDeviceName}\", \"cpu\": \"{SystemInfo.processorType.Trim()}\", \"resolution\": \"{Screen.width}x{Screen.height}\", \"version\": \"{Application.version}\",\n  \"failed\": {failed},\n  \"checks\": [\n{string.Join(",\n", checks)}\n  ]\n}}\n"); Application.Quit(failed == 0 ? 0 : 1);
         }
 
+        /// <summary>Waits until the ship has flown for so long. The game never simulates more than 50 ms in a frame, so after a hitch the clock is ahead of the ship.</summary>
+        IEnumerator Fly(float s) { while (s > 0) { yield return null; s -= Mathf.Min(Time.deltaTime, 0.05f); } }
         IEnumerator Wait(float s) { float t = Time.time + s; while (Time.time < t) yield return null; }
         IEnumerator WaitFor(System.Func<bool> c, float timeout) { float t = Time.realtimeSinceStartup + timeout; while (!c() && Time.realtimeSinceStartup < t) yield return null; }
         IEnumerator Shot(string n) { yield return new WaitForEndOfFrame(); ScreenCapture.CaptureScreenshot(Path.Combine(dir, n + ".png")); yield return null; yield return null; }
@@ -88,7 +90,7 @@ namespace HumanityScattered.Dev
             next.boost = true; yield return Wait(1.6f); float boost = s.Speed; yield return Shot("play-05-boost"); next.boost = false; Check("Boost", boost > cruiseSpeed + 40, $"{boost:0} m/s"); next.brake = true; yield return Wait(6.5f); next.brake = false; Check("Brake stops the ship", s.Speed < 1.5f && Mathf.Abs(s.throttle) < 0.01f, $"{s.Speed:0.00} m/s");
             // Strafe and roll are measured one after the other: while rolling, the ship's own axes turn under its velocity.
             next.move = new Vector2(1, 0); next.vertical = 1; yield return Wait(1.2f); var lv = Quaternion.Inverse(s.transform.rotation) * s.Velocity; next.move = Vector2.zero; next.vertical = 0; Check("Lateral and vertical control", lv.x > 5 && lv.y > 5, $"local velocity {lv}"); yield return Wait(2.5f); Check("Drift is cancelled", s.Speed < 1.5f, $"{s.Speed:0.00} m/s");
-            next.roll = 1; yield return Wait(0.8f); float rollRate = s.state.angularVelocity.z; next.roll = 0; yield return Wait(1); Check("Roll control", rollRate < -0.5f && Mathf.Abs(s.state.angularVelocity.z) < 0.05f, $"{rollRate:0.00} rad/s, then {s.state.angularVelocity.z:0.00}");
+            next.roll = 1; yield return Fly(0.8f); float rollRate = s.state.angularVelocity.z; next.roll = 0; yield return Fly(1); Check("Roll control", rollRate < -0.5f && Mathf.Abs(s.state.angularVelocity.z) < 0.05f, $"{rollRate:0.00} rad/s, then {s.state.angularVelocity.z:0.00}");
             next.view = true; yield return Wait(1.4f); Check("Exterior view", g.rig.mode == ViewMode.Chase, ""); yield return Shot("play-06-chase"); next.interact = true; yield return Wait(1.3f); bool stood = !g.Seated; next.interact = false; yield return LookAt(s.def.seatPosition + Vector3.up * 0.85f); Check("Pilot can return to the interior", stood && !g.walker.Blocked(g.walker.position), $"{g.walker.position}"); yield return null; next.interact = true; yield return Wait(1.2f); Check("And sit down again", g.Seated, $"{g.Prompt}");
 
             // Turret: aim, fire, detach, attach, swap

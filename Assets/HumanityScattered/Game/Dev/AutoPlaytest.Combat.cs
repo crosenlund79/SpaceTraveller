@@ -48,7 +48,7 @@ namespace HumanityScattered.Dev
 
         string Shape => $"hull {g.fighter.Body.HullShare * 100:0}%, shield {g.fighter.Body.ShieldShare * 100:0}%, {Books}";
         /// <summary>Between the parts: whole again, nobody left over.</summary>
-        IEnumerator Calm() { Rest(); foreach (var v in g.traffic.all.Where(v => v.side == Side.Pirate && v.contract == null && math.distance(v.position, g.ship.WorldPosition) < 60000).ToArray()) g.traffic.Remove(v); g.DevHeal(); yield return Wait(0.5f); }
+        IEnumerator Calm() { Rest(); if (g.Down) { yield return WaitFor(() => !g.Down && g.Docked, 25); yield return Wait(1.5f); } if (g.Docked) { if (!g.Seated) { g.SitDown(); yield return Wait(1.3f); } yield return Depart(); yield return ClearOf(1500); } foreach (var v in g.traffic.all.Where(v => v.side == Side.Pirate && v.contract == null && math.distance(v.position, g.ship.WorldPosition) < 60000).ToArray()) g.traffic.Remove(v); g.DevHeal(); yield return Wait(0.5f); }
         /// <summary>Adds up what the traffic did; the counters start again in each system and after loading.</summary>
         void Tally() { seenAttacks += g.traffic.Attacks; seenDeliveries += g.traffic.Deliveries; seenMined += g.traffic.Mined; seenLost += g.traffic.Destroyed; }
 

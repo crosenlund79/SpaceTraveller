@@ -92,7 +92,7 @@ Six offers, new ones every eight hours. Payment comes by wire, once, wherever yo
 | Bounty | Find somebody and shoot them down. Harder ones have company | 1,350 to 2,650 |
 | Escort | Meet a freighter, follow it, defend it when it is stopped, see it arrive | 1,700 to 2,600 |
 | Protection | Guard two diggers through two attacks | 1,700 to 2,200 |
-| Distress | Reach a freighter under attack before it breaks up. 14 hours | about 2,200 |
+| Distress | Reach a freighter under attack before it breaks up. 14 hours | about 1,800 |
 
 Scenes begin when you come near and start over when you leave, jump, load or are shot down, so no contract can get stuck.
 Losing the ship you protect fails it.

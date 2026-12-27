@@ -14,7 +14,7 @@ namespace HumanityScattered.Combat
     /// </summary>
     public sealed class Missions
     {
-        public const double Wake = 30000, Sleep = 90000; const float WaveGap = 14;
+        public const double Wake = 30000, Sleep = 90000; const float WaveGap = 14; const double Company = 80000; const float Dawdle = 400;
         sealed class Scene { public Contract c; public readonly List<Vessel> foes = new List<Vessel>(), wards = new List<Vessel>(); public int stage, wave; public float t; public double3 place; }
         readonly Game g; readonly Dictionary<string, Scene> scenes = new Dictionary<string, Scene>(); readonly Dictionary<string, NavTarget> marks = new Dictionary<string, NavTarget>(); Traffic traffic => g.traffic; float next;
         public Missions(Game game) { g = game; }
@@ -78,7 +78,7 @@ namespace HumanityScattered.Combat
                     var p = s.foes.Find(v => v.prize); if (p == null || !p.Alive) { Won(c, $"{c.foe.ToUpperInvariant()} IS DOWN"); return; } mark.position = s.place = p.position; if (s.stage == 0 && (d < 6500 && player.Reachable || s.foes.Exists(v => v.UnderAttack))) { s.stage = 1; foreach (var v in s.foes) if (v.Alive) Attack(v, player); g.Companion("bounty_seen", $"THAT IS {c.foe.ToUpperInvariant()}. THEY HAVE SEEN US", 6, 1); }
                     else if (s.stage == 1 && player.Reachable) foreach (var v in s.foes) if (v.Alive && v.foe == null && v.contract == c.id && math.distance(v.position, player.At) < 9000) Attack(v, player); break;
                 case ContractKind.Escort:
-                    var w = s.wards[0]; mark.position = s.place = w.position; if (s.stage == 0 && d < 3000) { s.stage = 1; s.t = 0; g.Companion("escort_start", $"THE {c.ward.ToUpperInvariant()} IS READY TO GO. STAY WITH HER", 6); w.goal = Middle(c); w.phase = Phase.Cruise; w.cruise = 1; }
+                    var w = s.wards[0]; mark.position = s.place = w.position; if ((s.stage == 1 || s.stage == 4) && d > Company) w.cruise = math.min(w.cruise, Dawdle); /* she waits for her escort instead of leaving it behind */ if (s.stage == 0 && d < 3000) { s.stage = 1; s.t = 0; g.Companion("escort_start", $"THE {c.ward.ToUpperInvariant()} IS READY TO GO. STAY WITH HER", 6); w.goal = Middle(c); w.phase = Phase.Cruise; w.cruise = 1; }
                     else if (s.stage == 1 && w.cruise <= 0 && math.distance(w.position, w.goal) < 3000) { s.stage = 2; s.t = 0; w.phase = Phase.Holding; w.goal = w.position; g.Companion("escort_stop", $"SOMETHING PULLED THE {c.ward.ToUpperInvariant()} OUT OF CRUISE. CATCH UP", 7, 1); }
                     else if (s.stage == 2 && (d < 8000 || s.t > 75)) { s.stage = 3; s.t = 0; for (int i = 0; i < c.foes; i++) { var v = Foe(s, i == 2 ? "brute" : "raider", w.position + (double3)new float3(math.cos(i * 2.4f), 0.25f, math.sin(i * 2.4f)) * 3200, false); if (i == 0 || !player.Reachable || d > 9000) Attack(v, w); else Attack(v, player); } g.Companion("escort_raid", $"{c.foes} RAIDERS, COMING FOR THE {c.ward.ToUpperInvariant()}", 6, 1); }
                     else if (s.stage == 3) { Keep(s, w); if (!clear) break; s.stage = 4; w.foe = null; w.goal = traffic.Lane(To(c)); w.phase = Phase.Cruise; w.cruise = 1; g.Companion("escort_clear", $"ALL CLEAR. THE {c.ward.ToUpperInvariant()} IS UNDER WAY AGAIN", 6); }
@@ -87,7 +87,7 @@ namespace HumanityScattered.Combat
                     if (s.stage == 0) { if (d < 5000) { s.stage = 1; s.t = 0; g.Companion("guard_start", "THE DIGGERS ARE GLAD TO SEE US. KEEP WATCH", 6); } } else if (s.stage == 1) { if (s.t < WaveGap) break; int n = math.max(1, s.wave == 0 ? c.foes / 2 : c.foes - c.foes / 2); s.wave++; s.stage = 2; for (int i = 0; i < n; i++) { var v = Foe(s, "raider", s.place + (double3)new float3(math.cos(s.wave * 2 + i), 0.15f, math.sin(s.wave * 2 + i)) * 5200, false); Attack(v, i == 0 ? s.wards.Find(x => x.Alive) : player.Reachable ? player : (IFighter)s.wards.Find(x => x.Alive)); } g.Companion("guard_wave", $"CONTACTS. {(n == 1 ? "ONE RAIDER" : n + " RAIDERS")}, COMING IN FAST", 6, 1); }
                     else { Keep(s, s.wards.Find(x => x.Alive)); if (!clear) break; if (s.wave >= 2) Won(c, "THE DIGGERS CAN WORK IN PEACE"); else { s.stage = 1; s.t = 0; } } break;
                 default:
-                    var h = s.wards[0]; mark.position = s.place = h.position; if (s.stage == 0 && d < 9000) { s.stage = 1; g.Companion("distress_near", $"THE {c.ward.ToUpperInvariant()} IS STILL THERE. {FoesLeft(c)} RAIDERS AROUND HER", 6, 1); } if (d > 12000 && s.stage == 0) h.body.hull = math.max(h.body.hull, h.body.hullMax * 0.55f); /* she holds out until help is in sight */ Keep(s, h); if (clear) Won(c, $"THE {c.ward.ToUpperInvariant()} IS SAFE"); break;
+                    var h = s.wards[0]; mark.position = s.place = h.position; if (s.stage == 0 && d < 9000) { s.stage = 1; g.Companion("distress_near", $"THE {c.ward.ToUpperInvariant()} IS STILL THERE. {FoesLeft(c)} RAIDERS AROUND HER", 6, 1); bool stays = true; foreach (var v in s.foes) if (v.Alive) { if (!stays && player.Reachable) Attack(v, player); stays = false; } /* help draws the others off her */ } if (d > 12000 && s.stage == 0) h.body.hull = math.max(h.body.hull, h.body.hullMax * 0.55f); /* she holds out until help is in sight */ Keep(s, h); if (clear) Won(c, $"THE {c.ward.ToUpperInvariant()} IS SAFE"); break;
             }
         }
 

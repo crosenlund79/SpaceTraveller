@@ -84,7 +84,7 @@ namespace HumanityScattered.Economy
         {
             var sys = SystemOf(a, at); var others = sys.sites.Where(d => d != at).ToArray(); var kind = slot switch { 0 => ContractKind.Bounty, 1 => ContractKind.Escort, 2 => ContractKind.Protection, 3 => ContractKind.Distress, 4 => ContractKind.Bounty, _ => ContractKind.Escort };
             if (kind == ContractKind.Escort && others.Length == 0) kind = slot == 5 ? ContractKind.Bounty : ContractKind.Distress; if (kind == ContractKind.Protection && !sys.HasBelt) kind = ContractKind.Distress; string id = $"S-{at.id}-{board}-{slot}"; var r = new Random(Seed(id));
-            int hard = slot == 0 ? 1 : slot == 1 ? 1 : slot == 2 ? r.NextInt(1, 3) : slot == 3 ? 2 : slot == 4 ? 3 : 3; int foes = kind == ContractKind.Bounty ? hard : hard + 1; double3 home = sys.Place(at).position, place = home; string to = at.id, ward = Wards[r.NextInt(Wards.Length)]; string note;
+            int hard = slot == 0 ? 1 : slot == 1 ? 1 : slot == 2 ? r.NextInt(1, 3) : slot == 3 ? 2 : slot == 4 ? 3 : 3; int foes = kind == ContractKind.Bounty || kind == ContractKind.Distress /* the fight is on before help arrives */ ? hard : hard + 1; double3 home = sys.Place(at).position, place = home; string to = at.id, ward = Wards[r.NextInt(Wards.Length)]; string note;
             switch (kind)
             {
                 case ContractKind.Bounty: place = Clear(sys, home, ref r, 90, 260); note = hard >= 3 ? "Wanted, with company" : "Wanted"; break;

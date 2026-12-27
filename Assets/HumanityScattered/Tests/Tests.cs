@@ -16,6 +16,15 @@ namespace HumanityScattered.Tests
 {
     static class Load { public static GameAssets Assets => AssetDatabase.LoadAssetAtPath<GameAssets>("Assets/HumanityScattered/Data/GameAssets.asset"); }
 
+    public class ReleaseTests
+    {
+        [Test] public void TitleScreenChangelogAndVersionNameTheSameMilestone()
+        {
+            string top = System.Array.Find(System.IO.File.ReadAllLines("CHANGELOG.md"), l => l.StartsWith("## ")); var m = System.Text.RegularExpressions.Regex.Match(top, @"^## (\S+), (M\d+): (.+?) \("); Assert.IsTrue(m.Success, top);
+            Assert.AreEqual(m.Groups[1].Value, PlayerSettings.bundleVersion, "version"); Assert.AreEqual($"{m.Groups[2].Value}  {m.Groups[3].Value}".ToUpperInvariant(), UI.Menus.Milestone, "title screen");
+        }
+    }
+
     public class VoxelTests
     {
         static VoxelRecipe Box() { var r = new VoxelRecipe("box"); r.hard = true; r.Box(Mat.HullPaint, 0, new float3(1, 0.5f, 0.75f)); return r; }

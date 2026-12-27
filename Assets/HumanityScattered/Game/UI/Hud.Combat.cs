@@ -25,7 +25,7 @@ namespace HumanityScattered.UI
         {
             var c = new Vector2(.5f, .5f); Text L(float y) => Ui.Place(Ui.Label(flight, "", 15, Tone.Dim, TextAnchor.MiddleRight, Ui.Face.Heading), c, new Vector2(-306, y), new Vector2(160, 18), new Vector2(1, .5f)); shieldText = L(-98); hullText = L(-118); capText = L(-138);
             lockName = Ui.Place(Ui.Label(flight, "", 21, Tone.Bad, TextAnchor.MiddleLeft, Ui.Face.Heading), c, new Vector2(196, -84), new Vector2(360, 26), new Vector2(0, .5f)); lockInfo = Ui.Place(Ui.Label(flight, "", 16, Tone.Dim, TextAnchor.UpperLeft, Ui.Face.Heading), c, new Vector2(196, -122), new Vector2(360, 44), new Vector2(0, 1));
-            partName = Ui.Place(Ui.Label(flight, "", 15, Tone.Accent, TextAnchor.MiddleCenter, Ui.Face.Heading), c, Vector2.zero, new Vector2(320, 20)); partList = Ui.Place(Ui.Label(flight, "", 15, Tone.Dim, TextAnchor.UpperLeft, Ui.Face.Body), c, new Vector2(196, -172), new Vector2(380, 330), new Vector2(0, 1)); Ui.Shadow(partName); Ui.Shadow(partList);
+            partName = Ui.Place(Ui.Label(flight, "", 15, Tone.Accent, TextAnchor.MiddleCenter, Ui.Face.Heading), c, Vector2.zero, new Vector2(320, 20)); partList = Ui.Place(Ui.Label(flight, "", 15, Tone.Dim, TextAnchor.UpperRight, Ui.Face.Body), Vector2.one, new Vector2(-40, -186), new Vector2(380, 340)); /* below the tools: in the middle it would lie on the cockpit screens */ Ui.Shadow(partName); Ui.Shadow(partList);
             for (int i = 0; i < ShipMarks; i++) ships.Add(Ui.Place(Ui.Label(flight, "", 15, Tone.Text, TextAnchor.UpperCenter, Ui.Face.Heading), c, Vector2.zero, new Vector2(240, 38), new Vector2(.5f, 1))); foreach (var t in ships.Concat(new[] { shieldText, hullText, capText, lockName, lockInfo })) Ui.Shadow(t);
         }
 

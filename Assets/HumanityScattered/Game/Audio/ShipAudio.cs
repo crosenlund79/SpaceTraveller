@@ -157,7 +157,7 @@ namespace HumanityScattered.Audio
         // ------------------------------------------------------------------ single events, called by the game
         public void Shot(string sound = "", Vector3? at = null) => audio.PlayAt(string.IsNullOrEmpty(sound) ? "turret.cannon" : sound, ship.transform, at ?? turretAt);
         public void Hit(float speed, Vector3 world) { audio.PlayAt("impact.hull", ship.transform, ship.transform.InverseTransformPoint(world), Mathf.Clamp(speed * 0.05f, 0.25f, 1), def.body); pendingCreaks += speed > 8 ? 2 : 0.5f; if (speed > 18) audio.Play("warn.collision"); }
-        public void Door(PlayerShip.Door d, bool open) => audio.PlayAt(open ? "door.ship.open" : "door.ship.close", ship.transform, new Vector3(0, 1.1f, d.def.z), 1, def.body);
+        public void Door(PlayerShip.Door d, bool open) { if (ship) /* gone for a frame while ships are changed */ audio.PlayAt(open ? "door.ship.open" : "door.ship.close", ship.transform, new Vector3(0, 1.1f, d.def.z), 1, def.body); }
         public void Step(Game g)
         {
             var w = g.walker; Voxels.Mat m; if (w.OutsideShip && w.hall) { var p = w.InHall; m = p.z < 0 ? Voxels.Mat.Grating : w.hall.model.grid.MatAt(new float3(p.x, p.y - 0.04f, p.z)); } else m = ship.hull.grid.MatAt((float3)w.position - new float3(0, 0.04f, 0)); audio.Play(StepFor(m), Random.Range(0.8f, 1));

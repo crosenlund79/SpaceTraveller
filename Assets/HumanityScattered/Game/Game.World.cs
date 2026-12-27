@@ -38,7 +38,7 @@ namespace HumanityScattered
             save = forceNew ? null : SaveData.Read(SavePath); forceNew = false; hadSave = save != null && assets.FindSystem(save.system) && save.ships.All(s => assets.Ship(s.id)); if (!hadSave) save = SaveData.New(assets.starterShip.id, assets.system.id);
             save.cargo.RemoveAll(c => !assets.Commodity(c.id)); markets = new Markets(save, assets.Sites); var sys = assets.FindSystem(save.system); var hull = assets.Ship(save.activeShip);
             ModelCache.Salt = (uint)Animator.StringToHash(typeof(ModelCache).Module.ModuleVersionId.ToString()); ModelCache.Folder = System.IO.Path.Combine(Application.persistentDataPath, "models"); ModelLibrary.Init(assets); StationModels.Register(); AsteroidField.RegisterModels(); foreach (var s in assets.Sites) ConcourseKit.Register(s);
-            var hardware = assets.modules.SelectMany(m => m.parts).Select(p => p.model).Concat(assets.components.Select(c => c.model)).Where(m => !string.IsNullOrEmpty(m)).Distinct().Select(m => (m, 0));
+            var hardware = assets.modules.SelectMany(m => m.parts).Select(p => p.model).Concat(assets.components.Select(c => c.model)).Where(m => !string.IsNullOrEmpty(m)).Distinct().SelectMany(m => Enumerable.Range(0, ModelLibrary.Get(m).lods).Select(l => (m, l)));
             var jobs = SystemWorld.Models(sys).Concat(HullModels(hull)).Concat(hardware).Concat(assets.commodities.Select(c => (c.model, 0))).Concat(assets.npcShips.SelectMany(HullModels)).ToList(); yield return LoadModels(jobs, (f, n) => Progress(0.9f * f, f < 0.1f ? "LAYING THE KEEL" : f < 0.7f ? "OPENING THE PORTS" : "SCATTERING THE BELT"));
             Progress(0.93f, "LIGHTING " + sys.star.displayName.ToUpperInvariant()); yield return null;
             if (automation != null) Debug.Log("[HS] Triangles: " + string.Join(", ", jobs.Select(j => $"{ModelLibrary.Key(j.Item1, j.Item2)} {ModelLibrary.Model(j.Item1, j.Item2).triangles / 1000f:0.0}k")));
@@ -54,7 +54,8 @@ namespace HumanityScattered
 
         void Progress(float f, string s) { ((RectTransform)bar.transform).sizeDelta = new Vector2(520 * f, 3); barText.text = s; }
 
-        static IEnumerable<(string, int)> HullModels(ShipDefinition d) { for (int l = 0; l < ModelLibrary.Get(d.hullModel).lods; l++) yield return (d.hullModel, l); }
+        /// <summary>The models of a hull: one for small ships, several sections for large ones.</summary>
+        static IEnumerable<(string, int)> HullModels(ShipDefinition d) { foreach (var id in d.sections.Select(q => q.modelId).Append(d.hullModel).Where(m => !string.IsNullOrEmpty(m)).Distinct()) for (int l = 0; l < ModelLibrary.Get(id).lods; l++) yield return (id, l); }
 
         /// <summary>Builds the models that are not in the library yet, a few at a time.</summary>
         static IEnumerator LoadModels(IEnumerable<(string id, int lod)> want, System.Action<float, int> progress = null, int atOnce = 5)

@@ -127,7 +127,7 @@ namespace HumanityScattered.EditorTools
 
         static void PlayerDefaults()
         {
-            PlayerSettings.productName = "Humanity Scattered"; PlayerSettings.companyName = "FrogBox Games"; PlayerSettings.bundleVersion = "0.6.0"; PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow; PlayerSettings.defaultScreenWidth = 1920; PlayerSettings.defaultScreenHeight = 1080; PlayerSettings.resizableWindow = true; PlayerSettings.enableFrameTimingStats = true; PlayerSettings.runInBackground = true;
+            PlayerSettings.productName = "Humanity Scattered"; PlayerSettings.companyName = "FrogBox Games"; PlayerSettings.bundleVersion = "0.7.0"; PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow; PlayerSettings.defaultScreenWidth = 1920; PlayerSettings.defaultScreenHeight = 1080; PlayerSettings.resizableWindow = true; PlayerSettings.enableFrameTimingStats = true; PlayerSettings.runInBackground = true;
         }
     }
 }

@@ -389,6 +389,20 @@ Large warships as opponents, section 9 in practice. No playable large ships, boa
 
 Numbers and test results are in [M006_GUNS_FOR_HIRE.md](M006_GUNS_FOR_HIRE.md).
 
+### M007, Silent Running
+
+Stealth, boarding and equipment theft, section 10 in practice. No combat on foot and no Anomaly equipment. Settled in the prototype, open to change after playtesting:
+
+- A signature is the sum of what the fitted modules do. Nothing brings it to zero, and hiding costs speed, shield, power or a mount.
+- Hostile crews see with the sensors they carry. The same rule makes blind sides, blinded ships and the plan on the display.
+- The scanner finds ports, coverage and that something is aboard. It never shows the rooms.
+- Interiors are lists of rooms for one kit, about 20 metres across, with more than one way to the goal.
+- Security can always be waited out, avoided or switched off for a while. Being caught ends a visit and nothing else.
+- Prototype and Legacy equipment lies in cradles, one piece per ship, fixed for that ship.
+- The infiltrator is the *Nightjar*: quietest and precise, with a small hold, a thin hull and little firepower.
+
+Numbers and test results are in [M007_SILENT_RUNNING.md](M007_SILENT_RUNNING.md).
+
 ## 13. Open design decisions / deferred work
 
 - Final commercial title and name clearance; Humanity Scattered is a working title.
@@ -398,6 +412,6 @@ Numbers and test results are in [M006_GUNS_FOR_HIRE.md](M006_GUNS_FOR_HIRE.md).
 - Flight controls, assistance modes, speed scales, large-ship handling and travel/jump rules after playtest.
 - Final ship class and equipment tier terms, hull sizes, rarity colors and item generation.
 - Extent of mount conversion and shipyard/hardware designer capabilities.
-- Destructible voxel scope, module disablement, salvage from fights, stealth/boarding detection and interiors.
+- Destructible voxel scope, module disablement, salvage from fights, larger interiors and people in them.
 - Legal, faction and advanced economy systems beyond the M002 market, the M004 contracts and the local reputation of M005.
 - Long-term map expansion, multiplayer and broader planetary exploration (not presumed commitments).

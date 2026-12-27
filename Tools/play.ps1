@@ -7,7 +7,7 @@
 param(
     [Parameter(Mandatory = $true)][ValidateSet('play', 'ports', 'work', 'tour', 'views', 'bench', 'sound', 'combat')][string]$Mode,
     [Parameter(Mandatory = $true)][string]$Build,
-    [int]$Width = 1600, [int]$Height = 900, [int]$TimeoutMinutes = 25, [string]$Out = ''
+    [int]$Width = 1600, [int]$Height = 900, [int]$TimeoutMinutes = 45, [string]$Out = ''
 )
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path

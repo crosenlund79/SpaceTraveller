@@ -14,7 +14,7 @@ namespace HumanityScattered.Combat
     /// </summary>
     public sealed class Missions
     {
-        public const double Wake = 30000, Sleep = 90000; const float WaveGap = 14; const double Company = 80000; const float Dawdle = 400;
+        public const double Wake = 30000, Sleep = 90000; const float WaveGap = 14; const double Company = 80000; const float Dawdle = 400, Pressed = 15; /* seconds */ const double Alongside = 3000;
         sealed class Scene { public Contract c; public readonly List<Vessel> foes = new List<Vessel>(), wards = new List<Vessel>(); public int stage, wave; public float t; public double3 place; }
         readonly Game g; readonly Dictionary<string, Scene> scenes = new Dictionary<string, Scene>(); readonly Dictionary<string, NavTarget> marks = new Dictionary<string, NavTarget>(); Traffic traffic => g.traffic; float next;
         public Missions(Game game) { g = game; }
@@ -87,7 +87,10 @@ namespace HumanityScattered.Combat
                     if (s.stage == 0) { if (d < 5000) { s.stage = 1; s.t = 0; g.Companion("guard_start", "THE DIGGERS ARE GLAD TO SEE US. KEEP WATCH", 6); } } else if (s.stage == 1) { if (s.t < WaveGap) break; int n = math.max(1, s.wave == 0 ? c.foes / 2 : c.foes - c.foes / 2); s.wave++; s.stage = 2; for (int i = 0; i < n; i++) { var v = Foe(s, "raider", s.place + (double3)new float3(math.cos(s.wave * 2 + i), 0.15f, math.sin(s.wave * 2 + i)) * 5200, false); Attack(v, i == 0 ? s.wards.Find(x => x.Alive) : player.Reachable ? player : (IFighter)s.wards.Find(x => x.Alive)); } g.Companion("guard_wave", $"CONTACTS. {(n == 1 ? "ONE RAIDER" : n + " RAIDERS")}, COMING IN FAST", 6, 1); }
                     else { Keep(s, s.wards.Find(x => x.Alive)); if (!clear) break; if (s.wave >= 2) Won(c, "THE DIGGERS CAN WORK IN PEACE"); else { s.stage = 1; s.t = 0; } } break;
                 default:
-                    var h = s.wards[0]; mark.position = s.place = h.position; if (s.stage == 0 && d < 9000) { s.stage = 1; g.Companion("distress_near", $"THE {c.ward.ToUpperInvariant()} IS STILL THERE. {FoesLeft(c)} RAIDERS AROUND HER", 6, 1); bool stays = true; foreach (var v in s.foes) if (v.Alive) { if (!stays && player.Reachable) Attack(v, player); stays = false; } /* help draws the others off her */ } if (d > 12000 && s.stage == 0) h.body.hull = math.max(h.body.hull, h.body.hullMax * 0.55f); /* she holds out until help is in sight */ Keep(s, h); if (clear) Won(c, $"THE {c.ward.ToUpperInvariant()} IS SAFE"); break;
+                    var h = s.wards[0]; mark.position = s.place = h.position; if (s.stage == 0 && d < 9000) { s.stage = 1; g.Companion("distress_near", $"THE {c.ward.ToUpperInvariant()} IS STILL THERE. {FoesLeft(c)} RAIDERS AROUND HER", 6, 1); bool stays = true; foreach (var v in s.foes) if (v.Alive) { if (!stays && player.Reachable) Attack(v, player); stays = false; } /* help draws the others off her */ }
+                    if (s.stage == 1 && d < Alongside) { s.stage = 2; s.t = 0; } if (s.stage < 2) h.body.hull = math.max(h.body.hull, h.body.hullMax * 0.55f); /* two guns would finish her in half a minute: she holds out until help is alongside */
+                    else if (player.Reachable && d < 9000) foreach (var v in s.foes) if (v.Alive && v.foe == h && v.phase != Phase.Fleeing && (s.t > Pressed || v.lastHitBy == player)) Attack(v, player); /* and nobody can go on robbing her with a fighter behind them */
+                    Keep(s, h); if (clear) Won(c, $"THE {c.ward.ToUpperInvariant()} IS SAFE"); break;
             }
         }
 
@@ -108,7 +111,7 @@ namespace HumanityScattered.Combat
         /// <summary>What to do next, and where.</summary>
         public WorkStep Step(Contract c)
         {
-            var sys = g.assets.SystemOf(c.origin); if (sys != g.system) return new WorkStep { key = "fold", text = $"FOLD TO {sys.displayName.ToUpperInvariant()}", detail = Describe(c, g.assets), system = sys }; var m = Mark(c); int st = Stage(c), left = FoesLeft(c); string many = left == 1 ? "1 RAIDER LEFT" : left + " RAIDERS LEFT"; (string key, string text, string detail) = c.kind switch
+            var sys = g.assets.SystemOf(c.origin); if (sys != g.system) return new WorkStep { key = "fold", text = $"FOLD TO {sys.displayName.ToUpperInvariant()}", detail = Describe(c, g.assets), system = sys }; var m = Mark(c); int st = Stage(c), left = FoesLeft(c); string many = left == 1 ? "1 RAIDER LEFT" : left + " RAIDERS LEFT"; if (c.kind == ContractKind.Escort || c.kind == ContractKind.Distress) { var w = Ward(c); if (w != null) many += $", HER HULL AT {w.body.HullShare * 100:0}%"; } (string key, string text, string detail) = c.kind switch
             {
                 ContractKind.Bounty => st < 1 ? ("find", $"FIND {c.foe.ToUpperInvariant()}", "Fly to the last known position") : ("kill", $"DESTROY {c.foe.ToUpperInvariant()}", left > 1 ? $"{left - 1} in company. [H] targets the nearest" : "[H] targets the nearest hostile"),
                 ContractKind.Escort => st < 1 ? ("meet", $"MEET THE {c.ward.ToUpperInvariant()}", "She waits outside the port") : st == 1 ? ("follow", $"FOLLOW THE {c.ward.ToUpperInvariant()}", "Cruise after her") : st == 2 ? ("catch", $"CATCH UP WITH THE {c.ward.ToUpperInvariant()}", "She has dropped out of cruise") : st == 3 ? ("fight", $"PROTECT THE {c.ward.ToUpperInvariant()}", many) : ("arrive", $"SEE THE {c.ward.ToUpperInvariant()} HOME", $"To {g.assets.Site(c.destination).displayName}"),

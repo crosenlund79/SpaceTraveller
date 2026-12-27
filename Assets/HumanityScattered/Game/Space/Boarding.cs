@@ -133,7 +133,7 @@ namespace HumanityScattered.Space
 
         void Clear()
         {
-            Show(false); foreach (var r in outside) if (r) r.forceRenderingOff = false; outside.Clear(); hidden = false; if (Inside) Object.Destroy(Inside.gameObject); Inside = null; if (tunnel) Object.Destroy(tunnel.gameObject); tunnel = null; if (At?.vessel != null) At.vessel.boarded = false; if (Carrying) { Carrying = null; walker.burden = 1; } sleeve = 0; State = BoardState.None; At = null; Near = null; nextLook = Time.time + 1; ship.controlsLocked = false; ship.throttle = 0; ship.hatchTarget = 0; ship.hatchOpen = 0; g.NewUsables();
+            Show(false); foreach (var r in outside) if (r) r.forceRenderingOff = false; outside.Clear(); hidden = false; if (Inside) Object.Destroy(Inside.gameObject); Inside = null; if (tunnel) Object.Destroy(tunnel.gameObject); tunnel = null; if (At?.vessel != null) At.vessel.boarded = false; if (Carrying) { Carrying = null; walker.burden = 1; } thrown = false; sleeve = 0; State = BoardState.None; At = null; Near = null; nextLook = Time.time + 1; ship.controlsLocked = false; ship.throttle = 0; ship.hatchTarget = 0; ship.hatchOpen = 0; g.NewUsables();
         }
         /// <summary>Ends everything at once: another system, a rescue, another ship.</summary>
         public void Reset() { if (Busy) Clear(); loose.Clear(); Near = null; }
@@ -149,10 +149,10 @@ namespace HumanityScattered.Space
         {
             if (!Inside) return; bool walking = !g.Seated; Vector3 p = InPlace; bool through = walking && Open && walker.OutsideShip && p.z > -2.6f; Show(through); if (!Sealed) return; var was = Rules.state; bool aboard = walking && Aboard; if (Rules.Tick(p, aboard, dt)) Changed(was); if (aboard) Said(p);
             if (Rules.Doing != Task.None) { if (!aboard) Rules.Stop(); else { int which = Rules.Which; var done = Rules.Work(p, dt); if (done != Task.None) Done(done, which); } }
-            Pose? held = null; if (Carrying) { Quaternion look = Quaternion.Euler(0, walker.yaw + Concourse.YawFromShip, 0); held = new Pose(p + look * new Vector3(0.12f, 0.92f, 0.72f), look * Quaternion.Euler(0, 90, 0)); if (walking && !walker.OutsideShip) Stowed(); } Inside.Tick(dt, held); if (through) Inside.Look(g.rig.cam); if (Rules.Caught) g.StartCoroutine(Caught());
+            Pose? held = null; if (Carrying) { Quaternion look = Quaternion.Euler(0, walker.yaw + Concourse.YawFromShip, 0); held = new Pose(p + look * new Vector3(0.12f, 0.92f, 0.72f), look * Quaternion.Euler(0, 90, 0)); if (walking && !walker.OutsideShip) Stowed(); } Inside.Tick(dt, held); if (through) Inside.Look(g.rig.cam); if (Rules.Caught && !thrown) { thrown = true; g.StartCoroutine(Caught()); }
         }
 
-        string heard = "";
+        string heard = ""; bool thrown;
         void Said(Vector3 p) { if (heard == At.key + At.name) return; if (p.z < 5) return; heard = At.key + At.name; g.hud.Message(Inside.layout.title, 5); }
 
         void Changed(Security was)

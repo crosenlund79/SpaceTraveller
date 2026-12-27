@@ -72,7 +72,7 @@ namespace HumanityScattered.Tests
         }
     }
 
-    [TestFixture("wayfarer")] [TestFixture("drayhorse")] [TestFixture("delver")]
+    [TestFixture("wayfarer")] [TestFixture("drayhorse")] [TestFixture("delver")] [TestFixture("shrike")] [TestFixture("nightjar")]
     public class ShipLayoutTests
     {
         readonly string id; VoxelModel hull; ShipDefinition def; public ShipLayoutTests(string ship) { id = ship; }

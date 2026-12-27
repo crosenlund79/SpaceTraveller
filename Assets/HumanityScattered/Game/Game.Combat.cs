@@ -20,7 +20,7 @@ namespace HumanityScattered
         /// <summary>Seconds the law will still be after the player for attacking somebody.</summary>
         public float wanted; public bool Wanted => wanted > 0; public float lastHit = -99; readonly HashSet<int> offended = new HashSet<int>();
         /// <summary>Out in the open, where somebody could start a fight.</summary>
-        public bool Reachable => g.Started && Alive && !g.Docked && !g.fold.Busy && !g.Down && !g.boarding.Attached && g.docking.State != DockState.Landing && g.docking.State != DockState.Departing;
+        public bool Reachable => g.Started && Alive && !g.Docked && !g.fold.Busy && !g.Down && !g.boarding.Attached && !g.boarding.HeadStart && g.docking.State != DockState.Landing && g.docking.State != DockState.Departing;
         public void Register() { if (g.ship) foreach (var c in g.ship.Boxes) HitBoxes.Add(c, this); }
         public void Struck(in Blow b, Vector3 point, Vector3 normal, IFighter by, InstalledModule part) => g.PlayerStruck(b, point, normal, by);
         /// <summary>The player has shot at somebody who did nothing. A single stray round is forgiven.</summary>
@@ -84,10 +84,11 @@ namespace HumanityScattered
             if (r == HitResult.ShieldDown) Companion("shield_down", "SHIELD IS DOWN", 3, 1); else if (r == HitResult.Hull && fighter.Body.HullShare < 0.35f && Time.time > alarmNext) { alarmNext = Time.time + 14; audioDirector.Play("warn.collision"); Companion("hull_low", $"HULL AT {fighter.Body.HullShare * 100:0} PERCENT. WE SHOULD NOT BE HERE", 5, 1); } else if (r == HitResult.Destroyed) StartCoroutine(ShotDown());
         }
 
+        string Attackers() => string.Join("; ", traffic.near.Where(v => v.foe == fighter).Select(v => $"{v.name} ({v.def.id}) at {math.distance(v.position, fighter.At):0} m"));
         /// <summary>Losing a fight costs money, time and the cargo, never the game: a tug brings ship and pilot back to the last port.</summary>
         IEnumerator ShotDown()
         {
-            if (Down) yield break; Down = true; busy = true; fx.Explosion(ship.transform.position + ship.transform.forward * 4, ship.state.velocity, 9); audioDirector.combat.Exploded(ship.transform.position, 9); rig.Shake(1.5f); ship.throttle = 0; menus.CloseService(); hud.Message("REACTOR SHUT DOWN. EMERGENCY BEACON SENT", 6); float t = Time.time + 1.6f; while (Time.time < t) yield return null; hud.FadeTo(1); while (hud.FadeLevel < 0.99f) yield return null;
+            if (Down) yield break; Debug.Log($"[HS] Shot down, boarding {boarding.State}, by {Attackers()}"); Down = true; busy = true; fx.Explosion(ship.transform.position + ship.transform.forward * 4, ship.state.velocity, 9); audioDirector.combat.Exploded(ship.transform.position, 9); rig.Shake(1.5f); ship.throttle = 0; menus.CloseService(); hud.Message("REACTOR SHUT DOWN. EMERGENCY BEACON SENT", 6); float t = Time.time + 1.6f; while (Time.time < t) yield return null; hud.FadeTo(1); while (hud.FadeLevel < 0.99f) yield return null;
             ship.quiet = false; boarding.Reset(); long fee = Hull.Lost(save, assets); missions.Reset(); traffic.NewSystem(); missions.NewSystem(); Locked = null; fighter.Forgive(); foreach (var id in calls.Keys.ToArray()) Drop(id); save.clock += 6; markets.Advance(); if (ship.cruise != CruiseState.Off) ship.ToggleCruise(); ship.controlsLocked = false; FitCombat(true); fighter.Body.shield = 0; ShowCargo(); busy = false; Down = false; ReturnToDock(); hud.Message($"A TUG BROUGHT YOU IN. RESCUE FEE {fee:#,0} CREDITS. YOUR CARGO IS GONE; AN ENGINEER CAN MEND THE HULL", 10);
         }
 

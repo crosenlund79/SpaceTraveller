@@ -21,7 +21,7 @@ namespace HumanityScattered.Combat
         public sealed class Drone { public DronePlan plan; public Vector3 at; public float yaw, offFor, pause, wait; public int leg; public bool sees; public List<Vector3> way = new List<Vector3>(); public Vector3 goal; public float replan; public bool On => offFor <= 0; }
 
         public const float CameraRange = 7, CameraHalf = 28, DroneRange = 6, DroneHalf = 35, Pitch = 24; /* degrees a camera looks down */ public const float ChestHeight = 1.25f;
-        public const float CamerasOff = 40, DroneOff = 25, Countdown = 60, Patrol = 0.95f, Hunt = 1.9f, Grab = 0.95f; public const float Fade = 0.13f; const float Cell = 0.25f;
+        public const float CamerasOff = 40, DroneOff = 35, Countdown = 60, Patrol = 0.95f, Hunt = 1.9f, Grab = 0.95f; public const float Fade = 0.13f; const float Cell = 0.25f;
         public readonly InteriorLayout layout; public readonly List<Door> doors; public readonly List<Camera> cameras; public readonly List<Drone> drones; /* somebody aboard who comes when the alarm goes */ public readonly bool crew;
         /// <summary>0..1: how much the system has noticed. 1 sets off the alarm.</summary>
         public float level { get; private set; } public Security state { get; private set; } public float camerasOff { get; private set; } public float alarmLeft { get; private set; } public bool Caught { get; private set; } public bool cancelUsed { get; private set; } public Vector3 lastSeen { get; private set; } public bool Seen { get; private set; } public int alarms { get; private set; } float held;
@@ -48,6 +48,13 @@ namespace HumanityScattered.Combat
         static bool InCone(Vector3 eye, float yaw, float pitch, float range, float half, Vector3 at) { Vector3 d = at - eye; return d.magnitude < range && Vector3.Angle(Quaternion.Euler(pitch, yaw, 0) * Vector3.forward, d) < half; }
         public bool CameraSees(Camera c, Vector3 feet) { if (c.covered || camerasOff > 0) return false; Vector3 at = feet + Vector3.up * ChestHeight; return InCone(c.plan.at, c.yaw, Pitch, CameraRange, CameraHalf, at) && Open(c.plan.at, at); }
         public bool DroneSees(Drone d, Vector3 feet) { if (!d.On) return false; Vector3 at = feet + Vector3.up * ChestHeight; return InCone(d.at, d.yaw, 0, DroneRange, DroneHalf, at) && Open(d.at, at); }
+
+        /// <summary>Will somebody at this place be in view in a while, if everything goes on as it does now? Cameras and standing guards keep a rhythm; a guard on its round is taken where it is.</summary>
+        public bool WillSee(Vector3 feet, float ahead)
+        {
+            Vector3 at = feet + Vector3.up * ChestHeight; foreach (var c in cameras) if (!c.covered && camerasOff <= ahead && InCone(c.plan.at, c.plan.yaw + c.plan.sweep * Mathf.Sin((clock + ahead) * 2 * Mathf.PI / c.plan.seconds), Pitch, CameraRange, CameraHalf, at) && Open(c.plan.at, at)) return true;
+            foreach (var d in drones) if (d.offFor <= ahead && InCone(d.at, d.plan.path.Length == 1 && state < Security.Searching ? d.plan.yaw + 40 * Mathf.Sin((clock + ahead) * 0.55f) : d.yaw, 0, DroneRange, DroneHalf, at) && Open(d.at, at)) return true; return false;
+        }
 
         // ------------------------------------------------------------------ time
         /// <summary>One step. feet: where the visitor is; aboard: inside the ship and not in the tunnel. Returns true when the state changed.</summary>

@@ -73,6 +73,40 @@ namespace HumanityScattered.Tests
         [OneTimeTearDown] public void Free() { foreach (var g in grids.Values) g.Dispose(); grids.Clear(); }
         static Infiltration Inside(string id, bool crew = true) { var g = Grid(id); return new Infiltration(InteriorKit.Get(id), (a, b) => g.Overlaps(a, b), crew); }
 
+        /// <summary>The camera above the equipment has to be covered or blinded first. Getting below it must be a matter of watching it, not of luck.</summary>
+        [Test] public void TheCameraOverTheCradleCanBeReachedByWatchingIt()
+        {
+            foreach (var id in InteriorKit.Ids)
+            {
+                var l = InteriorKit.Get(id); var room = l.rooms.First(q => q.kind == RoomKind.Chamber); int e = System.Array.FindIndex(l.cameras, k => l.RoomAt(k.at)?.kind == RoomKind.Chamber); if (e < 0) continue; var cam = l.cameras[e]; Vector3 below = new Vector3(cam.at.x - Mathf.Sign(cam.at.x) * 0.2f, 0, cam.at.z - 0.65f); float best = 0;
+                foreach (var door in l.doors.Where(d => d.id == "service_in" || d.id.StartsWith("chamber")))
+                {
+                    int calm = 0, starts = 0; for (float wait = 0; wait < cam.seconds; wait += 0.5f)
+                    {
+                        var r = Inside(id); r.drones.Clear(); foreach (var d in r.doors) d.unlocked = true; float side = door.x < room.Centre.x ? -1 : 1; Vector3 at = door.across ? new Vector3(door.x + side * 1.25f, 0, door.z) : new Vector3(door.x, 0, door.z - 1.25f); for (float t = 0; t < wait; t += 0.05f) r.Tick(at, true, 0.05f); float peak = 0; var way = r.Route(at, below, false, d => true); Assert.IsNotNull(way); int k = 0;
+                        for (float t = 0; t < 14; t += 0.05f) { if (k < way.Count) { Vector3 to = new Vector3(way[k].x, 0, way[k].z); at = Vector3.MoveTowards(at, to, 2.2f * 0.05f); if ((to - at).magnitude < 0.02f) k++; } r.Tick(at, true, 0.05f); peak = Mathf.Max(peak, r.level); } starts++; if (peak < 0.6f) calm++; Assert.IsTrue(r.Under(r.cameras[e], at));
+                    }
+                    Debug.Log($"[HS] {id}, from {door.id} to below the camera: {calm} of {starts} moments to start go without a search"); best = Mathf.Max(best, calm / (float)starts);
+                }
+                Assert.Greater(best, 0.3f, id); var c = Inside(id); c.drones.Clear(); Vector3 cradle = new Vector3(l.cradle.x, 0, l.cradle.z - 1.15f); for (int i = 0; i < 600 && c.state != Security.Alarm; i++) c.Tick(cradle, true, 0.05f); Assert.AreEqual(Security.Alarm, c.state, id + ": the camera is there for a reason");
+            }
+        }
+
+        /// <summary>The guard at the checkpoint sees whoever copies the records. It can be switched off by somebody who waits for it to look away.</summary>
+        [Test] public void TheGuardAtTheCheckpointCanBeReachedFromBehind()
+        {
+            foreach (var id in new[] { "frigate", "monitor" })
+            {
+                var l = InteriorKit.Get(id); var door = l.doors.First(d => d.id == "checkpoint"); int good = 0, starts = 0; for (float wait = 0; wait < 11.4f; wait += 0.5f)
+                {
+                    var r = Inside(id); var g = r.drones[0]; r.drones.RemoveAll(d => d != g); Vector3 at = new Vector3(door.x, 0, door.z - 1.35f); foreach (var c in r.cameras) c.covered = true; for (float t = 0; t < wait; t += 0.05f) r.Tick(at, true, 0.05f); float peak = 0; bool reached = false;
+                    for (float t = 0; t < 8 && !reached; t += 0.05f) { Vector3 back = new Vector3(g.at.x, 0, g.at.z) - Quaternion.Euler(0, g.yaw, 0) * Vector3.forward * 0.7f; back.z = Mathf.Max(back.z, 7.9f); back.x = l.rooms.First(q => q.kind == RoomKind.Checkpoint) is var q0 ? Mathf.Clamp(back.x, q0.x0 + 0.3f, q0.x1 - 0.3f) : back.x; var way = at.z < 7.8f ? new Vector3(door.x, 0, 7.95f) : back; at = Vector3.MoveTowards(at, way, 2.2f * 0.05f); r.Tick(at, true, 0.05f); peak = Mathf.Max(peak, r.level); reached = r.Behind(g, at); }
+                    starts++; if (reached && peak < 0.6f) good++;
+                }
+                Debug.Log($"[HS] {id}: {good} of {starts} moments to start lead behind the guard without a search"); Assert.Greater(good / (float)starts, 0.3f, id); var s = Inside(id); Vector3 desk = InteriorKit.Front(l, l.records); foreach (var c in s.cameras) c.covered = true; for (int i = 0; i < 500 && s.state != Security.Alarm; i++) s.Tick(desk, true, 0.05f); Assert.AreEqual(Security.Alarm, s.state, id + ": it guards the records");
+            }
+        }
+
         [Test] public void EveryRoomAndTaskCanBeReachedOnFoot()
         {
             foreach (var id in InteriorKit.Ids)
@@ -94,7 +128,7 @@ namespace HumanityScattered.Tests
             foreach (var id in InteriorKit.Ids)
             {
                 var r = Inside(id); Vector3 lockIn = new Vector3(0, 0, 2.2f); foreach (var d in r.drones.Where(d => d.plan.path.Length > 1)) { var visited = new HashSet<int>(); for (int i = 0; i < 2400; i++) { r.Tick(lockIn, false, 0.05f); for (int k = 0; k < d.plan.path.Length; k++) if (Vector3.Distance(d.at, d.plan.path[k]) < 0.3f) visited.Add(k); } Assert.AreEqual(d.plan.path.Length, visited.Count, $"{id}: walks the whole round"); }
-                var g = r.drones[0]; Vector3 back = new Vector3(g.at.x, 0, g.at.z) - Quaternion.Euler(0, g.yaw, 0) * Vector3.forward * 1.0f; Assert.IsFalse(r.DroneSees(g, back), id + ": blind behind"); if (r.Behind(g, back)) { r.Begin(Task.Breaker, 0, back); for (int i = 0; i < 20; i++) r.Work(back, 0.1f); Assert.IsFalse(g.On); for (int i = 0; i < 600; i++) r.Tick(lockIn, false, 0.05f); Assert.IsTrue(g.On, "it starts again"); }
+                var g = r.drones[0]; Vector3 back = new Vector3(g.at.x, 0, g.at.z) - Quaternion.Euler(0, g.yaw, 0) * Vector3.forward * 1.0f; Assert.IsFalse(r.DroneSees(g, back), id + ": blind behind"); if (r.Behind(g, back)) { r.Begin(Task.Breaker, 0, back); for (int i = 0; i < 20; i++) r.Work(back, 0.1f); Assert.IsFalse(g.On); for (int i = 0; i < 800; i++) r.Tick(lockIn, false, 0.05f); Assert.IsTrue(g.On, "it starts again"); }
                 var h = Inside(id, false); var corridor = h.layout.rooms.First(q => q.kind == RoomKind.Corridor).Centre; h.Trip(corridor); for (int i = 0; i < 1600 && !h.Caught; i++) h.Tick(corridor, true, 0.05f); Assert.IsTrue(h.Caught, id + ": a guard comes for somebody who stays"); var e = Inside(id); e.Trip(lockIn); for (int i = 0; i < 1300 && !e.Caught; i++) e.Tick(lockIn, false, 0.05f); Assert.IsTrue(e.Caught, "her crew comes in the end");
             }
         }

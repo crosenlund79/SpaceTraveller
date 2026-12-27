@@ -46,6 +46,7 @@ namespace HumanityScattered.Space
             bool any = false; var b = new Bounds(); foreach (var f in body.GetComponentsInChildren<MeshFilter>()) { if (!f.sharedMesh) continue; var m = transform.worldToLocalMatrix * f.transform.localToWorldMatrix; var q = f.sharedMesh.bounds; for (int i = 0; i < 8; i++) { Vector3 p = m.MultiplyPoint3x4(q.center + Vector3.Scale(q.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1))); if (!any) { b = new Bounds(p, Vector3.zero); any = true; } else b.Encapsulate(p); } }
             if (!any) return; float k = Mathf.Min(size / Mathf.Max(b.size.x, b.size.y, b.size.z), 1); body.localScale = Vector3.one * k; body.localPosition = -b.center * k; Low = b.extents.y * k;
         }
+        public Transform Guard(int i) => guards[i];
         /// <summary>Half the height of the equipment as shown.</summary>
         public float Low { get; private set; }
 

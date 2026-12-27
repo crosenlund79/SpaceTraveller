@@ -1,8 +1,10 @@
 using System.Collections.Generic;
+using HumanityScattered.Combat;
 using HumanityScattered.Data;
 using HumanityScattered.Models;
 using HumanityScattered.Space;
 using UnityEngine;
+using Security = HumanityScattered.Combat.Security;
 
 namespace HumanityScattered.Audio
 {
@@ -19,6 +21,22 @@ namespace HumanityScattered.Audio
 
         public PlaceAudio(AudioDirector a) { audio = a; }
 
+        // ---- inside a boarded ship: her air, her machines, and her guards, who can be heard before they are seen ----
+        BoardedShip boarded; readonly List<AudioDirector.Loop> rooms = new List<AudioDirector.Loop>(), hums = new List<AudioDirector.Loop>(); float[] walls = new float[0]; float listen;
+        void Aboard(Game g, float on)
+        {
+            var b = g.boarding != null ? g.boarding.Inside : null; if (b != boarded)
+            {
+                foreach (var l in rooms) audio.Remove(l); foreach (var l in hums) audio.Remove(l); rooms.Clear(); hums.Clear(); boarded = b; if (b)
+                {
+                    AudioDirector.Loop L(string id, Vector3 at) { var l = audio.AddLoop(id, b.transform, at); rooms.Add(l); return l; } foreach (var r in b.layout.rooms) if (r.kind == RoomKind.Engineering && !b.layout.dead) L("room.reactor.large", r.Centre + Vector3.up * 1.4f); else if (r.kind == RoomKind.Corridor || r.kind == RoomKind.Checkpoint || r.kind == RoomKind.Service) L(b.layout.dead ? "room.hold" : "room.vent", r.Centre + Vector3.up * 2);
+                    walls = new float[b.rules.drones.Count]; for (int i = 0; i < walls.Length; i++) hums.Add(audio.AddLoop("room.electronics", b.Guard(i)));
+                }
+            }
+            if (!b) return; float here = audio.place == Place.Hall && g.boarding.Attached ? on : audio.place == Place.Tunnel ? on * 0.4f : 0; foreach (var l in rooms) l.Set(here, boarded.layout.dead ? 0.7f : 0.85f); if (Time.time > listen) { listen = Time.time + 0.2f; for (int i = 0; i < walls.Length; i++) walls[i] = b.rules.Open(b.rules.drones[i].at, g.boarding.InPlace + Vector3.up * 1.5f) ? 0 : 0.7f; }
+            for (int i = 0; i < hums.Count; i++) { var d = b.rules.drones[i]; hums[i].Set(d.On ? here * 1.3f : 0, b.rules.state == Security.Alarm ? 1.7f : b.rules.state == Security.Searching ? 1.5f : 1.3f, walls[i]); }
+        }
+
         void Enter(SystemWorld w)
         {
             foreach (var s in sites) { audio.Remove(s.bed); audio.Remove(s.exterior); foreach (var m in s.machines) audio.Remove(m); } sites.Clear(); world = w; known = w.stations.Count;
@@ -31,7 +49,7 @@ namespace HumanityScattered.Audio
 
         public void Tick(Game g, float dt)
         {
-            if (!g.world) return; if (g.world != world || g.world.stations.Count != known) Enter(g.world); float on = g.Paused ? 0 : 1; bool outside = audio.place == Place.Outside;
+            if (!g.world) return; Aboard(g, g.Paused ? 0 : 1); if (g.world != world || g.world.stations.Count != known) Enter(g.world); float on = g.Paused ? 0 : 1; bool outside = audio.place == Place.Outside;
             var surface = g.world.surface && g.world.surface.Near ? g.world.surface : null; bool air = surface && surface.profile.sky.density > 0.02f; Air = Mathf.MoveTowards(Air, air ? Mathf.Clamp01(1 - surface.Height / 14000) * Mathf.Clamp01(1 - surface.Height / 14000) * Mathf.Clamp01(surface.profile.sky.density * 3) : 0, dt * 0.8f);
             foreach (var s in sites)
             {

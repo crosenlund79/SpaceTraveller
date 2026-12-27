@@ -73,10 +73,10 @@ An infiltrator: flat plates, sunken engines, a collar on her left side. 72,000 c
 | | Nightjar | Shrike | Wayfarer |
 | --- | --- | --- | --- |
 | Share of the signature that leaves the hull | 45 % | all | all |
-| Turning | 72 degrees/s | 84 | slower |
-| Top speed | 150 m/s | 175 | |
-| Hold | 10 units | 8 | |
-| Hull | 460 | | |
+| Turning | 72 degrees/s | 84 | 62 |
+| Top speed | 150 m/s | 175 | 140 |
+| Hold | 10 units | 8 | 16 |
+| Hull points | 460 | 620 | 420 |
 | Mounts | 2 small guns, 1 defence, 3 utility | | |
 
 She is sold with one gun, an S1 shield, an S1 scanner and E1 baffles.
@@ -93,12 +93,13 @@ Three layouts are built from it: raider frigate, siege monitor and abandoned fre
 | Security | Sees | What to do about it |
 | --- | --- | --- |
 | Camera | 7 m, sweeping; the light on the floor shows where | Wait. Cover it from right below. Blind all of them at the terminal for 40 s |
-| Guard drone, standing or on a round | 6 m, ahead of it | Stay behind it. From there its breaker can be pulled: 25 s of quiet |
+| Guard drone, standing or on a round | 6 m, ahead of it | Stay behind it. From there its breaker can be pulled: 35 s of quiet |
 | Locked door | | Bypass, 5 s, or 9 s for the striped ones |
 
 Being seen fills a bar. At a third something was noticed, at two thirds the guards search, full means **alarm**: the guards hunt you, and
 her crew arrives after 60 s. One alarm can be called off at the terminal. If a guard holds you or the crew arrives, you
-are thrown out, back in your own seat, and she knows you are there. The contract stays open and you can try again.
+are thrown out, back in your own seat, and she knows you are there. It takes her 12 s to man the guns: turn away and burn.
+The contract stays open and you can try again. Couplings you had already prepared fail all the same.
 
 You can leave at any time. There is no fighting on foot.
 

@@ -102,7 +102,7 @@ namespace HumanityScattered.Ships
         /// <summary>Where her own sensors see least, worked out from those she really carries and from how loud this ship is now.</summary>
         string Eyes(Vessel v)
         {
-            if (v.derelict || g.StanceOf(v) != Stance.Hostile) return ""; var eyes = Coverage.Of(v.def, v.loadout, v.systems); if (!eyes.Exists(e => e.working)) return "SHE IS BLIND."; float total = g.hiding.now.Total; var best = Coverage.Sides.Select(k => (k.name, m: Coverage.RangeFrom(v.def, eyes, k.dir, total))).OrderBy(k => k.m).First(); var worst = Coverage.Sides.Max(k => Coverage.RangeFrom(v.def, eyes, k.dir, total)); v.eyesKnown = true; return $"SHE WOULD NOTICE US AT {worst / 1000:0.0} KM, FROM {best.name} ONLY AT {best.m / 1000:0.0}.";
+            if (v.derelict || g.StanceOf(v) != Stance.Hostile) return ""; var eyes = Coverage.Of(v.def, v.loadout, v.systems); if (!eyes.Exists(e => e.working)) return "SHE IS BLIND."; float total = g.hiding.now.Total; var best = Coverage.Sides.Select(k => (k.name, m: Coverage.RangeFrom(v.def, eyes, k.dir, total))).OrderBy(k => k.m).First(); var worst = Coverage.Sides.Max(k => Coverage.RangeFrom(v.def, eyes, k.dir, total)); v.eyesKnown = true; string At(float m) => m < 950 ? $"{math.ceil(m / 50) * 50:0} M" : $"{m / 1000:0.0} KM"; return $"SHE WOULD NOTICE US AT {At(worst)}, " + (best.m < Coverage.Clutter ? $"BUT HARDLY FROM {best.name}." : $"FROM {best.name} ONLY AT {At(best.m)}.");
         }
         void Stop() { scanning = ScanKind.None; ScanProgress = 0; }
 

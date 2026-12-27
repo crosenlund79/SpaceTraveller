@@ -17,7 +17,7 @@ namespace HumanityScattered.UI
     /// <summary>Flight overlay. Deliberately sparse: the cockpit's own displays carry the detail.</summary>
     public sealed partial class Hud : MonoBehaviour
     {
-        Game g; Canvas canvas; RectTransform root, flight; LineGraphic lines; Text speed, unit, throttle, boost, target, targetDist, mode, message, prompt, dock, hint, wallet; Image stickDot, prograde, turret, reticle, bracket, arrow, dotCentre; Text bracketLabel;
+        Game g; Canvas canvas; RectTransform root, flight; LineGraphic lines; Text speed, unit, throttle, boost, target, targetDist, mode, message, prompt, dock, hint, wallet; Image plate, stickDot, prograde, turret, reticle, bracket, arrow, dotCentre; Text bracketLabel;
         readonly List<(Text t, NavTarget n)> labels = new List<(Text, NavTarget)>(); float messageUntil, promptAlpha; string promptText = ""; public string LastMessage { get; private set; } = "";
         Image fade; float fadeLevel = 1, fadeTarget; float hintAlpha; public bool Busy => Time.unscaledTime < messageUntil - 1;
 
@@ -33,7 +33,7 @@ namespace HumanityScattered.UI
             mode = Ui.Place(Ui.Label(flight, "", 20, Tone.Accent, TextAnchor.MiddleCenter, Ui.Face.Heading), c, new Vector2(0, -182), new Vector2(600, 26)); dock = Ui.Place(Ui.Label(flight, "", 19, Tone.Info, TextAnchor.UpperCenter, Ui.Face.Heading), c, new Vector2(0, -206), new Vector2(700, 80), new Vector2(.5f, 1));
             bracket = Ui.Place(Ui.Icon(flight, Ui.Diamond, Tone.Info.A(0)), c, Vector2.zero, new Vector2(40, 40)); bracketLabel = Ui.Place(Ui.Label(flight, "", 17, Tone.Info, TextAnchor.UpperCenter, Ui.Face.Heading), c, Vector2.zero, new Vector2(300, 44), new Vector2(.5f, 1)); arrow = Ui.Place(Ui.Icon(flight, Ui.Dot, Tone.Info), c, Vector2.zero, new Vector2(12, 12));
             wallet = Ui.Place(Ui.Label(root, "", 21, Tone.Text, TextAnchor.UpperRight, Ui.Face.Heading), Vector2.one, new Vector2(-40, -34), new Vector2(700, 80)); Ui.Shadow(wallet);
-            message = Ui.Place(Ui.Label(root, "", 22, Tone.Text, TextAnchor.UpperCenter, Ui.Face.Heading), new Vector2(.5f, 1), new Vector2(0, -92), new Vector2(980, 30)); message.horizontalOverflow = HorizontalWrapMode.Wrap; /* a scan report takes several lines */ prompt = Ui.Place(Ui.Label(root, "", 24, Tone.Text, TextAnchor.MiddleCenter, Ui.Face.Heading), new Vector2(.5f, 0), new Vector2(0, 316), new Vector2(900, 34));
+            message = Ui.Place(Ui.Label(root, "", 22, Tone.Text, TextAnchor.UpperCenter, Ui.Face.Heading), new Vector2(.5f, 1), new Vector2(0, -92), new Vector2(980, 30)); message.horizontalOverflow = HorizontalWrapMode.Wrap; /* a scan report takes several lines */ plate = Ui.Place(Ui.Box(root, Color.black.A(0), "Prompt plate"), new Vector2(.5f, 0), new Vector2(0, 316), new Vector2(100, 34)); prompt = Ui.Place(Ui.Label(root, "", 24, Tone.Text, TextAnchor.MiddleCenter, Ui.Face.Heading), new Vector2(.5f, 0), new Vector2(0, 316), new Vector2(900, 34));
             hint = Ui.Place(Ui.Label(root, "", 17, Tone.Dim, TextAnchor.LowerLeft, Ui.Face.Heading), Vector2.zero, new Vector2(40, 34), new Vector2(700, 200));
             foreach (var t in new Graphic[] { speed, unit, throttle, boost, target, targetDist, mode, dock, bracketLabel, message, prompt, hint }) Ui.Shadow(t);
             InitWork(); InitCombat(); InitStealth(); var fc = Ui.Overlay("Fade", 90); fc.transform.SetParent(transform, false); fade = Ui.Fill(Ui.Box(fc.transform, Color.black));
@@ -64,7 +64,7 @@ namespace HumanityScattered.UI
         {
             fadeLevel = Mathf.MoveTowards(fadeLevel, fadeTarget, Time.unscaledDeltaTime * 2.6f); fade.color = new Color(0.01f, 0.012f, 0.016f, fadeLevel); fade.enabled = fadeLevel > 0.001f;
             message.color = Tone.Text.A(Mathf.Clamp01((messageUntil - Time.unscaledTime) * 2)); Set(message, new Vector2(0, g.menus.ServiceOpen || g.menus.JournalOpen ? -46 : -92)); prompt.text = promptText; Set(prompt, new Vector2(0, g.rig.mode == ViewMode.Chase ? 150 : 316)); // below the ship outside, above the displays inside
-            prompt.color = Tone.Text.A(promptAlpha);
+            prompt.color = Tone.Text.A(promptAlpha); plate.color = Color.black.A(promptAlpha * 0.5f); plate.rectTransform.anchoredPosition = prompt.rectTransform.anchoredPosition; plate.rectTransform.sizeDelta = new Vector2(prompt.preferredWidth + 28, 34); // white letters on a bright console
             bool purse = g.Started && (g.Ashore || g.Docked) && !g.menus.NeedsCursor && !g.Paused && g.rig.mode != ViewMode.Inspect; if (wallet.enabled != purse) wallet.enabled = purse; if (purse) wallet.text = $"{g.save.credits:#,0} CR\nHOLD {g.save.CargoUnits} / {g.ship.Capacity}    {Concourse.Clock(g.save.clock)}";
             TickObjective(); TickInside(); bool on = g.Piloting && !g.menus.MapOpen && !g.menus.JournalOpen && g.rig.mode != ViewMode.Inspect; if (flight.gameObject.activeSelf != on) flight.gameObject.SetActive(on); if (!on) return;
             var s = g.ship; bool look = g.FreeLooking || s.controlsLocked; float v = s.Speed;

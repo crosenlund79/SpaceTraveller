@@ -85,7 +85,12 @@ namespace HumanityScattered.Space
         }
         Pose Local(Pose w) => new Pose(At.Hull.InverseTransformPoint(w.position), Quaternion.Inverse(At.Hull.rotation) * w.rotation); void Put(Pose l) { ship.transform.SetPositionAndRotation(At.Hull.TransformPoint(l.position), At.Hull.rotation * l.rotation); ship.state.rotation = ship.transform.rotation; ship.state.velocity = At.vessel?.velocity ?? 0; ship.state.angularVelocity = 0; }
 
-        /// <summary>Builds the rooms while the ship is still on its way.</summary>
+        /// <summary>Loaded with everything else, so that nobody has to wait in front of a port while rooms are built.</summary>
+        public static IEnumerable<(string, int)> Models(GameAssets a) => a.npcShips.Where(d => d.interior != "").Select(d => (InteriorKit.Get(d.interior).Model, 0)).Distinct().Concat(new[] { ("door_leaf", 0), ("board_camera", 0), ("board_drone", 0), ("st_gangway", 0) });
+        /// <summary>For the playtest: how far the manoeuvre is.</summary>
+        public string Progress => $"{State}, {along:0.00} along, sleeve {sleeve:0.00}{(loading ? ", still loading" : "")}{(Inside ? "" : ", no rooms")}";
+
+        /// <summary>Puts the rooms together while the ship is still on its way.</summary>
         IEnumerator Prepare(BoardingPoint p)
         {
             loading = true; var l = InteriorKit.Get(p.def.interior); yield return Game.LoadModels(new[] { (l.Model, 0), ("door_leaf", 0), ("board_camera", 0), ("board_drone", 0), ("st_gangway", 0) }); if (At != p || Inside) { loading = false; yield break; }
@@ -129,7 +134,7 @@ namespace HumanityScattered.Space
             var v = At.vessel; bool known = v != null && At.Crewed && Rules != null && Rules.alarms > 0 && !(Rules.cancelUsed && Rules.state != Security.Alarm); bool dark = PowerCut && At.Crewed; Vector3 push = At.WorldOut * 14; Clear(); ship.state.velocity = push; if (v == null || !v.Alive) return; if (dark) g.CutPower(v); if (known) { v.watch.Alarm(g.ship.WorldPosition); g.Companion("board_known", "THEY KNOW. GET AWAY FROM HER", 5, 1); } else v.watch.Reset();
         }
         void Abort() { if (State != BoardState.Approach) return; Clear(); }
-        void Break(string why) { bool inside = walker.OutsideShip; Clear(); if (inside) { walker.position = ship.def.standUpPosition; walker.velocity = Vector3.zero; } g.hud.Message(why, 5); g.audioDirector.Play("warn.collision"); }
+        void Break(string why) { bool inside = walker.OutsideShip; Debug.Log($"[HS] Boarding broke off: {why}, {State}, {At.name}, {At.vessel?.phase}, alive {At.vessel?.Alive}, hull {(bool)At.Hull}"); Clear(); if (inside) { walker.position = ship.def.standUpPosition; walker.velocity = Vector3.zero; } g.hud.Message(why, 5); g.audioDirector.Play("warn.collision"); }
 
         void Clear()
         {
@@ -212,10 +217,11 @@ namespace HumanityScattered.Space
         /// <summary>The visit has failed, the mission has not: back in the own seat, thrown off, and the other ship awake.</summary>
         IEnumerator Caught()
         {
-            var p = At; bool crewed = p.Crewed; g.Hold(true); g.audioDirector.Play("shield.down"); g.hud.FadeTo(1); while (g.hud.FadeLevel < 0.99f) yield return null; Caughts++; if (Busy) { var v = p.vessel; Vector3 push = p.WorldOut; Clear(); ship.transform.position += push * 260; ship.state.velocity = push * 30; if (v != null && v.Alive && crewed) v.watch.Alarm(ship.WorldPosition); }
+            var p = At; bool crewed = p.Crewed; g.Hold(true); g.audioDirector.Play("shield.down"); g.hud.FadeTo(1); while (g.hud.FadeLevel < 0.99f) yield return null; Caughts++; headStart = Time.time + 12; if (Busy) { var v = p.vessel; bool dark = PowerCut && crewed; Vector3 push = p.WorldOut; Clear(); if (dark && v != null && v.Alive) g.CutPower(v); ship.quiet = false; ship.transform.position += push * 260; ship.state.velocity = push * 30; if (v != null && v.Alive && crewed) v.watch.Alarm(ship.WorldPosition); }
             walker.position = ship.def.standUpPosition; walker.velocity = Vector3.zero; if (!g.Seated) g.SitDown(); g.rig.SnapChase(); yield return new WaitForSeconds(0.6f); g.hud.FadeTo(0); g.Hold(false); g.Companion("caught", crewed ? "THEY THREW YOU OUT OF THEIR LOCK. I HAVE CUT THE CLAMPS. FLY" : "THE GUARD KNOCKED YOU OUT. I PULLED YOU BACK ABOARD", 8, 1); g.Save();
         }
-        public int Caughts { get; private set; }
+        public int Caughts { get; private set; } float headStart; /// <summary>Somebody who was thrown out has a few seconds before the guns are manned.</summary>
+        public bool HeadStart => Time.time < headStart;
 
         // ------------------------------------------------------------------ saving, ports, wrecks
         /// <summary>A game saved while the ships hang together goes on a little way off, with everything that was already done.</summary>

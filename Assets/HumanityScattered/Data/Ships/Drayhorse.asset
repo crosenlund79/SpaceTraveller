@@ -27,6 +27,8 @@ MonoBehaviour:
     position: {x: 0, y: 3, z: 4}
     euler: {x: 0, y: 0, z: 0}
     mirrored: 0
+    arc: 0
+    scale: 0
     defaultModule: {fileID: 11400000, guid: 71509fce75d331143b41bee24940b9bc, type: 2}
   - id: engine_s
     displayName: Engine stbd
@@ -35,6 +37,8 @@ MonoBehaviour:
     position: {x: 1.25, y: 0.9, z: -10.5}
     euler: {x: 0, y: 0, z: 0}
     mirrored: 0
+    arc: 0
+    scale: 0
     defaultModule: {fileID: 11400000, guid: 4531b1d3d6028e941ba08b046ec15472, type: 2}
   - id: engine_p
     displayName: Engine port
@@ -43,6 +47,8 @@ MonoBehaviour:
     position: {x: -1.25, y: 0.9, z: -10.5}
     euler: {x: 0, y: 0, z: 0}
     mirrored: 0
+    arc: 0
+    scale: 0
     defaultModule: {fileID: 11400000, guid: 4531b1d3d6028e941ba08b046ec15472, type: 2}
   - id: booster_s
     displayName: Booster stbd
@@ -51,6 +57,8 @@ MonoBehaviour:
     position: {x: 3.6, y: 1.9, z: -8.8}
     euler: {x: 0, y: 0, z: 0}
     mirrored: 0
+    arc: 0
+    scale: 0
     defaultModule: {fileID: 11400000, guid: 112fb99dae481eb4c9969857596e7c8a, type: 2}
   - id: booster_p
     displayName: Booster port
@@ -59,6 +67,8 @@ MonoBehaviour:
     position: {x: -3.6, y: 1.9, z: -8.8}
     euler: {x: 0, y: 0, z: 0}
     mirrored: 1
+    arc: 0
+    scale: 0
     defaultModule: {fileID: 11400000, guid: 112fb99dae481eb4c9969857596e7c8a, type: 2}
   - id: utility
     displayName: Utility
@@ -67,6 +77,8 @@ MonoBehaviour:
     position: {x: 0, y: 3.3, z: -1}
     euler: {x: 0, y: 0, z: 0}
     mirrored: 0
+    arc: 0
+    scale: 0
     defaultModule: {fileID: 11400000, guid: e25e47d9708636543a3987e158337c6e, type: 2}
   - id: reactor
     displayName: Reactor bay
@@ -75,6 +87,8 @@ MonoBehaviour:
     position: {x: 1.2, y: 0.12, z: -8.5}
     euler: {x: 0, y: 0, z: 0}
     mirrored: 0
+    arc: 0
+    scale: 0
     defaultModule: {fileID: 11400000, guid: 59b7552215f326642a1fa38ec6085177, type: 2}
   - id: utility_2
     displayName: Utility aft
@@ -83,6 +97,8 @@ MonoBehaviour:
     position: {x: 0, y: 3.3, z: -2.6}
     euler: {x: 0, y: 0, z: 0}
     mirrored: 0
+    arc: 0
+    scale: 0
     defaultModule: {fileID: 0}
   - id: hold
     displayName: Hold ceiling
@@ -91,6 +107,8 @@ MonoBehaviour:
     position: {x: 0, y: 2.44, z: -2.3}
     euler: {x: 0, y: 0, z: 0}
     mirrored: 0
+    arc: 0
+    scale: 0
     defaultModule: {fileID: 0}
   - id: shield
     displayName: Defence fore
@@ -99,6 +117,8 @@ MonoBehaviour:
     position: {x: 0, y: 3.3, z: 0.6}
     euler: {x: 0, y: 0, z: 0}
     mirrored: 0
+    arc: 0
+    scale: 0
     defaultModule: {fileID: 11400000, guid: 616a3d1804c225449899e5bb2af4973d, type: 2}
   - id: shield_2
     displayName: Defence aft
@@ -107,6 +127,8 @@ MonoBehaviour:
     position: {x: 0, y: 3.3, z: -4.4}
     euler: {x: 0, y: 0, z: 0}
     mirrored: 0
+    arc: 0
+    scale: 0
     defaultModule: {fileID: 0}
   collision:
   - m_Center: {x: 0, y: 0.95, z: 8}
@@ -126,6 +148,7 @@ MonoBehaviour:
   - m_Center: {x: 0, y: 3.6, z: 4}
     m_Extent: {x: 0.7, y: 0.6, z: 1.4}
   hullPoints: 820
+  sections: []
   seatPosition: {x: 0, y: 0, z: 7.95}
   pilotEye: {x: 0, y: 1.36, z: 8.08}
   standUpPosition: {x: 0, y: 0, z: 7.2}

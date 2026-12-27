@@ -445,6 +445,59 @@ MonoBehaviour:
     standIns:
     - {fileID: 8300000, guid: a744fbda9b08df941ac93e91a995cf45, type: 3}
     - {fileID: 8300000, guid: a39465e96ec619d44b5998b4d6517a7b, type: 3}
+  - id: turret.battery
+    bus: 0
+    loop: 0
+    spatial: 1
+    gain: 0.7943282
+    near: 40
+    far: 1800
+    vary: 0.04
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: 8713aeeb2229e4741a946c9f33081719, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: a744fbda9b08df941ac93e91a995cf45, type: 3}
+    - {fileID: 8300000, guid: a39465e96ec619d44b5998b4d6517a7b, type: 3}
+  - id: system.destroyed
+    bus: 0
+    loop: 0
+    spatial: 1
+    gain: 0.70794576
+    near: 40
+    far: 1500
+    vary: 0.05
+    every: 0.1
+    clips:
+    - {fileID: 8300000, guid: 73980fec756b6714aa69e5e6246e8c02, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 81e0fdbda4bc4d74f9d05c0dd3a5b4fd, type: 3}
+  - id: vent.blowout
+    bus: 0
+    loop: 0
+    spatial: 1
+    gain: 0.63095737
+    near: 40
+    far: 1500
+    vary: 0.05
+    every: 0.1
+    clips:
+    - {fileID: 8300000, guid: 207c5411a011db14ba83fc71225b29c8, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 81e0fdbda4bc4d74f9d05c0dd3a5b4fd, type: 3}
+  - id: warship.groan
+    bus: 0
+    loop: 0
+    spatial: 1
+    gain: 0.5011872
+    near: 60
+    far: 1400
+    vary: 0.05
+    every: 6
+    clips:
+    - {fileID: 8300000, guid: 53a7332d7b0f53849911256ae3b17561, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 81e0fdbda4bc4d74f9d05c0dd3a5b4fd, type: 3}
   - id: shield.hit
     bus: 0
     loop: 0

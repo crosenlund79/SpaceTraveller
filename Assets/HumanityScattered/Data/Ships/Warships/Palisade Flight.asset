@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16de2abc5489bfb4ea3ad237949a0a93, type: 3}
+  m_Name: Palisade Flight
+  m_EditorClassIdentifier: 
+  values:
+    maxSpeed: 34
+    boostSpeed: 35
+    reverseSpeed: 35
+    strafeSpeed: 2.75
+    acceleration: 3
+    boostAcceleration: 4
+    braking: 5
+    strafeAcceleration: 2.5
+    driftCompensation: 3.25
+    responsiveness: 0.6
+    pitchRate: 3
+    yawRate: 3.8
+    rollRate: 4
+    angularAcceleration: 3
+    angularResponse: 0.9
+    turnAtFullSpeed: 0.72
+    boostSeconds: 4
+    boostRecharge: 20
+    cruiseSpeed: 15000
+    cruiseSpool: 3
+    referenceMass: 1700000

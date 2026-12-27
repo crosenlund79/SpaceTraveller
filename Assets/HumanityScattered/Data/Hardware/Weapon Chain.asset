@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca478ff1090b28f4eb6e65cd479b08ee, type: 3}
+  m_Name: Weapon Chain
+  m_EditorClassIdentifier: 
+  id: chain_twin
+  displayName: Twin 50 mm chain cannon
+  slot: weapon
+  model: weapon_chain
+  description: Made to fire in turns with its neighbours, so that somebody is always
+    shooting.
+  mass: 640
+  power: -14
+  heat: 24
+  weapon: 1
+  muzzles:
+  - {x: -0.18, y: 0, z: 1.95}
+  - {x: 0.18, y: 0, z: 1.95}
+  shotsPerSecond: 1.7
+  projectileSpeed: 1150
+  range: 2300
+  tracer: {r: 1, g: 0.85, b: 0.45, a: 1}
+  damage: 13
+  spread: 0.14
+  energy: 0.9
+  shieldFactor: 0.85
+  hullFactor: 1.15
+  calibre: 1.5
+  sound: turret.cannon
+  burst: 0
+  burstPause: 0
+  chain: 1
+  mining: 0
+  efficiency: 1

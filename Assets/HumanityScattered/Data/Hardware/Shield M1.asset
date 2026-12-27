@@ -38,6 +38,7 @@ MonoBehaviour:
   shieldRegen: 32
   shieldDelay: 5.5
   armour: 0
+  structure: 0
   cargoUnits: 0
   parts:
   - id: body

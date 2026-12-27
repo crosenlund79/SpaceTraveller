@@ -27,6 +27,8 @@ MonoBehaviour:
     position: {x: 1.45, y: 0.3, z: -8.2}
     euler: {x: 0, y: 0, z: 0}
     mirrored: 0
+    arc: 0
+    scale: 0
     defaultModule: {fileID: 11400000, guid: fdc419bc970f1a04cbf375c1215a783d, type: 2}
   - id: engine_p
     displayName: Engine port
@@ -35,6 +37,8 @@ MonoBehaviour:
     position: {x: -1.45, y: 0.3, z: -8.2}
     euler: {x: 0, y: 0, z: 0}
     mirrored: 0
+    arc: 0
+    scale: 0
     defaultModule: {fileID: 11400000, guid: fdc419bc970f1a04cbf375c1215a783d, type: 2}
   - id: cannon
     displayName: Cannon
@@ -43,6 +47,8 @@ MonoBehaviour:
     position: {x: 0, y: 2.75, z: -5}
     euler: {x: 0, y: 0, z: 0}
     mirrored: 0
+    arc: 0
+    scale: 0
     defaultModule: {fileID: 11400000, guid: 22dbcdf8f76a8154b96a71683dd5906f, type: 2}
   - id: gun_1
     displayName: Gun stbd
@@ -51,6 +57,8 @@ MonoBehaviour:
     position: {x: 3, y: 1.75, z: -1}
     euler: {x: 0, y: 0, z: 0}
     mirrored: 0
+    arc: 0
+    scale: 0
     defaultModule: {fileID: 11400000, guid: 28af26e3a5252564c8e1320fb79c42f3, type: 2}
   - id: gun_2
     displayName: Gun port
@@ -59,6 +67,8 @@ MonoBehaviour:
     position: {x: -3, y: 1.75, z: -1}
     euler: {x: 0, y: 0, z: 0}
     mirrored: 0
+    arc: 0
+    scale: 0
     defaultModule: {fileID: 11400000, guid: 28af26e3a5252564c8e1320fb79c42f3, type: 2}
   - id: shield
     displayName: Shield
@@ -67,6 +77,8 @@ MonoBehaviour:
     position: {x: 0, y: 3.2, z: -2}
     euler: {x: 0, y: 0, z: 0}
     mirrored: 0
+    arc: 0
+    scale: 0
     defaultModule: {fileID: 11400000, guid: 574ce88fdcf1cd84798aaf95d44bf9cc, type: 2}
   - id: reactor
     displayName: Reactor
@@ -75,6 +87,8 @@ MonoBehaviour:
     position: {x: 0, y: 0, z: 0}
     euler: {x: 0, y: 0, z: 0}
     mirrored: 0
+    arc: 0
+    scale: 0
     defaultModule: {fileID: 11400000, guid: 59b7552215f326642a1fa38ec6085177, type: 2}
   collision:
   - m_Center: {x: 0, y: 0.3, z: -3.4}
@@ -84,6 +98,7 @@ MonoBehaviour:
   - m_Center: {x: 0, y: 2.8, z: -2}
     m_Extent: {x: 1.4, y: 0.6, z: 3}
   hullPoints: 560
+  sections: []
   seatPosition: {x: 0, y: 0, z: 0}
   pilotEye: {x: 0, y: 0, z: 0}
   standUpPosition: {x: 0, y: 0, z: 0}

@@ -209,6 +209,8 @@ MonoBehaviour:
   price: 38000
   miningBonus: 1
   purpose: Light freighter
+  stealth: 1
+  interior: 
   cargoSlots:
   - {x: -1.88, y: 0.03, z: -5.75}
   - {x: 1.88, y: 0.03, z: -5.75}

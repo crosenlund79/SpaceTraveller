@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea60660cdc3d41843b148c8a52dad259, type: 3}
+  m_Name: Watch Sensor
+  m_EditorClassIdentifier: 
+  id: sensor_n
+  displayName: Search sensor
+  type: 3
+  size: 0
+  role: 10
+  description: Looks where the ship looks, and a little to the sides.
+  mass: 90
+  power: -3
+  heat: 1
+  signature: 1
+  tier: 0
+  price: 0
+  forSale: 0
+  thrust: 0
+  performance: 1
+  scanRange: 0
+  scanSeconds: 0
+  signalKm: 0
+  seams: 0
+  salvageRange: 0
+  salvageRate: 0
+  efficiency: 1
+  shield: 0
+  shieldRegen: 0
+  shieldDelay: 0
+  watch: 4600
+  watchArc: 70
+  dampEngine: 0
+  dampHeat: 0
+  dampField: 0
+  armour: 0
+  structure: 0
+  cargoUnits: 0
+  parts: []
+  defaultComponents: []

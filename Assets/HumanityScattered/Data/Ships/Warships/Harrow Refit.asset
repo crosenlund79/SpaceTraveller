@@ -135,7 +135,7 @@ MonoBehaviour:
     type: 3
     size: 2
     position: {x: 0, y: 12, z: -13}
-    euler: {x: 0, y: 0, z: 0}
+    euler: {x: 0, y: 180, z: 0}
     mirrored: 0
     arc: 0
     scale: 0
@@ -160,6 +160,26 @@ MonoBehaviour:
     arc: 0
     scale: 0
     defaultModule: {fileID: 11400000, guid: ab629116e2cb38e4c949b58d7e3ef96e, type: 2}
+  - id: port
+    displayName: Boarding port stbd
+    type: 7
+    size: 2
+    position: {x: 10, y: 0, z: 14}
+    euler: {x: -90, y: -90, z: 0}
+    mirrored: 0
+    arc: 0
+    scale: 0
+    defaultModule: {fileID: 11400000, guid: a4a92297e245f9540866a49a79187a97, type: 2}
+  - id: port_2
+    displayName: Boarding port
+    type: 7
+    size: 2
+    position: {x: -10, y: 0, z: 14}
+    euler: {x: -90, y: 90, z: 0}
+    mirrored: 0
+    arc: 0
+    scale: 0
+    defaultModule: {fileID: 11400000, guid: a4a92297e245f9540866a49a79187a97, type: 2}
   collision:
   - m_Center: {x: 0, y: 0, z: -15}
     m_Extent: {x: 10, y: 6, z: 33}
@@ -211,6 +231,8 @@ MonoBehaviour:
   price: 0
   miningBonus: 1
   purpose: 
+  stealth: 1
+  interior: frigate
   cargoSlots: []
   chaseDistance: 25
   jets: []

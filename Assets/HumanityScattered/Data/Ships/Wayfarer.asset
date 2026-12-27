@@ -202,6 +202,8 @@ MonoBehaviour:
   price: 0
   miningBonus: 1
   purpose: Starter ship
+  stealth: 1
+  interior: 
   cargoSlots: []
   chaseDistance: 25
   jets:

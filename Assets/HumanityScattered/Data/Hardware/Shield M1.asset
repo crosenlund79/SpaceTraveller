@@ -37,6 +37,11 @@ MonoBehaviour:
   shield: 420
   shieldRegen: 32
   shieldDelay: 5.5
+  watch: 0
+  watchArc: 0
+  dampEngine: 0
+  dampHeat: 0
+  dampField: 0
   armour: 0
   structure: 0
   cargoUnits: 0

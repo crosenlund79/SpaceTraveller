@@ -32,7 +32,7 @@ namespace HumanityScattered.EditorTools
         // ------------------------------------------------------------------ the infiltrator
         static ShipDefinition BuildNightjar(GameAssets g)
         {
-            var flight = Flight("Nightjar Flight", 150, 300, 46, 88, 80, 42, 3.8f, 72, 62, 130, 340, 8.4f, 4, 9, 25000, 34000);
+            var flight = Flight("Nightjar Flight", 150, 300, 46, 88, 80, 37, 3.8f, 72, 62, 130, 340, 8.4f, 4, 9, 25000, 34000);
             return Data<ShipDefinition>("Ships/Nightjar", s =>
             {
                 s.id = "nightjar"; s.displayName = "Nightjar"; s.registry = "BN-0000"; s.hullClass = HullClass.Infiltrator; s.hullModel = "nightjar_hull"; s.hullMass = 14500; s.flight = flight; s.landedHeight = 1.44f; s.cargoCapacity = 10; s.price = 72000; s.hullPoints = 460; s.markings = "nightjar"; s.purpose = "Infiltrator"; s.chaseDistance = 24; s.stealth = 0.45f;
@@ -58,7 +58,7 @@ namespace HumanityScattered.EditorTools
 
         static void BuildInfiltration(GameAssets g)
         {
-            var eye = Find(g, "sensor_w"); if (eye.watch != 5200) { eye.watch = 5200; EditorUtility.SetDirty(eye); }
+            var eye = Find(g, "sensor_w"); if (eye.watch != 5200 || eye.watchArc != 75) { eye.watch = 5200; eye.watchArc = 75; EditorUtility.SetDirty(eye); } // ahead of its mount; the beam, where the ports are, is watched badly
             ShipDefinition N(string id) => g.npcShips.First(s => s.id == id); Extend(N("raider"), "", Eye(g, 0.2f, 5.0f)); Extend(N("brute"), "", Eye(g, 0.4f, 9.0f)); Extend(N("patrol"), "", Eye(g, 0.2f, 8.0f));
             Extend(N("harrow"), "frigate", Gate(g, "port", "Boarding port stbd", 10, 0, 14)); Extend(N("harrow_refit"), "frigate", Gate(g, "port", "Boarding port stbd", 10, 0, 14), Gate(g, "port_2", "Boarding port", -10, 0, 14)); Extend(N("palisade"), "monitor", Gate(g, "port", "Boarding port", -10, 0, -11)); Extend(N("hauler"), "derelict", Gate(g, "port", "Boarding port stbd", 4.8f, 0, 0.4f));
             void More(string site, string ids) { var s = g.systems.SelectMany(y => y.sites).First(x => x.id == site); foreach (var id in ids.Split(' ')) { var m = Find(g, id); if (!s.equipment.Contains(m)) { s.equipment = s.equipment.Concat(new[] { m }).ToArray(); EditorUtility.SetDirty(s); } } }

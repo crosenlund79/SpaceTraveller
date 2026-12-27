@@ -51,9 +51,10 @@ scanner listen only. It ends with cruise and with docking. It does not make a sh
 
 ## Who is watching
 
-Every hostile crew watches with the sensors fitted to its ship. A sensor has a reach, sometimes a sector, and cannot look
-through its own hull. Shoot out or cut the sensors and she is blind. Raiders and gunboats look ahead and little to the
-sides. How far a sensor reaches depends on how loud you are: four times the signature is seen twice as far.
+Every hostile crew watches with the sensors fitted to its ship. A sensor has a reach and a sector, sees a third as far outside of
+it, and next to nothing through its own hull. Shoot out or cut the sensors and she is blind. Frigates, monitors, raiders and gunboats
+look ahead; the refitted frigate also looks astern. Their beam, where the boarding ports are, is watched badly.
+How far a sensor reaches depends on how loud you are: half as loud is noticed at half the distance.
 
 | State | What they do |
 | --- | --- |

@@ -60,6 +60,16 @@ MonoBehaviour:
     arc: 0
     scale: 0
     defaultModule: {fileID: 11400000, guid: 59b7552215f326642a1fa38ec6085177, type: 2}
+  - id: port
+    displayName: Boarding port stbd
+    type: 7
+    size: 2
+    position: {x: 4.8, y: 0, z: 0.4}
+    euler: {x: -90, y: -90, z: 0}
+    mirrored: 0
+    arc: 0
+    scale: 0
+    defaultModule: {fileID: 11400000, guid: a4a92297e245f9540866a49a79187a97, type: 2}
   collision:
   - m_Center: {x: 0, y: 0.8, z: 14.7}
     m_Extent: {x: 3, y: 2.7, z: 3.3}
@@ -91,6 +101,8 @@ MonoBehaviour:
   price: 0
   miningBonus: 1
   purpose: 
+  stealth: 1
+  interior: derelict
   cargoSlots: []
   chaseDistance: 25
   jets: []

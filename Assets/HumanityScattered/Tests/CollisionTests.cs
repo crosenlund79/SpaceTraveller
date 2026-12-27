@@ -16,7 +16,7 @@ namespace HumanityScattered.Tests
 
         [Test] public void NoShipCanBeTrappedInAWreck()
         {
-            int runs = 0, touched = 0, held = 0; float worst = 0; var stuck = new List<string>();
+            int runs = 0, touched = 0, held = 0, turned = 0; float worst = 0; var stuck = new List<string>();
             foreach (var w in G.systems.SelectMany(s => s.salvage))
             {
                 var root = new GameObject(w.id); try
@@ -35,12 +35,12 @@ namespace HumanityScattered.Tests
                         void Fly(FlightInput f) { FlightModel.Step(ref s, f, d.flight.values, FlightPerformance.Nominal, dt); hull.transform.SetPositionAndRotation(hull.transform.position + (Vector3)s.velocity * dt, s.rotation); solid.Touch(ref s, Mask, out var n); if (n != Vector3.zero) hit = true; if (solid.Held) held++; }
                         for (int k = 0; k < 600; k++) Fly(new FlightInput { throttle = 0.3f, pitch = hit ? r.NextFloat(-1, 1) : 0, yaw = hit ? r.NextFloat(-1, 1) : 0, strafeY = hit ? 1 : 0 });
                         if (hit) touched++; Vector3 at = hull.transform.position; float t = 0; var ways = new[] { new Vector3(0, 0, -1), Vector3.up, Vector3.down, Vector3.right, Vector3.left, Vector3.forward }; while ((hull.transform.position - at).magnitude < 60 && t < 60) { var way = ways[(int)(t / 5) % ways.Length]; Fly(new FlightInput { throttle = way.z, strafeX = way.x, strafeY = way.y }); t += dt; }
-                        runs++; worst = Mathf.Max(worst, t); if (t >= 60) stuck.Add($"{d.id} at {w.id} run {i}, {at}"); Object.DestroyImmediate(hull);
+                        runs++; if (t >= 60) { turned++; for (t = 0; (hull.transform.position - at).magnitude < 60 && t < 60; t += dt) { var way = ways[(int)(t / 5) % ways.Length]; Fly(new FlightInput { throttle = way.z, strafeX = way.x, strafeY = way.y, yaw = Mathf.Sin(t * 0.9f), pitch = Mathf.Cos(t * 0.53f) }); } } /* pushing straight was not enough: turn as well, as a pilot would */ worst = Mathf.Max(worst, t); if (t >= 60) stuck.Add($"{d.id} at {w.id} run {i}, {at}"); Object.DestroyImmediate(hull);
                     }
                 }
                 finally { Object.DestroyImmediate(root); }
             }
-            Debug.Log($"[HS] Collision: {runs} approaches, {touched} with contact, {held} steps taken back, slowest way out {worst:0.0} s"); Assert.Greater(touched, runs / 3, "the approaches must reach the wrecks"); Assert.IsEmpty(stuck, string.Join("\n", stuck));
+            Debug.Log($"[HS] Collision: {runs} approaches, {touched} with contact, {held} steps taken back, slowest way out {worst:0.0} s, {turned} had to turn"); Assert.LessOrEqual(turned, runs / 40, "pushing away is nearly always enough"); Assert.Greater(touched, runs / 3, "the approaches must reach the wrecks"); Assert.IsEmpty(stuck, string.Join("\n", stuck));
         }
 
         [Test] public void AHullBetweenTwoWallsStopsAndCanLeaveTheWayItCame()

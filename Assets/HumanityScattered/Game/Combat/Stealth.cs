@@ -37,8 +37,8 @@ namespace HumanityScattered.Combat
         }
         /// <summary>What the bare metal of a hull throws back.</summary>
         public static float Size(ShipDefinition d) => 0.8f * math.pow(d.hullMass / 1000, 0.67f);
-        /// <summary>How far away a ship with this signature is noticed, as a share of a sensor's rated reach.</summary>
-        public static float Reach(float total) => math.sqrt(math.max(0, total) / Nominal);
+        /// <summary>How far away a ship with this signature is noticed, as a share of a sensor's rated reach. Hiding pays: half as loud is seen half as far. Being louder than usual costs less and less.</summary>
+        public static float Reach(float total) { float s = math.max(0, total) / Nominal; return s < 1 ? s : math.sqrt(s); }
         /// <summary>Warm machinery cools slowly. load: what it is doing now, 0..1.</summary>
         public static float Warm(float heat, float load, float dt) => math.lerp(heat, load, 1 - math.exp(-dt / (load > heat ? 9 : 16)));
         /// <summary>What the machinery is asked for: an idling reactor is never quite cold.</summary>
@@ -56,7 +56,7 @@ namespace HumanityScattered.Combat
     public static class Coverage
     {
         /// <summary>Share of the reach that is left behind a ship's own hull, and outside the sector of a sensor.</summary>
-        public const float Shadow = 0.02f, OffAxis = 0.3f; /// <summary>A crew that searches turns its sensors up.</summary>
+        public const float Shadow = 0.12f, OffAxis = 0.3f; /// <summary>A crew that searches turns its sensors up.</summary>
         public const float Searching = 1.25f; /// <summary>Metres inside which a large ship is dazzled by the echo of its own hull.</summary>
         public const float Clutter = 250;
 

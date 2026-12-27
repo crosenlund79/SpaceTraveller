@@ -195,6 +195,8 @@ MonoBehaviour:
   price: 58000
   miningBonus: 1
   purpose: Fighter
+  stealth: 1
+  interior: 
   cargoSlots: []
   chaseDistance: 24
   jets:

@@ -207,6 +207,8 @@ MonoBehaviour:
   price: 46000
   miningBonus: 1.35
   purpose: Mining vessel
+  stealth: 1
+  interior: 
   cargoSlots:
   - {x: -1.68, y: 0.03, z: -3.4}
   - {x: 1.68, y: 0.03, z: -3.4}

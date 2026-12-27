@@ -70,6 +70,16 @@ MonoBehaviour:
     arc: 0
     scale: 0
     defaultModule: {fileID: 11400000, guid: 1752c5fe6bf49b747ab8ca5a14864300, type: 2}
+  - id: sensor
+    displayName: Search sensor
+    type: 3
+    size: 0
+    position: {x: 0, y: 0.2, z: 5}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    arc: 0
+    scale: 0
+    defaultModule: {fileID: 11400000, guid: e8be1f7c5fd7dd84d96cfd1022dc84eb, type: 2}
   collision:
   - m_Center: {x: 0.3, y: 0.2, z: 0.3}
     m_Extent: {x: 1.6, y: 1.3, z: 5.2}
@@ -98,6 +108,8 @@ MonoBehaviour:
   price: 0
   miningBonus: 1
   purpose: 
+  stealth: 1
+  interior: 
   cargoSlots: []
   chaseDistance: 25
   jets: []

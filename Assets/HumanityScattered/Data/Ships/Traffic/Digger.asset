@@ -88,6 +88,8 @@ MonoBehaviour:
   price: 0
   miningBonus: 1
   purpose: 
+  stealth: 1
+  interior: 
   cargoSlots: []
   chaseDistance: 25
   jets: []

@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05997b5c2e312cc4cad24ea431e2d02e, type: 3}
+  m_Name: Nightjar Sound
+  m_EditorClassIdentifier: 
+  idle: ship.shrike.idle
+  thrust: ship.wayfarer.thrust
+  strain: ship.wayfarer.strain
+  boost: ship.wayfarer.boost
+  ignite: ship.wayfarer.ignite
+  pitch: {x: 0.6, y: 0.86}
+  spoolUp: 2.4
+  spoolDown: 2
+  jet: ship.wayfarer.rcs
+  puff: ship.wayfarer.puff
+  reactor: room.reactor.small
+  creak: ship.creak.light
+  clamp: dock.clamp.light
+  body: 1.05
+  vibration: 0.35
+  creakEvery: {x: 70, y: 160}
+  cockpit:
+    decay: 0.15
+    wet: -28
+    bright: 0.25
+  cabin:
+    decay: 0.18
+    wet: -27
+    bright: 0.25
+  hold:
+    decay: 0.25
+    wet: -24
+    bright: 0.3
+  engineering:
+    decay: 0.35
+    wet: -19
+    bright: 0.6

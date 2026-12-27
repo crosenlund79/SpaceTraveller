@@ -34,7 +34,7 @@ namespace HumanityScattered.Space
             if (dt <= 0 || g.ship.hardware == null) return; var c = Conduct(); heat = Signature.Warm(heat, Signature.Load(c), dt); c.heat = heat; now = Signature.Of(g.ship.def, g.ship.hardware.mounts.Select(m => m.module), c); Closest = null; if (!g.fighter.Reachable) return;
             bool fresh = Time.time >= eyesNext; if (fresh) eyesNext = Time.time + 0.5f; double3 me = g.ship.WorldPosition; float top = -1; foreach (var v in g.traffic.all)
             {
-                if (!Watches(v)) { if (v.watch.level > 0) v.watch.Reset(); continue; } double d = math.distance(v.position, me); if (d > Around) { v.watch.Tick(0, me, dt); continue; } if (fresh || v.eyes == null) v.eyes = Coverage.Of(v.def, v.loadout, v.systems);
+                if (!Watches(v)) { if (v.foe == g.fighter && v.phase == Phase.Hunting) { if (v.watch.Tick(0, me, dt)) Changed(v); } else if (v.watch.level > 0) v.watch.Reset(); continue; } /* nobody sees anything at cruise speed, but they do not forget at once either */ double d = math.distance(v.position, me); if (d > Around) { v.watch.Tick(0, me, dt); continue; } if (fresh || v.eyes == null) v.eyes = Coverage.Of(v.def, v.loadout, v.systems);
                 float seen = g.boarding.On(v) ? 0 : Coverage.Exposure(v.def, v.eyes, Local(v), now.Total, v.watch.state >= Alertness.Investigating ? Coverage.Searching : 1); if (v.watch.Tick(seen, me, dt)) Changed(v); Follow(v); if (v.watch.level > top && (v.watch.level > 0 || d < 9000)) { top = v.watch.level; Closest = v; }
             }
         }

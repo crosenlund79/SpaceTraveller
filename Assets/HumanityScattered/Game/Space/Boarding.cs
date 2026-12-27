@@ -227,6 +227,8 @@ namespace HumanityScattered.Space
         /// <summary>A game saved while the ships hang together goes on a little way off, with everything that was already done.</summary>
         public double3 SavedPosition => At?.Hull ? WorldSpace.ToWorld(At.WorldEnd + At.WorldOut * (float)StandOff) : ship.WorldPosition;
         /// <summary>A ship becomes a wreck: what was taken from her stays taken.</summary>
+        /// <summary>The contract is over, but the ship may still be there: what was taken from her stays taken.</summary>
+        public void Remember(Vessel v) { var r = v.contract == null ? null : g.save.boarded.Find(x => x.key == v.contract); if (r != null) loose[v.id] = new BoardRecord { key = "", taken = r.taken, records = r.records, cut = r.cut }; }
         public void BecameWreck(Vessel v, string hulk) { BoardRecord r = v.contract != null ? g.save.boarded.Find(x => x.key == v.contract) : loose.TryGetValue(v.id, out var q) ? q : null; if (r == null) return; var n = Boardings.Record(g.save, hulk); n.taken = r.taken; n.records = r.records; n.cut = r.cut; }
         /// <summary>In port: finds go to the store, clients get what they paid for.</summary>
         public void Landed(string site)

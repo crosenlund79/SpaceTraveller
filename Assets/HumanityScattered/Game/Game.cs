@@ -58,7 +58,7 @@ namespace HumanityScattered
         public SolarSystemView view => world.view; public AsteroidField field => world.field; public StarSystemDefinition system => world.system; public List<NavTarget> targets => world.targets; public NavTarget target; public Vector2 stick;
         public bool Ready { get; private set; } public bool Started { get; private set; } public bool Paused { get; private set; } public bool FreeLooking { get; private set; } public float LoadSeconds { get; private set; } public string Prompt { get; private set; }
         /// <summary>When set, replaces the keyboard and mouse (automated playtests).</summary>
-        public System.Func<GameInput> automation;
+        public System.Func<GameInput> automation; /* its saved game stays with its results, so several can run side by side */ [System.NonSerialized] public string automationFolder;
         readonly List<Usable> usables = new List<Usable>(); UniversalRenderPipelineAsset pipeline; Bloom bloom; float seatedAt = -99, cabinTarget = 1, stickLag; bool seated, switching, busy;
         public bool Seated => rig.mode == ViewMode.Cockpit || rig.mode == ViewMode.Chase || (rig.mode == ViewMode.Inspect && seated); public bool Piloting => Started && seated;
         public bool Docked => docking.State == DockState.Docked; public bool Ashore => Started && !seated && Docked && walker.Ashore;
@@ -79,7 +79,7 @@ namespace HumanityScattered
 
         void Update()
         {
-            if (!Ready) return; lapFrom = System.Diagnostics.Stopwatch.GetTimestamp(); var i = automation != null ? automation() : GameInput.Read(); float dt = Paused ? 0 : Mathf.Min(Time.deltaTime, 0.05f);
+            GameClock.Pace(Ready && !worldReady); if (!Ready) return; lapFrom = System.Diagnostics.Stopwatch.GetTimestamp(); var i = automation != null ? automation() : GameInput.Read(); float dt = Paused ? 0 : Mathf.Min(Time.deltaTime, 0.05f);
             if (!Started) { rig.inspectYaw = (Docked ? 24 : -34) + 9 * Mathf.Sin(Time.time * 0.12f); TitleKeys(i); } else HandleKeys(i);
             Cursor.lockState = Started && !Paused && !menus.NeedsCursor && Application.isFocused ? CursorLockMode.Locked : CursorLockMode.None; Cursor.visible = !Started || Paused || menus.NeedsCursor;
             if (Started && !Paused && !busy) Steer(i, dt); else ship.input = default; Lap(0);
@@ -95,7 +95,7 @@ namespace HumanityScattered
             if (world.surface) world.surface.Tick(rig.cam, ship, dt); else SurfaceView.Clear(view); if (fold.Closed > 0) { float k = 1 - fold.Closed; view.sunFilter *= new Color(k, k, k); } Lap(3);
             view.Tick(rig.cam); Lap(4); field.Suppressed = Docked && station.Moves || fold.InTunnel; field.Tick(rig.cam, dt, ship.WorldPosition, ship.cruise == CruiseState.Active ? ship.cruiseSpeed : 0); Lap(5);
             traffic.Look(rig.cam, dt); shipFx.Tick(rig.cam, dt); fx.ShowApproach(docking.State == DockState.Guided ? station : null); fx.Tick(rig.cam, dt, ship.Velocity, ship.cruise == CruiseState.Active, Paused); Lap(6);
-            audioDirector.Tick(this, Time.unscaledDeltaTime); Interact(i, walking); Lap(7); displays.Tick(); Lap(8); menus.Tick(); Lap(9); hud.Tick(); TickAutosave(); Lap(10);
+            audioDirector.Tick(this, GameClock.Delta); Interact(i, walking); Lap(7); displays.Tick(); Lap(8); menus.Tick(); Lap(9); hud.Tick(); TickAutosave(); Lap(10);
             if (i.screenshot) { var f = Path.Combine(Application.persistentDataPath, $"screenshot-{System.DateTime.Now:yyyyMMdd-HHmmss}.png"); ScreenCapture.CaptureScreenshot(f); hud.Message("SAVED " + f); }
         }
 
@@ -311,7 +311,7 @@ namespace HumanityScattered
         public Vector3 ViewPoint(double3 p) { double3 r = p - WorldSpace.ToWorld(rig.transform.position); double d = math.length(r); return rig.transform.position + (Vector3)(float3)(d > 20000 ? r / d * 20000 : r); }
         /// <summary>The next point to steer for on the way to the target, and what it leads around.</summary>
         public double3 Route(out CelestialBodyDefinition around) => world.Route(ship.WorldPosition, target, out around);
-        public void SetPaused(bool p) { if (Paused == p) return; Paused = p; Time.timeScale = p ? 0 : 1; menus.ShowPause(p); if (!p) settings.Save(); else Save(); }
+        public void SetPaused(bool p) { if (Paused == p) return; Paused = p; Time.timeScale = p ? 0 : 1; menus.ShowPause(p); if (p) Save(); else if (automation == null) settings.Save(); }
         public void Quit() { settings?.Save(); if (Started) Save(); Application.Quit(); }
         void OnApplicationFocus(bool f) { if (!f && Started && automation == null && !Paused) SetPaused(true); }
 

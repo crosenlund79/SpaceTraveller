@@ -46,6 +46,8 @@ namespace HumanityScattered.Dev
         IEnumerator FlyIn()
         {
             next.dock = true; yield return Wait(0.3f); float end = Time.time + 100;
+            Vector3 Front(float m) => g.station.HoldPose.position + g.station.HoldPose.rotation * Vector3.back * m; bool Lined() { Vector3 p = Quaternion.Inverse(g.station.HoldPose.rotation) * (g.ship.transform.position - g.station.HoldPose.position); return p.z < 0 && new Vector2(p.x, p.y).magnitude < Mathf.Max(60, -p.z * 0.5f); } // the straight way may lead through the port: first to where the way in begins
+            while (Time.time < end && g.docking.State == DockState.Guided && !Lined()) { Vector3 to = Front(700) - g.ship.transform.position; if (to.magnitude < 90) break; float a = Aim(to), want = a > 25 ? 0.05f : Mathf.Clamp(to.magnitude / 400, 0.12f, 1); next.throttle = Mathf.Abs(g.ship.throttle - want) < 0.03f ? 0 : Mathf.Sign(want - g.ship.throttle); yield return null; }
             while (Time.time < end && g.docking.State == DockState.Guided) { Vector3 to = g.station.HoldPose.position - g.ship.transform.position; float a = Aim(to), want = a > 20 ? 0 : Mathf.Clamp(to.magnitude / 260, 0.12f, 1); next.throttle = Mathf.Abs(g.ship.throttle - want) < 0.03f ? 0 : Mathf.Sign(want - g.ship.throttle); yield return null; }
             next.throttle = 0; yield return WaitFor(() => g.docking.State == DockState.Docked, 90);
         }

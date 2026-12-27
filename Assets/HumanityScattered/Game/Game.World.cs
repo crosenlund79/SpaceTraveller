@@ -60,13 +60,14 @@ namespace HumanityScattered
         /// <summary>Builds the models that are not in the library yet, a few at a time.</summary>
         internal static IEnumerator LoadModels(IEnumerable<(string id, int lod)> want, System.Action<float, int> progress = null, int atOnce = 5)
         {
-            var jobs = want.Distinct().Where(j => ModelLibrary.Model(j.id, j.lod) == null).ToList(); var active = new List<(string id, int lod, VoxelBuild b)>(); int started = 0, done = 0;
+            var jobs = want.Distinct().Where(j => ModelLibrary.Model(j.id, j.lod) == null).ToList(); var active = new List<(string id, int lod, VoxelBuild b)>(); int started = 0, done = 0; if (jobs.Count == 0) yield break; GameClock.LoadBegins();
             while (done < jobs.Count)
             {
                 while (active.Count < atOnce && started < jobs.Count) { var j = jobs[started++]; active.Add((j.id, j.lod, ModelLibrary.Begin(j.id, j.lod))); }
                 for (int i = active.Count - 1; i >= 0; i--) if (active[i].b.Poll()) { ModelLibrary.Store(active[i].id, active[i].lod, active[i].b.Result); active.RemoveAt(i); done++; }
                 progress?.Invoke(done / (float)jobs.Count, jobs.Count); yield return null;
             }
+            GameClock.LoadEnds();
         }
 
         T Child<T>(string n) where T : Component { var g = new GameObject(n); g.transform.SetParent(transform, false); return g.AddComponent<T>(); }
@@ -202,7 +203,7 @@ namespace HumanityScattered
 
         // ------------------------------------------------------------------ saved game
         /// <summary>Automated runs never touch the player's own saved game.</summary>
-        public string SavePath => automation != null ? Path.Combine(Application.temporaryCachePath, "playtest-save.json") : SaveData.DefaultPath;
+        public string SavePath => automation != null ? Path.Combine(automationFolder, "playtest-save.json") : SaveData.DefaultPath;
         void TickAutosave() { if (Started && !Paused && Time.time > nextSave) { nextSave = Time.time + 60; Save(); } }
 
         public bool Save()

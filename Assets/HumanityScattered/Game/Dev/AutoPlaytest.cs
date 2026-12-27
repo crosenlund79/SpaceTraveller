@@ -19,13 +19,36 @@ namespace HumanityScattered.Dev
     /// </summary>
     public sealed partial class AutoPlaytest : MonoBehaviour
     {
-        Game g; string mode, dir; GameInput next; static List<string> checks = new List<string>(); static int failed, stage; bool reloading; readonly StringBuilder errors = new StringBuilder(); int errorCount; float maxSpeedSeen;
+        Game g; string mode, dir; bool failFast, over; float limit, checkedAt; GameInput next; static List<string> checks = new List<string>(); static int failed, stage; bool reloading; readonly StringBuilder errors = new StringBuilder(); int errorCount; float maxSpeedSeen;
 
         public void Init(Game game, string[] args)
         {
             g = game; for (int i = 0; i < args.Length; i++) if (args[i] == "-hsPlay" || args[i] == "-hsPorts" || args[i] == "-hsWork" || args[i] == "-hsTour" || args[i] == "-hsViews" || args[i] == "-hsBench" || args[i] == "-hsSound" || args[i] == "-hsCombat" || args[i] == "-hsWarship" || args[i] == "-hsStealth") { mode = args[i]; dir = i + 1 < args.Length ? args[i + 1] : "."; }
-            if (mode == null) return; Directory.CreateDirectory(dir); Application.runInBackground = true; g.settings = mode == "-hsPlay" || mode == "-hsPorts" || mode == "-hsWork" || mode == "-hsCombat" || mode == "-hsWarship" || mode == "-hsStealth" ? GameSettings.ForThisMachine() : new GameSettings(); g.settings.vsync = false; if (args.Contains("-hsMedium")) g.settings.SetPreset(Quality.Medium); g.automation = Next; Application.logMessageReceived += OnLog; if (stage == 0) foreach (var f in new[] { "playtest-save.json", "playtest-save.json.bak" }) { var old = Path.Combine(Application.temporaryCachePath, f); if (File.Exists(old)) File.Delete(old); } StartCoroutine(Run());
+            if (mode == null) return; Directory.CreateDirectory(dir); g.automationFolder = Path.GetFullPath(dir); Application.runInBackground = true; g.settings = mode == "-hsPlay" || mode == "-hsPorts" || mode == "-hsWork" || mode == "-hsCombat" || mode == "-hsWarship" || mode == "-hsStealth" ? GameSettings.ForThisMachine() : new GameSettings(); g.settings.vsync = false; Accelerate(args); if (args.Contains("-hsMedium")) g.settings.SetPreset(Quality.Medium); g.automation = Next; Application.logMessageReceived += OnLog; if (stage == 0) foreach (var f in new[] { "playtest-save.json", "playtest-save.json.bak" }) { var old = Path.Combine(dir, f); if (File.Exists(old)) File.Delete(old); } StartCoroutine(Run()); StartCoroutine(Watch());
         }
+
+        /// <summary>-hsFast [times]: simulated time, see <see cref="GameClock"/>. Sound and frame times cannot be judged that way, so those runs refuse it.</summary>
+        void Accelerate(string[] args)
+        {
+            float Arg(string n, float otherwise) { int i = System.Array.IndexOf(args, n); return i >= 0 && i + 1 < args.Length && float.TryParse(args[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float v) ? v : otherwise; } failFast = args.Contains("-hsFailFast"); limit = Arg("-hsLimit", 0); UnityEngine.Random.InitState(20260101);
+            if (!args.Contains("-hsFast")) return; if (mode == "-hsSound" || mode == "-hsBench" || mode == "-hsTour" || mode == "-hsViews") { Debug.Log($"[HS] {mode} always runs in real time"); return; } g.settings.SetPreset(Quality.Low); g.settings.vsync = false; GameClock.Simulate(Arg("-hsStep", 33.333f) / 1000, Arg("-hsFast", 0), 10);
+        }
+        /// <summary>Ends a run that takes too long, and says where it was. The program that started it would only see that nothing came.</summary>
+        IEnumerator Watch() { while (!ended && !reloading) { if (limit > 0 && Time.realtimeSinceStartup > limit) { Check("Finishes within its time", false, $"stopped after {Time.realtimeSinceStartup:0} s"); if (!ended) Finish(); } yield return null; } }
+
+        /// <summary>Everything one wants to know about a failure without playing it again.</summary>
+        void Diagnose(string name)
+        {
+            try
+            {
+                var s = g.ship; var b = new StringBuilder(); b.Append($"[HS] DIAG {GameClock.Now:0.0} s, {(GameClock.Simulated ? "simulated" : "real")}: "); if (s) b.Append($"{s.def.id} at {s.WorldPosition.x:0},{s.WorldPosition.y:0},{s.WorldPosition.z:0}, {s.Speed:0} m/s, throttle {s.throttle:0.00}, cruise {s.cruise} [{s.cruiseBlock}], silent {s.quiet}, controls locked {s.controlsLocked}, hull {g.fighter.Body.HullShare * 100:0}%, shield {g.fighter.Body.ShieldShare * 100:0}%; ");
+                b.Append($"seated {g.Seated}, on foot at {g.walker.position}, docking {g.docking.State}, boarding {g.boarding.Progress}{(g.boarding.Rules != null ? $", security {g.boarding.Rules.state} {g.boarding.Rules.level * 100:0}%, in the rooms at {g.boarding.InPlace}" : "")}; prompt '{g.Prompt}', last message '{g.hud.LastMessage}', signature {g.hiding.now.Total:0.0}; clock {g.save.clock:0.00} h, {g.save.credits} credits, {g.save.CargoUnits} units");
+                if (g.Tracked != null) b.Append($"; contract {g.Tracked.id} {g.Tracked.kind} {g.Tracked.state} step {g.Tracked.step}: {g.Step(g.Tracked).text}"); foreach (var v in g.traffic.all.Where(v => math.distance(v.position, s.WorldPosition) < 30000).OrderBy(v => math.distance(v.position, s.WorldPosition)).Take(6)) b.Append($"\n[HS] DIAG   {v.name} ({v.def.id}, {v.side}) at {math.distance(v.position, s.WorldPosition):0} m, {v.phase}, after {(v.foe == g.fighter ? "the player" : v.foe == null ? "nobody" : "another ship")}, watch {v.watch.state} {v.watch.level * 100:0}%, hull {v.body.HullShare * 100:0}%");
+                Debug.Log(b.ToString()); string file = Path.Combine(dir, $"fail-{failed}"); File.WriteAllText(file + ".json", JsonUtility.ToJson(g.save, true)); if (failed <= 5) StartCoroutine(Picture(file + ".png")); Debug.Log($"[HS] DIAG   saved game and picture: {Path.GetFileName(file)}.json/.png, for: {name}");
+            }
+            catch (System.Exception e) { Debug.Log("[HS] DIAG not complete: " + e.Message); }
+        }
+        IEnumerator Picture(string file) { int was = UnityEngine.Rendering.OnDemandRendering.renderFrameInterval; UnityEngine.Rendering.OnDemandRendering.renderFrameInterval = 1; yield return null; yield return new WaitForEndOfFrame(); ScreenCapture.CaptureScreenshot(file, GameClock.Simulated ? 2 : 1); yield return null; UnityEngine.Rendering.OnDemandRendering.renderFrameInterval = was; }
 
         void OnLog(string m, string stack, LogType t) { if (t == LogType.Log || t == LogType.Warning) return; errorCount++; if (errorCount < 20) errors.AppendLine(m + "\n" + stack); if (t == LogType.Exception && !reloading && !ended && (stack ?? "").Contains("AutoPlaytest+")) { Check("The playtest script itself keeps running", false, m); Finish(); } } bool ended;
         GameInput Next() { var i = next; next.interact = next.view = next.map = next.target = next.cruise = next.dock = next.lights = next.help = next.bench = next.tune = next.pause = next.any = next.fold = next.lab = next.yes = next.newGame = next.scan = next.journal = next.track = next.dev = next.ship = next.system = next.quiet = false; next.tool = 0; next.look = Vector2.zero; return i; }
@@ -36,18 +59,17 @@ namespace HumanityScattered.Dev
             Check("Loads", true, $"{g.LoadSeconds:0.0} s"); g.traffic.Raids = false; /* only the combat run wants uninvited guests */ yield return Wait(1.5f); yield return mode == "-hsCombat" ? Combat() : mode == "-hsWarship" ? Warships() : mode == "-hsStealth" ? Stealth() : mode == "-hsPlay" ? Play() : mode == "-hsPorts" ? Ports() : mode == "-hsWork" ? WorkRoute() : mode == "-hsTour" ? Tour() : mode == "-hsViews" ? Views() : mode == "-hsSound" ? Sound() : Bench(); if (!reloading) Finish();
         }
 
-        void Check(string name, bool ok, string detail) { checks.Add($"    {{ \"check\": \"{name}\", \"pass\": {(ok ? "true" : "false")}, \"detail\": \"{detail.Replace("\\", "/").Replace("\"", "'").Replace("\n", " ")}\" }}"); if (!ok) failed++; Debug.Log($"[HS] {(ok ? "PASS" : "FAIL")} {name}: {detail}"); }
+        void Check(string name, bool ok, string detail) { if (over) return; detail = $"{detail} [{GameClock.Now - checkedAt:0} s]"; checkedAt = GameClock.Now; checks.Add($"    {{ \"check\": \"{name}\", \"pass\": {(ok ? "true" : "false")}, \"detail\": \"{detail.Replace("\\", "/").Replace("\"", "'").Replace("\n", " ")}\" }}"); if (!ok) failed++; Debug.Log($"[HS] {(ok ? "PASS" : "FAIL")} {name}: {detail}"); if (!ok) { Diagnose(name); if (failFast && !ended) { Debug.Log("[HS] Stopped at the first failure"); Finish(); } } }
 
         void Finish()
-        { ended = true;
-            Check("No errors logged", errorCount == 0, errorCount + " errors " + errors); File.WriteAllText(Path.Combine(dir, mode.Substring(3).ToLowerInvariant() + "-results.json"), $"{{\n  \"mode\": \"{mode}\", \"gpu\": \"{SystemInfo.graphicsDeviceName}\", \"cpu\": \"{SystemInfo.processorType.Trim()}\", \"resolution\": \"{Screen.width}x{Screen.height}\", \"version\": \"{Application.version}\",\n  \"failed\": {failed},\n  \"checks\": [\n{string.Join(",\n", checks)}\n  ]\n}}\n"); Application.Quit(failed == 0 ? 0 : 1);
+        { if (over) return; ended = true; Check("No errors logged", errorCount == 0, errorCount + " errors " + errors); over = true; Debug.Log($"[HS] Played {GameClock.Now:0} s in {Time.realtimeSinceStartup:0} s{(GameClock.Simulated ? $", simulated in steps of {GameClock.Step * 1000:0.0} ms" : ", real time")}"); File.WriteAllText(Path.Combine(dir, mode.Substring(3).ToLowerInvariant() + "-results.json"), $"{{\n  \"mode\": \"{mode}\", \"gpu\": \"{SystemInfo.graphicsDeviceName}\", \"cpu\": \"{SystemInfo.processorType.Trim()}\", \"resolution\": \"{Screen.width}x{Screen.height}\", \"time\": \"{(GameClock.Simulated ? "simulated" : "real")}\", \"version\": \"{Application.version}\",\n  \"failed\": {failed},\n  \"checks\": [\n{string.Join(",\n", checks)}\n  ]\n}}\n"); Application.Quit(failed == 0 ? 0 : 1);
         }
 
         /// <summary>Waits until the ship has flown for so long. The game never simulates more than 50 ms in a frame, so after a hitch the clock is ahead of the ship.</summary>
         IEnumerator Fly(float s) { while (s > 0) { yield return null; s -= Mathf.Min(Time.deltaTime, 0.05f); } }
         IEnumerator Wait(float s) { float t = Time.time + s; while (Time.time < t) yield return null; }
-        IEnumerator WaitFor(System.Func<bool> c, float timeout) { float t = Time.realtimeSinceStartup + timeout; while (!c() && Time.realtimeSinceStartup < t) yield return null; }
-        IEnumerator Shot(string n) { yield return new WaitForEndOfFrame(); ScreenCapture.CaptureScreenshot(Path.Combine(dir, n + ".png")); yield return null; yield return null; }
+        IEnumerator WaitFor(System.Func<bool> c, float timeout) { float t = GameClock.Now + timeout; while (!c() && GameClock.Now < t) yield return null; }
+        IEnumerator Shot(string n) { if (GameClock.Simulated) { yield return null; yield return null; yield return null; yield break; } /* pictures belong to runs somebody looks at */ yield return new WaitForEndOfFrame(); ScreenCapture.CaptureScreenshot(Path.Combine(dir, n + ".png")); yield return null; yield return null; }
 
         // ------------------------------------------------------------------ steering helpers: everything goes through GameInput
         IEnumerator WalkTo(float x, float z, float timeout = 8)
@@ -86,7 +108,7 @@ namespace HumanityScattered.Dev
             Check("Seat offers interaction", g.Prompt != null && g.Prompt.Contains("pilot seat"), $"{g.Prompt} at {g.walker.position}"); next.interact = true; yield return Wait(1.3f); Check("Pilot sits down", g.Seated && g.rig.mode == ViewMode.Cockpit, g.rig.mode.ToString()); yield return Shot("play-04-seated");
 
             // Flight
-            double3 p0 = s.WorldPosition; var outpost = g.world.TargetOf(g.world.stations[0]); yield return TurnTo(() => g.DirectionTo(outpost), 2, 8); yield return Throttle(1); float early = s.Speed; yield return Fly(4); float cruiseSpeed = s.Speed; Check("Throttle accelerates with weight", cruiseSpeed > 110 && early < cruiseSpeed - 5, $"{early:0} then {cruiseSpeed:0} m/s");
+            double3 p0 = s.WorldPosition; var outpost = g.world.TargetOf(g.world.stations[0]); Vector3 past = Quaternion.AngleAxis(24, Vector3.up) * g.DirectionTo(outpost); yield return TurnTo(() => past, 2, 8); /* past the port, not into it: what follows needs free space on all sides */ yield return Throttle(1); float early = s.Speed; yield return Fly(4); float cruiseSpeed = s.Speed; Check("Throttle accelerates with weight", cruiseSpeed > 110 && early < cruiseSpeed - 5, $"{early:0} then {cruiseSpeed:0} m/s");
             next.boost = true; yield return Fly(1.6f); float boost = s.Speed; yield return Shot("play-05-boost"); next.boost = false; Check("Boost", boost > cruiseSpeed + 40, $"{boost:0} m/s"); next.brake = true; yield return Fly(6.5f); next.brake = false; Check("Brake stops the ship", s.Speed < 1.5f && Mathf.Abs(s.throttle) < 0.01f, $"{s.Speed:0.00} m/s");
             // Strafe and roll are measured one after the other: while rolling, the ship's own axes turn under its velocity.
             next.move = new Vector2(1, 0); next.vertical = 1; yield return Fly(1.2f); var lv = Quaternion.Inverse(s.transform.rotation) * s.Velocity; next.move = Vector2.zero; next.vertical = 0; Check("Lateral and vertical control", lv.x > 5 && lv.y > 5, $"local velocity {lv}"); yield return Fly(2.5f); Check("Drift is cancelled", s.Speed < 1.5f, $"{s.Speed:0.00} m/s");

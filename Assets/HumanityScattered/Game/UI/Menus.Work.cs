@@ -191,7 +191,7 @@ namespace HumanityScattered.UI
             Para(b, H("EQUIPMENT IN STORE") + (s.stores.Count == 0 ? "None." : string.Join("\n", s.stores.GroupBy(m => m.module).Take(16).Select(q => $"{(q.Count() > 1 ? q.Count() + " x " : "")}{g.assets.Module(q.Key)?.displayName}"))) + "\n\n" + H("RECORD") + $"Trades  {s.trades}\nJumps  {s.jumps}\nRaiders destroyed  {s.kills}\nTimes shot down  {s.losses}\nContracts delivered  {s.contracts.Count(c => c.state == ContractState.Completed)}" + string.Concat(s.standing.Select(r => $"\n{g.assets.systems.FirstOrDefault(q => q.id == r.with)?.displayName}: {Standing.Name(r.value).ToLowerInvariant()} ({r.value:+0;-0;0})")) + (s.developer ? "\n<color=#FF5A3C>Developer options were used in this game.</color>" : ""), 700, -6, 640, 600, 20);
         }
 
-        void TickJournal() { if (journal && Time.unscaledTime > journalNext) { journalNext = Time.unscaledTime + 5; if (confirm == "" && !Input.GetMouseButton(0)) journalFill?.Invoke(); } }
+        void TickJournal() { if (journal && GameClock.Now > journalNext) { journalNext = GameClock.Now + 5; if (confirm == "" && !Input.GetMouseButton(0)) journalFill?.Invoke(); } }
 
         void Combatants(System.Action<string> H, System.Action<string, System.Action, int, int> B, System.Action y1)
         {

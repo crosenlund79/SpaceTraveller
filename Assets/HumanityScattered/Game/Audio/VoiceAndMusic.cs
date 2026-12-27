@@ -11,7 +11,7 @@ namespace HumanityScattered.Audio
     {
         struct Line { public string id; public int priority; public float until; }
         readonly AudioDirector audio; readonly List<Line> queue = new List<Line>(); AudioDirector.Handle now; float ends; int speaking;
-        public float Duck { get; private set; } public bool Speaking => Time.unscaledTime < ends; public int Waiting => queue.Count; public string LastAsked { get; private set; }
+        public float Duck { get; private set; } public bool Speaking => GameClock.Now < ends; public int Waiting => queue.Count; public string LastAsked { get; private set; }
 
         public VoiceChannel(AudioDirector a) { audio = a; }
 
@@ -19,13 +19,13 @@ namespace HumanityScattered.Audio
         public bool Say(string id, int priority = 0, float relevantFor = 6)
         {
             LastAsked = id; if (!audio.Has("voice." + id)) return false; if (Speaking && priority > speaking) { now.Stop(0.12f); ends = 0; queue.Clear(); }
-            queue.Add(new Line { id = id, priority = priority, until = Time.unscaledTime + relevantFor }); return true;
+            queue.Add(new Line { id = id, priority = priority, until = GameClock.Now + relevantFor }); return true;
         }
 
         public void Tick(float dt)
         {
-            Duck = Mathf.MoveTowards(Duck, Speaking ? 1 : 0, dt * (Speaking ? 6 : 1.6f)); queue.RemoveAll(l => Time.unscaledTime > l.until); if (Speaking || queue.Count == 0) return;
-            int best = 0; for (int i = 1; i < queue.Count; i++) if (queue[i].priority > queue[best].priority) best = i; var line = queue[best]; queue.RemoveAt(best); now = audio.Play("voice." + line.id); speaking = line.priority; ends = Time.unscaledTime + audio.Seconds("voice." + line.id);
+            Duck = Mathf.MoveTowards(Duck, Speaking ? 1 : 0, dt * (Speaking ? 6 : 1.6f)); queue.RemoveAll(l => GameClock.Now > l.until); if (Speaking || queue.Count == 0) return;
+            int best = 0; for (int i = 1; i < queue.Count; i++) if (queue[i].priority > queue[best].priority) best = i; var line = queue[best]; queue.RemoveAt(best); now = audio.Play("voice." + line.id); speaking = line.priority; ends = GameClock.Now + audio.Seconds("voice." + line.id);
         }
     }
 

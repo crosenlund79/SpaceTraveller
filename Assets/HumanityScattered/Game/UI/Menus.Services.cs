@@ -32,7 +32,7 @@ namespace HumanityScattered.UI
 
         void TickService()
         {
-            if (!service || Time.unscaledTime < nextRefresh) return; nextRefresh = Time.unscaledTime + 0.25f; svcMoney.text = $"{g.save.credits:#,0} CREDITS\nHOLD {g.save.CargoUnits} / {g.ship.Capacity}"; refresh?.Invoke();
+            if (!service || GameClock.Now < nextRefresh) return; nextRefresh = GameClock.Now + 0.25f; svcMoney.text = $"{g.save.credits:#,0} CREDITS\nHOLD {g.save.CargoUnits} / {g.ship.Capacity}"; refresh?.Invoke();
         }
         void RefreshNow() { nextRefresh = 0; TickService(); }
         static Text Cell(Transform t, string s, float x, float y, float w, int size, Color c, TextAnchor a, Ui.Face f = Ui.Face.Mono) => Ui.Place(Ui.Label(t, s, size, c, a, f), new Vector2(0, 1), new Vector2(x, y), new Vector2(w, 26));

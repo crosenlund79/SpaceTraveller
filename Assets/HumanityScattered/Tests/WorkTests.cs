@@ -26,6 +26,41 @@ namespace HumanityScattered.Tests
         }
     }
 
+    /// <summary>Weeks of business without flying a metre: the rules of trade, contracts, deadlines and saved games, played directly.</summary>
+    public class SeasonTests
+    {
+        static GameAssets G => Work.G;
+
+        /// <summary>A trader who buys, sells, signs, delivers, forgets and gives up, by the numbers of a seed. Every credit is entered into a ledger kept outside the game.</summary>
+        static SaveData Season(uint seed, int visits, bool reload)
+        {
+            var r = new Unity.Mathematics.Random(seed | 1); var s = Work.New(20000); var m = new Markets(s, G.Sites); long ledger = s.credits; var paid = new HashSet<string>(); var ports = G.system.sites; const int Hold = 30;
+            for (int v = 0; v < visits; v++)
+            {
+                s.clock += r.NextFloat(1, 14); m.Advance(); foreach (var c in Contracts.Expire(s, G) ?? new List<Contract>()) { Assert.IsFalse(paid.Contains(c.id)); ledger -= System.Math.Min(ledger, c.penalty); } Assert.AreEqual(ledger, s.credits, "deadlines"); var site = ports[r.NextInt(ports.Length)]; var market = m.At(site.id);
+                foreach (var c in Contracts.Open(s).ToArray())
+                {
+                    long had = s.credits; float what = r.NextFloat(); if (c.Security) { if (what < 0.5f) { Assert.IsTrue(Contracts.Complete(s, G, c, "Done")); Assert.IsTrue(paid.Add(c.id), "paid twice: " + c.id); ledger += c.reward; } else if (what < 0.65f) { Contracts.Fail(s, c, "Lost", G); ledger -= System.Math.Min(had, c.penalty); } }
+                    else if (Contracts.Deliverable(s, c, site.id) > 0) { Assert.AreEqual(ContractResult.Ok, Contracts.Deliver(s, c, site.id)); if (!c.Open) { Assert.IsTrue(paid.Add(c.id), "paid twice: " + c.id); ledger += c.reward; } } Assert.AreEqual(ledger, s.credits, c.id); Assert.IsFalse(!c.Open && Contracts.Complete(s, G, c, "again"));
+                }
+                foreach (var kind in new[] { ContractKind.Freight, ContractKind.Bounty, ContractKind.Warship, ContractKind.Recovery }) foreach (var c in Contracts.Offers(s, G, site, kind)) if (r.NextFloat() < 0.4f && Contracts.CanAccept(s, c, Hold) == ContractResult.Ok) { Assert.IsFalse(paid.Contains(c.id), "offered again: " + c.id); Assert.AreEqual(ContractResult.Ok, Contracts.Accept(s, c, Hold)); }
+                for (int i = 0; i < site.market.Length; i++)
+                {
+                    int own = s.Units(site.market[i].commodity.id); if (own > 0 && r.NextFloat() < 0.6f) { long pay = market.PaidForSelling(i, own); if (market.Sell(s, i, own) == TradeResult.Ok) ledger += pay; } else if (r.NextFloat() < 0.3f) { int n = System.Math.Min(4, market.MostToBuy(s, Hold, i)); if (n > 0) { long cost = market.CostToBuy(i, n); Assert.AreEqual(TradeResult.Ok, market.Buy(s, Hold, i, n)); ledger -= cost; } }
+                }
+                Assert.AreEqual(ledger, s.credits, $"visit {v}"); Assert.GreaterOrEqual(s.credits, 0); Assert.LessOrEqual(s.CargoUnits, Hold); if (reload) { s = Work.Reload(s); m = new Markets(s, G.Sites); Assert.AreEqual(ledger, s.credits, "after loading"); }
+            }
+            Assert.Greater(paid.Count, 5, "a season without work proves nothing"); return s;
+        }
+
+        [Test] public void WeeksOfBusinessKeepEveryCreditAccountedFor() { for (uint seed = 1; seed <= 12; seed++) Season(seed * 7919, 80, false); }
+        [Test] public void SavingAndLoadingAtEveryStopChangesNothing()
+        {
+            for (uint seed = 1; seed <= 6; seed++) { SaveData a = Season(seed * 104729, 60, false), b = Season(seed * 104729, 60, true); Assert.AreEqual(a.credits, b.credits); Assert.AreEqual(a.clock, b.clock, 1e-9, "a saved number keeps 15 digits"); CollectionAssert.AreEqual(a.contracts.Select(c => c.id + c.state), b.contracts.Select(c => c.id + c.state)); CollectionAssert.AreEqual(a.cargo.Select(l => l.id + l.units + l.contract), b.cargo.Select(l => l.id + l.units + l.contract)); }
+        }
+        [Test] public void TheSameSeedGivesTheSameSeason() => Assert.AreEqual(Work.Json(Season(4711, 60, false)), Work.Json(Season(4711, 60, false)));
+    }
+
     public class ContractTests
     {
         static GameAssets G => Work.G;

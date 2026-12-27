@@ -61,6 +61,20 @@ namespace HumanityScattered.Tests
             }
         }
 
+        /// <summary>Straight at the bow with the throttle open, from every height and side: her own hull must not hide that.</summary>
+        [Test] public void NobodyFliesLoudIntoHerBowUnseen()
+        {
+            var jar = G.Ship("nightjar"); float loud = Total(jar, Cruising, "damper_e2", "damper_h1"); foreach (var d in G.npcShips.Where(s => s.Capital))
+            {
+                var v = new Vessel { def = d, side = Side.Pirate, name = d.id, seed = 5 }; v.Equip(); var eyes = Coverage.Of(d, v.loadout, v.systems); float worst = 9999; string where = "";
+                foreach (float x in new[] { -900f, -80, 0, 80, 900 }) foreach (float y in new[] { -900f, -80, 0, 80, 900 })
+                {
+                    var w = new Watcher(); Vector3 from = new Vector3(x, y, 7000); float sure = 0; for (float m = from.magnitude; m > 60 && sure == 0; m -= 15) { w.Tick(Coverage.Exposure(d, eyes, from.normalized * m, loud, w.state >= Alertness.Investigating ? Coverage.Searching : 1), 0, 0.1f); if (w.state == Alertness.Detected) sure = m; } if (sure < worst) { worst = sure; where = $"{x:0}/{y:0}"; }
+                }
+                Debug.Log($"[HS] {d.id}: a loud ship from ahead is found at {worst:0} m at the latest (from {where})"); Assert.Greater(worst, 500, $"{d.id}, coming from {where}");
+            }
+        }
+
         [Test] public void CrewsBecomeSureInStepsAndForgetSlowly()
         {
             var w = new Watcher(); var seen = new List<Alertness> { w.state }; float t = 0; while (w.state != Alertness.Detected && t < 60) { if (w.Tick(1.5f, new double3(1, 2, 3), 0.1f)) seen.Add(w.state); t += 0.1f; } CollectionAssert.AreEqual(new[] { Alertness.Undetected, Alertness.Suspicious, Alertness.Investigating, Alertness.Detected }, seen); Assert.Greater(t, 4, "there is time to do something"); Assert.AreEqual(2, w.lastSeen.y);
@@ -158,7 +172,7 @@ namespace HumanityScattered.Tests
             foreach (var k in new[] { ContractKind.Retrieval, ContractKind.Intelligence, ContractKind.Sabotage, ContractKind.Recovery })
             {
                 var s = Work.New(); var c = Take(s, k, out var site); var d = G.Npc(c.vessel); Assert.IsNotNull(d, c.vessel); Assert.AreNotEqual("", d.interior, k.ToString()); Assert.AreNotEqual("", Missions.Describe(c, G)); Assert.Greater(Missions.Brief(c).Length, 40); if (k == ContractKind.Retrieval || k == ContractKind.Recovery) { var m = G.Module(c.item); Assert.IsTrue(m.tier == EquipmentTier.Prototype || m.tier == EquipmentTier.Legacy); }
-                if (k == ContractKind.Sabotage) continue; Assert.IsFalse(Boardings.HandIn(s, G, c, site.id), "nothing to hand in yet"); if (c.item != "") Assert.IsTrue(Boardings.Stow(s, Boardings.Record(s, c.id), G.Module(c.item), c.id, 100)); c.step = 1; s = Work.Reload(s); c = Contracts.Find(s, c.id); Assert.AreEqual(1, c.step); Assert.AreEqual(0, Boardings.Unload(s).Count, "the client's property does not go into the store"); long had = s.credits; Assert.IsFalse(Boardings.HandIn(s, G, c, "somewhere")); Assert.IsTrue(Boardings.HandIn(s, G, c, site.id)); Assert.AreEqual(had + c.reward, s.credits); Assert.IsFalse(Boardings.HandIn(s, G, c, site.id)); Assert.AreEqual(had + c.reward, s.credits); Assert.AreEqual(0, s.aboard.Count);
+                if (k == ContractKind.Sabotage) { Boardings.Record(s, c.id).cut = 2; c.step = 1; Assert.IsTrue(Contracts.Complete(s, G, c, "dark")); Assert.IsFalse(s.boarded.Exists(r => r.key == c.id), "a finished contract leaves no boarding record behind"); continue; } Assert.IsFalse(Boardings.HandIn(s, G, c, site.id), "nothing to hand in yet"); if (c.item != "") Assert.IsTrue(Boardings.Stow(s, Boardings.Record(s, c.id), G.Module(c.item), c.id, 100)); c.step = 1; s = Work.Reload(s); c = Contracts.Find(s, c.id); Assert.AreEqual(1, c.step); Assert.AreEqual(0, Boardings.Unload(s).Count, "the client's property does not go into the store"); long had = s.credits; Assert.IsFalse(Boardings.HandIn(s, G, c, "somewhere")); Assert.IsTrue(Boardings.HandIn(s, G, c, site.id)); Assert.AreEqual(had + c.reward, s.credits); Assert.IsFalse(Boardings.HandIn(s, G, c, site.id)); Assert.AreEqual(had + c.reward, s.credits); Assert.AreEqual(0, s.aboard.Count);
             }
         }
 

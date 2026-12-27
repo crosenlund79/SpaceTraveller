@@ -105,7 +105,7 @@ namespace HumanityScattered.Combat
                 case ContractKind.Retrieval: case ContractKind.Intelligence: case ContractKind.Sabotage:
                 {
                     var ship = s.foes[0]; if (c.step == 0 || c.kind == ContractKind.Sabotage) mark.position = s.place = ship.position; if (!ship.Alive) { if (c.kind == ContractKind.Sabotage) Won(c, c.step > 0 ? $"THE {Bare(c).ToUpperInvariant()} IS OUT OF THE WAR" : $"THE {Bare(c).ToUpperInvariant()} IS GONE. NOT WHAT THEY ASKED FOR", c.step > 0 ? 1 : Blunt); else if (c.step == 0) Lost(c, "WHAT THEY WANTED WENT DOWN WITH HER"); return; }
-                    Walk(s); if (Noticed(s)) Raise(s); if (s.stage == 0 && d < 9500 && player.Reachable) { s.stage = 1; g.Companion("quiet_near", $"THAT IS THE {Bare(c).ToUpperInvariant()}. RUN SILENT [Z] AND SCAN HER FROM OUTSIDE", 8, 1); } if (c.kind == ContractKind.Sabotage && c.step > 0 && !g.boarding.On(ship) && d > Blast) Won(c, $"THE {Bare(c).ToUpperInvariant()} IS DARK"); break;
+                    Walk(s); if (Noticed(s)) Raise(s); if (s.stage == 0 && d < 9500 && player.Reachable) { s.stage = 1; g.Companion("quiet_near", $"THAT IS THE {Bare(c).ToUpperInvariant()}. RUN SILENT [Z] AND SCAN HER FROM OUTSIDE", 8, 1); } if (c.kind == ContractKind.Sabotage && c.step > 0 && !g.boarding.On(ship) && !g.Down && d > Blast) Won(c, $"THE {Bare(c).ToUpperInvariant()} IS DARK"); break;
                 }
                 case ContractKind.Recovery:
                 {
@@ -137,8 +137,9 @@ namespace HumanityScattered.Combat
             double3 a = traffic.Lane(From(c)), b = traffic.Lane(To(c)); float at = 0.4f; for (int i = 0; i < 8; i++) { double3 p = math.lerp(a, b, at); bool free = true; foreach (var x in g.view.bodies) free &= math.distance(p, x.position) > x.radius * 2.2; if (free) return p; at = at < 0.5f ? at - 0.06f : at + 0.06f; } return math.lerp(a, b, 0.06f);
         }
 
-        void Won(Contract c, string what, double share = 1) { End(c); Unmark(c); if (!Contracts.Complete(g.save, g.assets, c, share < 1 ? "Done, roughly" : "Done", share)) return; g.Companion("security_paid", $"{what}. {c.reward:#,0} CREDITS PAID", 8, 1); g.audioDirector.Play("ui.trade"); g.Save(); }
-        void Lost(Contract c, string what) { End(c); Unmark(c); Contracts.Fail(g.save, c, "Lost", g.assets); g.Companion("security_failed", $"{what}. THE CONTRACT HAS FAILED", 8, 1); g.audioDirector.Play("warn.caution"); g.Save(); }
+        void Won(Contract c, string what, double share = 1) { Remember(c); End(c); Unmark(c); if (!Contracts.Complete(g.save, g.assets, c, share < 1 ? "Done, roughly" : "Done", share)) return; g.Companion("security_paid", $"{what}. {c.reward:#,0} CREDITS PAID", 8, 1); g.audioDirector.Play("ui.trade"); g.Save(); }
+        void Remember(Contract c) { if (scenes.TryGetValue(c.id, out var s)) foreach (var v in s.foes) g.boarding.Remember(v); }
+        void Lost(Contract c, string what) { Remember(c); End(c); Unmark(c); Contracts.Fail(g.save, c, "Lost", g.assets); g.Companion("security_failed", $"{what}. THE CONTRACT HAS FAILED", 8, 1); g.audioDirector.Play("warn.caution"); g.Save(); }
         /// <summary>Metres the player has to be away before a sabotage contract counts as done.</summary>
         public const double Blast = 1200;
         /// <summary>The client gets what was asked for, over the counter of the port that gave the order.</summary>

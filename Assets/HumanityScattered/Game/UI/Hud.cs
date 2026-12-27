@@ -19,7 +19,7 @@ namespace HumanityScattered.UI
     {
         Game g; Canvas canvas; RectTransform root, flight; LineGraphic lines; Text speed, unit, throttle, boost, target, targetDist, mode, message, prompt, dock, hint, wallet; Image plate, stickDot, prograde, turret, reticle, bracket, arrow, dotCentre; Text bracketLabel;
         readonly List<(Text t, NavTarget n)> labels = new List<(Text, NavTarget)>(); float messageUntil, promptAlpha; string promptText = ""; public string LastMessage { get; private set; } = "";
-        Image fade; float fadeLevel = 1, fadeTarget; float hintAlpha; public bool Busy => Time.unscaledTime < messageUntil - 1;
+        Image fade; float fadeLevel = 1, fadeTarget; float hintAlpha; public bool Busy => GameClock.Now < messageUntil - 1;
 
         public void Init(Game game)
         {
@@ -46,9 +46,9 @@ namespace HumanityScattered.UI
             foreach (var n in g.targets) labels.Add((Ui.Place(Ui.Label(flight, n.name, 15, Tone.Dim.A(0.7f), TextAnchor.UpperCenter, Ui.Face.Heading), new Vector2(.5f, .5f), Vector2.zero, new Vector2(260, 20), new Vector2(.5f, 1)), n));
         }
 
-        public void Message(string s, float seconds = 4.5f) { if (string.IsNullOrEmpty(s)) return; LastMessage = s; message.text = s; messageUntil = Time.unscaledTime + Mathf.Max(seconds, s.Length * 0.06f); }
-        public void Prompt(string s) { if (s != null) promptText = s; promptAlpha = Mathf.MoveTowards(promptAlpha, s != null ? 1 : 0, Time.unscaledDeltaTime * 6); }
-        public void Hint(string s, bool show) { hint.text = s; hintAlpha = Mathf.MoveTowards(hintAlpha, show ? 0.85f : 0, Time.unscaledDeltaTime * 1.5f); hint.color = Tone.Text.A(hintAlpha); }
+        public void Message(string s, float seconds = 4.5f) { if (string.IsNullOrEmpty(s)) return; LastMessage = s; message.text = s; messageUntil = GameClock.Now + Mathf.Max(seconds, s.Length * 0.06f); }
+        public void Prompt(string s) { if (s != null) promptText = s; promptAlpha = Mathf.MoveTowards(promptAlpha, s != null ? 1 : 0, GameClock.Delta * 6); }
+        public void Hint(string s, bool show) { hint.text = s; hintAlpha = Mathf.MoveTowards(hintAlpha, show ? 0.85f : 0, GameClock.Delta * 1.5f); hint.color = Tone.Text.A(hintAlpha); }
         public void FadeTo(float level, bool snap = false) { fadeTarget = level; if (snap) fadeLevel = level; }
         public float FadeLevel => fadeLevel; public bool Visible { set => canvas.enabled = value; }
 
@@ -62,8 +62,8 @@ namespace HumanityScattered.UI
 
         public void Tick()
         {
-            fadeLevel = Mathf.MoveTowards(fadeLevel, fadeTarget, Time.unscaledDeltaTime * 2.6f); fade.color = new Color(0.01f, 0.012f, 0.016f, fadeLevel); fade.enabled = fadeLevel > 0.001f;
-            message.color = Tone.Text.A(Mathf.Clamp01((messageUntil - Time.unscaledTime) * 2)); Set(message, new Vector2(0, g.menus.ServiceOpen || g.menus.JournalOpen ? -46 : -92)); prompt.text = promptText; Set(prompt, new Vector2(0, g.rig.mode == ViewMode.Chase ? 150 : 316)); // below the ship outside, above the displays inside
+            fadeLevel = Mathf.MoveTowards(fadeLevel, fadeTarget, GameClock.Delta * 2.6f); fade.color = new Color(0.01f, 0.012f, 0.016f, fadeLevel); fade.enabled = fadeLevel > 0.001f;
+            message.color = Tone.Text.A(Mathf.Clamp01((messageUntil - GameClock.Now) * 2)); Set(message, new Vector2(0, g.menus.ServiceOpen || g.menus.JournalOpen ? -46 : -92)); prompt.text = promptText; Set(prompt, new Vector2(0, g.rig.mode == ViewMode.Chase ? 150 : 316)); // below the ship outside, above the displays inside
             prompt.color = Tone.Text.A(promptAlpha); plate.color = Color.black.A(promptAlpha * 0.5f); plate.rectTransform.anchoredPosition = prompt.rectTransform.anchoredPosition; plate.rectTransform.sizeDelta = new Vector2(prompt.preferredWidth + 28, 34); // white letters on a bright console
             bool purse = g.Started && (g.Ashore || g.Docked) && !g.menus.NeedsCursor && !g.Paused && g.rig.mode != ViewMode.Inspect; if (wallet.enabled != purse) wallet.enabled = purse; if (purse) wallet.text = $"{g.save.credits:#,0} CR\nHOLD {g.save.CargoUnits} / {g.ship.Capacity}    {Concourse.Clock(g.save.clock)}";
             TickObjective(); TickInside(); bool on = g.Piloting && !g.menus.MapOpen && !g.menus.JournalOpen && g.rig.mode != ViewMode.Inspect; if (flight.gameObject.activeSelf != on) flight.gameObject.SetActive(on); if (!on) return;
@@ -124,7 +124,7 @@ namespace HumanityScattered.UI
         {
             var s = g.ship; float v = s.Speed;
             ((RectTransform)thr.transform).sizeDelta = new Vector2(22, 200 * Mathf.Abs(s.throttle)); ((RectTransform)bst.transform).sizeDelta = new Vector2(22, 200 * s.boostCharge);
-            if (Time.unscaledTime < next) return; next = Time.unscaledTime + 0.066f; // screens refresh at 15 Hz, which also reads as hardware
+            if (GameClock.Now < next) return; next = GameClock.Now + 0.066f; // screens refresh at 15 Hz, which also reads as hardware
             spd.text = v < 1000 ? $"{v:0}" : (v / 1000).ToString("0.0"); spdUnit.text = v < 1000 ? "M/S" : "KM/S"; clock.text = Concourse.Clock(g.save.clock);
             state.text = s.cruise != CruiseState.Off ? "CRUISE DRIVE " + (s.cruise == CruiseState.Active ? "ENGAGED" : "CHARGING") : s.cruiseBlock != null && g.docking.State == DockState.None ? "CRUISE: " + s.cruiseBlock : g.docking.State != DockState.None ? "DOCKING: " + g.docking.State.ToString().ToUpperInvariant() : "ASSIST ON";
             // Attitude relative to the orbital plane

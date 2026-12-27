@@ -133,7 +133,7 @@ namespace HumanityScattered.Economy
         /// <summary>The work is done. Pays exactly once, wherever the pilot is.</summary>
         public static bool Complete(SaveData s, GameAssets a, Contract c, string why, double share = 1)
         {
-            if (!c.Open || !c.Security || !s.contracts.Contains(c)) return false; c.delivered = c.units; if (share < 1) c.reward = (long)(c.reward * share / 10) * 10; Close(s, c, ContractState.Completed, why); s.credits += c.reward; s.earned += c.reward; s.fromSecurity += c.reward; Standing.Add(s, a.SystemOf(c.origin).id, Standing.Reward(c.difficulty)); return true;
+            if (!c.Open || !c.Security || !s.contracts.Contains(c)) return false; c.delivered = c.units; if (share < 1) c.reward = (long)(c.reward * share / 10) * 10; Close(s, c, ContractState.Completed, why); s.boarded.RemoveAll(b => b.key == c.id); s.credits += c.reward; s.earned += c.reward; s.fromSecurity += c.reward; Standing.Add(s, a.SystemOf(c.origin).id, Standing.Reward(c.difficulty)); return true;
         }
 
         // ------------------------------------------------------------------ life of a contract

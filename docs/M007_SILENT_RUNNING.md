@@ -52,7 +52,7 @@ scanner listen only. It ends with cruise and with docking. It does not make a sh
 ## Who is watching
 
 Every hostile crew watches with the sensors fitted to its ship. A sensor has a reach and a sector, sees a third as far outside of
-it, and next to nothing through its own hull. Shoot out or cut the sensors and she is blind. Frigates, monitors, raiders and gunboats
+it, and next to nothing through its own hull, except in the 20 degrees around where it looks. Shoot out or cut the sensors and she is blind. Frigates, monitors, raiders and gunboats
 look ahead; the refitted frigate also looks astern. Their beam, where the boarding ports are, is watched badly.
 How far a sensor reaches depends on how loud you are: half as loud is noticed at half the distance.
 
@@ -64,6 +64,7 @@ How far a sensor reaches depends on how loud you are: half as loud is noticed at
 | Detected | They attack and tell the others |
 
 Certainty grows faster the deeper you are in the covered space and fades when you leave it. After a detection it fades more slowly.
+A ship that goes silent and out of sight is looked for where it was last noticed, for about 20 seconds.
 Warships and bounty targets of M005 and M006 follow the same rules now, so a quiet approach helps there as well.
 
 ## The Nightjar
@@ -138,6 +139,7 @@ Warships whose crew gave up (M006) can be boarded as well. So can any warship yo
 - **`Models/InteriorKit.cs`**: a layout is a list of rooms, doors, cameras and rounds. A new ship needs a new list, not a new model.
 - **`Combat/Infiltration.cs`**: security inside, also without a scene. The light on the floor is drawn from the same numbers it sees with.
 - **`Space/Boarding.cs`**: approach, clamps, sleeve, the visit and the way back. **`Space/BoardedShip.cs`** draws the rooms.
+- **`GameClock.cs`**: simulated time for automated playtests, see [TESTING.md](TESTING.md).
 - **`Economy/Boardings.cs`**: what lies where, what is in the hold, what was already taken.
 - Another ship's inside hangs on your own ship while you are attached, so walking uses the same code as in a port.
 

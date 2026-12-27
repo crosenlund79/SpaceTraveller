@@ -73,7 +73,7 @@ namespace HumanityScattered.Audio
         /// <summary>Plays a variation of a sound at a point that moves with an object (or in world space without one).</summary>
         public Handle PlayAt(string id, Transform follow, Vector3 at, float volume = 1, float pitch = 1, float closed = 0, float from = 0)
         {
-            var d = Find(id); if (d == null || volume <= 0.003f) return default; float now = Time.unscaledTime; if (last.TryGetValue(id, out float t) && now - t < d.every) return default;
+            var d = Find(id); if (d == null || volume <= 0.003f) return default; float now = GameClock.Now; if (last.TryGetValue(id, out float t) && now - t < d.every) return default;
             if (d.spatial && ear && (Point(follow, at) - ear.position).sqrMagnitude > d.far * d.far) return default; last[id] = now;
             int clip = Pick(id, clips[id].Length), k = Free(d); var v = voices[k]; var s = v.source; s.Stop(); v.def = d; v.follow = follow; v.at = at; v.volume = volume; v.fade = 0; v.serial = ++serial; v.started = now;
             Configure(s, d); s.clip = clips[id][clip]; s.pitch = pitch * (1 + Random.Range(-d.vary, d.vary)); s.volume = Mathf.Min(1, volume * d.gain * Acoustics.Through(closed)); Muffle(v.low, closed); s.transform.position = Point(follow, at); s.time = from > 0 ? Mathf.Clamp(from, 0, Mathf.Max(0, s.clip.length - 0.05f)) : 0; s.Play(); Shots++; Played?.Invoke(id);

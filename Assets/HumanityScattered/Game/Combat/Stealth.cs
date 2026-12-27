@@ -56,7 +56,8 @@ namespace HumanityScattered.Combat
     public static class Coverage
     {
         /// <summary>Share of the reach that is left behind a ship's own hull, and outside the sector of a sensor.</summary>
-        public const float Shadow = 0.12f, OffAxis = 0.3f; /// <summary>A crew that searches turns its sensors up.</summary>
+        public const float Shadow = 0.12f, OffAxis = 0.3f; /// <summary>Degrees around the way a sensor looks in which nothing of the own ship is in its way: that is what it was mounted for.</summary>
+        public const float Free = 20; /// <summary>A crew that searches turns its sensors up.</summary>
         public const float Searching = 1.25f; /// <summary>Metres inside which a large ship is dazzled by the echo of its own hull.</summary>
         public const float Clutter = 250;
 
@@ -73,7 +74,7 @@ namespace HumanityScattered.Combat
         /// <summary>Metres at which one sensor would notice a signature in the direction of a point.</summary>
         public static float Range(ShipDefinition d, in Eye e, Vector3 at, float signature)
         {
-            if (!e.working) return 0; float r = e.reach * Signature.Reach(signature); if (e.arc > 0 && Vector3.Angle(e.facing * Vector3.forward, at - e.at) > e.arc) r *= OffAxis; if (FireArc.Masked(d.collision, e.at, at)) r *= Shadow; return r;
+            if (!e.working) return 0; float r = e.reach * Signature.Reach(signature), off = Vector3.Angle(e.facing * Vector3.forward, at - e.at); if (e.arc > 0 && off > e.arc) r *= OffAxis; if (off > Free && FireArc.Masked(d.collision, e.at, at)) r *= Shadow; return r;
         }
         /// <summary>How well a point is seen: above 1 it is inside the coverage, 2 means half way in.</summary>
         public static float Exposure(ShipDefinition d, List<Eye> eyes, Vector3 at, float signature, float boost = 1) { float best = 0; foreach (var e in eyes) { float far = Vector3.Distance(at, e.at); best = math.max(best, Range(d, e, at, signature) * boost / math.max(Clutter, far) * (d.Capital ? math.min(1, far / Clutter) : 1)); } return best; }

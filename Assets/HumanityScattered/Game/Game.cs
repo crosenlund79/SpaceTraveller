@@ -184,7 +184,7 @@ namespace HumanityScattered
         /// <summary>The guns are following the lead mark at the moment.</summary>
         public bool GunsFollow { get; private set; }
         /// <summary>Where one gun has to point. The mark is worked out for the first gun; faster and slower rounds each need a lead of their own.</summary>
-        public Vector3 AimFor(ComponentDefinition w, Vector3 from, Vector3 aim) => GunsFollow && w && w.damage > 0 && w.weapon == WeaponKind.Projectile && Locked != null && Locked.ship ? (Vector3)Combat.Lead.Point(from, ship.state.velocity, WorldSpace.ToLocal(Locked.position), Locked.velocity, w.projectileSpeed) : aim;
+        public Vector3 AimFor(ComponentDefinition w, Vector3 from, Vector3 aim) => GunsFollow && w && w.damage > 0 && w.weapon == WeaponKind.Projectile && Locked != null && Locked.ship ? (Vector3)Combat.Lead.Point(from, ship.state.velocity, AimAt(Locked), Locked.velocity, w.projectileSpeed) : aim;
 
         /// <summary>One round leaves a barrel.</summary>
         public void FireRound(ComponentDefinition w, Vector3 from, Vector3 dir)

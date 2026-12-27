@@ -16,7 +16,7 @@ namespace HumanityScattered.UI
     public sealed partial class Menus : MonoBehaviour
     {
         /// <summary>Shown on the title screen; a test compares it with the changelog and the version.</summary>
-        public const string Milestone = "M006  GUNS FOR HIRE";
+        public const string Milestone = "M007  SILENT RUNNING";
         Game g; Canvas canvas; GameObject title, pause, help, map, bench, tune; Text titleName, titlePrompt, titleInfo, mapName, mapReal, mapGame, benchInfo, benchStatus; LineGraphic chart; RectTransform chartArea, benchList, moduleList; readonly List<(RectTransform r, NavTarget t, Image icon, Text label)> chartItems = new List<(RectTransform, NavTarget, Image, Text)>(); NavTarget selected; HardwareMount mount;
         public bool TitleOpen => title.activeSelf; public bool PauseOpen => pause.activeSelf; public bool MapOpen => map.activeSelf; public bool BenchOpen => bench.activeSelf; public bool TuneOpen => tune.activeSelf; public bool HelpOpen => help.activeSelf;
         public bool NeedsCursor => PauseOpen || MapOpen || BenchOpen || TuneOpen || ServiceOpen || LabOpen || JournalOpen || DevOpen; public bool SweepTest, FireTest; ViewMode before;

@@ -143,7 +143,53 @@ Warships whose crew gave up (M006) can be boarded as well. So can any warship yo
 - **`Economy/Boardings.cs`**: what lies where, what is in the hold, what was already taken.
 - Another ship's inside hangs on your own ship while you are attached, so walking uses the same code as in a port.
 
-@@CHECKS@@
+## How it was checked
+
+The release build was made from `ced5fa6` with 0 errors, zipped, and unzipped again for the playtests.
+SHA-256 of the zip: `a2c74578a6aad6c58fe58c20c79e96b0d315527360d6f294917f282a235da93a`.
+
+All of this is automated, on a laptop with a Quadro P520 on mains power. **No person has played the build.** The 157 rule tests ran on the
+source of the build, and all passed. Every playtest ran on the unzipped files, most of them in [simulated time](TESTING.md#simulated-time):
+
+| Playtest | Simulated time | Normal speed |
+| --- | --- | --- |
+| Signature, boarding, infiltration, the four contracts (`stealth`) | 44 of 44 passed, in three parts | One whole retrieval: 15 of 15 passed |
+| Traffic, fights, security contracts, defeat (`combat`) | 43 of 43 passed, in two parts | Bounty and duel: 19 of 19 passed |
+| Warships (`warship`) | 25 of 25 passed | Stop her and disarm her: 11 of 11 passed |
+| Flight, docking, collision (`play`) | 36 of 36 passed | 36 of 36 passed |
+| Work (`work`) | 45 of 45 passed | Not repeated |
+| Trading (`ports`) | 34 of 34 passed | Not repeated |
+| Sound (`sound`) | Not possible | 35 of 35 passed |
+| Frame times (`bench`) | Not possible | 44 of 44 passed |
+
+Parts that are played separately each repeat a few checks, such as loading a saved game, so these numbers count some checks more than once.
+Sabotage, intelligence, recovery and being caught were played in simulated time only.
+
+**What the scripted missions measured**, in a well equipped Nightjar:
+
+| Mission | Result |
+| --- | --- |
+| Retrieval, at normal speed | Null-field shroud brought home without an alarm, 6,320 credits. The approach was noticed once and worked at the second try |
+| Recovery | Ember core brought home, through a saved game, 2,560 credits |
+| Intelligence | Records copied, 4,050 credits |
+| Sabotage | Drive and shield dead, 5,180 credits |
+| Caught aboard | Thrown out, then 7.8 km away after 60 s with hull and shield whole |
+
+- **The scripts had help.** They are put near their target instead of flying there, their ship is repaired in some fights, and they work out where
+  cameras and guards will look next. So the missions are proven to work, but not proven to be fair or fun.
+- High quality on the Quadro P520: 98 fps in the cockpit at an outpost, 48 fps beside a warship with two
+  raiders, 47 fps in a fight with six ships. Fights still stutter: the slowest hundredth of the frames there took 40 ms or more.
+
+**Faults found by tests and fixed before this build:**
+
+- Warships could not see what was straight ahead of their bow, because their own hull was in the way.
+- A warship that lost a silent ship did not look for it where it was last noticed.
+- A finished sabotage left its boarding record behind in the saved game. It was also paid while the player was being shot down.
+- Wardens shot back after a single stray hit, although their message promises a warning. This fault is in M005 and M006 as well.
+
+**One earlier build was not released.** An escort failed in it because of the wardens. The cost of sound was over its limit
+of 1.5 ms a frame there too, in several repeats on a warm laptop. From a cool start, M006 and M007 both passed that check, with and without sound equally
+fast. The release check now lets the laptop cool down first.
 
 ## Limits
 

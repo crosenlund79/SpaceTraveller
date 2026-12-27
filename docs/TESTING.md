@@ -8,9 +8,9 @@ How this game is tested without spending the day on it. Applies to every milesto
 | --- | --- | --- |
 | A rule or a number changed | `bash Tools/test.sh unit [Filter]` | 1 to 2 min |
 | Looking into one failure | `FAILFAST=1 bash Tools/test.sh fast stealth:approach` | 1 to 2 min, half of it the build |
-| Before a commit that matters | `bash Tools/test.sh unit && bash Tools/test.sh fast` | @@FASTALL@@ |
+| Before a commit that matters | `bash Tools/test.sh unit && bash Tools/test.sh fast` | 10 min cool, 18 min hot |
 | Something only real time shows | `bash Tools/test.sh real combat:duel` | as long as it plays |
-| Release | `bash Tools/release-check.sh M008` | @@RELEASE@@ |
+| Release | `bash Tools/release-check.sh M008` | 65 min, 5 of them cooling down |
 
 Run them in Git Bash with the project closed in the Unity Editor. They report to the GameDevTracker by themselves.
 Exit code 0 means that everything asked for ran and passed. 3 means that something could not run.

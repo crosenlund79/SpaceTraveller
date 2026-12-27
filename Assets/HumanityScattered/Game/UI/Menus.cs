@@ -15,6 +15,8 @@ namespace HumanityScattered.UI
     /// <summary>Title, pause and settings, help, system map, and the developer panels (hardware bench, flight tuning).</summary>
     public sealed partial class Menus : MonoBehaviour
     {
+        /// <summary>Shown on the title screen; a test compares it with the changelog and the version.</summary>
+        public const string Milestone = "M006  GUNS FOR HIRE";
         Game g; Canvas canvas; GameObject title, pause, help, map, bench, tune; Text titleName, titlePrompt, titleInfo, mapName, mapReal, mapGame, benchInfo, benchStatus; LineGraphic chart; RectTransform chartArea, benchList, moduleList; readonly List<(RectTransform r, NavTarget t, Image icon, Text label)> chartItems = new List<(RectTransform, NavTarget, Image, Text)>(); NavTarget selected; HardwareMount mount;
         public bool TitleOpen => title.activeSelf; public bool PauseOpen => pause.activeSelf; public bool MapOpen => map.activeSelf; public bool BenchOpen => bench.activeSelf; public bool TuneOpen => tune.activeSelf; public bool HelpOpen => help.activeSelf;
         public bool NeedsCursor => PauseOpen || MapOpen || BenchOpen || TuneOpen || ServiceOpen || LabOpen || JournalOpen || DevOpen; public bool SweepTest, FireTest; ViewMode before;
@@ -32,7 +34,7 @@ namespace HumanityScattered.UI
             title = Root("Title"); var t = title.transform; titleName = Ui.Place(Ui.Label(t, "HUMANITY SCATTERED", 118, Tone.Text, TextAnchor.MiddleCenter, Ui.Face.Bold), new Vector2(.5f, .66f), Vector2.zero, new Vector2(1600, 130)); Ui.Shadow(titleName);
             var l = Ui.Place(Ui.Box(t, Tone.Accent), new Vector2(.5f, .59f), Vector2.zero, new Vector2(420, 2)); Ui.Shadow(Ui.Place(Ui.Label(t, "AI GAVE US THE STARS.  THEN IT TOOK OUR WORLD.", 26, Tone.Text.A(0.85f), TextAnchor.MiddleCenter, Ui.Face.Heading), new Vector2(.5f, .555f), Vector2.zero, new Vector2(1200, 40)));
             titleInfo = Ui.Place(Ui.Label(t, "", 20, Tone.Info, TextAnchor.MiddleCenter, Ui.Face.Heading), new Vector2(.5f, .145f), Vector2.zero, new Vector2(1200, 30)); Ui.Shadow(titleInfo);
-            titlePrompt = Ui.Place(Ui.Label(t, "PRESS ANY KEY TO WAKE UP", 24, Tone.Text, TextAnchor.MiddleCenter, Ui.Face.Heading), new Vector2(.5f, .10f), Vector2.zero, new Vector2(900, 40)); Ui.Shadow(titlePrompt); Ui.Shadow(Ui.Place(Ui.Label(t, "M005  HOSTILE TERRITORY   " + Application.version + "   PROTOTYPE", 17, Tone.Dim, TextAnchor.LowerCenter, Ui.Face.Mono), new Vector2(.5f, 0), new Vector2(0, 30), new Vector2(900, 24)));
+            titlePrompt = Ui.Place(Ui.Label(t, "PRESS ANY KEY TO WAKE UP", 24, Tone.Text, TextAnchor.MiddleCenter, Ui.Face.Heading), new Vector2(.5f, .10f), Vector2.zero, new Vector2(900, 40)); Ui.Shadow(titlePrompt); Ui.Shadow(Ui.Place(Ui.Label(t, Milestone + "   " + Application.version + "   PROTOTYPE", 17, Tone.Dim, TextAnchor.LowerCenter, Ui.Face.Mono), new Vector2(.5f, 0), new Vector2(0, 30), new Vector2(900, 24)));
         }
 
         string titleText = "PRESS ANY KEY TO WAKE UP"; bool saved; public bool AskingNewGame { get; private set; }

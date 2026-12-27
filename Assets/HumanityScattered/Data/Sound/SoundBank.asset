@@ -233,6 +233,58 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 9bb963f29827557449f15a9c31f90416, type: 3}
     - {fileID: 8300000, guid: 0e22b857a048c25469a631fd90f80140, type: 3}
     standIns: []
+  - id: ship.shrike.idle
+    bus: 0
+    loop: 1
+    spatial: 1
+    gain: 0.2818383
+    near: 16
+    far: 160
+    vary: 0
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: 9f1ba93f321050a4e98c7f8f4231f1d2, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 394841fd2c74e224695e26d78c945838, type: 3}
+  - id: ship.shrike.thrust
+    bus: 0
+    loop: 1
+    spatial: 1
+    gain: 0.7943282
+    near: 16
+    far: 320
+    vary: 0
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: 1b0ce1e5cf2c8be4d99c82a222e2d7db, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 394841fd2c74e224695e26d78c945838, type: 3}
+  - id: ship.shrike.boost
+    bus: 0
+    loop: 1
+    spatial: 1
+    gain: 0.8912509
+    near: 16
+    far: 340
+    vary: 0
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: 2a71345630d5c1f4b807748ebf2bc389, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: fa7ce26555c6108489a5ad04af550e87, type: 3}
+  - id: ship.shrike.ignite
+    bus: 0
+    loop: 0
+    spatial: 1
+    gain: 0.4466836
+    near: 16
+    far: 340
+    vary: 0.04
+    every: 1
+    clips:
+    - {fileID: 8300000, guid: 89f13f0dca9f17d43aa7da75256382e6, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 0b8a45901ee07cd4e81b5eef5688fa86, type: 3}
   - id: ship.retro.loop
     bus: 0
     loop: 1
@@ -361,6 +413,111 @@ MonoBehaviour:
     - {fileID: 8300000, guid: a744fbda9b08df941ac93e91a995cf45, type: 3}
     - {fileID: 8300000, guid: 3f2592d64012805458c0cceee3b9d3c6, type: 3}
     - {fileID: 8300000, guid: a39465e96ec619d44b5998b4d6517a7b, type: 3}
+  - id: turret.pulse
+    bus: 0
+    loop: 0
+    spatial: 1
+    gain: 0.22387213
+    near: 8
+    far: 220
+    vary: 0.06
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: f1d8e9501eded9442b099683d026b8b6, type: 3}
+    - {fileID: 8300000, guid: 73d97d89b1ba6ec47bbd9db2a9d5ca20, type: 3}
+    - {fileID: 8300000, guid: 83cace59fdfff314b868e0c15b498b5a, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: a744fbda9b08df941ac93e91a995cf45, type: 3}
+    - {fileID: 8300000, guid: 3f2592d64012805458c0cceee3b9d3c6, type: 3}
+  - id: turret.heavy
+    bus: 0
+    loop: 0
+    spatial: 1
+    gain: 0.4466836
+    near: 14
+    far: 420
+    vary: 0.05
+    every: 0
+    clips:
+    - {fileID: 8300000, guid: e03c10b914e36f344a98b9d9043d6f2b, type: 3}
+    - {fileID: 8300000, guid: 8aa8f1b994a3c25459a8cf74101c0db3, type: 3}
+    - {fileID: 8300000, guid: f57199123d49ae64db98519b4dc5afe9, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: a744fbda9b08df941ac93e91a995cf45, type: 3}
+    - {fileID: 8300000, guid: a39465e96ec619d44b5998b4d6517a7b, type: 3}
+  - id: shield.hit
+    bus: 0
+    loop: 0
+    spatial: 1
+    gain: 0.25118864
+    near: 14
+    far: 320
+    vary: 0.09
+    every: 0.04
+    clips:
+    - {fileID: 8300000, guid: e6f8213c08d098f41921015e7d0d2320, type: 3}
+    - {fileID: 8300000, guid: 69d0936c19c6871419afa88bec520892, type: 3}
+    - {fileID: 8300000, guid: c568b4127ad2ab04a90c01b2973ae8e9, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: a21aa545213ed5c46bee509c44df8985, type: 3}
+  - id: shield.down
+    bus: 0
+    loop: 0
+    spatial: 1
+    gain: 0.4466836
+    near: 20
+    far: 420
+    vary: 0.03
+    every: 1
+    clips:
+    - {fileID: 8300000, guid: 5d4d6624f401ec1468493226bbc6cb78, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 49d8d3cecc2a5884d810aa8ee4f8bdda, type: 3}
+  - id: hull.hit
+    bus: 0
+    loop: 0
+    spatial: 1
+    gain: 0.3548134
+    near: 14
+    far: 360
+    vary: 0.09
+    every: 0.05
+    clips:
+    - {fileID: 8300000, guid: b368098e69894bf4f80b206de9bf74c0, type: 3}
+    - {fileID: 8300000, guid: 9a684f1262633c44487a1da69afffc57, type: 3}
+    - {fileID: 8300000, guid: 64a083c2019898c47930d93957357d34, type: 3}
+    - {fileID: 8300000, guid: 5a91fb2bddc35244cad11ee790aedcbe, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: a21aa545213ed5c46bee509c44df8985, type: 3}
+    - {fileID: 8300000, guid: 81e0fdbda4bc4d74f9d05c0dd3a5b4fd, type: 3}
+  - id: explosion.small
+    bus: 0
+    loop: 0
+    spatial: 1
+    gain: 0.63095737
+    near: 60
+    far: 1600
+    vary: 0.06
+    every: 0.1
+    clips:
+    - {fileID: 8300000, guid: 047b8319466d8bb4cb67e693e938e39b, type: 3}
+    - {fileID: 8300000, guid: 8705722950350394aae5f0b4b7a831fe, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 81e0fdbda4bc4d74f9d05c0dd3a5b4fd, type: 3}
+  - id: explosion.large
+    bus: 0
+    loop: 0
+    spatial: 1
+    gain: 0.8912509
+    near: 110
+    far: 3200
+    vary: 0.04
+    every: 0.2
+    clips:
+    - {fileID: 8300000, guid: ad39d7a0ad3505d4996a9fa881707686, type: 3}
+    - {fileID: 8300000, guid: 56d4f9f155f8fc942bd8e67999028559, type: 3}
+    standIns:
+    - {fileID: 8300000, guid: 81e0fdbda4bc4d74f9d05c0dd3a5b4fd, type: 3}
   - id: turret.servo
     bus: 0
     loop: 1

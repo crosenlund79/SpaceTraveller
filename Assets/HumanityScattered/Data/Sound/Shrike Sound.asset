@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05997b5c2e312cc4cad24ea431e2d02e, type: 3}
+  m_Name: Shrike Sound
+  m_EditorClassIdentifier: 
+  idle: ship.shrike.idle
+  thrust: ship.shrike.thrust
+  strain: ship.wayfarer.strain
+  boost: ship.shrike.boost
+  ignite: ship.shrike.ignite
+  pitch: {x: 0.88, y: 1.3}
+  spoolUp: 3.2
+  spoolDown: 2.4
+  jet: ship.wayfarer.rcs
+  puff: ship.wayfarer.puff
+  reactor: room.reactor.small
+  creak: ship.creak.light
+  clamp: dock.clamp.light
+  body: 0.94
+  vibration: 0.8
+  creakEvery: {x: 35, y: 90}
+  cockpit:
+    decay: 0.2
+    wet: -23
+    bright: 0.55
+  cabin:
+    decay: 0.25
+    wet: -22
+    bright: 0.5
+  hold:
+    decay: 0.3
+    wet: -20
+    bright: 0.5
+  engineering:
+    decay: 0.45
+    wet: -15
+    bright: 0.95

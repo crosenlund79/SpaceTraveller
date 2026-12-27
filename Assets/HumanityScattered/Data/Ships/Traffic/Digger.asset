@@ -1,0 +1,114 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de9683dc9e7414f45925c50dd09d6b16, type: 3}
+  m_Name: Digger
+  m_EditorClassIdentifier: 
+  id: digger
+  displayName: Belt digger
+  registry: 
+  hullClass: 7
+  hullModel: digger_hull
+  hullMass: 38000
+  flight: {fileID: 11400000, guid: 742e5c75081766e459be521cda2717f4, type: 2}
+  mounts:
+  - id: engine
+    displayName: Engine
+    type: 1
+    size: 1
+    position: {x: 0, y: 0.3, z: -6.6}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    defaultModule: {fileID: 11400000, guid: fdc419bc970f1a04cbf375c1215a783d, type: 2}
+  - id: laser
+    displayName: Laser
+    type: 0
+    size: 0
+    position: {x: 0, y: 2.6, z: 3}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    defaultModule: {fileID: 11400000, guid: c2a5d670e79b746458e01da445cdcd0e, type: 2}
+  - id: shield
+    displayName: Shield
+    type: 4
+    size: 0
+    position: {x: 0, y: 3.35, z: -1.3}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    defaultModule: {fileID: 11400000, guid: 616a3d1804c225449899e5bb2af4973d, type: 2}
+  - id: reactor
+    displayName: Reactor
+    type: 5
+    size: 1
+    position: {x: 0, y: 0, z: 0}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    defaultModule: {fileID: 11400000, guid: 1752c5fe6bf49b747ab8ca5a14864300, type: 2}
+  collision:
+  - m_Center: {x: 0, y: 0.3, z: 0.1}
+    m_Extent: {x: 3.1, y: 3, z: 6.5}
+  - m_Center: {x: 0, y: -1.5, z: 5}
+    m_Extent: {x: 3.2, y: 0.8, z: 3}
+  hullPoints: 480
+  seatPosition: {x: 0, y: 0, z: 0}
+  pilotEye: {x: 0, y: 0, z: 0}
+  standUpPosition: {x: 0, y: 0, z: 0}
+  wakePosition: {x: 0, y: 0, z: 0}
+  wakeYaw: 0
+  hatchPosition: {x: 0, y: 0, z: 0}
+  doors: []
+  props: []
+  lightSwitch: {x: 0, y: 0, z: 0}
+  bunk: {x: 0, y: 0, z: 0}
+  landedHeight: 1.44
+  dashOffset: {x: 0, y: 0, z: 0}
+  cockpitZone: {x: 0, y: 0}
+  cabinZone: {x: 0, y: 0}
+  cargoZone: {x: 0, y: 0}
+  reactorZone: {x: 0, y: 0}
+  cargoCapacity: 24
+  description: Drum, jaw and two arms. Never far from a rock.
+  price: 0
+  miningBonus: 1
+  purpose: 
+  cargoSlots: []
+  chaseDistance: 25
+  jets: []
+  lamps:
+  - position: {x: -2.95, y: 0.6, z: 0}
+    color: {r: 1, g: 0.1, b: 0.05, a: 1}
+    size: 0.55
+    pattern: 0
+  - position: {x: 2.95, y: 0.6, z: 0}
+    color: {r: 0.05, g: 1, b: 0.35, a: 1}
+    size: 0.55
+    pattern: 0
+  - position: {x: 0, y: 3.6, z: -3}
+    color: {r: 1, g: 0.95, b: 0.9, a: 1}
+    size: 1.8
+    pattern: 1
+  - position: {x: 0, y: -2.9, z: -1}
+    color: {r: 1, g: 0.3, b: 0.08, a: 1}
+    size: 1.4
+    pattern: 2
+  - position: {x: 1.5, y: 2.35, z: 5.2}
+    color: {r: 1, g: 0.93, b: 0.8, a: 1}
+    size: 0.8
+    pattern: 3
+  - position: {x: -1.5, y: 2.35, z: 5.2}
+    color: {r: 1, g: 0.93, b: 0.8, a: 1}
+    size: 0.8
+    pattern: 3
+  sound: {fileID: 0}
+  engineLight: {x: 0, y: 0, z: 0}
+  muzzleLight: {x: 0, y: 0, z: 0}
+  headLight: {x: 0, y: 0, z: 0}
+  markings: 

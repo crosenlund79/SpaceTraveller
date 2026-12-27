@@ -84,12 +84,12 @@ namespace HumanityScattered.Economy
         {
             var sys = SystemOf(a, at); var others = sys.sites.Where(d => d != at).ToArray(); var kind = slot switch { 0 => ContractKind.Bounty, 1 => ContractKind.Escort, 2 => ContractKind.Protection, 3 => ContractKind.Distress, 4 => ContractKind.Bounty, 5 => ContractKind.Escort, _ => ContractKind.Warship };
             if (kind == ContractKind.Escort && others.Length == 0) kind = slot == 5 ? ContractKind.Bounty : ContractKind.Distress; if (kind == ContractKind.Protection && !sys.HasBelt) kind = ContractKind.Distress; string id = $"S-{at.id}-{board}-{slot}"; var r = new Random(Seed(id));
-            if (kind == ContractKind.Warship) return Large(at, id, sys.Place(at).position, slot == 7, sys, ref r); int hard = slot == 0 ? 1 : slot == 1 ? 1 : slot == 2 ? r.NextInt(1, 3) : slot == 3 ? 2 : slot == 4 ? 3 : 3; int foes = kind == ContractKind.Bounty ? hard : hard + 1; double3 home = sys.Place(at).position, place = home; string to = at.id, ward = Wards[r.NextInt(Wards.Length)]; string note;
+            if (kind == ContractKind.Warship) return Large(at, id, sys.Place(at).position, slot == 7, sys, ref r); int hard = slot == 0 ? 1 : slot == 1 ? 1 : slot == 2 ? r.NextInt(1, 3) : slot == 3 ? 2 : slot == 4 ? 3 : 3; int foes = kind == ContractKind.Bounty || kind == ContractKind.Distress /* the fight is on before help arrives */ ? hard : hard + 1; double3 home = sys.Place(at).position, place = home; string to = at.id, ward = Wards[r.NextInt(Wards.Length)]; string note;
             switch (kind)
             {
                 case ContractKind.Bounty: place = Clear(sys, home, ref r, 90, 260); note = hard >= 3 ? "Wanted, with company" : "Wanted"; break;
                 case ContractKind.Escort: to = others[r.NextInt(others.Length)].id; note = "Escort"; break;
-                case ContractKind.Protection: { var d = r.NextFloat2Direction(); place = home + new double3(d.x * 9000, 400, d.y * 9000); note = "Guard duty"; break; }
+                case ContractKind.Protection: { var d = r.NextFloat2Direction(); place = math.round(home + new double3(d.x * 9000, 400, d.y * 9000)); note = "Guard duty"; break; }
                 default: place = Clear(sys, home, ref r, 70, 190); note = "Distress call"; break;
             }
             double pay = kind switch { ContractKind.Bounty => 700 + 650 * foes, ContractKind.Escort => 900 + 420 * foes, ContractKind.Protection => 800 + 480 * foes, _ => 950 + 430 * foes }; long reward = (long)(pay * r.NextDouble(0.93, 1.1) / 10) * 10;
@@ -106,9 +106,16 @@ namespace HumanityScattered.Economy
         }
 
         /// <summary>A place in open space, some kilometres from a port and well clear of the star and every planet.</summary>
+        /* in planet radii. Farlight itself orbits at 1.57, so more than this would leave it without contracts */ const double PlanetClearance = 1.6;
         static double3 Clear(StarSystemDefinition sys, double3 from, ref Random r, float least, float most)
         {
-            double3 p = from; for (int i = 0; i < 40; i++) { var d = r.NextFloat2Direction(); p = from + new double3(d.x, r.NextFloat(-0.06f, 0.06f), d.y) * r.NextFloat(least, most) * 1000; bool ok = math.length(p) > sys.star.radiusKm * 2500; foreach (var b in sys.planets) ok &= math.distance(p, sys.PositionOf(b)) > b.radiusKm * 2000; foreach (var w in sys.salvage) ok &= math.distance(p, (w.body ? sys.PositionOf(w.body) : sys.OutpostPosition) + (double3)(float3)w.offsetKm * 1000) > 20000; if (ok) return p; } return p;
+            // Whole metres, so that a saved place comes back exactly. When no try is good enough, the least bad one is taken.
+            double3 best = from; double roomiest = double.MinValue; for (int i = 0; i < 60; i++)
+            {
+                var d = r.NextFloat2Direction(); double3 p = math.round(from + new double3(d.x, r.NextFloat(-0.06f, 0.06f), d.y) * r.NextFloat(least, most) * 1000); double room = math.length(p) / (sys.star.radiusKm * 2500); foreach (var b in sys.planets) room = math.min(room, math.distance(p, sys.PositionOf(b)) / (b.radiusKm * PlanetClearance * 1000));
+                foreach (var w in sys.salvage) room = math.min(room, math.distance(p, (w.body ? sys.PositionOf(w.body) : sys.OutpostPosition) + (double3)(float3)w.offsetKm * 1000) / 20000); if (room > 1) return p; if (room > roomiest) { roomiest = room; best = p; }
+            }
+            return best;
         }
 
         /// <summary>The work is done. Pays exactly once, wherever the pilot is.</summary>

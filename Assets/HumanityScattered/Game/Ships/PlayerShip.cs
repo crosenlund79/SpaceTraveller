@@ -176,13 +176,16 @@ namespace HumanityScattered.Ships
         /// <summary>Set each frame by the game: how fast cruise may go here, and whether it must drop out.</summary>
         public float cruiseLimit = 40000, cruiseHaul = 1; public bool cruiseMustDrop;
 
+        /// <summary>Share of its ordinary turning rate a ship has in cruise.</summary>
+        public const float CruiseTurn = 0.4f;
+
         void TickCruise(float dt)
         {
             if (cruiseMustDrop || input.brake) { SetCruise(CruiseState.Off); return; }
             float target = Mathf.Min(tuning.cruiseSpeed * performance.cruise * cruiseHaul * Mathf.Max(0.05f, throttle), cruiseLimit);
             // Exponential climb: every second multiplies the speed, so departure is dramatic and arrival controllable.
             cruiseSpeed = target > cruiseSpeed ? Mathf.Min(target, cruiseSpeed + (cruiseSpeed * 1.1f + 60) * dt) : Mathf.Lerp(cruiseSpeed, target, 1 - Mathf.Exp(-3.5f * dt));
-            var i = input; i.boost = false; i.pitch *= 0.4f; i.yaw *= 0.4f; i.roll *= 0.6f; i.strafeX = i.strafeY = 0;
+            var i = input; i.boost = false; i.pitch *= CruiseTurn; i.yaw *= CruiseTurn; i.roll *= 0.6f; i.strafeX = i.strafeY = 0;
             var s = state; s.velocity = 0; FlightModel.Step(ref s, i, tuning, performance, dt); state.rotation = s.rotation; state.angularVelocity = s.angularVelocity;
             state.velocity = math.mul(state.rotation, new float3(0, 0, cruiseSpeed));
             transform.SetPositionAndRotation(transform.position + transform.forward * cruiseSpeed * dt, state.rotation);

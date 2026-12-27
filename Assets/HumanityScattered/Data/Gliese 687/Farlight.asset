@@ -63,7 +63,7 @@ MonoBehaviour:
     clerk: Dace Morrow
     seated: 1
     look: 3
-    greeting: Quiet out here. I would like to keep it that way. No contracts.
+    greeting: Quiet out here. I pay people to keep it that way.
   - kind: 1
     service: 0
     clerk: 
@@ -177,3 +177,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8e65614254a170645b1eb7d67b73db51, type: 2}
   - {fileID: 11400000, guid: 425c52f4edee6c346bffa5e85864a2ad, type: 2}
   - {fileID: 11400000, guid: 4a8619618851bc643951a5b1ab0c1f85, type: 2}
+  - {fileID: 11400000, guid: 574ce88fdcf1cd84798aaf95d44bf9cc, type: 2}
+  - {fileID: 11400000, guid: 5fde2b237ba657c4d92e277a5ac57b33, type: 2}

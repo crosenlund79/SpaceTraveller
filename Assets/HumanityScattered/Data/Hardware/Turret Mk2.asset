@@ -35,6 +35,10 @@ MonoBehaviour:
   salvageRange: 0
   salvageRate: 0
   efficiency: 1
+  shield: 0
+  shieldRegen: 0
+  shieldDelay: 0
+  armour: 0
   cargoUnits: 0
   parts:
   - id: adapter

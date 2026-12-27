@@ -92,6 +92,22 @@ MonoBehaviour:
     euler: {x: 0, y: 0, z: 0}
     mirrored: 0
     defaultModule: {fileID: 0}
+  - id: shield
+    displayName: Defence fore
+    type: 4
+    size: 1
+    position: {x: 0, y: 3.3, z: 0.6}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    defaultModule: {fileID: 11400000, guid: 616a3d1804c225449899e5bb2af4973d, type: 2}
+  - id: shield_2
+    displayName: Defence aft
+    type: 4
+    size: 1
+    position: {x: 0, y: 3.3, z: -4.4}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    defaultModule: {fileID: 0}
   collision:
   - m_Center: {x: 0, y: 0.95, z: 8}
     m_Extent: {x: 2.35, y: 1.9, z: 2.5}
@@ -109,6 +125,7 @@ MonoBehaviour:
     m_Extent: {x: 2.5, y: 0.8, z: 0.9}
   - m_Center: {x: 0, y: 3.6, z: 4}
     m_Extent: {x: 0.7, y: 0.6, z: 1.4}
+  hullPoints: 820
   seatPosition: {x: 0, y: 0, z: 7.95}
   pilotEye: {x: 0, y: 1.36, z: 8.08}
   standUpPosition: {x: 0, y: 0, z: 7.2}

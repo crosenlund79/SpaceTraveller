@@ -17,7 +17,7 @@ namespace HumanityScattered.Space
     public sealed class Traffic
     {
         /// <summary>Metres at which a vessel becomes a real ship, and at which it is only numbers again.</summary>
-        public const double ShowAt = 13000, HideAt = 16000; public const float CruiseSpeed = 24000, RaiderCruise = 30000, FarStep = 0.5f, HelpReach = 900000; const double Interdict = 3500;
+        public const double ShowAt = 13000, HideAt = 16000; public const float CruiseSpeed = 24000, RaiderCruise = 30000, FarStep = 0.5f, HelpReach = 900000; const double Interdict = 3500; const float GiveUp = -60, LostAfter = 15; /* seconds */
         readonly Game g; public readonly List<Vessel> all = new List<Vessel>(); public readonly List<Vessel> near = new List<Vessel>(); SystemWorld world => g.world; Random random = new Random(1); int serial; float refill, playerSpared = 240; readonly HashSet<string> names = new HashSet<string>();
         public int Destroyed { get; private set; } public int Attacks { get; private set; } public int Rescues { get; private set; } public int Deliveries { get; private set; } public int Mined { get; private set; }
         public event System.Action<Vessel, IFighter> Attacked, Lost; public event System.Action<Vessel> Saved; public event System.Action<Vessel, HullSystem, IFighter> SystemLost;
@@ -50,7 +50,7 @@ namespace HumanityScattered.Space
 
         void Hauler(bool prewarm)
         {
-            var a = Port(); var v = Add("hauler", Side.Civil, Job.Haul, a.position); v.skill = 0.25f; v.from = v.to = a; v.berth = FreeBerth(a, v); v.phase = Phase.Docked; v.wait = random.NextFloat(8, 60); v.position = Berth(v, a); if (!prewarm) return; var b = Other(a); Load(v, a, b); if (b == a) return; // half way through its day
+            var a = Port(); var v = Add("hauler", Side.Civil, Job.Haul, a.position); v.skill = 0.25f; v.from = v.to = a; v.berth = FreeBerth(a, v); v.phase = Phase.Docked; v.wait = random.NextFloat(8, 60); v.position = Berth(v, a); if (!prewarm) return; var b = Other(a); Load(v, a, b, false); if (b == a) return; // half way through its day
             float t = random.NextFloat(0, 1.2f); if (t < 1) { v.phase = Phase.Cruise; v.position = math.lerp(Lane(a), Lane(b), t); v.cruise = 1000; v.goal = Lane(b); } }
 
         void Miner(bool prewarm)
@@ -131,10 +131,11 @@ namespace HumanityScattered.Space
         // ------------------------------------------------------------------ plans
         void Go(Vessel v, double3 to, Phase then) { v.goal = to; v.phase = then; if (math.distance(v.position, to) > 6000) v.cruise = math.max(v.cruise, 1); }
         static bool There(Vessel v, double within) => v.cruise <= 0 && math.distance(v.position, v.goal) < within;
-        void Load(Vessel v, Station a, Station b)
+        /// <summary>Picks the best cargo for the trip. Ships that are already under way when a system appears loaded theirs long ago: taking it from the store now would empty the markets a little with every loaded game.</summary>
+        void Load(Vessel v, Station a, Station b, bool fromStore = true)
         {
             v.from = a; v.to = b; v.cargo = null; if (v.job != Job.Haul || a == b) return; var have = g.markets.At(a.site.id); var want = g.markets.At(b.site.id); if (have == null || want == null) return; string best = null; double score = 0; foreach (var e in a.site.market) { int j = want.Find(e.commodity.id), i = have.Find(e.commodity.id); if (j < 0 || have.Stock(i) < 60) continue; double s = (want.Bid(j) - have.Ask(i)) / (double)e.commodity.basePrice + random.NextFloat(0.6f); if (best == null || s > score) { score = s; best = e.commodity.id; } }
-            if (best != null) { v.cargo = best; v.units = random.NextInt(8, 21); have.Haul(best, -v.units); }
+            if (best != null) { v.cargo = best; v.units = random.NextInt(8, 21); if (fromStore) have.Haul(best, -v.units); }
         }
 
         void Plan(Vessel v, float dt)
@@ -193,9 +194,9 @@ namespace HumanityScattered.Space
             if (v.foe == null) return false; if (!v.foe.Alive || v.foe is Vessel q && (q.gone || q.Inside) || v.foe == g.fighter && !g.fighter.Reachable) { StandDown(v); return false; }
             double d = math.distance(v.foe.At, v.position); if (v.phase == Phase.Hunting)
             {
-                v.goal = v.foe.At; if (v.foe is Vessel t && d < Interdict && t.cruise > 0) { t.cruise = 0; t.velocity = 0; } if (d < Interdict || v.cruise <= 0 && d < 7000) { v.cruise = 0; v.phase = Phase.Fighting; v.wait = 0; if (v.ship) v.ship.state.velocity = math.mul(v.ship.state.rotation, new float3(0, 0, v.def.flight.values.maxSpeed)); return true; } if (v.cruise <= 0) v.cruise = 1; if (v.foe == g.fighter && g.ship.cruise == Ships.CruiseState.Active && v.wait < -60) StandDown(v); return true;
+                v.goal = v.foe.At; if (v.foe is Vessel t && d < Interdict && t.cruise > 0) { t.cruise = 0; t.velocity = 0; } if (d < Interdict || v.cruise <= 0 && d < 7000) { v.cruise = 0; v.phase = Phase.Fighting; v.wait = 0; if (v.ship) v.ship.state.velocity = math.mul(v.ship.state.rotation, new float3(0, 0, v.def.flight.values.maxSpeed)); return true; } if (v.cruise <= 0) v.cruise = 1; if (v.foe == g.fighter && g.ship.cruise == Ships.CruiseState.Active && v.wait < GiveUp) StandDown(v); return true;
             }
-            if (v.phase != Phase.Fighting) { v.phase = Phase.Fighting; v.wait = 0; } if (d > 9000) { if (v.side == Side.Civil || v.grudge < 0 || v.job == Job.Scripted && v.foe != g.fighter) { StandDown(v); return false; } v.phase = Phase.Hunting; v.cruise = 1; return true; }
+            if (v.phase != Phase.Fighting) { v.phase = Phase.Fighting; v.wait = 0; } if (d > 9000) { if (v.side == Side.Civil || v.grudge < 0 || v.job == Job.Scripted && v.foe != g.fighter) { StandDown(v); return false; } v.phase = Phase.Hunting; v.cruise = 1; if (v.foe == g.fighter) v.wait = GiveUp + LostAfter; /* a chase into cruise is soon given up */ return true; }
             if (v.foe is Vessel o && o.cruise > 0 && d < Interdict && v.side == Side.Pirate) { o.cruise = 0; } if (!v.ship) { if (v.side == Side.Pirate && !v.prize && v.body.HullShare < 0.28f) v.phase = Phase.Fleeing; else if (d > 900) v.position += (v.foe.At - v.position) / d * v.def.flight.values.maxSpeed * dt; } if (v.side == Side.Civil && !v.UnderAttack) { StandDown(v); return false; } return true;
         }
 

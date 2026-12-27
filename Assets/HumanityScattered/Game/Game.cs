@@ -197,6 +197,11 @@ namespace HumanityScattered
             return goal ? d - radius - arrival : d * toward - math.sqrt(math.max(0, near * near - pass * pass));
         }
 
+        /// <summary>Metres from the chosen target inside which a ship that is not yet pointed at it flies no faster than it can turn in.</summary>
+        public const double TurnInside = 200000;
+        /// <summary>Cruise speed at which a ship turning this many degrees a second still comes round to a point this far away, instead of circling it.</summary>
+        public static double TurnSpeed(double d, float degreesPerSecond) => math.max(240, d * 0.5 * math.radians(degreesPerSecond) * Ships.PlayerShip.CruiseTurn);
+
         void TravelRules()
         {
             double3 p = ship.WorldPosition; Vector3 f = ship.transform.forward; double haul = 1 + 2 * math.smoothstep(6e5, 1.8e6, target != null ? math.length(target.position - p) : 0); /* long open stretches go up to three times as fast */ double limit = ship.tuning.cruiseSpeed * haul; ship.cruiseHaul = (float)haul; bool drop = false; string block = null;
@@ -205,7 +210,7 @@ namespace HumanityScattered
                 double3 rel = t.position - p; double d = math.length(rel), gap = d - t.radius - t.arrival; float toward = Vector3.Dot(f, (Vector3)(float3)(rel / d)); double pass = d * math.sqrt(math.max(0, 1 - toward * toward));
                 if (t.body == null)
                 {
-                    if (t.station ? d < 1200 : t.wreck && d < t.radius + 300) block = "TOO CLOSE TO " + t.name.ToUpperInvariant(); if (!t.station && !t.wreck && t != target) continue; if (toward < 0.05f) continue; if (pass < 6000) limit = math.min(limit, math.max(240, gap * 0.55)); if (gap < 60 && ship.cruiseSpeed < 400 && pass < t.radius + t.arrival) drop = true; continue;
+                    if (t.station ? d < 1200 : t.wreck && d < t.radius + 300) block = "TOO CLOSE TO " + t.name.ToUpperInvariant(); if (!t.station && !t.wreck && t != target) continue; if (toward < 0.05f) continue; if (pass < 6000) limit = math.min(limit, math.max(240, gap * 0.55)); else if (t == target && d < TurnInside) limit = math.min(limit, TurnSpeed(d, math.min(ship.tuning.yawRate, ship.tuning.pitchRate))); if (gap < 60 && ship.cruiseSpeed < 400 && pass < t.radius + t.arrival) drop = true; continue;
                 }
                 // Heading for the body itself, cruise ends in front of it. Heading elsewhere, it only matters when it is in the way.
                 bool goal = t == target; double open = ClearAhead(d, toward, t.radius, t.arrival, goal); bool port = target?.Site && target.Site.body == t.body; if (d - t.radius < t.radius * (port ? 0.13 : 0.35) && toward > -0.2f) block = "GRAVITY WELL";

@@ -27,5 +27,12 @@ MonoBehaviour:
   projectileSpeed: 0
   range: 800
   tracer: {r: 1, g: 0.55, b: 0.12, a: 1}
+  damage: 0
+  spread: 0.12
+  energy: 0
+  shieldFactor: 1
+  hullFactor: 1
+  calibre: 1
+  sound: 
   mining: 13
   efficiency: 0.88

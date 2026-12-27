@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16de2abc5489bfb4ea3ad237949a0a93, type: 3}
+  m_Name: Patrol Flight
+  m_EditorClassIdentifier: 
+  values:
+    maxSpeed: 165
+    boostSpeed: 340
+    reverseSpeed: 35
+    strafeSpeed: 35.2
+    acceleration: 46
+    boostAcceleration: 95
+    braking: 65
+    strafeAcceleration: 32
+    driftCompensation: 41.6
+    responsiveness: 2.6
+    pitchRate: 62
+    yawRate: 50
+    rollRate: 110
+    angularAcceleration: 240
+    angularResponse: 5.5
+    turnAtFullSpeed: 0.72
+    boostSeconds: 5
+    boostRecharge: 9
+    cruiseSpeed: 40000
+    cruiseSpool: 3
+    referenceMass: 38000

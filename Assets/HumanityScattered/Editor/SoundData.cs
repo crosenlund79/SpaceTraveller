@@ -64,7 +64,13 @@ namespace HumanityScattered.EditorTools
                 s.idle = "ship.shrike.idle"; s.thrust = "ship.shrike.thrust"; s.strain = "ship.wayfarer.strain"; s.boost = "ship.shrike.boost"; s.ignite = "ship.shrike.ignite"; s.pitch = new Vector2(0.88f, 1.3f); s.spoolUp = 3.2f; s.spoolDown = 2.4f; s.jet = "ship.wayfarer.rcs"; s.puff = "ship.wayfarer.puff"; s.reactor = "room.reactor.small"; s.creak = "ship.creak.light"; s.clamp = "dock.clamp.light"; s.body = 0.94f; s.vibration = 0.8f; s.creakEvery = new Vector2(35, 90);
                 s.cockpit = new AcousticSpace(0.2f, -23, 0.55f); s.cabin = new AcousticSpace(0.25f, -22, 0.5f); s.hold = new AcousticSpace(0.3f, -20, 0.5f); s.engineering = new AcousticSpace(0.45f, -15, 0.95f);
             });
-            foreach (var s in g.ships) { s.sound = s.id == "shrike" ? fighter : s.id == "drayhorse" ? heavy : s.id == "delver" ? miner : light; EditorUtility.SetDirty(s); }
+            var quiet = Data<ShipSoundDefinition>("Sound/Nightjar Sound", s =>
+            {
+                // No clips of its own either: the fighter's idle slowed to a breath under the starter's thrust, everything damped by soft rooms.
+                s.idle = "ship.shrike.idle"; s.thrust = "ship.wayfarer.thrust"; s.strain = "ship.wayfarer.strain"; s.boost = "ship.wayfarer.boost"; s.ignite = "ship.wayfarer.ignite"; s.pitch = new Vector2(0.6f, 0.86f); s.spoolUp = 2.4f; s.spoolDown = 2.0f; s.jet = "ship.wayfarer.rcs"; s.puff = "ship.wayfarer.puff"; s.reactor = "room.reactor.small"; s.creak = "ship.creak.light"; s.clamp = "dock.clamp.light"; s.body = 1.05f; s.vibration = 0.35f; s.creakEvery = new Vector2(70, 160);
+                s.cockpit = new AcousticSpace(0.15f, -28, 0.25f); s.cabin = new AcousticSpace(0.18f, -27, 0.25f); s.hold = new AcousticSpace(0.25f, -24, 0.3f); s.engineering = new AcousticSpace(0.35f, -19, 0.6f);
+            });
+            foreach (var s in g.ships) { s.sound = s.id == "nightjar" ? quiet : s.id == "shrike" ? fighter : s.id == "drayhorse" ? heavy : s.id == "delver" ? miner : light; EditorUtility.SetDirty(s); }
         }
 
         // ------------------------------------------------------------------ settlements

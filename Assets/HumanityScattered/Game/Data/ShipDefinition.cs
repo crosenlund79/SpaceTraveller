@@ -23,6 +23,7 @@ namespace HumanityScattered.Data
         [Header("Zones along the hull, for sound: from z, to z")] public Vector2 cockpitZone, cabinZone, cargoZone, reactorZone;
         [Header("Trade")] public int cargoCapacity = 16; [TextArea] public string description; [Tooltip("Credits at a ship broker")] public int price;
         [Tooltip("What the hull adds to mining: steadier mounts and an ore crusher. 1: nothing")] public float miningBonus = 1; [TextArea] public string purpose;
+        [Tooltip("Share of its signature that leaves the hull. 0 or 1: an ordinary hull")] public float stealth = 1; [Tooltip("Layout of the rooms behind the boarding ports, see InteriorKit. Empty: nobody can board")] public string interior = "";
         [Tooltip("Where cargo is shown in the hold; empty: not shown")] public Vector3[] cargoSlots = new Vector3[0];
         [Header("Outside")] public float chaseDistance = 25; public JetPoint[] jets = new JetPoint[0]; public LampPoint[] lamps = new LampPoint[0];
         [Header("Sound")] public HumanityScattered.Audio.ShipSoundDefinition sound;

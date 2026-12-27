@@ -13,7 +13,7 @@ namespace HumanityScattered.Space
     /// The walkable inside of a settlement: hall model, sliding door, signs and staff. Local space is that of
     /// <see cref="ConcourseKit"/>: the docking tunnel enters at the origin, the aisle runs along +Z.
     /// </summary>
-    public sealed class Concourse : MonoBehaviour
+    public sealed class Concourse : MonoBehaviour, Player.IDeck
     {
         public sealed class Desk { public BayDefinition bay; public Vector3 front, person; public Clerk clerk; }
 
@@ -85,6 +85,7 @@ namespace HumanityScattered.Space
         }
 
         // ---- walking ----
+        public Vector3 From(Vector3 p, ShipDefinition d) => FromShip(p, d); public float EntryZ => ConcourseKit.DoorZ; public float EntryOpen => doorOpen; public Mat MatAt(float3 p) => grid.MatAt(p);
         public bool Blocked(float3 lo, float3 hi) => hi.z > ConcourseKit.DoorZ - 0.07f && lo.z < ConcourseKit.DoorZ + 0.07f && doorOpen < 0.6f || grid.Overlaps(lo, hi);
         public Desk Nearest(Vector3 p, float reach) { Desk best = null; float d = reach; foreach (var k in desks) { float q = Vector3.Distance(k.front, p); if (q < d) { d = q; best = k; } } return best; }
 

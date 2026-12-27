@@ -160,7 +160,7 @@ namespace HumanityScattered.Audio
         public void Door(PlayerShip.Door d, bool open) => audio.PlayAt(open ? "door.ship.open" : "door.ship.close", ship.transform, new Vector3(0, 1.1f, d.def.z), 1, def.body);
         public void Step(Game g)
         {
-            var w = g.walker; Voxels.Mat m; if (w.OutsideShip && w.hall) { var p = w.InHall; m = p.z < 0 ? Voxels.Mat.Grating : w.hall.model.grid.MatAt(new float3(p.x, p.y - 0.04f, p.z)); } else m = ship.hull.grid.MatAt((float3)w.position - new float3(0, 0.04f, 0)); audio.Play(StepFor(m), Random.Range(0.8f, 1));
+            var w = g.walker; Voxels.Mat m; if (w.OutsideShip && w.hall != null) { var p = w.InHall; m = p.z < 0 ? Voxels.Mat.Grating : w.hall.MatAt(new float3(p.x, p.y - 0.04f, p.z)); } else m = ship.hull.grid.MatAt((float3)w.position - new float3(0, 0.04f, 0)); audio.Play(StepFor(m), Random.Range(0.8f, 1));
         }
 
         /// <summary>The floor decides the step, so a new room needs no sound work.</summary>

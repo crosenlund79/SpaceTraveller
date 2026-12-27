@@ -17,7 +17,7 @@ namespace HumanityScattered.Space
     /// </summary>
     public sealed class Wreck : MonoBehaviour
     {
-        const float Show = 14000, Hide = 17000;
+        const float ShowAt = 14000, HideAt = 17000;
         public SalvageSiteDefinition def; public double3 position; public NavTarget target; public readonly List<Loot> loot = new List<Loot>(); public bool Shown => body; SaveData save; GameAssets assets; GameObject body; int cycle = -1;
         public bool Known => target != null; public int LeftCount => Salvage.Left(save, def).Count; public bool Scanned => save.Wreck(def.id)?.scanned ?? false;
 
@@ -25,7 +25,7 @@ namespace HumanityScattered.Space
 
         public void Tick(double3 ship, Camera cam, float dt)
         {
-            double d = math.distance(ship, position); if (!body && d < Show) Build(); else if (body && d > Hide) Clear(); if (!body) return;
+            double d = math.distance(ship, position); if (!body && d < ShowAt) Build(); else if (body && d > HideAt) Clear(); if (!body) return;
             transform.SetPositionAndRotation(WorldSpace.ToLocal(position), Quaternion.Euler(def.euler)); if ((save.Wreck(def.id)?.cycle ?? 0) != cycle) { DropLoot(); SpawnLoot(); }
             bool scanned = Scanned; foreach (var l in loot)
             {
@@ -50,13 +50,13 @@ namespace HumanityScattered.Space
         {
             cycle = save.Wreck(def.id)?.cycle ?? 0; foreach (var f in Salvage.Left(save, def))
             {
-                var root = new GameObject("Loot " + f.Name).transform; root.SetParent(transform, false); root.localPosition = f.position; if (f.module) Module(f.module, root); else { var m = ModelLibrary.Spawn(f.commodity.model, root); m.transform.localPosition = -ModelLibrary.Model(f.commodity.model).bounds.center; }
+                var root = new GameObject("Loot " + f.Name).transform; root.SetParent(transform, false); root.localPosition = f.position; if (f.module) Show(f.module, root); else { var m = ModelLibrary.Spawn(f.commodity.model, root); m.transform.localPosition = -ModelLibrary.Model(f.commodity.model).bounds.center; }
                 var mat = new Material(assets.fx); mat.SetTexture("_Tex", assets.glow); var glow = ShipEffects.Render("Glow", root, SolarSystemView.QuadMesh(), mat); var r = new System.Random(def.seed + f.index); loot.Add(new Loot { find = f, root = root, glow = glow, glowMat = mat, home = f.position, axis = new Vector3((float)r.NextDouble() - .5f, 1, (float)r.NextDouble() - .5f).normalized });
             }
         }
 
         /// <summary>The module itself, as it would look on a mount.</summary>
-        static void Module(ModuleDefinition d, Transform root)
+        internal static void Show(ModuleDefinition d, Transform root)
         {
             var made = new Dictionary<string, Transform>(); foreach (var p in d.parts)
             {

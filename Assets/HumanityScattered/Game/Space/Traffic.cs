@@ -40,7 +40,7 @@ namespace HumanityScattered.Space
         /// <summary>Adds a ship. Everything else about it is up to the caller.</summary>
         public Vessel Add(string def, Side side, Job job, double3 at, string name = null)
         {
-            var d = g.assets.Npc(def); if (!d) { Debug.LogError("[HS] No such vessel: " + def); return null; } var v = new Vessel { id = ++serial, def = d, side = side, job = job, position = at, goal = at, seed = random.NextUInt() | 1, name = name ?? Name(side), next = Time.time + random.NextFloat(FarStep) }; v.Equip(); v.Hurt = OnHurt; v.Lost = OnLost; v.SystemLost = (a, b, c) => SystemLost?.Invoke(a, b, c); all.Add(v); return v;
+            var d = g.assets.Npc(def); if (!d) { Debug.LogError("[HS] No such vessel: " + def); return null; } var v = new Vessel { id = ++serial, def = d, side = side, job = job, position = at, goal = at, seed = random.NextUInt() | 1, name = name ?? Name(side), next = Time.time + random.NextFloat(FarStep) }; v.post = at; v.Equip(); v.Hurt = OnHurt; v.Lost = OnLost; v.SystemLost = (a, b, c) => SystemLost?.Invoke(a, b, c); all.Add(v); return v;
         }
 
         public void Remove(Vessel v) { Hide(v); v.gone = true; all.Remove(v); names.Remove(v.name); }
@@ -164,7 +164,7 @@ namespace HumanityScattered.Space
         {
             // Somebody calls for help: the nearest free patrol goes, wherever the player is.
             var call = all.Where(x => x.UnderAttack && x.Alive && x.side == Side.Civil && x.contract == null && x.lastHitBy is Vessel p && p.Alive && p.side == Side.Pirate).OrderBy(x => math.distance(x.position, v.position)).FirstOrDefault(); if (call != null && math.distance(call.position, v.position) < HelpReach && !all.Exists(o => o != v && o.job == Job.Patrol && o.foe == call.lastHitBy)) { Engage(v, call.lastHitBy); return; }
-            var seen = all.Find(x => x.side == Side.Pirate && x.Alive && x.contract == null && x.cruise <= 0 && math.distance(x.position, v.position) < 9000); if (seen != null) { Engage(v, seen); return; } if (g.fighter.Wanted && !g.Docked && math.distance(g.fighter.At, v.position) < 9000 && g.ship.cruise != Ships.CruiseState.Active) { Engage(v, g.fighter); return; }
+            var seen = all.Find(x => x.side == Side.Pirate && x.Alive && x.contract == null && x.cruise <= 0 && math.distance(x.position, v.position) < 9000); if (seen != null) { Engage(v, seen); return; } if (g.fighter.Wanted && !g.Docked && !g.hiding.Unremarkable && math.distance(g.fighter.At, v.position) < 9000 && g.ship.cruise != Ships.CruiseState.Active) { Engage(v, g.fighter); return; }
             if (v.phase == Phase.Cruise) { if (v.cruise <= 0) { if (There(v, 1500)) { v.phase = Phase.Watching; v.wait = random.NextFloat(30, 80); } else v.cruise = 1; } return; } if (v.phase != Phase.Watching) { v.phase = Phase.Watching; v.wait = 10; } if (v.wait > 0) { if (There(v, 90)) v.goal = v.position + (double3)random.NextFloat3Direction() * 1100; return; } v.body.Restore(); Go(v, Beat(), Phase.Cruise);
         }
 
@@ -177,11 +177,14 @@ namespace HumanityScattered.Space
             var prey = all.Where(x => x.side == Side.Civil && x.contract == null && x.Alive && !x.Inside && x.phase != Phase.Docked && (x.phase == Phase.Mining || x.phase == Phase.Cruise) && !Guarded(x.position)).ToList(); if (prey.Count > 0) Engage(v, prey[random.NextInt(prey.Count)]);
         }
         bool Guarded(double3 p) => all.Exists(x => x.side == Side.Law && x.Alive && math.distance(x.position, p) < 12000);
-        bool PlayerIsPrey() => !g.Docked && g.docking.State == Ships.DockState.None && !g.fold.Busy && g.Seated && g.save.clock > 10 && !world.stations.Exists(s => math.distance(s.Gate, g.fighter.At) < 9000) && !Guarded(g.fighter.At);
+        bool PlayerIsPrey() => !g.Docked && !g.boarding.Attached && !g.hiding.Unremarkable && g.docking.State == Ships.DockState.None && !g.fold.Busy && g.Seated && g.save.clock > 10 && !world.stations.Exists(s => math.distance(s.Gate, g.fighter.At) < 9000) && !Guarded(g.fighter.At);
 
         /// <summary>Goes for somebody: first there, then at them.</summary>
         public void Engage(Vessel v, IFighter foe) { if (foe == null || !foe.Alive) return; v.foe = foe; v.grudge = 90; bool close = math.distance(foe.At, v.position) < Interdict; v.phase = close ? Phase.Fighting : Phase.Hunting; if (!close) v.cruise = math.max(v.cruise, math.distance(foe.At, v.position) > 7000 ? 1 : 0); }
         public void StandDown(Vessel v) { v.foe = null; if (v.phase == Phase.Fighting || v.phase == Phase.Hunting) { v.phase = v.job == Job.Patrol ? Phase.Watching : v.job == Job.Raid ? Phase.Lurking : v.job == Job.Scripted ? Phase.Holding : v.trips < 0 || v.job == Job.Haul ? Phase.Cruise : Phase.Mining; v.wait = 15; v.goal = v.phase == Phase.Cruise ? Lane(v.to) : v.position; if (v.phase == Phase.Mining) v.wait = random.NextFloat(40, 90); } }
+
+        /// <summary>A crew is sure about the player. Ships of a contract wait for its scene to decide; the others go for it if it is their trade.</summary>
+        public void Found(Vessel v) { if (v.foe != null || v.boarded || v.derelict || v.contract != null) return; if (v.side == Side.Pirate && Raids && v.phase != Phase.Fleeing || v.side == Side.Law && g.fighter.Wanted) Engage(v, g.fighter); }
 
         /// <summary>Everything to do with an opponent. Returns true while there is one.</summary>
         bool Fight(Vessel v, float dt)
@@ -191,7 +194,7 @@ namespace HumanityScattered.Space
                 bool clear = v.foe == null || !v.foe.Alive || math.distance(v.foe.At, v.position) > 3000 || !v.UnderAttack && v.wait < -14; if (v.cruise > 0) { if (There(v, 1e9)) { v.phase = Phase.Lurking; v.wait = 100; } return true; } if (!v.ship) v.position += (double3)(float3)(v.heading * Vector3.forward) * v.def.flight.values.maxSpeed * dt;
                 if (clear && v.job != Job.Scripted || clear && v.side == Side.Pirate) { v.foe = null; v.cruise = 1; v.goal = Hideout(); if (v.contract != null) { v.job = Job.Raid; v.contract = null; v.leader = null; } } return true;
             }
-            if (v.foe == null) return false; if (!v.foe.Alive || v.foe is Vessel q && (q.gone || q.Inside) || v.foe == g.fighter && !g.fighter.Reachable) { StandDown(v); return false; }
+            if (v.foe == null) return false; if (!v.foe.Alive || v.foe is Vessel q && (q.gone || q.Inside) || v.foe == g.fighter && (!g.fighter.Reachable || g.boarding.On(v) || g.hiding.Quiet && v.watch.state < Alertness.Detected && !v.UnderAttack && v.phase == Phase.Fighting)) { StandDown(v); return false; }
             double d = math.distance(v.foe.At, v.position); if (v.phase == Phase.Hunting)
             {
                 v.goal = v.foe.At; if (v.foe is Vessel t && d < Interdict && t.cruise > 0) { t.cruise = 0; t.velocity = 0; } if (d < Interdict || v.cruise <= 0 && d < 7000) { v.cruise = 0; v.phase = Phase.Fighting; v.wait = 0; if (v.ship) v.ship.state.velocity = math.mul(v.ship.state.rotation, new float3(0, 0, v.def.flight.values.maxSpeed)); return true; } if (v.cruise <= 0) v.cruise = 1; if (v.foe == g.fighter && g.ship.cruise == Ships.CruiseState.Active && v.wait < GiveUp) StandDown(v); return true;
@@ -203,7 +206,7 @@ namespace HumanityScattered.Space
         // ------------------------------------------------------------------ what happens to them
         void OnHurt(Vessel v, IFighter by)
         {
-            if (by == null) return; if (by == g.fighter && v.side != Side.Pirate) { g.fighter.Offend(v); if (v.side == Side.Law) Engage(v, by); } bool first = v.foe == null || !v.foe.Alive; if (!v.reported) { v.reported = true; Attacks++; Attacked?.Invoke(v, by); }
+            if (by == null) return; if (by == g.fighter && !v.derelict) v.watch.Alarm(g.ship.WorldPosition); if (v.derelict) return; if (by == g.fighter && v.side != Side.Pirate) { g.fighter.Offend(v); if (v.side == Side.Law) Engage(v, by); } bool first = v.foe == null || !v.foe.Alive; if (!v.reported) { v.reported = true; Attacks++; Attacked?.Invoke(v, by); }
             if (v.phase == Phase.Fleeing) return; if (v.cruise > 0) v.cruise = 0; if (first || v.side == Side.Pirate && by == g.fighter && !(v.foe is GameFighter) && random.NextFloat() < 0.25f) { v.foe = by; v.grudge = 60; if (v.phase != Phase.Fighting) { v.phase = Phase.Fighting; v.wait = 0; } }
             foreach (var w in all) if (w != v && w.side == v.side && w.side != Side.Civil && w.foe == null && w.Alive && math.distance(w.position, v.position) < 6000) Engage(w, by);
         }

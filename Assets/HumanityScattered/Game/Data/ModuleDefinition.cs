@@ -15,6 +15,7 @@ namespace HumanityScattered.Data
         [Tooltip("Scanner reach in metres, seconds per scan, reach for wreck signals in kilometres, seams shown per rock")] public float scanRange; public float scanSeconds, signalKm; public int seams;
         [Tooltip("Recovery reach in metres, speed, and share of the goods that survives")] public float salvageRange; public float salvageRate, efficiency = 1;
         [Tooltip("Shield generators: capacity, points regained per second, and seconds without a hit before that starts")] public float shield; public float shieldRegen, shieldDelay;
+        [Tooltip("Sensors of other ships: metres at which a ship with an ordinary signature is noticed, and half of the sector watched in degrees, 0: all round")] public float watch; public float watchArc; [Tooltip("Dampers: share of the signature of drives, of heat, and of power and hull that they take away")] [Range(0, 0.9f)] public float dampEngine; [Range(0, 0.9f)] public float dampHeat, dampField;
         [Tooltip("Armour: points of hull integrity it adds")] public float armour;
         [Tooltip("What it takes, as a part of a large ship, before it fails. 0: by size")] public float structure;
         [Tooltip("Cargo modules: extra units")] public int cargoUnits;

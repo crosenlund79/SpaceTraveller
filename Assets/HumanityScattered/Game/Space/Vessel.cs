@@ -23,6 +23,7 @@ namespace HumanityScattered.Space
         public IFighter foe; public float grudge; /* seconds until it looks for another opponent */ public Vessel leader; /* wingmen follow */
         // contracts
         public string contract; public bool prize; /* the one a bounty is for */ public bool holdFire;
+        /* stealth and boarding: what this crew knows of the player, with what it looks, where it belongs, where it goes round, and where it turns */ public readonly Watcher watch = new Watcher(); public List<Eye> eyes; public double3 post; public double3[] beat; public int beatAt; public Vector3? face; /* nobody aboard, reactor cold */ public bool derelict; /* the player hangs on her: she stays where she is */ public bool boarded; public bool portSeen, eyesKnown;
         public NpcShip ship; public float next, skill = 0.45f; public bool gone; public float attackedAt = -999; public IFighter lastHitBy; public bool playerHelped, reported;
 
         public string Name => name; public Side Side => side; public Combatant Body => body; public bool Alive => !gone && !body.Dead; public double3 At => position; public float3 Speed => velocity; public float Radius => def.collision.Length > 0 ? def.collision[0].extents.magnitude : 8;

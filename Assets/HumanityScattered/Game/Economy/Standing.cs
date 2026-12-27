@@ -36,7 +36,7 @@ namespace HumanityScattered.Economy
         /// <summary>The ship was shot down. Own goods are lost, sealed freight fails, a tug brings the hull home. Ships, equipment and progress stay.</summary>
         public static long Lost(SaveData s, GameAssets a)
         {
-            long fee = RescueFee(s.credits); s.credits -= fee; s.earned -= fee; foreach (var c in Contracts.Open(s).Where(c => c.kind == ContractKind.Freight).ToArray()) Contracts.Fail(s, c, "Cargo lost in a fight", a); s.cargo.Clear(); s.losses++; var o = s.Ship(s.activeShip); if (o != null) o.damage = 1 - AfterRescue; return fee;
+            long fee = RescueFee(s.credits); s.credits -= fee; s.earned -= fee; foreach (var c in Contracts.Open(s).Where(c => c.kind == ContractKind.Freight).ToArray()) Contracts.Fail(s, c, "Cargo lost in a fight", a); s.cargo.Clear(); Boardings.Lost(s); s.losses++; var o = s.Ship(s.activeShip); if (o != null) o.damage = 1 - AfterRescue; return fee;
         }
     }
 }

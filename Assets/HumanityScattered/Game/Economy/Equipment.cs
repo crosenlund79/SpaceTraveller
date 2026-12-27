@@ -37,7 +37,7 @@ namespace HumanityScattered.Economy
             return o.hardware;
         }
         static MountRecord Record(string mount, ModuleDefinition m) => new MountRecord { mount = mount, module = m ? m.id : "", components = Components(m) };
-        static string[] Components(ModuleDefinition m) => m && m.defaultComponents != null ? m.defaultComponents.Where(c => c).Select(c => c.id).ToArray() : new string[0];
+        public static string[] Components(ModuleDefinition m) => m && m.defaultComponents != null ? m.defaultComponents.Where(c => c).Select(c => c.id).ToArray() : new string[0];
         static MountRecord On(SaveData s, ShipDefinition d, string mount) => Fit(s, d)?.Find(r => r.mount == mount);
 
         public static int Stored(SaveData s, string module) => s.stores.Count(m => m.module == module);

@@ -115,7 +115,7 @@ namespace HumanityScattered.Models
             r.Box(Mat.DarkMetal, float3(-2.2f, -0.2f, HatchZ - 0.6f), float3(-1.7f, 2.2f, HatchZ + 0.6f), 0.08f); r.Box(Mat.Hazard, float3(-2.25f, -0.15f, HatchZ - 0.55f), float3(-2.1f, 2.15f, HatchZ + 0.55f)); r.Box(Mat.DarkMetal, float3(-2.3f, -0.05f, HatchZ - 0.5f), float3(-2.1f, 2.05f, HatchZ + 0.5f));
         }
 
-        static void Rooms(VoxelRecipe r)
+        internal static void Rooms(VoxelRecipe r)
         {
             r.Loft(Mat.CabinTrim, 3.75f, float4(1.55f, 1.18f, 0, 1.1f), 0.5f, 5.0f, float4(1.66f, 1.16f, 0, 1.1f), 0.55f, OpMode.Paint); r.Loft(Mat.CabinTrim, 5.0f, float4(1.66f, 1.16f, 0, 1.1f), 0.55f, 7.05f, float4(1.2f, 0.45f, 0, 0.39f), 0.25f, OpMode.Paint); r.Loft(Mat.Air, 3.8f, float4(1.5f, 1.1f, 0, 1.1f), 0.5f, 5.0f, float4(1.6f, 1.1f, 0, 1.1f), 0.55f, OpMode.Cut); r.Loft(Mat.Air, 5.0f, float4(1.6f, 1.1f, 0, 1.1f), 0.55f, 7.0f, float4(1.15f, 0.39f, 0, 0.39f), 0.2f, OpMode.Cut); r.Cut(float3(-1.4f, 0, 3.8f), float3(1.4f, 0.8f, 6.2f));
             ShipModels.Room(r, float3(-1.65f, 0, 0.4f), float3(1.65f, 2.15f, 3.6f), Mat.CabinTrim, 0.35f); ShipModels.Room(r, float3(-1.55f, 0, -2.3f), float3(1.55f, 1.95f, 0.2f), Mat.StationDark, 0.4f); ShipModels.Doorway(r, 3.6f, 3.8f); ShipModels.Doorway(r, 0.2f, 0.4f);

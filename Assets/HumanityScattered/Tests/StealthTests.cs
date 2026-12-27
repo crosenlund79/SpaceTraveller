@@ -1,0 +1,137 @@
+using System.Collections.Generic;
+using System.Linq;
+using HumanityScattered.Combat;
+using HumanityScattered.Data;
+using HumanityScattered.Economy;
+using HumanityScattered.Models;
+using HumanityScattered.Ships;
+using HumanityScattered.Space;
+using HumanityScattered.Voxels;
+using NUnit.Framework;
+using Unity.Mathematics;
+using UnityEngine;
+
+using Security = HumanityScattered.Combat.Security;
+using Task = HumanityScattered.Combat.Task;
+
+namespace HumanityScattered.Tests
+{
+    public class StealthTests
+    {
+        static GameAssets G => Work.G; static List<InstalledModule> Fit(ShipDefinition d, params string[] more) => d.mounts.Where(m => m.defaultModule && m.type != MountType.Utility || more.Length == 0 && m.defaultModule).Select(m => m.defaultModule).Concat(more.Select(G.Module)).Select(m => new InstalledModule { def = m }).ToList();
+        static float Total(ShipDefinition d, Conduct c, params string[] more) => Signature.Of(d, Fit(d, more), c).Total; static readonly Conduct Cruising = new Conduct { throttle = 1, heat = 0.7f, shield = 1 }, Hidden = new Conduct { throttle = 0.3f, heat = 0.15f, quiet = true };
+
+        [Test] public void EverythingAShipDoesShowsAndNothingHidesItCompletely()
+        {
+            var d = G.Ship("wayfarer"); float calm = Total(d, Cruising); void Louder(Conduct c, string what) => Assert.Greater(Total(d, c), calm, what); var a = Cruising; a.boost = true; Louder(a, "boost"); a = Cruising; a.scanning = true; Louder(a, "scanner"); a = Cruising; a.firing = true; Louder(a, "guns"); a = Cruising; a.cruise = true; Louder(a, "cruise"); a = Cruising; a.lights = true; Louder(a, "lights"); a = Cruising; a.heat = 1; Louder(a, "heat");
+            foreach (var s in G.ships) { Assert.Less(Total(s, Hidden), Total(s, Cruising) * 0.6f, s.id); Assert.GreaterOrEqual(Total(s, Hidden, "damper_px", "damper_lx", "damper_e2"), Signature.Floor * 0.99f, s.id + " is never invisible"); }
+            Assert.AreEqual("nightjar", G.ships.OrderBy(s => Total(s, Cruising)).First().id); Assert.AreEqual("nightjar", G.ships.OrderBy(s => Total(s, Hidden)).First().id);
+        }
+
+        [Test] public void DampersWorkOnWhatTheyAreMadeForAndCostSomething()
+        {
+            var d = G.Ship("nightjar"); var none = Signature.Of(d, Fit(d, "scanner_s1"), Cruising); var e = Signature.Of(d, Fit(d, "scanner_s1", "damper_e2"), Cruising); var h = Signature.Of(d, Fit(d, "scanner_s1", "damper_h1"), Cruising); Assert.Less(e.engine, none.engine * 0.6f); Assert.Less(h.heat, none.heat * 0.6f); Assert.AreEqual(none.engine, h.engine, 0.01f);
+            var all = G.modules.Where(m => m.role == ModuleRole.Damper).ToArray(); Assert.GreaterOrEqual(all.Length, 6); foreach (var m in all) { Assert.Greater(m.mass, 100, m.id); Assert.Less(m.power, 0, m.id + " needs power"); Assert.Greater(m.dampEngine + m.dampHeat + m.dampField, 0.3f); Assert.Less(Mathf.Max(m.dampEngine, m.dampHeat, m.dampField), 0.75f); Assert.IsTrue(G.ships.All(s => s.mounts.Any(p => ShipHardware.Compatible(p, m, out _))), m.id + " fits every ship"); }
+        }
+
+        [Test] public void CoverageComesFromTheSensorsThatAreFitted()
+        {
+            foreach (var id in new[] { "harrow", "harrow_refit", "palisade", "raider", "brute", "patrol" })
+            {
+                var v = new Vessel { def = G.Npc(id), side = Side.Pirate, name = id, seed = 5 }; v.Equip(); var eyes = Coverage.Of(v.def, v.loadout, v.systems); Assert.Greater(eyes.Count, 0, id + " can see"); float loud = Total(G.Ship("drayhorse"), Cruising), soft = Total(G.Ship("nightjar"), Hidden); var ranges = Coverage.Sides.Select(s => Coverage.RangeFrom(v.def, eyes, s.dir, loud)).ToArray(); Assert.Greater(ranges.Max(), ranges.Min() * 1.4f, id + " has a side that sees less"); foreach (var s in Coverage.Sides) Assert.LessOrEqual(Coverage.RangeFrom(v.def, eyes, s.dir, soft), Coverage.RangeFrom(v.def, eyes, s.dir, loud) + 1);
+                if (v.systems == null) continue; float best = Coverage.Sides.Max(s => Coverage.RangeFrom(v.def, eyes, s.dir, loud)); foreach (var x in v.systems.all.Where(x => x.kind == SystemKind.Sensor)) v.systems.Damage(x, x.hpMax); eyes = Coverage.Of(v.def, v.loadout, v.systems); Assert.Less(Coverage.Sides.Max(s => Coverage.RangeFrom(v.def, eyes, s.dir, loud)), best * 0.05f, id + " without sensors is blind");
+            }
+        }
+
+        [Test] public void EveryBoardingPortCanBeReachedByAQuietShipAndByEveryHull()
+        {
+            var jar = G.Ship("nightjar"); float soft = Total(jar, Hidden, "damper_e2", "damper_h1"); foreach (var d in G.npcShips.Where(s => s.interior != ""))
+            {
+                Assert.IsNotNull(InteriorKit.Get(d.interior), d.id); var ports = d.mounts.Where(m => m.defaultModule && m.defaultModule.role == ModuleRole.Port).ToArray(); Assert.Greater(ports.Length, 0, d.id); var v = new Vessel { def = d, side = Side.Pirate, name = d.id, seed = 5 }; v.Equip(); var eyes = Coverage.Of(d, v.loadout, v.systems);
+                foreach (var p in ports)
+                {
+                    foreach (var mine in G.ships) { var pose = Boarding.Berth(p, mine); Vector3 hatch = pose.position + pose.rotation * mine.hatchPosition; Vector3 end = Boarding.Mouth(p); Assert.Less(Mathf.Abs(hatch.y - end.y), 0.01f, "decks are level"); Assert.Less(Mathf.Abs(hatch.z - end.z), 0.01f); Assert.Greater(Vector3.Dot(pose.rotation * Vector3.left, -Boarding.Outward(p)), 0.99f, "the hatch faces her"); foreach (var b in mine.collision) foreach (var q in d.collision) { Vector3 c = pose.position + pose.rotation * b.center; Vector3 e = pose.rotation * b.extents; e = new Vector3(Mathf.Abs(e.x), Mathf.Abs(e.y), Mathf.Abs(e.z)); Assert.IsFalse(Mathf.Abs(c.x - q.center.x) < e.x + q.extents.x && Mathf.Abs(c.y - q.center.y) < e.y + q.extents.y && Mathf.Abs(c.z - q.center.z) < e.z + q.extents.z, $"{mine.id} lies inside {d.id} at {p.id}"); } }
+                    if (d.Capital) { float worst = 0; for (float m = 60; m < 3000; m += 60) worst = Mathf.Max(worst, Coverage.Exposure(d, eyes, Boarding.Mouth(p) + Boarding.Outward(p) * m, soft) >= 1 ? Watcher.Rate(Coverage.Exposure(d, eyes, Boarding.Mouth(p) + Boarding.Outward(p) * m, soft)) * 60 / 25 : 0); Assert.Less(worst, 0.5f, d.id + ": a quiet pilot gets there"); }
+                }
+            }
+        }
+
+        [Test] public void CrewsBecomeSureInStepsAndForgetSlowly()
+        {
+            var w = new Watcher(); var seen = new List<Alertness> { w.state }; float t = 0; while (w.state != Alertness.Detected && t < 60) { if (w.Tick(1.5f, new double3(1, 2, 3), 0.1f)) seen.Add(w.state); t += 0.1f; } CollectionAssert.AreEqual(new[] { Alertness.Undetected, Alertness.Suspicious, Alertness.Investigating, Alertness.Detected }, seen); Assert.Greater(t, 4, "there is time to do something"); Assert.AreEqual(2, w.lastSeen.y);
+            float gone = 0; while (w.state != Alertness.Undetected && gone < 120) { w.Tick(0, 0, 0.1f); gone += 0.1f; } Assert.Greater(gone, 12); Assert.Less(gone, 60); Assert.AreEqual(2, w.lastSeen.y, "they look where they saw it last"); Assert.IsTrue(w.Alarm(5)); Assert.AreEqual(Alertness.Detected, w.state); w.Reset(); Assert.AreEqual(Alertness.Undetected, w.state); for (int i = 0; i < 600; i++) w.Tick(0.95f, 0, 0.1f); Assert.AreEqual(Alertness.Undetected, w.state, "outside the coverage nothing adds up");
+        }
+
+        // ------------------------------------------------------------------ inside
+        static readonly Dictionary<string, VoxelGrid> grids = new Dictionary<string, VoxelGrid>(); static VoxelGrid Grid(string id) { if (!grids.TryGetValue(id, out var g)) grids[id] = g = Bake(id); return g; }
+        static VoxelGrid Bake(string id) { var e = ModelLibrary.Get(InteriorKit.Get(id).Model); var b = BuildSettings.Default(e.cell); b.keepGrid = true; var m = new VoxelBuild(e.make(), b).Complete(); m.volume?.Dispose(); foreach (var c in m.chunks) Object.DestroyImmediate(c); return m.grid; }
+        [OneTimeTearDown] public void Free() { foreach (var g in grids.Values) g.Dispose(); grids.Clear(); }
+        static Infiltration Inside(string id, bool crew = true) { var g = Grid(id); return new Infiltration(InteriorKit.Get(id), (a, b) => g.Overlaps(a, b), crew); }
+
+        [Test] public void EveryRoomAndTaskCanBeReachedOnFoot()
+        {
+            foreach (var id in InteriorKit.Ids)
+            {
+                var l = InteriorKit.Get(id); var r = Inside(id); Vector3 lockIn = new Vector3(0, 0, 2.2f); Assert.IsNotNull(r.Route(lockIn, InteriorKit.Front(l, l.terminal), false), id + ": the terminal without opening a lock"); foreach (var (name, at) in new[] { ("records", InteriorKit.Front(l, l.records)), ("cradle", new Vector3(l.cradle.x, 0, l.cradle.z - 1.15f)) }.Concat(l.couplings.Select((c, i) => ("coupling " + i, InteriorKit.Front(l, c))))) Assert.IsNotNull(r.Route(lockIn, at, false, d => true), $"{id}: {name}"); Assert.IsNull(r.Route(lockIn, new Vector3(l.cradle.x, 0, l.cradle.z - 1.15f), false), id + ": the equipment is locked away");
+                foreach (var q in l.rooms) Assert.IsNotNull(r.Route(lockIn, q.Centre, false, d => true) ?? r.Route(lockIn, q.Centre + new Vector3(0.9f, 0, 0.9f), false, d => true) ?? r.Route(lockIn, q.Centre - new Vector3(0.9f, 0, 0.9f), false, d => true), $"{id}: {q.name}"); foreach (var d in r.drones) for (int i = 1; i < d.plan.path.Length; i++) Assert.IsNotNull(r.Route(d.plan.path[i - 1], d.plan.path[i], true), $"{id}: the guard's round"); Assert.Greater(l.cameras.Length, 0); Assert.Greater(l.drones.Length, 0);
+            }
+        }
+
+        [Test] public void SecurityNoticesInStepsAndCanBeAvoidedOrSwitchedOff()
+        {
+            var r = Inside("frigate"); Vector3 dark = new Vector3(0, 0, 2.2f); for (int i = 0; i < 600; i++) r.Tick(dark, true, 0.1f); Assert.AreEqual(Security.Calm, r.state, "the airlock is safe"); var cam = r.cameras[0]; Vector3 open = new Vector3(cam.plan.at.x + 3, 0, 6); var seen = new List<Security> { r.state }; for (int i = 0; i < 900 && r.state != Security.Alarm; i++) if (r.Tick(open, true, 0.05f)) seen.Add(r.state); Assert.AreEqual(Security.Alarm, r.state); CollectionAssert.Contains(seen, Security.Searching); Assert.AreEqual(1, r.alarms); Assert.Greater(r.alarmLeft, 50);
+            r.Begin(Task.Terminal, 0, open); for (int i = 0; i < 40; i++) r.Work(open, 0.1f); Assert.AreNotEqual(Security.Alarm, r.state, "called off"); Assert.Greater(r.camerasOff, 30); Assert.IsFalse(r.CameraSees(cam, open)); r.Trip(open); Assert.IsFalse(r.TerminalUseful, "but only once");
+            var s = Inside("frigate"); s.Begin(Task.Cover, 0, open); for (int i = 0; i < 20; i++) s.Work(open, 0.1f); for (int i = 0; i < 400; i++) s.Tick(open, true, 0.05f); Assert.IsFalse(s.cameras[0].sees); s.Begin(Task.Records, 0, open); s.Work(open, 1); s.Work(open + Vector3.right, 1); Assert.AreEqual(Task.None, s.Doing, "walking away stops the work");
+        }
+
+        [Test] public void GuardsWalkTheirRoundsHuntAndCanBeSwitchedOffFromBehind()
+        {
+            foreach (var id in InteriorKit.Ids)
+            {
+                var r = Inside(id); Vector3 lockIn = new Vector3(0, 0, 2.2f); foreach (var d in r.drones.Where(d => d.plan.path.Length > 1)) { var visited = new HashSet<int>(); for (int i = 0; i < 2400; i++) { r.Tick(lockIn, false, 0.05f); for (int k = 0; k < d.plan.path.Length; k++) if (Vector3.Distance(d.at, d.plan.path[k]) < 0.3f) visited.Add(k); } Assert.AreEqual(d.plan.path.Length, visited.Count, $"{id}: walks the whole round"); }
+                var g = r.drones[0]; Vector3 back = new Vector3(g.at.x, 0, g.at.z) - Quaternion.Euler(0, g.yaw, 0) * Vector3.forward * 1.0f; Assert.IsFalse(r.DroneSees(g, back), id + ": blind behind"); if (r.Behind(g, back)) { r.Begin(Task.Breaker, 0, back); for (int i = 0; i < 20; i++) r.Work(back, 0.1f); Assert.IsFalse(g.On); for (int i = 0; i < 600; i++) r.Tick(lockIn, false, 0.05f); Assert.IsTrue(g.On, "it starts again"); }
+                var h = Inside(id, false); var corridor = h.layout.rooms.First(q => q.kind == RoomKind.Corridor).Centre; h.Trip(corridor); for (int i = 0; i < 1600 && !h.Caught; i++) h.Tick(corridor, true, 0.05f); Assert.IsTrue(h.Caught, id + ": a guard comes for somebody who stays"); var e = Inside(id); e.Trip(lockIn); for (int i = 0; i < 1300 && !e.Caught; i++) e.Tick(lockIn, false, 0.05f); Assert.IsTrue(e.Caught, "her crew comes in the end");
+            }
+        }
+
+        [Test] public void BigShipsThatCarryNothingToTheCameraStillKeepHeadroom()
+        {
+            foreach (var id in InteriorKit.Ids) { var g = Grid(id); Assert.IsFalse(g.Overlaps(new float3(-0.3f, 0.05f, 0.05f), new float3(0.3f, 1.8f, 1.2f)), id + ": the collar is open"); Assert.IsTrue(g.Overlaps(new float3(0.55f, 0.5f, 0.05f), new float3(0.75f, 1.5f, 0.25f)), id + ": and closed beside the sleeve"); }
+        }
+
+        // ------------------------------------------------------------------ equipment and contracts
+        [Test] public void RareEquipmentIsNotForSaleAndComesOutOfShips()
+        {
+            var proto = Boardings.Rare(G, EquipmentTier.Prototype); var legacy = Boardings.Rare(G, EquipmentTier.Legacy); Assert.GreaterOrEqual(proto.Length, 2); Assert.GreaterOrEqual(legacy.Length, 2); foreach (var m in proto.Concat(legacy)) { Assert.IsFalse(G.Sites.Any(s => s.equipment.Contains(m) && m.forSale), m.id); Assert.IsTrue(G.ships.Any(s => s.mounts.Any(p => ShipHardware.Compatible(p, m, out _))), m.id + " can be used"); } Assert.IsFalse(G.modules.Any(m => m.tier == EquipmentTier.Anomaly), "not yet");
+            var ids = Enumerable.Range(0, 60).Select(i => Boardings.Prize(G, "ship " + i, i % 2 == 0).id).ToArray(); Assert.Greater(ids.Distinct().Count(), 3); CollectionAssert.AreEqual(ids, Enumerable.Range(0, 60).Select(i => Boardings.Prize(G, "ship " + i, i % 2 == 0).id).ToArray(), "always the same thing in the same ship");
+        }
+
+        [Test] public void FindsKeepTheirPartsFillTheHoldAndAreNeverDoubled()
+        {
+            var s = Work.New(); var m = Boardings.Rare(G, EquipmentTier.Prototype)[0]; var r = Boardings.Record(s, "hulk_9"); s.hulks.Add(new HulkRecord { id = "hulk_9", name = "x", system = s.system, vessel = "harrow", expires = 1e9 }); int units = s.CargoUnits; Assert.IsFalse(Boardings.Stow(s, r, m, "", 0), "no space"); Assert.IsFalse(r.taken); Assert.IsTrue(Boardings.Stow(s, r, m, "", 40)); Assert.IsFalse(Boardings.Stow(s, r, m, "", 40), "only once"); Assert.AreEqual(units + Boardings.Units(m), s.CargoUnits);
+            var t = Work.Reload(s); Assert.AreEqual(1, t.aboard.Count); Assert.IsTrue(t.boarded.Single().taken); int stores = t.stores.Count; var own = Boardings.Unload(t); Assert.AreEqual(1, own.Count); Assert.AreEqual(0, Boardings.Unload(t).Count); Assert.AreEqual(stores + 1, t.stores.Count); CollectionAssert.AreEqual(Equipment.Components(m), t.stores.Last().components); Assert.AreEqual(units, t.CargoUnits);
+        }
+
+        static Contract Take(SaveData s, ContractKind k, out SettlementDefinition site) { site = G.Sites.First(x => x.Offers(ServiceKind.Mercenary)); Standing.Add(s, s.system, 100); for (int i = 0; i < 40; i++) { var c = Contracts.SecurityBoard(s, G, site).Find(x => x.kind == k); if (c != null) { Assert.AreEqual(ContractResult.Ok, Contracts.Accept(s, c, 100)); return Contracts.Find(s, c.id); } s.clock += Contracts.BoardHours; } Assert.Fail("no " + k); return null; }
+
+        [Test] public void BoardingContractsAreOfferedDescribedAndPaidOnce()
+        {
+            foreach (var k in new[] { ContractKind.Retrieval, ContractKind.Intelligence, ContractKind.Sabotage, ContractKind.Recovery })
+            {
+                var s = Work.New(); var c = Take(s, k, out var site); var d = G.Npc(c.vessel); Assert.IsNotNull(d, c.vessel); Assert.AreNotEqual("", d.interior, k.ToString()); Assert.AreNotEqual("", Missions.Describe(c, G)); Assert.Greater(Missions.Brief(c).Length, 40); if (k == ContractKind.Retrieval || k == ContractKind.Recovery) { var m = G.Module(c.item); Assert.IsTrue(m.tier == EquipmentTier.Prototype || m.tier == EquipmentTier.Legacy); }
+                if (k == ContractKind.Sabotage) continue; Assert.IsFalse(Boardings.HandIn(s, G, c, site.id), "nothing to hand in yet"); if (c.item != "") Assert.IsTrue(Boardings.Stow(s, Boardings.Record(s, c.id), G.Module(c.item), c.id, 100)); c.step = 1; s = Work.Reload(s); c = Contracts.Find(s, c.id); Assert.AreEqual(1, c.step); Assert.AreEqual(0, Boardings.Unload(s).Count, "the client's property does not go into the store"); long had = s.credits; Assert.IsFalse(Boardings.HandIn(s, G, c, "somewhere")); Assert.IsTrue(Boardings.HandIn(s, G, c, site.id)); Assert.AreEqual(had + c.reward, s.credits); Assert.IsFalse(Boardings.HandIn(s, G, c, site.id)); Assert.AreEqual(had + c.reward, s.credits); Assert.AreEqual(0, s.aboard.Count);
+            }
+        }
+
+        [Test] public void LosingTheShipLosesTheFindButNotTheContract()
+        {
+            var s = Work.New(); var c = Take(s, ContractKind.Retrieval, out _); Boardings.Stow(s, Boardings.Record(s, c.id), G.Module(c.item), c.id, 100); c.step = 1; Boardings.Lost(s); Assert.AreEqual(0, s.aboard.Count); Assert.AreEqual(0, c.step); Assert.IsTrue(c.Open); Assert.IsFalse(s.boarded.Exists(r => r.key == c.id), "she has another one in the cradle");
+            Boardings.Stow(s, Boardings.Record(s, c.id), G.Module(c.item), c.id, 100); c.step = 1; Contracts.Fail(s, c, "Given up", G); Assert.AreEqual(0, s.aboard.Count, "given up: the client's property goes back"); var broken = Work.New(); broken.aboard = null; broken.boarded = null; Assert.IsTrue(broken.Repair()); Assert.AreEqual(0, broken.aboard.Count);
+        }
+
+        [Test] public void GamesFromEarlierMilestonesLoad()
+        {
+            var s = JsonUtility.FromJson<SaveData>("{\"version\":1,\"clock\":50,\"credits\":900,\"activeShip\":\"shrike\",\"ships\":[{\"id\":\"wayfarer\"},{\"id\":\"shrike\",\"damage\":0.25}],\"system\":\"barnard\",\"qw\":1,\"kills\":3,\"hulks\":[{\"id\":\"hulk_1\",\"name\":\"Harrow\",\"system\":\"barnard\",\"vessel\":\"harrow\",\"seed\":5,\"expires\":70,\"intact\":true,\"modules\":[\"turret_w1\"]}]}"); Assert.IsTrue(s.Repair()); Assert.AreEqual(0, s.aboard.Count); Assert.AreEqual(0, s.boarded.Count); Assert.AreEqual(900, s.credits); Assert.AreEqual("shrike", s.activeShip); var site = Hulks.Site(s.hulks[0], G); Assert.IsTrue(site.pieces.Any(p => p.model == "war_port"), "an older wreck can be boarded too");
+        }
+    }
+}

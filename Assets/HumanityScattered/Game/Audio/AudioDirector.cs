@@ -108,10 +108,13 @@ namespace HumanityScattered.Audio
         public float ClosedTo(Place p, float z = 0) => Acoustics.Closed(place, listenerZ, p, z, doors, hatchZ, hatchOpen, hallDoor);
         public bool Inside => place != Place.Outside;
 
+        /// <summary>Bare metal rooms with little in them.</summary>
+        static readonly AcousticSpace BoardedRoom = new AcousticSpace(0.45f, -15, 0.9f);
+
         void Locate(Game g)
         {
-            var s = g.ship; var w = g.walker; bool walking = g.rig.mode == ViewMode.Walking; hatchZ = s.def.hatchPosition.z; hatchOpen = g.Docked && g.station.gangwayExtend >= 1 ? s.hatchOpen : 0; hallDoor = g.Docked ? g.station.hall.doorOpen : 0; doors.Clear(); foreach (var d in s.doors) doors.Add((d.def.z, d.open));
-            place = walking ? !w.OutsideShip ? Place.Ship : w.InHall.z > Models.ConcourseKit.DoorZ ? Place.Hall : Place.Tunnel : g.rig.mode == ViewMode.Cockpit ? Place.Ship : Place.Outside; listenerZ = walking ? w.position.z : s.def.seatPosition.z;
+            var s = g.ship; var w = g.walker; bool walking = g.rig.mode == ViewMode.Walking; hatchZ = s.def.hatchPosition.z; hatchOpen = g.Docked && g.station.gangwayExtend >= 1 || g.boarding.Sealed ? s.hatchOpen : 0; hallDoor = w.hall?.EntryOpen ?? 0; doors.Clear(); foreach (var d in s.doors) doors.Add((d.def.z, d.open));
+            place = walking ? !w.OutsideShip ? Place.Ship : w.InHall.z > (w.hall?.EntryZ ?? Models.ConcourseKit.DoorZ) ? Place.Hall : Place.Tunnel : g.rig.mode == ViewMode.Cockpit ? Place.Ship : Place.Outside; listenerZ = walking ? w.position.z : s.def.seatPosition.z;
         }
 
         /// <summary>For measurements: with sound off nothing plays and nothing is computed.</summary>
@@ -144,7 +147,7 @@ namespace HumanityScattered.Audio
             var s = g.settings; float k = 1 - Mathf.Exp(-6 * dt), air = places.Air; pauseGain = Mathf.MoveTowards(pauseGain, g.Paused ? 0.25f : 1, dt * 3);
             // In a vacuum the outside is only imagined: what reaches the ear comes through the hull. In an atmosphere the air carries it.
             hullCut = Mathf.Lerp(hullCut, place == Place.Outside ? Mathf.Lerp(5200, 16000, air) : 9500, k); outsideCut = Mathf.Lerp(outsideCut, place == Place.Outside ? Mathf.Lerp(5200, 16000, air) : 2200, k); worldCut = Mathf.Lerp(worldCut, place == Place.Outside ? Mathf.Lerp(4200, 16000, air) : place == Place.Ship ? 750 : place == Place.Tunnel ? 1100 : 480, k);
-            var to = place == Place.Outside ? new AcousticSpace(0.3f, -60, 0.5f) : place == Place.Tunnel ? new AcousticSpace(0.75f, -13, 0.8f) : place == Place.Hall && g.station.site.sound ? g.station.site.sound.hall : ship.RoomAt(g, listenerZ); room = AcousticSpace.Lerp(room, to, 1 - Mathf.Exp(-3.5f * dt));
+            var to = place == Place.Outside ? new AcousticSpace(0.3f, -60, 0.5f) : place == Place.Tunnel ? new AcousticSpace(0.75f, -13, 0.8f) : place == Place.Hall && g.boarding.Attached ? BoardedRoom : place == Place.Hall && g.station.site.sound ? g.station.site.sound.hall : ship.RoomAt(g, listenerZ); room = AcousticSpace.Lerp(room, to, 1 - Mathf.Exp(-3.5f * dt));
             if (!bank.mixer) return; float quiet = 1 - 0.55f * voice.Duck, hush = 1 - ship.Hush;
             void Set(string n, float v) => bank.mixer.SetFloat(n, v); void Volume(string n, float slider, float gain) => Set(n, Mathf.Max(-80, Acoustics.Decibels(slider) + (gain <= 0.0001f ? -80 : 20 * Mathf.Log10(gain))));
             Volume("MasterVol", s.master, 1); Volume("EffectsVol", s.effects, pauseGain * quiet); Volume("InterfaceVol", s.effects, 1); Volume("AmbienceVol", s.ambience, pauseGain * quiet * hush); Volume("VoiceVol", s.voice, 1); Volume("MusicVol", s.music, quiet * hush);

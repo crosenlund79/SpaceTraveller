@@ -36,7 +36,7 @@ namespace HumanityScattered
             ApplySettings(); yield return null;
 
             save = forceNew ? null : SaveData.Read(SavePath); forceNew = false; hadSave = save != null && assets.FindSystem(save.system) && save.ships.All(s => assets.Ship(s.id)); if (!hadSave) save = SaveData.New(assets.starterShip.id, assets.system.id);
-            save.cargo.RemoveAll(c => !assets.Commodity(c.id)); markets = new Markets(save, assets.Sites); var sys = assets.FindSystem(save.system); var hull = assets.Ship(save.activeShip);
+            save.cargo.RemoveAll(c => !assets.Commodity(c.id)); save.aboard.RemoveAll(i => !assets.Module(i.module)); markets = new Markets(save, assets.Sites); var sys = assets.FindSystem(save.system); var hull = assets.Ship(save.activeShip);
             ModelCache.Salt = (uint)Animator.StringToHash(typeof(ModelCache).Module.ModuleVersionId.ToString()); ModelCache.Folder = System.IO.Path.Combine(Application.persistentDataPath, "models"); ModelLibrary.Init(assets); StationModels.Register(); AsteroidField.RegisterModels(); foreach (var s in assets.Sites) ConcourseKit.Register(s);
             var hardware = assets.modules.SelectMany(m => m.parts).Select(p => p.model).Concat(assets.components.Select(c => c.model)).Where(m => !string.IsNullOrEmpty(m)).Distinct().Select(m => (m, 0));
             var jobs = SystemWorld.Models(sys).Concat(HullModels(hull)).Concat(hardware).Concat(assets.commodities.Select(c => (c.model, 0))).Concat(assets.npcShips.SelectMany(HullModels)).ToList(); yield return LoadModels(jobs, (f, n) => Progress(0.9f * f, f < 0.1f ? "LAYING THE KEEL" : f < 0.7f ? "OPENING THE PORTS" : "SCATTERING THE BELT"));
@@ -57,7 +57,7 @@ namespace HumanityScattered
         static IEnumerable<(string, int)> HullModels(ShipDefinition d) { for (int l = 0; l < ModelLibrary.Get(d.hullModel).lods; l++) yield return (d.hullModel, l); }
 
         /// <summary>Builds the models that are not in the library yet, a few at a time.</summary>
-        static IEnumerator LoadModels(IEnumerable<(string id, int lod)> want, System.Action<float, int> progress = null, int atOnce = 5)
+        internal static IEnumerator LoadModels(IEnumerable<(string id, int lod)> want, System.Action<float, int> progress = null, int atOnce = 5)
         {
             var jobs = want.Distinct().Where(j => ModelLibrary.Model(j.id, j.lod) == null).ToList(); var active = new List<(string id, int lod, VoxelBuild b)>(); int started = 0, done = 0;
             while (done < jobs.Count)
@@ -83,7 +83,7 @@ namespace HumanityScattered
         void OnShift(Vector3 d) { ship.OnShift(d); traffic.OnShift(d); rig.OnShift(d); fx.OnShift(d); audioDirector.OnShift(d); foreach (var s in world.stations) s.transform.position += d; if (world.surface) world.surface.OnShift(); }
 
         /// <summary>Connects everything that stays to a newly built system.</summary>
-        void EnterWorld() { worldReady = true; docking.Listen(world.Nearest(ship.WorldPosition)); fx.SetWorld(world); target = targets.LastOrDefault(t => t.station) ?? targets[0]; tools.NewSystem(); Locked = null; calls.Clear(); FitCombat(!fitted); fitted = true; traffic.NewSystem(); hud.NewSystem(); menus.NewSystem(); if (view.Sun) view.Sun.shadows = settings.shadows == 0 ? LightShadows.None : LightShadows.Soft; }
+        void EnterWorld() { worldReady = true; docking.Listen(world.Nearest(ship.WorldPosition)); fx.SetWorld(world); target = targets.LastOrDefault(t => t.station) ?? targets[0]; tools.NewSystem(); Locked = null; calls.Clear(); FitCombat(!fitted); fitted = true; traffic.NewSystem(); hiding.NewSystem(); hud.NewSystem(); menus.NewSystem(); if (view.Sun) view.Sun.shadows = settings.shadows == 0 ? LightShadows.None : LightShadows.Soft; }
 
         bool fitted;
 
@@ -96,12 +96,12 @@ namespace HumanityScattered
             ship.Impact += (v, p) => { rig.Shake(Mathf.Clamp(v * 0.03f, 0.15f, 1)); audioDirector.ship.Hit(v, p); if (v > 6) fx.ImpactAt(p, (ship.transform.position - p).normalized, Mathf.Clamp(v * 0.04f, 0.4f, 1.4f), true); if (v > 18) hud.Message("COLLISION. REDUCE SPEED"); };
             ship.CruiseChanged += (a, b) => { audioDirector.ship.Cruise(a, b); if (b == CruiseState.Active) rig.Shake(0.8f); else if (a == CruiseState.Active) rig.Shake(0.5f); };
             docking.Changed += s => { if (s == DockState.Guided || s == DockState.Landing && docking.InTransit) audioDirector.Play("ui.comm"); if (s == DockState.Departing) { fx.Vapour(ship.transform.position - ship.transform.up * 1.2f, -ship.transform.up * 2, 1, 20); menus.ResetLab(); } if (s == DockState.Docked || s == DockState.Departing) BuildUsables(); };
-            docking.Clamped += () => { var st = station; rig.Shake(0.45f); hud.Message($"{(st.OnSurface ? "LANDED" : "DOCKED")} AT {st.site.shortName}, {st.site.padName}"); for (int i = -1; i <= 1; i += 2) fx.Vapour(ship.transform.TransformPoint(new Vector3(1.3f * i, -1.2f, 0)), ship.transform.right * i * 2.5f, 1.2f, 14); save.lastDock = st.site.id; Save(); };
+            docking.Clamped += () => { var st = station; rig.Shake(0.45f); hud.Message($"{(st.OnSurface ? "LANDED" : "DOCKED")} AT {st.site.shortName}, {st.site.padName}"); for (int i = -1; i <= 1; i += 2) fx.Vapour(ship.transform.TransformPoint(new Vector3(1.3f * i, -1.2f, 0)), ship.transform.right * i * 2.5f, 1.2f, 14); save.lastDock = st.site.id; ship.quiet = false; boarding.Landed(st.site.id); Save(); };
             BuildUsables();
         }
 
         /// <summary>Puts the carried cargo in the hold: visible containers and real mass.</summary>
-        public void ShowCargo() { if (ship.hardware == null) return; ship.ShowCargo(save.cargo.Select(c => (assets.Commodity(c.id).model, c.units))); ship.CargoMass = save.cargo.Sum(c => assets.Commodity(c.id).mass * c.units); }
+        public void ShowCargo() { if (ship.hardware == null) return; ship.ShowCargo(save.cargo.Select(c => (assets.Commodity(c.id).model, c.units))); ship.CargoMass = save.cargo.Sum(c => assets.Commodity(c.id).mass * c.units) + save.aboard.Sum(i => assets.Module(i.module)?.mass ?? 0); }
 
         void StoreHardware() => save.Ship(ship.def.id).hardware = ship.hardware.mounts.Select(m => new MountRecord { mount = m.point.id, module = m.module?.def.id ?? "", components = m.module == null ? new string[0] : m.module.parts.Where(p => p.component).Select(p => p.component.id).ToArray() }).ToList();
         void RestoreHardware() => ship.hardware.Match(Equipment.Fit(save, ship.def), assets);
@@ -124,16 +124,23 @@ namespace HumanityScattered
         /// <summary>Call after every trade: hold, mass and saved game follow.</summary>
         public void AfterTrade() { ShowCargo(); Save(); }
 
+        public void NewUsables() => BuildUsables();
+        /// <summary>Takes the controls away for a scene, and gives them back.</summary>
+        public void Hold(bool on) => busy = on;
+
         void BuildUsables()
         {
             usables.Clear(); var d = ship.def; Vector3 h = d.hatchPosition; Usable Add(Vector3 p, float reach, System.Func<string> label, System.Action use, System.Func<bool> when = null) { var u = new Usable { point = p, reach = reach, label = label, use = use, when = when }; usables.Add(u); return u; } bool Aboard() => !walker.OutsideShip; void No() => audioDirector.Play("ui.deny");
             Add(d.seatPosition + new Vector3(0, 0.85f, 0), 1.75f, () => "Take the pilot seat", SitDown, Aboard);
-            Add(new Vector3(h.x + 0.23f, 1.15f, h.z), 1.35f, () => !Docked ? "Docking hatch: no seal outside, locked" : station.gangwayExtend < 1 ? "Docking hatch: gangway extending" : ship.hatchTarget > 0 ? "Close the hatch" : "Open the hatch", () => { if (Docked && station.gangwayExtend >= 1 && walker.position.x > h.x + 0.28f) { ship.hatchTarget = 1 - ship.hatchTarget; audioDirector.Play("hand.switch"); } else No(); }, Aboard);
+            Add(new Vector3(h.x + 0.23f, 1.15f, h.z), 1.35f, () => !Docked && !boarding.Attached ? "Docking hatch: no seal outside, locked" : !SealedOutside ? "Docking hatch: gangway extending" : ship.hatchTarget > 0 ? "Close the hatch" : "Open the hatch", () => { if (SealedOutside && walker.position.x > h.x + 0.28f) { ship.hatchTarget = 1 - ship.hatchTarget; audioDirector.Play("hand.switch"); } else No(); }, Aboard);
             Add(d.lightSwitch, 1.5f, () => cabinTarget > 0.5f ? "Dim the cabin lights" : "Turn up the cabin lights", () => { cabinTarget = cabinTarget > 0.5f ? 0.16f : 1; audioDirector.Play("hand.switch"); }, Aboard);
             Add(d.bunk, 1.7f, () => !Docked ? "Bunk: sleep only when docked" : NextDeadline < 8 ? $"Sleep eight hours. A contract is due in {math.max(0, NextDeadline):0.0}" : "Sleep eight hours", () => { if (Docked) StartCoroutine(Sleep(8)); else No(); }, Aboard);
+            if (boarding.Attached) boarding.Usables((p, r, label, use, when) => Add(p, r, label, use, when));
             if (!Docked) return;
             foreach (var k in station.hall.desks) { var desk = k; Add(Concourse.ToShip(k.person, d), 2.9f, () => $"{Concourse.Title(desk.bay.service)}: talk to {desk.bay.clerk}", () => { audioDirector.Play("ui.comm", 0.7f); menus.OpenService(desk); }, () => walker.Ashore); }
         }
+
+        bool SealedOutside => Docked && station.gangwayExtend >= 1 || boarding.Sealed;
 
         // ---- environment lab (F5): the same landing ground under another sky. A development tool, not a place. ----
         public Station LabSite => Docked && station.OnSurface ? station : null;
@@ -180,11 +187,11 @@ namespace HumanityScattered
         /// <summary>Rescue for a ship in trouble: back to the last pad in this system, or to where the game began.</summary>
         public void ReturnToDock()
         {
-            if (fold.Busy) { hud.Message("NOT DURING A FOLD"); return; } menus.ShowBench(false); var st = world.Find(save.lastDock); if (st) PlaceDocked(st); else if (world.system == assets.system) PlaceAtStart(); else PlaceDocked(world.stations[0]);
+            if (fold.Busy) { hud.Message("NOT DURING A FOLD"); return; } boarding.Reset(); menus.ShowBench(false); var st = world.Find(save.lastDock); if (st) PlaceDocked(st); else if (world.system == assets.system) PlaceAtStart(); else PlaceDocked(world.stations[0]);
             rig.mode = ViewMode.Walking; hud.FadeTo(1, true); hud.FadeTo(0); Save();
         }
         /// <summary>Automated tests: the opening situation again, with everything owned kept.</summary>
-        public void Restart() { menus.ShowBench(false); PlaceAtStart(); rig.mode = ViewMode.Walking; hud.FadeTo(1, true); hud.FadeTo(0); }
+        public void Restart() { boarding.Reset(); menus.ShowBench(false); PlaceAtStart(); rig.mode = ViewMode.Walking; hud.FadeTo(1, true); hud.FadeTo(0); }
 
         public void Begin()
         {
@@ -201,7 +208,7 @@ namespace HumanityScattered
         {
             if (!worldReady || fold.InTunnel || busy && !switching && fold.Busy) return false;
             StoreHardware(); if (!Down) save.Ship(ship.def.id).damage = Mathf.Clamp(1 - fighter.Body.HullShare, 0, 0.95f); StoreRocks(); save.system = system.id; foreach (var s in world.stations) save.SetSky(s.site.id, s.skyHours); bool held = docking.State != DockState.None && docking.State != DockState.Guided; save.dockedAt = held ? station.site.id : "";
-            var p = ship.WorldPosition; var q = ship.transform.rotation; save.x = p.x; save.y = p.y; save.z = p.z; save.qx = q.x; save.qy = q.y; save.qz = q.z; save.qw = q.w; save.target = target?.name ?? "";
+            var p = boarding.Attached ? boarding.SavedPosition : ship.WorldPosition; var q = ship.transform.rotation; save.x = p.x; save.y = p.y; save.z = p.z; save.qx = q.x; save.qy = q.y; save.qz = q.z; save.qw = q.w; save.target = target?.name ?? "";
             try { save.Write(SavePath); return true; } catch (System.Exception e) { Debug.LogWarning("Game not saved: " + e.Message); hud.Message("THE GAME COULD NOT BE SAVED: " + e.Message.ToUpperInvariant(), 8); return false; }
         }
 
@@ -238,7 +245,7 @@ namespace HumanityScattered
             while (fold.Closed < 1) yield return null; float t0 = Time.realtimeSinceStartup; StoreRocks();
             foreach (var s in world.stations) save.SetSky(s.site.id, s.skyHours); save.clock += FoldHours(system, to); save.jumps++; markets.Advance(); yield return LoadModels(SystemWorld.Models(to), null, 3);
             // The exchange: no frame shows it, the fold is closed all around the ship.
-            var (at, facing) = to.Place(to.arrivalSite, save.SkyHours(to.arrivalSite.id)); double3 arrive = at + (double3)(float3)(facing * to.arrivalOffsetKm) * 1000; var old = world; worldReady = false; traffic.Clear(); missions.NewSystem(); Locked = null; docking.Reset(); ship.controlsLocked = true; docking.Leave(); if (old.surface) SurfaceView.Clear(old.view); old.gameObject.SetActive(false); Destroy(old.gameObject);
+            var (at, facing) = to.Place(to.arrivalSite, save.SkyHours(to.arrivalSite.id)); double3 arrive = at + (double3)(float3)(facing * to.arrivalOffsetKm) * 1000; var old = world; worldReady = false; boarding.Reset(); traffic.Clear(); missions.NewSystem(); Locked = null; docking.Reset(); ship.controlsLocked = true; docking.Leave(); if (old.surface) SurfaceView.Clear(old.view); old.gameObject.SetActive(false); Destroy(old.gameObject);
             WorldSpace.MoveTo(arrive - (double3)(float3)ship.transform.position); world = Child<SystemWorld>(to.displayName); var build = world.Build(to, save, assets, PlanetTexture); build.MoveNext(); target = targets[0]; fx.SetWorld(world); hud.NewSystem(); menus.NewSystem(); yield return null; while (build.MoveNext()) yield return null;
             int tiles = 3; while (!view.BakeSome(tiles)) { yield return null; tiles = Mathf.Clamp(Time.unscaledDeltaTime < 0.04f ? tiles + 1 : tiles * 2 / 3, 1, 48); }
             EnterWorld(); target = world.TargetOf(world.Find(to.arrivalSite.id)); var look = Quaternion.LookRotation((Vector3)(float3)(target.position - ship.WorldPosition)); ship.transform.rotation = look; ship.state.rotation = look; ship.state.velocity = 0; rig.SnapChase(); course = null; field.Prime(ship.WorldPosition); fx.Carried(0, true);

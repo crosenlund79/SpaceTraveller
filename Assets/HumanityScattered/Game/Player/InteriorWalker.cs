@@ -21,15 +21,16 @@ namespace HumanityScattered.Player
         public event System.Action<Vector3> Footstep;
         /// <summary>True while the docking tunnel is attached and may be entered.</summary>
         public bool gangwayOpen;
-        /// <summary>The concourse of the settlement the ship is docked at, or null.</summary>
-        public Concourse hall;
+        /// <summary>What is behind the hatch: the concourse of a settlement, the inside of a boarded ship, or null.</summary>
+        public IDeck hall; /// <summary>Share of the ordinary speed: less with something heavy in both arms.</summary>
+        public float burden = 1;
 
         public InteriorWalker(PlayerShip s) { Board(s); }
         /// <summary>Continues in another ship. The caller sets the new position.</summary>
         public void Board(PlayerShip s) { ship = s; blockers.Clear(); blockers.Add(new Bounds(s.def.seatPosition + new Vector3(0, 0.6f, -0.05f), new Vector3(0.56f, 1.2f, 0.62f))); }
         /// <summary>Position in the concourse, whose hall begins at z = 0. Negative z: still in the tunnel or the ship.</summary>
-        public Vector3 InHall => Concourse.FromShip(position, ship.def);
-        public bool Ashore => hall && gangwayOpen && InHall.z > 0;
+        public Vector3 InHall => Place(position); Vector3 Place(Vector3 p) => hall != null ? hall.From(p, ship.def) : Concourse.FromShip(p, ship.def);
+        public bool Ashore => hall != null && gangwayOpen && InHall.z > 0;
         public bool OutsideShip => position.x < ship.def.hatchPosition.x - 0.05f;
         public float EyeHeight => Eye;
         public Vector3 EyePosition => position + Vector3.up * (Eye + Mathf.Sin(bob * 2) * 0.018f * BobAmount);
@@ -42,9 +43,9 @@ namespace HumanityScattered.Player
             if (lo.x < h.x - 0.12f)
             {
                 // Beyond the hatch: the attached tunnel, whose walls are plain planes, then the hall's own voxels.
-                if (!gangwayOpen || !hall) return true; float inHall = Concourse.FromShip(p, ship.def).z;
+                if (!gangwayOpen || hall == null) return true; float inHall = Place(p).z;
                 if (inHall < 0.2f) { if (!level || lo.y < -0.02f && inHall < 0) return true; if (p.x < h.x - 0.52f && inHall < -0.3f) return lo.y < -0.02f; }
-                if (inHall > -0.3f) { Vector3 a = Concourse.FromShip(new Vector3(p.x, lo.y, p.z), ship.def); return hall.Blocked(new float3(a.x - Half, a.y, a.z - Half), new float3(a.x + Half, a.y + Height - up, a.z + Half)); }
+                if (inHall > -0.3f) { Vector3 a = Place(new Vector3(p.x, lo.y, p.z)); return hall.Blocked(new float3(a.x - Half, a.y, a.z - Half), new float3(a.x + Half, a.y + Height - up, a.z + Half)); }
             }
             if (!gangwayOpen && lo.x < h.x + 0.26f && lo.z < h.z + 0.45f && hi.z > h.z - 0.45f) return true;
             if (ship.hull.grid.Overlaps(lo, hi)) return true;
@@ -59,7 +60,7 @@ namespace HumanityScattered.Player
             yaw += look.x; pitch = Mathf.Clamp(pitch + look.y, -85, 85);
             Vector3 want = Quaternion.Euler(0, yaw, 0) * new Vector3(move.x, 0, move.y);
             if (want.sqrMagnitude > 1) want.Normalize();
-            velocity = Vector3.Lerp(velocity, want * Speed, 1 - Mathf.Exp(-12 * dt));
+            velocity = Vector3.Lerp(velocity, want * Speed * burden, 1 - Mathf.Exp(-12 * dt));
             Vector3 old = position;
             int n = Mathf.Max(1, Mathf.CeilToInt(velocity.magnitude * dt / 0.04f));
             for (int i = 0; i < n; i++) { Slide(new Vector3(velocity.x * dt / n, 0, 0)); Slide(new Vector3(0, 0, velocity.z * dt / n)); }

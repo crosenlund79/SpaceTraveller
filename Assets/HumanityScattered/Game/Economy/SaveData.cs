@@ -47,11 +47,13 @@ namespace HumanityScattered.Economy
         public long fromTrade, fromMining, fromFreight, fromSalvage;
         // Conflict, since M005
         public List<StandingRecord> standing = new List<StandingRecord>(); public List<HulkRecord> hulks = new List<HulkRecord>(); public long fromSecurity; public int kills, losses, hulkSerial;
+        // Boarding, since M007
+        public List<AboardItem> aboard = new List<AboardItem>(); public List<BoardRecord> boarded = new List<BoardRecord>();
         [Tooltip("Developer options have been used in this game")] public bool developer;
 
         public static SaveData New(string ship, string system) { var s = new SaveData { activeShip = ship, system = system }; s.ships.Add(new OwnedShip { id = ship }); return s; }
         public OwnedShip Ship(string id) => ships.Find(s => s.id == id);
-        public int CargoUnits { get { int n = 0; foreach (var c in cargo) n += c.units; return n; } }
+        public int CargoUnits { get { int n = 0; foreach (var c in cargo) n += c.units; foreach (var i in aboard) n += i.units; return n; } }
 
         // ---- the player's own goods; contract goods are never among them ----
         public CargoLot Lot(string id) => cargo.Find(c => c.id == id && c.Own);
@@ -110,7 +112,7 @@ namespace HumanityScattered.Economy
             foreach (var s in ships) s.hardware = s.hardware ?? new List<MountRecord>(); stores.RemoveAll(m => m == null || string.IsNullOrEmpty(m.module)); rocks.RemoveAll(r => r == null || string.IsNullOrEmpty(r.rock) || !(r.taken > 0));
             seen.Clear(); wrecks.RemoveAll(w => w == null || string.IsNullOrEmpty(w.site) || !seen.Add(w.site)); foreach (var w in wrecks) w.taken = w.taken ?? new List<int>(); foreach (var c in cargo) { c.contract = c.contract ?? ""; c.mined = Math.Max(0, Math.Min(c.mined, c.units)); c.salvaged = Math.Max(0, Math.Min(c.salvaged, c.units - c.mined)); }
             Standing.Repair(this); hulks = hulks ?? new List<HulkRecord>(); hulks.RemoveAll(h => h == null || string.IsNullOrEmpty(h.id) || string.IsNullOrEmpty(h.system) || h.expires < clock || double.IsNaN(h.x + h.y + h.z)); foreach (var s in ships) s.damage = float.IsNaN(s.damage) ? 0 : Math.Max(0, Math.Min(0.95f, s.damage));
-            Contracts.Repair(this);
+            aboard = aboard ?? new List<AboardItem>(); Contracts.Repair(this); Boardings.Repair(this);
             if (qx * qx + qy * qy + qz * qz + qw * qw < 0.5f) { qx = qy = qz = 0; qw = 1; }
             return !(double.IsNaN(x) || double.IsNaN(y) || double.IsNaN(z));
         }

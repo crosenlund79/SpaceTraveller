@@ -22,6 +22,8 @@ namespace HumanityScattered.Ships
         public readonly List<Door> doors = new List<Door>(); public Transform hatch; public float hatchOpen, hatchTarget;
         public FlightState state; public FlightInput input; public FlightPerformance performance = FlightPerformance.Nominal;
         public float throttle, boostCharge = 1; public bool boosting; public bool controlsLocked;
+        /// <summary>Silent running: a third of the drive, no boost, shield down, everything that is not needed switched off.</summary>
+        public bool quiet; public const float QuietThrottle = 0.35f;
         public CruiseState cruise; public float cruiseTimer, cruiseSpeed; public string cruiseBlock;
         public readonly List<TurretController> turrets = new List<TurretController>(); /* the first one, for sound and the workshop */ public TurretController turret => turrets.Count > 0 ? turrets[0] : null;
         public Vector3 acceleration; // world, for camera and thruster effects
@@ -122,6 +124,7 @@ namespace HumanityScattered.Ships
             else
             {
                 if (cruise == CruiseState.Spooling) { cruiseTimer += dt; input.throttle = Mathf.Max(input.throttle, 0.6f); if (cruiseTimer >= tuning.cruiseSpool) { cruiseSpeed = math.length(state.velocity); SetCruise(CruiseState.Active); } }
+                if (quiet) { throttle = Mathf.Clamp(throttle, -QuietThrottle, QuietThrottle); input.throttle = Mathf.Clamp(input.throttle, -QuietThrottle, QuietThrottle); input.boost = false; }
                 boosting = input.boost && boostCharge > 0.02f && performance.boost > 0 && !input.brake;
                 var i = input; i.boost = boosting;
                 boostCharge = Mathf.Clamp01(boostCharge + (boosting ? -dt / tuning.boostSeconds : dt / tuning.boostRecharge));
@@ -164,7 +167,7 @@ namespace HumanityScattered.Ships
         }
 
         // ------------------------------------------------------------------ in-system cruise (conventional drive)
-        public void ToggleCruise() { if (cruise != CruiseState.Off) SetCruise(CruiseState.Off); else if (cruiseBlock == null) { cruiseTimer = 0; SetCruise(CruiseState.Spooling); } }
+        public void ToggleCruise() { if (cruise != CruiseState.Off) SetCruise(CruiseState.Off); else if (cruiseBlock == null) { quiet = false; cruiseTimer = 0; SetCruise(CruiseState.Spooling); } }
 
         void SetCruise(CruiseState s)
         {

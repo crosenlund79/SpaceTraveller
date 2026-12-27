@@ -20,7 +20,7 @@ namespace HumanityScattered
         /// <summary>Seconds the law will still be after the player for attacking somebody.</summary>
         public float wanted; public bool Wanted => wanted > 0; public float lastHit = -99; readonly HashSet<int> offended = new HashSet<int>();
         /// <summary>Out in the open, where somebody could start a fight.</summary>
-        public bool Reachable => g.Started && Alive && !g.Docked && !g.fold.Busy && !g.Down && g.docking.State != DockState.Landing && g.docking.State != DockState.Departing;
+        public bool Reachable => g.Started && Alive && !g.Docked && !g.fold.Busy && !g.Down && !g.boarding.Attached && g.docking.State != DockState.Landing && g.docking.State != DockState.Departing;
         public void Register() { if (g.ship) foreach (var c in g.ship.Boxes) HitBoxes.Add(c, this); }
         public void Struck(in Blow b, Vector3 point, Vector3 normal, IFighter by, InstalledModule part) => g.PlayerStruck(b, point, normal, by);
         /// <summary>The player has shot at somebody who did nothing. A single stray round is forgiven.</summary>
@@ -31,14 +31,14 @@ namespace HumanityScattered
     /// <summary>Fighting: the target the player has picked, damage, defeat, repairs and reputation.</summary>
     public sealed partial class Game
     {
-        [System.NonSerialized] public Traffic traffic; [System.NonSerialized] public Missions missions; [System.NonSerialized] public GameFighter fighter;
+        [System.NonSerialized] public Traffic traffic; [System.NonSerialized] public Missions missions; [System.NonSerialized] public GameFighter fighter; [System.NonSerialized] public Hiding hiding; [System.NonSerialized] public Boarding boarding;
         /// <summary>The ship the player has picked out.</summary>
         public Vessel Locked { get; private set; } /// <summary>The part of a large ship the guns are laid on; null: the middle of the ship.</summary>
         public HullSystem Picked { get; private set; } public Vector3 LeadPoint { get; private set; } public bool LeadValid { get; private set; } public bool Down { get; private set; } /* shot down, waiting for the tug */ public float ReputationHere => Standing.Of(save, system.id); float alarmNext; public const double LockReach = 20000; readonly Dictionary<int, NavTarget> calls = new Dictionary<int, NavTarget>();
 
         void InitCombat()
         {
-            fighter = new GameFighter(this); traffic = new Traffic(this); missions = new Missions(this); traffic.Attacked += OnAttack; traffic.Lost += OnVesselLost; traffic.Saved += OnSaved; traffic.SystemLost += OnSystemLost;
+            fighter = new GameFighter(this); traffic = new Traffic(this); missions = new Missions(this); hiding = new Hiding(this); boarding = new Boarding(this); traffic.Attacked += OnAttack; traffic.Lost += OnVesselLost; traffic.Saved += OnSaved; traffic.SystemLost += OnSystemLost;
         }
 
         /// <summary>Limits of the player's ship from what is fitted now. fresh: another ship, or a loaded game.</summary>
@@ -46,8 +46,8 @@ namespace HumanityScattered
 
         void TickCombat(float dt)
         {
-            if (Docked) { fighter.Body.shield = Mathf.MoveTowards(fighter.Body.shield, fighter.Body.shieldMax, dt * 30); fighter.Body.energy = fighter.Body.energyMax; } fighter.Body.Tick(dt); fighter.wanted = Mathf.Max(0, fighter.wanted - dt);
-            if (dt > 0 && worldReady && !fold.Busy) { traffic.Tick(dt); if (Started) missions.Tick(dt); foreach (var id in calls.Keys.ToArray()) { var v = traffic.all.Find(x => x.id == id); if (v == null || !v.Alive || !v.UnderAttack && !v.reported) Drop(id); else calls[id].position = v.position; } }
+            if (Docked) { fighter.Body.shield = Mathf.MoveTowards(fighter.Body.shield, fighter.Body.shieldMax, dt * 30); fighter.Body.energy = fighter.Body.energyMax; } fighter.Body.Tick(dt); if (ship.quiet) { if (Docked || fold.Busy) ship.quiet = false; fighter.Body.shield = Mathf.MoveTowards(fighter.Body.shield, 0, (fighter.Body.shieldMax * 0.3f + fighter.Body.shieldRegen) * dt); } fighter.wanted = Mathf.Max(0, fighter.wanted - dt);
+            if (dt > 0 && worldReady && !fold.Busy) { traffic.Tick(dt); hiding.Tick(dt); if (Started) missions.Tick(dt); foreach (var id in calls.Keys.ToArray()) { var v = traffic.all.Find(x => x.id == id); if (v == null || !v.Alive || !v.UnderAttack && !v.reported) Drop(id); else calls[id].position = v.position; } }
             if (Locked != null && (!Locked.Alive || Locked.Inside || Locked.cruise > 4000 || math.distance(Locked.position, ship.WorldPosition) > LockReach * 1.3)) Lock(null); if (Picked != null && (Locked?.systems == null || !Picked.Working)) Picked = null; LeadValid = false; if (Locked == null || !Locked.ship || Docked) return;
             var w = ship.turrets.Select(t => t.Weapon).FirstOrDefault(x => x && x.damage > 0 && x.weapon == WeaponKind.Projectile); if (w == null) return; LeadPoint = (Vector3)Lead.Point(ship.transform.position, ship.state.velocity, AimAt(Locked), Locked.velocity, w.projectileSpeed); LeadValid = Vector3.Distance(LeadPoint, ship.transform.position) < w.range * 1.25f;
         }
@@ -88,7 +88,7 @@ namespace HumanityScattered
         IEnumerator ShotDown()
         {
             if (Down) yield break; Down = true; busy = true; fx.Explosion(ship.transform.position + ship.transform.forward * 4, ship.state.velocity, 9); audioDirector.combat.Exploded(ship.transform.position, 9); rig.Shake(1.5f); ship.throttle = 0; menus.CloseService(); hud.Message("REACTOR SHUT DOWN. EMERGENCY BEACON SENT", 6); float t = Time.time + 1.6f; while (Time.time < t) yield return null; hud.FadeTo(1); while (hud.FadeLevel < 0.99f) yield return null;
-            long fee = Hull.Lost(save, assets); missions.Reset(); traffic.NewSystem(); missions.NewSystem(); Locked = null; fighter.Forgive(); foreach (var id in calls.Keys.ToArray()) Drop(id); save.clock += 6; markets.Advance(); if (ship.cruise != CruiseState.Off) ship.ToggleCruise(); ship.controlsLocked = false; FitCombat(true); fighter.Body.shield = 0; ShowCargo(); busy = false; Down = false; ReturnToDock(); hud.Message($"A TUG BROUGHT YOU IN. RESCUE FEE {fee:#,0} CREDITS. YOUR CARGO IS GONE; AN ENGINEER CAN MEND THE HULL", 10);
+            ship.quiet = false; boarding.Reset(); long fee = Hull.Lost(save, assets); missions.Reset(); traffic.NewSystem(); missions.NewSystem(); Locked = null; fighter.Forgive(); foreach (var id in calls.Keys.ToArray()) Drop(id); save.clock += 6; markets.Advance(); if (ship.cruise != CruiseState.Off) ship.ToggleCruise(); ship.controlsLocked = false; FitCombat(true); fighter.Body.shield = 0; ShowCargo(); busy = false; Down = false; ReturnToDock(); hud.Message($"A TUG BROUGHT YOU IN. RESCUE FEE {fee:#,0} CREDITS. YOUR CARGO IS GONE; AN ENGINEER CAN MEND THE HULL", 10);
         }
 
         // ------------------------------------------------------------------ repairs
@@ -120,7 +120,13 @@ namespace HumanityScattered
 
         void LeaveHulk(Vessel v)
         {
-            var h = v.systems == null ? Hulks.Leave(save, system.id, v.name, v.def.id, v.cargo, v.units, v.position) : Hulks.Leave(save, system.id, v.name, v.def.id, null, 0, v.position, Hulks.Surviving(v.systems, v.stranded, v.seed), v.stranded, (float3)v.heading.eulerAngles); var w = world.AddHulk(h, save, assets); if (w && math.distance(v.position, ship.WorldPosition) < 40000) { world.Chart(w); NewTargets(); }
+            var h = v.systems == null ? Hulks.Leave(save, system.id, v.name, v.def.id, v.cargo, v.units, v.position) : Hulks.Leave(save, system.id, v.name, v.def.id, null, 0, v.position, Hulks.Surviving(v.systems, v.stranded, v.seed), v.stranded, (float3)v.heading.eulerAngles); boarding.BecameWreck(v, h.id); var w = world.AddHulk(h, save, assets); if (w && math.distance(v.position, ship.WorldPosition) < 40000) { world.Chart(w); NewTargets(); }
+        }
+
+        /// <summary>The prepared couplings give way: her drive and her shield are gone.</summary>
+        public void CutPower(Vessel v)
+        {
+            if (v.systems == null) return; foreach (var s in v.systems.all.Where(x => x.Working && (x.kind == SystemKind.Engine || x.kind == SystemKind.Shield || x.kind == SystemKind.Vent)).ToArray()) if (v.systems.Damage(s, s.hpMax)) { if (v.ship) v.ship.crew?.Ruin(s, true); v.systems.Fit(v.body); } v.body.shield = 0; if (v.ship) audioDirector.combat.Groan(v.ship.transform.position); hud.Message($"{v.name.ToUpperInvariant()} HAS LOST HER POWER", 5);
         }
 
         // ------------------------------------------------------------------ developer options

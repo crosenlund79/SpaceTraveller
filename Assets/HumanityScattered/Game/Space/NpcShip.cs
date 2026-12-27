@@ -42,7 +42,7 @@ namespace HumanityScattered.Space
         /// <summary>Flies the plan of the traffic: to the goal, at the opponent, or at a rock.</summary>
         public void Tick(float dt)
         {
-            if (dt <= 0) return; v.body.Tick(dt); charge = Mathf.Clamp01(charge + (boosting ? -dt / Values.boostSeconds : dt / Values.boostRecharge));
+            if (dt <= 0) return; if (v.boarded || v.derelict) { Drift(); return; } v.body.Tick(dt); charge = Mathf.Clamp01(charge + (boosting ? -dt / Values.boostSeconds : dt / Values.boostRecharge));
             if (v.cruise > 0) { transform.SetPositionAndRotation(WorldSpace.ToLocal(v.position), v.heading); state.rotation = v.heading; state.velocity = v.velocity; state.angularVelocity = 0; throttle = 1.3f; solid.Forget(); AimIdle(dt); crew?.Tick(dt); return; }
             var me = new Contact { position = transform.position, velocity = state.velocity, radius = v.Radius }; FlightInput i; bool fight = (v.phase == Phase.Fighting || v.phase == Phase.Fleeing) && v.foe != null && v.foe.Alive;
             if (fight)
@@ -50,11 +50,15 @@ namespace HumanityScattered.Space
                 var foe = new Contact { position = WorldSpace.ToLocal(v.foe.At), velocity = v.foe.Speed, radius = v.foe.Radius }; float speed = 900; foreach (var t in turrets) if (t.Weapon && t.Weapon.projectileSpeed > 0) { speed = t.Weapon.projectileSpeed; break; }
                 if (v.phase == Phase.Fleeing && pilot.doing != Manoeuvre.Retreat) pilot.Do(Manoeuvre.Retreat, 90); if (v.side == Side.Civil && turrets.Count == 0 && pilot.doing != Manoeuvre.Retreat && pilot.doing != Manoeuvre.Evade) pilot.Do(Manoeuvre.Evade, 6); i = pilot.Fight(state, me, foe, v.body.HullShare, charge, speed, dt); if (pilot.doing == Manoeuvre.Retreat && v.phase == Phase.Fighting) v.phase = Phase.Fleeing;
             }
+            else if (v.face.HasValue && v.phase == Phase.Holding) { pilot.Forget(); i = Pilot.Steer(state, v.face.Value, 0, dt); }
             else { pilot.Forget(); i = pilot.GoTo(state, me, WorldSpace.ToLocal(Rock(dt, out bool atRock) ? rockAt : v.goal), v.phase == Phase.Mining ? 25 : v.phase == Phase.Docked ? 4 : v.phase == Phase.Arriving ? 20 /* mooring needs 30 */ : 60, v.phase == Phase.Mining || v.phase == Phase.Docked ? 45 : v.phase == Phase.Arriving ? 90 : Values.maxSpeed * 0.8f, Values.maxSpeed, dt, Values.braking); if (atRock) Cut(ref i, dt); else if (v.phase == Phase.Docked && pilot.doing == Manoeuvre.Idle) { var level = Quaternion.LookRotation(Vector3.ProjectOnPlane(transform.forward, v.to ? v.to.Up : Vector3.up), v.to ? v.to.Up : Vector3.up); i = Pilot.Steer(state, level * Vector3.forward, 0, dt); } }
             var fit = performance; if (crew != null) { var y = v.systems; fit.manoeuvre *= y.Turn; fit.thrust *= math.max(0.02f, y.Thrust); i.throttle *= y.Thrust; i.boost = false; } Avoid(ref i); i.boost &= charge > 0.05f && performance.boost > 0; boosting = i.boost; throttle = Mathf.Lerp(throttle, i.boost ? 1.4f : Mathf.Max(0.04f, i.throttle), 1 - Mathf.Exp(-5 * dt)); int steps = Mathf.Clamp(Mathf.CeilToInt(dt / 0.03f), 1, 3); float h = dt / steps;
             for (int s = 0; s < steps; s++) { FlightModel.Step(ref state, i, Values, fit, h); transform.SetPositionAndRotation(transform.position + (Vector3)state.velocity * h, state.rotation); if (crew == null) solid.Touch(ref state, 1, out _); }
             v.position = WorldSpace.ToWorld(transform.position); v.heading = transform.rotation; v.velocity = state.velocity; if (crew != null) crew.Tick(dt); else if (fight && !v.holdFire) Shoot(dt); else AimIdle(dt);
         }
+
+        /// <summary>Nobody steers: the ship stays exactly where it is, so that somebody can hang on to it.</summary>
+        void Drift() { state.velocity = 0; state.angularVelocity = 0; v.velocity = 0; throttle = 0; boosting = false; transform.SetPositionAndRotation(WorldSpace.ToLocal(v.position), v.heading); state.rotation = v.heading; }
 
         void AimIdle(float dt) { foreach (var t in turrets) t.Aim(transform.TransformPoint(new Vector3(0, 2, 400)), dt); }
 
@@ -99,7 +103,7 @@ namespace HumanityScattered.Space
 
         public void Look(Camera cam, float dt)
         {
-            bool cruising = v.cruise > 0; float hurt = v.body.HullShare; foreach (var p in plumes) { float l = p.of != null && !p.of.Working ? 0 : (cruising ? 1.6f : throttle) * (p.of?.Condition ?? 1) * (0.94f + 0.12f * Mathf.PerlinNoise(Time.time * 18, v.id)); p.t.localScale = l <= 0 ? Vector3.zero : new Vector3(p.size, p.size, p.size * (0.6f + l * 3.4f)); p.m.SetFloat("_Power", 0.2f + l * 0.8f); } ShipEffects.Face(glow, cam); float far = Vector3.Distance(transform.position, cam.transform.position); glow.localScale = Vector3.one * (plumes.Count > 0 ? plumes[0].size : 1) * (2.2f + throttle * 1.6f + far * 0.006f); glowMat.SetColor("_Color", v.side == Side.Pirate ? new Color(1.6f, 0.7f, 0.3f, 0.35f) : new Color(0.5f, 0.85f, 1.1f, 0.35f));
+            bool cruising = v.cruise > 0; float hurt = v.body.HullShare; if (v.derelict) { foreach (var p in plumes) p.t.localScale = Vector3.zero; glow.localScale = Vector3.zero; for (int k = 0; k < lamps.Count; k++) { ShipEffects.Face(lamps[k].t, cam); lamps[k].t.localScale = k == 1 && Mathf.Repeat(Time.time, 2.6f) < 0.12f ? Vector3.one * 1.6f : Vector3.zero; } return; } foreach (var p in plumes) { float l = p.of != null && !p.of.Working ? 0 : (cruising ? 1.6f : throttle) * (p.of?.Condition ?? 1) * (0.94f + 0.12f * Mathf.PerlinNoise(Time.time * 18, v.id)); p.t.localScale = l <= 0 ? Vector3.zero : new Vector3(p.size, p.size, p.size * (0.6f + l * 3.4f)); p.m.SetFloat("_Power", 0.2f + l * 0.8f); } ShipEffects.Face(glow, cam); float far = Vector3.Distance(transform.position, cam.transform.position); glow.localScale = Vector3.one * (plumes.Count > 0 ? plumes[0].size : 1) * (2.2f + throttle * 1.6f + far * 0.006f); glowMat.SetColor("_Color", v.side == Side.Pirate ? new Color(1.6f, 0.7f, 0.3f, 0.35f) : new Color(0.5f, 0.85f, 1.1f, 0.35f));
             foreach (var l in lamps) ShipEffects.Face(l.t, cam); if (crew != null) { glow.localScale *= v.systems.Thrust; crew.Look(dt); } if (hurt < 0.5f && Random.value < dt * (0.55f - hurt) * 40) g.fx.Smoke(transform.position + transform.rotation * Vector3.Scale(Random.insideUnitSphere, v.def.collision[0].extents), state.velocity, v.Radius * 0.16f); if (hurt < 0.3f && Random.value < dt * 3) g.fx.Sparks(transform.position + transform.rotation * Vector3.Scale(Random.onUnitSphere, v.def.collision[0].extents), state.velocity, 0.6f);
         }
 

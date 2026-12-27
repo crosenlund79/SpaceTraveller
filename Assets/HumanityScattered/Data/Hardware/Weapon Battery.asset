@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca478ff1090b28f4eb6e65cd479b08ee, type: 3}
+  m_Name: Weapon Battery
+  m_EditorClassIdentifier: 
+  id: battery_120
+  displayName: Twin 120 mm battery
+  slot: weapon
+  model: weapon_battery
+  description: Built for shooting at ships that cannot dodge. You can.
+  mass: 5200
+  power: -60
+  heat: 90
+  weapon: 1
+  muzzles:
+  - {x: -0.62, y: 0, z: 7.1}
+  - {x: 0.62, y: 0, z: 7.1}
+  shotsPerSecond: 0.5
+  projectileSpeed: 820
+  range: 3400
+  tracer: {r: 1, g: 0.5, b: 0.25, a: 1}
+  damage: 44
+  spread: 0.12
+  energy: 6
+  shieldFactor: 0.7
+  hullFactor: 1.4
+  calibre: 4.2
+  sound: turret.battery
+  burst: 0
+  burstPause: 0
+  chain: 0
+  mining: 0
+  efficiency: 1

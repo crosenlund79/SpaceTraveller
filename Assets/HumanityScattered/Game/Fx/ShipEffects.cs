@@ -188,7 +188,7 @@ namespace HumanityScattered.Fx
         {
             who = null; part = null; for (int i = 0; i < 4; i++)
             {
-                if (!Physics.Raycast(p, d, out h, len, HitBoxes.ShotMask)) return false; if (h.collider.gameObject.layer == 0) return true; who = HitBoxes.Owner(h.collider, out part); if (who != null && who != s.owner) return true; float on = h.distance + 0.3f; p += d * on; len -= on; who = null; if (len <= 0) return false;
+                if (!Physics.Raycast(p, d, out h, len, HitBoxes.ShotMask)) return false; who = HitBoxes.Owner(h.collider, out part); if (who == null && h.collider.gameObject.layer == 0) return true; /* a large ship is as solid as a station, but it has an owner */ if (who != null && who != s.owner) return true; float on = h.distance + 0.3f; p += d * on; len -= on; who = null; if (len <= 0) return false;
             }
             h = default; return false;
         }

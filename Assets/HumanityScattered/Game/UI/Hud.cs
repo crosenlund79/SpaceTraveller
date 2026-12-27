@@ -33,7 +33,7 @@ namespace HumanityScattered.UI
             mode = Ui.Place(Ui.Label(flight, "", 20, Tone.Accent, TextAnchor.MiddleCenter, Ui.Face.Heading), c, new Vector2(0, -182), new Vector2(600, 26)); dock = Ui.Place(Ui.Label(flight, "", 19, Tone.Info, TextAnchor.UpperCenter, Ui.Face.Heading), c, new Vector2(0, -206), new Vector2(700, 80), new Vector2(.5f, 1));
             bracket = Ui.Place(Ui.Icon(flight, Ui.Diamond, Tone.Info.A(0)), c, Vector2.zero, new Vector2(40, 40)); bracketLabel = Ui.Place(Ui.Label(flight, "", 17, Tone.Info, TextAnchor.UpperCenter, Ui.Face.Heading), c, Vector2.zero, new Vector2(300, 44), new Vector2(.5f, 1)); arrow = Ui.Place(Ui.Icon(flight, Ui.Dot, Tone.Info), c, Vector2.zero, new Vector2(12, 12));
             wallet = Ui.Place(Ui.Label(root, "", 21, Tone.Text, TextAnchor.UpperRight, Ui.Face.Heading), Vector2.one, new Vector2(-40, -34), new Vector2(700, 80)); Ui.Shadow(wallet);
-            message = Ui.Place(Ui.Label(root, "", 22, Tone.Text, TextAnchor.MiddleCenter, Ui.Face.Heading), new Vector2(.5f, 1), new Vector2(0, -92), new Vector2(1200, 30)); prompt = Ui.Place(Ui.Label(root, "", 24, Tone.Text, TextAnchor.MiddleCenter, Ui.Face.Heading), new Vector2(.5f, 0), new Vector2(0, 316), new Vector2(900, 34));
+            message = Ui.Place(Ui.Label(root, "", 22, Tone.Text, TextAnchor.UpperCenter, Ui.Face.Heading), new Vector2(.5f, 1), new Vector2(0, -92), new Vector2(980, 30)); message.horizontalOverflow = HorizontalWrapMode.Wrap; /* a scan report takes several lines */ prompt = Ui.Place(Ui.Label(root, "", 24, Tone.Text, TextAnchor.MiddleCenter, Ui.Face.Heading), new Vector2(.5f, 0), new Vector2(0, 316), new Vector2(900, 34));
             hint = Ui.Place(Ui.Label(root, "", 17, Tone.Dim, TextAnchor.LowerLeft, Ui.Face.Heading), Vector2.zero, new Vector2(40, 34), new Vector2(700, 200));
             foreach (var t in new Graphic[] { speed, unit, throttle, boost, target, targetDist, mode, dock, bracketLabel, message, prompt, hint }) Ui.Shadow(t);
             InitWork(); InitCombat(); InitStealth(); var fc = Ui.Overlay("Fade", 90); fc.transform.SetParent(transform, false); fade = Ui.Fill(Ui.Box(fc.transform, Color.black));
@@ -46,7 +46,7 @@ namespace HumanityScattered.UI
             foreach (var n in g.targets) labels.Add((Ui.Place(Ui.Label(flight, n.name, 15, Tone.Dim.A(0.7f), TextAnchor.UpperCenter, Ui.Face.Heading), new Vector2(.5f, .5f), Vector2.zero, new Vector2(260, 20), new Vector2(.5f, 1)), n));
         }
 
-        public void Message(string s, float seconds = 4.5f) { if (string.IsNullOrEmpty(s)) return; LastMessage = s; message.text = s; messageUntil = Time.unscaledTime + seconds; }
+        public void Message(string s, float seconds = 4.5f) { if (string.IsNullOrEmpty(s)) return; LastMessage = s; message.text = s; messageUntil = Time.unscaledTime + Mathf.Max(seconds, s.Length * 0.06f); }
         public void Prompt(string s) { if (s != null) promptText = s; promptAlpha = Mathf.MoveTowards(promptAlpha, s != null ? 1 : 0, Time.unscaledDeltaTime * 6); }
         public void Hint(string s, bool show) { hint.text = s; hintAlpha = Mathf.MoveTowards(hintAlpha, show ? 0.85f : 0, Time.unscaledDeltaTime * 1.5f); hint.color = Tone.Text.A(hintAlpha); }
         public void FadeTo(float level, bool snap = false) { fadeTarget = level; if (snap) fadeLevel = level; }

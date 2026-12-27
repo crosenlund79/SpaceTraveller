@@ -27,6 +27,8 @@ MonoBehaviour:
     position: {x: 1.7, y: 0, z: -16.6}
     euler: {x: 0, y: 0, z: 0}
     mirrored: 0
+    arc: 0
+    scale: 0
     defaultModule: {fileID: 11400000, guid: 4531b1d3d6028e941ba08b046ec15472, type: 2}
   - id: engine_p
     displayName: Engine port
@@ -35,6 +37,8 @@ MonoBehaviour:
     position: {x: -1.7, y: 0, z: -16.6}
     euler: {x: 0, y: 0, z: 0}
     mirrored: 0
+    arc: 0
+    scale: 0
     defaultModule: {fileID: 11400000, guid: 4531b1d3d6028e941ba08b046ec15472, type: 2}
   - id: shield
     displayName: Shield
@@ -43,6 +47,8 @@ MonoBehaviour:
     position: {x: 0, y: 2.7, z: -12}
     euler: {x: 0, y: 0, z: 0}
     mirrored: 0
+    arc: 0
+    scale: 0
     defaultModule: {fileID: 11400000, guid: 616a3d1804c225449899e5bb2af4973d, type: 2}
   - id: reactor
     displayName: Reactor
@@ -51,6 +57,8 @@ MonoBehaviour:
     position: {x: 0, y: 0, z: 0}
     euler: {x: 0, y: 0, z: 0}
     mirrored: 0
+    arc: 0
+    scale: 0
     defaultModule: {fileID: 11400000, guid: 59b7552215f326642a1fa38ec6085177, type: 2}
   collision:
   - m_Center: {x: 0, y: 0.8, z: 14.7}
@@ -60,6 +68,7 @@ MonoBehaviour:
   - m_Center: {x: 0, y: 0, z: -13.6}
     m_Extent: {x: 4.8, y: 2.7, z: 3.2}
   hullPoints: 900
+  sections: []
   seatPosition: {x: 0, y: 0, z: 0}
   pilotEye: {x: 0, y: 0, z: 0}
   standUpPosition: {x: 0, y: 0, z: 0}

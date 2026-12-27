@@ -165,7 +165,7 @@ namespace HumanityScattered.Models
             go.transform.SetParent(parent, false);
             int lods = Get(id).lods;
             var groups = new List<Renderer>[lods];
-            for (int l = 0; l < lods; l++) groups[l] = AddRenderers(go.transform, Model(id, l), material ? material : LitMaterial(Get(id).cell), shadows);
+            for (int l = 0; l < lods; l++) groups[l] = AddRenderers(go.transform, Require(id, l), material ? material : LitMaterial(Get(id).cell), shadows);
             if (lods > 1)
             {
                 SetLods(go, groups, Get(id).cell, Model(id).bounds, 0.004f);

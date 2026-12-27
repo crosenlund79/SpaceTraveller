@@ -35,5 +35,8 @@ MonoBehaviour:
   hullFactor: 0.55
   calibre: 1.1
   sound: turret.pulse
+  burst: 0
+  burstPause: 0
+  chain: 0
   mining: 0
   efficiency: 1

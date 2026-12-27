@@ -1,0 +1,238 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de9683dc9e7414f45925c50dd09d6b16, type: 3}
+  m_Name: Harrow Refit
+  m_EditorClassIdentifier: 
+  id: harrow_refit
+  displayName: Refitted frigate
+  registry: 
+  hullClass: 3
+  hullModel: 
+  hullMass: 760000
+  flight: {fileID: 11400000, guid: 9ea0f85fb3ae10d468d59d6e06143247, type: 2}
+  mounts:
+  - id: gun_1
+    displayName: Bow gun port
+    type: 0
+    size: 1
+    position: {x: -4.2, y: 5.7, z: 27}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    arc: 0
+    scale: 2.1
+    defaultModule: {fileID: 11400000, guid: 412ef74103319c24c86d371c0d93c085, type: 2}
+  - id: gun_2
+    displayName: Bow gun stbd
+    type: 0
+    size: 1
+    position: {x: 4.2, y: 5.7, z: 27}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    arc: 0
+    scale: 2.1
+    defaultModule: {fileID: 11400000, guid: 412ef74103319c24c86d371c0d93c085, type: 2}
+  - id: gun_3
+    displayName: Bow gun centre
+    type: 0
+    size: 1
+    position: {x: 0, y: 4.6, z: 35}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    arc: 0
+    scale: 2.1
+    defaultModule: {fileID: 11400000, guid: 78da47e7f6740794a892e820fc127c51, type: 2}
+  - id: gun_4
+    displayName: Stern gun
+    type: 0
+    size: 1
+    position: {x: 0, y: 5.8, z: -27}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    arc: 0
+    scale: 2.1
+    defaultModule: {fileID: 11400000, guid: fd764d3980691134992ff1d054296100, type: 2}
+  - id: gun_5
+    displayName: Belly gun
+    type: 0
+    size: 1
+    position: {x: 0, y: -6, z: 22}
+    euler: {x: 0, y: 0, z: 180}
+    mirrored: 0
+    arc: 0
+    scale: 2.1
+    defaultModule: {fileID: 11400000, guid: 412ef74103319c24c86d371c0d93c085, type: 2}
+  - id: gun_6
+    displayName: Stern gun 2
+    type: 0
+    size: 1
+    position: {x: 0, y: 5.8, z: -36}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    arc: 0
+    scale: 2.1
+    defaultModule: {fileID: 11400000, guid: fd764d3980691134992ff1d054296100, type: 2}
+  - id: engine_1
+    displayName: Drive 1
+    type: 1
+    size: 2
+    position: {x: 5.6, y: 0, z: -48}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    arc: 0
+    scale: 0
+    defaultModule: {fileID: 11400000, guid: d2c74451afc86ae459aeda76c62d4092, type: 2}
+  - id: engine_2
+    displayName: Drive 2
+    type: 1
+    size: 2
+    position: {x: -5.6, y: 0, z: -48}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    arc: 0
+    scale: 0
+    defaultModule: {fileID: 11400000, guid: d2c74451afc86ae459aeda76c62d4092, type: 2}
+  - id: vent_s
+    displayName: Vent stbd
+    type: 8
+    size: 2
+    position: {x: 9.4, y: 0, z: -30}
+    euler: {x: 0, y: 0, z: -90}
+    mirrored: 0
+    arc: 0
+    scale: 0
+    defaultModule: {fileID: 11400000, guid: c47e8de6105cb384481835ef755b1c70, type: 2}
+  - id: vent_p
+    displayName: Vent port
+    type: 8
+    size: 2
+    position: {x: -9.4, y: 0, z: -30}
+    euler: {x: 0, y: 0, z: 90}
+    mirrored: 0
+    arc: 0
+    scale: 0
+    defaultModule: {fileID: 11400000, guid: c47e8de6105cb384481835ef755b1c70, type: 2}
+  - id: sensor
+    displayName: Sensor array
+    type: 3
+    size: 2
+    position: {x: 0, y: -6.1, z: 0}
+    euler: {x: 0, y: 0, z: 180}
+    mirrored: 0
+    arc: 0
+    scale: 0
+    defaultModule: {fileID: 11400000, guid: 755a838a082e1c046984b4ccb2e32ae0, type: 2}
+  - id: sensor_2
+    displayName: Mast sensor
+    type: 3
+    size: 2
+    position: {x: 0, y: 12, z: -13}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    arc: 0
+    scale: 0
+    defaultModule: {fileID: 11400000, guid: 755a838a082e1c046984b4ccb2e32ae0, type: 2}
+  - id: shield
+    displayName: Shield generator
+    type: 4
+    size: 2
+    position: {x: 0, y: 6, z: 4}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    arc: 0
+    scale: 0
+    defaultModule: {fileID: 11400000, guid: 047ba793174a8984f90b3d8b77edb28e, type: 2}
+  - id: reactor
+    displayName: Reactor
+    type: 5
+    size: 2
+    position: {x: 0, y: 0, z: 0}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    arc: 0
+    scale: 0
+    defaultModule: {fileID: 11400000, guid: ab629116e2cb38e4c949b58d7e3ef96e, type: 2}
+  collision:
+  - m_Center: {x: 0, y: 0, z: -15}
+    m_Extent: {x: 10, y: 6, z: 33}
+  - m_Center: {x: 0, y: -0.1, z: 25}
+    m_Extent: {x: 9.2, y: 5.6, z: 7}
+  - m_Center: {x: 0, y: -0.7, z: 41}
+    m_Extent: {x: 5.75, y: 3.8, z: 9}
+  - m_Center: {x: 0, y: -2, z: 55.5}
+    m_Extent: {x: 2, y: 1.6, z: 5.5}
+  - m_Center: {x: 0, y: 9, z: -12}
+    m_Extent: {x: 3.6, y: 3.2, z: 5}
+  hullPoints: 3600
+  sections:
+  - modelId: war_s_stern
+    position: {x: 0, y: 0, z: -18}
+    yaw: 0
+    scale: 1
+  - modelId: war_s_mid
+    position: {x: 0, y: 0, z: 0}
+    yaw: 0
+    scale: 1
+  - modelId: war_s_ram
+    position: {x: 0, y: 0, z: 18}
+    yaw: 0
+    scale: 1
+  - modelId: war_s_tower
+    position: {x: 0, y: 6, z: -12}
+    yaw: 0
+    scale: 1
+  seatPosition: {x: 0, y: 0, z: 0}
+  pilotEye: {x: 0, y: 0, z: 0}
+  standUpPosition: {x: 0, y: 0, z: 0}
+  wakePosition: {x: 0, y: 0, z: 0}
+  wakeYaw: 0
+  hatchPosition: {x: 0, y: 0, z: 0}
+  doors: []
+  props: []
+  lightSwitch: {x: 0, y: 0, z: 0}
+  bunk: {x: 0, y: 0, z: 0}
+  landedHeight: 1.44
+  dashOffset: {x: 0, y: 0, z: 0}
+  cockpitZone: {x: 0, y: 0}
+  cabinZone: {x: 0, y: 0}
+  cargoZone: {x: 0, y: 0}
+  reactorZone: {x: 0, y: 0}
+  cargoCapacity: 0
+  description: The same hull after somebody had money. Pulse guns in front, a pair
+    that fires in turns behind, and a gun under the chin.
+  price: 0
+  miningBonus: 1
+  purpose: 
+  cargoSlots: []
+  chaseDistance: 25
+  jets: []
+  lamps:
+  - position: {x: -10.4, y: 0, z: 0}
+    color: {r: 1, g: 0.1, b: 0.05, a: 1}
+    size: 2.4
+    pattern: 0
+  - position: {x: 10.4, y: 0, z: 0}
+    color: {r: 0.05, g: 1, b: 0.35, a: 1}
+    size: 2.4
+    pattern: 0
+  - position: {x: 0, y: 8, z: -44}
+    color: {r: 1, g: 0.35, b: 0.1, a: 1}
+    size: 4
+    pattern: 1
+  - position: {x: 0, y: 0, z: 60}
+    color: {r: 1, g: 0.2, b: 0.1, a: 1}
+    size: 3
+    pattern: 0
+  sound: {fileID: 0}
+  engineLight: {x: 0, y: 0, z: 0}
+  muzzleLight: {x: 0, y: 0, z: 0}
+  headLight: {x: 0, y: 0, z: 0}
+  markings: 

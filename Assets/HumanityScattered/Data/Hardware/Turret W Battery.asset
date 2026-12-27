@@ -1,0 +1,73 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea60660cdc3d41843b148c8a52dad259, type: 3}
+  m_Name: Turret W Battery
+  m_EditorClassIdentifier: 
+  id: turret_wb
+  displayName: WB heavy battery
+  type: 0
+  size: 2
+  role: 3
+  description: Fourteen tonnes. No small ship can carry it, but plenty of people
+    will pay for it.
+  mass: 14000
+  power: -40
+  heat: 6
+  signature: 4
+  tier: 2
+  price: 26000
+  forSale: 0
+  thrust: 0
+  performance: 1
+  scanRange: 0
+  scanSeconds: 0
+  signalKm: 0
+  seams: 0
+  salvageRange: 0
+  salvageRate: 0
+  efficiency: 1
+  shield: 0
+  shieldRegen: 0
+  shieldDelay: 0
+  armour: 0
+  structure: 380
+  cargoUnits: 0
+  parts:
+  - id: adapter
+    parent: 
+    model: war_barbette
+    position: {x: 0, y: 0, z: 0}
+    joint: 0
+    minAngle: 0
+    maxAngle: 0
+    speed: 0
+    slot: 
+  - id: yoke
+    parent: adapter
+    model: war_house
+    position: {x: 0, y: 0.7, z: 0}
+    joint: 1
+    minAngle: -180
+    maxAngle: 180
+    speed: 22
+    slot: 
+  - id: weapon
+    parent: yoke
+    model: 
+    position: {x: 0, y: 1.15, z: 0.8}
+    joint: 2
+    minAngle: -6
+    maxAngle: 80
+    speed: 16
+    slot: weapon
+  defaultComponents:
+  - {fileID: 11400000, guid: 3d8757d0115a56b49a0a7581274a4140, type: 2}

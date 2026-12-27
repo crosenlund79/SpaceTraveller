@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16de2abc5489bfb4ea3ad237949a0a93, type: 3}
+  m_Name: Harrow Flight
+  m_EditorClassIdentifier: 
+  values:
+    maxSpeed: 52
+    boostSpeed: 53
+    reverseSpeed: 35
+    strafeSpeed: 4.4
+    acceleration: 5
+    boostAcceleration: 6
+    braking: 7
+    strafeAcceleration: 4
+    driftCompensation: 5.2
+    responsiveness: 0.8
+    pitchRate: 5
+    yawRate: 6.5
+    rollRate: 6
+    angularAcceleration: 5
+    angularResponse: 1.1
+    turnAtFullSpeed: 0.72
+    boostSeconds: 4
+    boostRecharge: 20
+    cruiseSpeed: 18000
+    cruiseSpool: 3
+    referenceMass: 900000

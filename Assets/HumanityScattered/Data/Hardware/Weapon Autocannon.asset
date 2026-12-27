@@ -35,5 +35,8 @@ MonoBehaviour:
   hullFactor: 1.1
   calibre: 1
   sound: 
+  burst: 0
+  burstPause: 0
+  chain: 0
   mining: 10
   efficiency: 0

@@ -1,0 +1,272 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de9683dc9e7414f45925c50dd09d6b16, type: 3}
+  m_Name: Palisade
+  m_EditorClassIdentifier: 
+  id: palisade
+  displayName: Siege monitor
+  registry: 
+  hullClass: 4
+  hullModel: 
+  hullMass: 1500000
+  flight: {fileID: 11400000, guid: 417ba5b569af7b340bff70969e510a18, type: 2}
+  mounts:
+  - id: battery_1
+    displayName: Fore battery
+    type: 0
+    size: 2
+    position: {x: 0, y: 5.7, z: 46}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    arc: 0
+    scale: 1
+    defaultModule: {fileID: 11400000, guid: 4f30463dcc4c07049aa4347083f7ded4, type: 2}
+  - id: battery_2
+    displayName: Second battery
+    type: 0
+    size: 2
+    position: {x: 0, y: 6, z: 30}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    arc: 0
+    scale: 1
+    defaultModule: {fileID: 11400000, guid: 4f30463dcc4c07049aa4347083f7ded4, type: 2}
+  - id: side_1
+    displayName: Stbd upper gun
+    type: 0
+    size: 1
+    position: {x: 12.6, y: 3, z: 14}
+    euler: {x: 0, y: 90, z: 0}
+    mirrored: 0
+    arc: 105
+    scale: 2.1
+    defaultModule: {fileID: 11400000, guid: fd764d3980691134992ff1d054296100, type: 2}
+  - id: side_2
+    displayName: Stbd lower gun
+    type: 0
+    size: 1
+    position: {x: 12.6, y: -3, z: 14}
+    euler: {x: 0, y: 90, z: 180}
+    mirrored: 0
+    arc: 105
+    scale: 2.1
+    defaultModule: {fileID: 11400000, guid: fd764d3980691134992ff1d054296100, type: 2}
+  - id: side_3
+    displayName: Port upper gun
+    type: 0
+    size: 1
+    position: {x: -12.6, y: 3, z: 14}
+    euler: {x: 0, y: -90, z: 0}
+    mirrored: 0
+    arc: 105
+    scale: 2.1
+    defaultModule: {fileID: 11400000, guid: fd764d3980691134992ff1d054296100, type: 2}
+  - id: side_4
+    displayName: Port lower gun
+    type: 0
+    size: 1
+    position: {x: -12.6, y: -3, z: 14}
+    euler: {x: 0, y: -90, z: 180}
+    mirrored: 0
+    arc: 105
+    scale: 2.1
+    defaultModule: {fileID: 11400000, guid: fd764d3980691134992ff1d054296100, type: 2}
+  - id: rear_1
+    displayName: Rear gun
+    type: 0
+    size: 1
+    position: {x: 0, y: 5.8, z: -50}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    arc: 0
+    scale: 2.1
+    defaultModule: {fileID: 11400000, guid: 78da47e7f6740794a892e820fc127c51, type: 2}
+  - id: engine_1
+    displayName: Drive 1
+    type: 1
+    size: 2
+    position: {x: 5.6, y: 0, z: -66}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    arc: 0
+    scale: 0
+    defaultModule: {fileID: 11400000, guid: 7069fa91006e9804d97af46a1c389fd3, type: 2}
+  - id: engine_2
+    displayName: Drive 2
+    type: 1
+    size: 2
+    position: {x: 0, y: 0, z: -66}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    arc: 0
+    scale: 0
+    defaultModule: {fileID: 11400000, guid: 7069fa91006e9804d97af46a1c389fd3, type: 2}
+  - id: engine_3
+    displayName: Drive 3
+    type: 1
+    size: 2
+    position: {x: -5.6, y: 0, z: -66}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    arc: 0
+    scale: 0
+    defaultModule: {fileID: 11400000, guid: 7069fa91006e9804d97af46a1c389fd3, type: 2}
+  - id: vent_1
+    displayName: Upper vent
+    type: 8
+    size: 2
+    position: {x: 0, y: 5.6, z: -42}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    arc: 0
+    scale: 0
+    defaultModule: {fileID: 11400000, guid: c47e8de6105cb384481835ef755b1c70, type: 2}
+  - id: vent_2
+    displayName: Lower vent
+    type: 8
+    size: 2
+    position: {x: 0, y: -5.6, z: -46}
+    euler: {x: 0, y: 0, z: 180}
+    mirrored: 0
+    arc: 0
+    scale: 0
+    defaultModule: {fileID: 11400000, guid: c47e8de6105cb384481835ef755b1c70, type: 2}
+  - id: sensor
+    displayName: Mast sensor
+    type: 3
+    size: 2
+    position: {x: 0, y: 12, z: -21}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    arc: 0
+    scale: 0
+    defaultModule: {fileID: 11400000, guid: 755a838a082e1c046984b4ccb2e32ae0, type: 2}
+  - id: shield
+    displayName: Shield generator fore
+    type: 4
+    size: 2
+    position: {x: 0, y: 6, z: 8}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    arc: 0
+    scale: 0
+    defaultModule: {fileID: 11400000, guid: 047ba793174a8984f90b3d8b77edb28e, type: 2}
+  - id: shield_2
+    displayName: Shield generator belly
+    type: 4
+    size: 2
+    position: {x: 0, y: -6, z: -10}
+    euler: {x: 0, y: 0, z: 180}
+    mirrored: 0
+    arc: 0
+    scale: 0
+    defaultModule: {fileID: 11400000, guid: 047ba793174a8984f90b3d8b77edb28e, type: 2}
+  - id: reactor
+    displayName: Reactor
+    type: 5
+    size: 2
+    position: {x: 0, y: 0, z: 0}
+    euler: {x: 0, y: 0, z: 0}
+    mirrored: 0
+    arc: 0
+    scale: 0
+    defaultModule: {fileID: 11400000, guid: ab629116e2cb38e4c949b58d7e3ef96e, type: 2}
+  collision:
+  - m_Center: {x: 0, y: 0, z: -15}
+    m_Extent: {x: 10, y: 6, z: 51}
+  - m_Center: {x: 0, y: 0, z: 45}
+    m_Extent: {x: 9.5, y: 5.7, z: 9}
+  - m_Center: {x: 0, y: -0.6, z: 57.5}
+    m_Extent: {x: 7.25, y: 4, z: 4}
+  - m_Center: {x: 12.4, y: 0, z: 14}
+    m_Extent: {x: 2.5, y: 3, z: 13}
+  - m_Center: {x: -12.4, y: 0, z: 14}
+    m_Extent: {x: 2.5, y: 3, z: 13}
+  - m_Center: {x: 0, y: 9, z: -20}
+    m_Extent: {x: 3.6, y: 3.2, z: 5}
+  hullPoints: 6200
+  sections:
+  - modelId: war_s_stern
+    position: {x: 0, y: 0, z: -36}
+    yaw: 0
+    scale: 1
+  - modelId: war_s_mid
+    position: {x: 0, y: 0, z: -18}
+    yaw: 0
+    scale: 1
+  - modelId: war_s_mid
+    position: {x: 0, y: 0, z: 18}
+    yaw: 0
+    scale: 1
+  - modelId: war_s_blunt
+    position: {x: 0, y: 0, z: 36}
+    yaw: 0
+    scale: 1
+  - modelId: war_s_sponson
+    position: {x: 10, y: 0, z: 14}
+    yaw: 0
+    scale: 1
+  - modelId: war_s_sponson
+    position: {x: -10, y: 0, z: 14}
+    yaw: 180
+    scale: 1
+  - modelId: war_s_tower
+    position: {x: 0, y: 6, z: -20}
+    yaw: 0
+    scale: 1
+  seatPosition: {x: 0, y: 0, z: 0}
+  pilotEye: {x: 0, y: 0, z: 0}
+  standUpPosition: {x: 0, y: 0, z: 0}
+  wakePosition: {x: 0, y: 0, z: 0}
+  wakeYaw: 0
+  hatchPosition: {x: 0, y: 0, z: 0}
+  doors: []
+  props: []
+  lightSwitch: {x: 0, y: 0, z: 0}
+  bunk: {x: 0, y: 0, z: 0}
+  landedHeight: 1.44
+  dashOffset: {x: 0, y: 0, z: 0}
+  cockpitZone: {x: 0, y: 0}
+  cabinZone: {x: 0, y: 0}
+  cargoZone: {x: 0, y: 0}
+  reactorZone: {x: 0, y: 0}
+  cargoCapacity: 0
+  description: Two heavy batteries in front and a bastion on each side. It was built
+    to stop in front of a port and stay there.
+  price: 0
+  miningBonus: 1
+  purpose: 
+  cargoSlots: []
+  chaseDistance: 25
+  jets: []
+  lamps:
+  - position: {x: -16, y: 0, z: 0}
+    color: {r: 1, g: 0.1, b: 0.05, a: 1}
+    size: 2.4
+    pattern: 0
+  - position: {x: 16, y: 0, z: 0}
+    color: {r: 0.05, g: 1, b: 0.35, a: 1}
+    size: 2.4
+    pattern: 0
+  - position: {x: 0, y: 9, z: -60}
+    color: {r: 1, g: 0.35, b: 0.1, a: 1}
+    size: 4
+    pattern: 1
+  - position: {x: 0, y: 0, z: 62}
+    color: {r: 1, g: 0.2, b: 0.1, a: 1}
+    size: 3
+    pattern: 0
+  sound: {fileID: 0}
+  engineLight: {x: 0, y: 0, z: 0}
+  muzzleLight: {x: 0, y: 0, z: 0}
+  headLight: {x: 0, y: 0, z: 0}
+  markings: 

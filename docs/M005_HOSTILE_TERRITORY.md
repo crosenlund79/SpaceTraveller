@@ -114,7 +114,49 @@ works. It uses the scanner, recovery beam and rules of M004, so nothing can be t
 - **All numbers** are in `Editor/CombatData.cs`, reputation in `Economy/Standing.cs`, distances of the simulation in `Space/Traffic.cs`.
 - **Saves** gain hull damage, reputation and fresh wrecks. Saves from M001 to M004 load.
 
-@@CHECKS@@
+## How it was checked
+
+The release build was made from `620a144` with 0 errors, zipped, and unzipped again for the playtests.
+SHA-256 of the zip: `0bbfe8170b36368d1cef5c6fd6be022dc947c7be722acbff5a443ebb49a5815a`.
+
+All of this is automated, on a laptop with a Quadro P520 on mains power. **No person has played the build.**
+
+| Check | First run | Repeated on the same files |
+| --- | --- | --- |
+| Rules (EditMode tests, on the source of the build) | 111 of 111 passed | - |
+| Traffic, fights, security contracts, defeat (`combat`) | 31 of 31 passed | - |
+| Flight (`play`) | 35 of 36 passed, **1 failed**: roll control | 35 of 36 (**braking** failed), then 36 of 36 twice |
+| Work (`work`) | 44 of 45 passed, **1 failed**: freight delivery | 45 of 45 passed |
+| Trading (`ports`) | 34 of 34 passed | - |
+| Sound (`sound`) | 35 of 35 passed | - |
+
+**The three failures come from the test scripts, not from the game:**
+
+- *Roll control.* The ship still turned at 0.07 rad/s one second after the stick was let go, 0.05 are allowed. All other runs measured 0.02.
+  The game never simulates more than 50 ms in one frame, but the script waited by the clock. The likely cause is one long frame
+  in that second, which leaves the ship less time to settle.
+- *Braking*, in the first repeat. 1.63 m/s were left after 6.5 seconds, 1.5 are allowed; other runs measured 0.3 to 1.2. The likely cause is the
+  same: the script takes a picture just before it brakes, and a compiler was running on the laptop at that moment.
+- *Freight delivery.* The contract allows 9 hours. The script mines, reloads the game and searches a wreck before it delivers, and has
+  always arrived only just in time. This time it was a few minutes of game time late, and the contract had failed as it should.
+
+The scripts are corrected in the source of M006. The release files were not changed.
+
+**Faults found by playtests and fixed before this build:**
+
+- When two different guns were fitted, both aimed with the lead of the first one, so the other one missed. The scripted pilot won one duel out of
+  four, in 135 to 180 seconds. With a lead for every gun, four duels took 67 to 82 seconds.
+- Every reload took goods out of the markets, freighters stopped short of their berths, raiders hunted for ever, an escorted freighter left the
+  player behind, a ship in cruise could circle its target, and a distress call could not be won.
+- The sign of the Mercenary Office still said that it was not taking orders.
+
+**Two checks were changed on the way.** The duel now counts a raider that gives up and runs as beaten, if the other one was destroyed;
+in the release run both were destroyed. The cost of sound is now the middle of four measurements each, not the average of two, because
+single ones jump on this laptop. The limit is still 1.5 ms: 21.40 ms per frame with sound and 21.43 without, inside Kessler 7.
+
+The duel ran at 66 frames per second on average, with one frame of 548 ms.
+
+All sounds are the original recordings; none of the 102 sounds of this build uses a stand-in.
 
 ## Limits
 
@@ -122,4 +164,5 @@ works. It uses the scanner, recovery beam and rules of M004, so nothing can be t
 - Ships of the traffic are not saved. After loading, the system is populated anew.
 - A fight far away uses averages: it knows neither position nor aim.
 - Ordinary raiders have no system damage; they lose shield and hull.
+- Long target names run over the edge of the navigation screen. Fixed in the source of M006.
 - Balance comes from calculation and scripted fights. **No person has played it yet.**

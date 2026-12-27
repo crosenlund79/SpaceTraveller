@@ -16,8 +16,8 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 if ($Fast -and $Mode -in 'sound', 'bench', 'tour', 'views') { Write-Host "NOT RUN: '$Mode' judges sound, frame times or pictures and needs real time."; exit 3 }
-# About twice what a good run needs on the slowest computer in use. A run that hangs says where, instead of filling an evening.
-if (-not $TimeoutMinutes) { $TimeoutMinutes = if ($Fast) { @{ play = 3; ports = 6; work = 7; combat = 9; warship = 8; stealth = 15 }[$Mode] } else { @{ play = 10; ports = 22; work = 30; combat = 36; warship = 22; stealth = 50; sound = 26 }[$Mode] }; if (-not $TimeoutMinutes) { $TimeoutMinutes = 30 } }
+# A guard against runs that hang, no measure of speed: a hot laptop needs up to four times as long as a cool one. A run that hangs says where, instead of filling an evening.
+if (-not $TimeoutMinutes) { $TimeoutMinutes = if ($Fast) { @{ play = 8; ports = 12; work = 15; combat = 15; warship = 12; stealth = 18 }[$Mode] } else { @{ play = 10; ports = 22; work = 30; combat = 36; warship = 22; stealth = 50; sound = 26 }[$Mode] }; if (-not $TimeoutMinutes) { $TimeoutMinutes = 30 } }
 if (-not $Width) { $Width = if ($Fast) { 640 } else { 1600 } }; if (-not $Height) { $Height = if ($Fast) { 360 } else { 900 } }
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $exe = Join-Path $Build 'HumanityScattered.exe'

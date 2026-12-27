@@ -80,16 +80,24 @@ Each failed check writes, besides `FAIL`:
 They are in `Logs/fast-<mode>/` or `Logs/real-<mode>/`, with the first part in the name when only parts were played. Every check also
 shows how much time passed since the one before, so slow stretches can be found.
 
-**Time limits.** `play.ps1` has a limit for each mode, about twice what a good run needs. The game ends itself shortly before, with the failure
+**Time limits.** `play.ps1` has a limit for each mode, as a guard against runs that hang. It does not measure speed, so it leaves room for a hot laptop. The game ends itself shortly before, with the failure
 "Finishes within its time" and the same diagnosis. `-TimeoutMinutes` changes it.
 
 ## Release
 
 `release-check.sh` tests the rules, builds, zips, unpacks, and plays the unpacked files:
 
-1. every part of every playtest in simulated time;
-2. at normal speed, one after the other: `play` (flight, docking, collision), `combat:bounty,duel`, `warship:propulsion,weapons`,
-   `stealth:retrieval` (one whole mission), `sound` and `bench`.
+1. `bench` and `sound` at normal speed, before the laptop is hot;
+2. every part of every playtest in simulated time;
+3. at normal speed, one after the other: `play` (flight, docking, collision), `combat:bounty,duel`, `warship:propulsion,weapons`,
+   `stealth:retrieval` (one whole mission).
+
+Leave the computer alone meanwhile, on mains power. After about two minutes of load this laptop lowers its processor clock from 150 % to
+between 35 and 80 % of the nominal one, up and down. A simulated run then takes up to four times as long, and frame times vary by more than the
+checks allow. The script therefore waits five minutes before it measures (`COOL=0` does not).
+
+A frame time check that fails is measured again after a pause, **together with the last published build**: M007 failed three times that
+way, and was as fast as M006 when both were measured from a cool start.
 
 `SKIP=test,build` repeats only the playing. `REAL="sound"` or `FAST="stealth"` choose others.
 

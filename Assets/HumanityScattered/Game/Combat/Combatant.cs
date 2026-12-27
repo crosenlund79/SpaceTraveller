@@ -70,6 +70,18 @@ namespace HumanityScattered.Combat
     public static class Sides
     {
         public static bool Enemies(Side a, Side b) => a != b && (a == Side.Pirate || b == Side.Pirate);
+        /// <summary>
+        /// Shots at people who are not hostile. In a fight somebody friendly gets in the way: the first hit, with the rest of its
+        /// burst, brings a warning. Whoever hits the same ship again after that means it.
+        /// </summary>
+        public sealed class Offences
+        {
+            public const float Burst = 2.5f; readonly System.Collections.Generic.Dictionary<int, float> warned = new System.Collections.Generic.Dictionary<int, float>();
+            public enum Verdict { Warning, Same, Assault }
+            public Verdict Hit(int ship, float now) { if (!warned.TryGetValue(ship, out float first)) { warned[ship] = now; return Verdict.Warning; } return now - first < Burst ? Verdict.Same : Verdict.Assault; }
+            public void Clear() => warned.Clear();
+        }
+
         /// <summary>How the player sees a ship. wanted: the player has attacked people who live here.</summary>
         public static Stance Toward(Side s, bool wanted, bool companion = false) => s == Side.Pirate ? Stance.Hostile : s == Side.Law ? wanted ? Stance.Hostile : Stance.Friendly : companion ? Stance.Friendly : Stance.Neutral;
     }

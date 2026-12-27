@@ -18,13 +18,13 @@ namespace HumanityScattered
         readonly Game g; public GameFighter(Game game) { g = game; }
         public string Name => g.ship.def.displayName; public Side Side => Side.Player; public Combatant Body { get; } = new Combatant(); public bool Alive => !Body.Dead; public double3 At => g.ship.WorldPosition; public float3 Speed => g.ship.cruise == CruiseState.Active ? (float3)(g.ship.transform.forward * g.ship.cruiseSpeed) : g.ship.state.velocity; public float Radius => 9;
         /// <summary>Seconds the law will still be after the player for attacking somebody.</summary>
-        public float wanted; public bool Wanted => wanted > 0; public float lastHit = -99; readonly HashSet<int> offended = new HashSet<int>();
+        public float wanted; public bool Wanted => wanted > 0; public float lastHit = -99; readonly Sides.Offences offended = new Sides.Offences();
         /// <summary>Out in the open, where somebody could start a fight.</summary>
         public bool Reachable => g.Started && Alive && !g.Docked && !g.fold.Busy && !g.Down && !g.boarding.Attached && !g.boarding.HeadStart && g.docking.State != DockState.Landing && g.docking.State != DockState.Departing;
         public void Register() { if (g.ship) foreach (var c in g.ship.Boxes) HitBoxes.Add(c, this); }
         public void Struck(in Blow b, Vector3 point, Vector3 normal, IFighter by, InstalledModule part) => g.PlayerStruck(b, point, normal, by);
         /// <summary>The player has shot at somebody who did nothing. A single stray round is forgiven.</summary>
-        public void Offend(Vessel v) { if (v.side == Side.Pirate) return; if (!offended.Contains(v.id)) { offended.Add(v.id); g.hud.Message($"CHECK YOUR FIRE. {v.name.ToUpperInvariant()} IS NOT HOSTILE", 4); return; } if (wanted <= 0) { Standing.Add(g.save, g.system.id, Standing.Assault); g.Companion("wanted", "THE WARDENS ARE CALLING THAT AN ASSAULT", 6, 1); } wanted = 120; }
+        public void Offend(Vessel v) { if (v.side == Side.Pirate) return; var said = wanted > 0 && v.side == Side.Law ? Sides.Offences.Verdict.Assault : offended.Hit(v.id, Time.time); if (said == Sides.Offences.Verdict.Warning) g.hud.Message($"CHECK YOUR FIRE. {v.name.ToUpperInvariant()} IS NOT HOSTILE", 4); if (said != Sides.Offences.Verdict.Assault) return; if (wanted <= 0) { Standing.Add(g.save, g.system.id, Standing.Assault); g.Companion("wanted", "THE WARDENS ARE CALLING THAT AN ASSAULT", 6, 1); } wanted = 120; }
         public void Forgive() { offended.Clear(); wanted = 0; }
     }
 

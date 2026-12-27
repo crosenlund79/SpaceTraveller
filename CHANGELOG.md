@@ -7,6 +7,7 @@ sensors they really carry, in four steps from undetected to detected. Silent run
 listen. Large and abandoned ships can be boarded through ports on their hulls: three walkable interiors with cameras, guard
 drones and locked doors, no fighting on foot, and getting caught costs the visit, not the game. Prototype and Legacy
 equipment that no shop sells waits in their cradles. Four new kinds of contract. A fifth ship, the infiltrator Nightjar.
+Wardens now warn after a stray burst, as their message always said, and shoot back only when you go on.
 Details in [docs/M007_SILENT_RUNNING.md](docs/M007_SILENT_RUNNING.md).
 
 ## 0.6.0, M006: Guns for Hire (2026-12-26)

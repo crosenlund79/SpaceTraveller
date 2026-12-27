@@ -41,6 +41,12 @@ namespace HumanityScattered.Tests
             }
         }
 
+        [Test] public void AStrayBurstIsAWarningAndOnlyShootingOnIsAnAssault()
+        {
+            var o = new Sides.Offences(); Assert.AreEqual(Sides.Offences.Verdict.Warning, o.Hit(7, 100)); for (float t = 100.1f; t < 102; t += 0.1f) Assert.AreEqual(Sides.Offences.Verdict.Same, o.Hit(7, t), "the rest of the burst");
+            Assert.AreEqual(Sides.Offences.Verdict.Warning, o.Hit(8, 101), "every crew warns for itself"); Assert.AreEqual(Sides.Offences.Verdict.Assault, o.Hit(7, 103), "shooting on after the warning"); Assert.AreEqual(Sides.Offences.Verdict.Assault, o.Hit(8, 200), "later as well"); o.Clear(); Assert.AreEqual(Sides.Offences.Verdict.Warning, o.Hit(7, 201));
+        }
+
         [Test] public void EveryVesselCanBeBuiltAndHasItsPlace()
         {
             foreach (string id in new[] { "hauler", "digger", "patrol", "raider", "brute" }) { var d = G.Npc(id); Assert.IsNotNull(d, id); Assert.IsTrue(Models.ModelLibrary.Has(d.hullModel)); Assert.Greater(d.collision.Length, 0); Assert.IsTrue(d.mounts.Any(m => m.type == MountType.MainEngine && m.defaultModule)); foreach (var m in d.mounts) if (m.defaultModule) Assert.IsTrue(ShipHardware.Compatible(m, m.defaultModule, out _), id + " " + m.id); var l = Loadout.Of(d); Assert.AreEqual(1, Loadout.PowerShare(l), 0.001f, id + " can feed itself"); Assert.AreEqual(id == "hauler" || id == "digger", Loadout.Dps(l) <= 0, id); } foreach (var y in G.systems) Assert.Greater(y.traffic.haulers + y.traffic.patrols, 0, y.id);

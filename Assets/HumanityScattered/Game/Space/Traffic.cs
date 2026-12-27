@@ -206,7 +206,7 @@ namespace HumanityScattered.Space
         // ------------------------------------------------------------------ what happens to them
         void OnHurt(Vessel v, IFighter by)
         {
-            if (by == null) return; if (by == g.fighter && !v.derelict) v.watch.Alarm(g.ship.WorldPosition); if (v.derelict) return; if (by == g.fighter && v.side != Side.Pirate) { g.fighter.Offend(v); if (v.side == Side.Law) Engage(v, by); } bool first = v.foe == null || !v.foe.Alive; if (!v.reported) { v.reported = true; Attacks++; Attacked?.Invoke(v, by); }
+            if (by == null) return; if (by == g.fighter && !v.derelict) v.watch.Alarm(g.ship.WorldPosition); if (v.derelict) return; if (by == g.fighter && v.side != Side.Pirate) { g.fighter.Offend(v); if (v.side == Side.Law) { if (!g.fighter.Wanted) return; /* a stray round: they warn, they do not shoot back */ Engage(v, by); } } bool first = v.foe == null || !v.foe.Alive; if (!v.reported) { v.reported = true; Attacks++; Attacked?.Invoke(v, by); }
             if (v.phase == Phase.Fleeing) return; if (v.cruise > 0) v.cruise = 0; if (first || v.side == Side.Pirate && by == g.fighter && !(v.foe is GameFighter) && random.NextFloat() < 0.25f) { v.foe = by; v.grudge = 60; if (v.phase != Phase.Fighting) { v.phase = Phase.Fighting; v.wait = 0; } }
             foreach (var w in all) if (w != v && w.side == v.side && w.side != Side.Civil && w.foe == null && w.Alive && math.distance(w.position, v.position) < 6000) Engage(w, by);
         }

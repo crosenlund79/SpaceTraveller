@@ -170,16 +170,21 @@ namespace HumanityScattered
         /// <summary>Points the turrets and lets the ship's tools work.</summary>
         void Weapons(in GameInput i, float dt)
         {
-            bool bench = menus.BenchOpen, live = Piloting && !menus.NeedsCursor && ship.cruise == CruiseState.Off && !ship.controlsLocked && !fold.Busy && !Paused; Vector3 aim, dir = ship.transform.forward, eye = ship.transform.position;
+            GunsFollow = false; bool bench = menus.BenchOpen, live = Piloting && !menus.NeedsCursor && ship.cruise == CruiseState.Off && !ship.controlsLocked && !fold.Busy && !Paused; Vector3 aim, dir = ship.transform.forward, eye = ship.transform.position;
             if (bench && menus.SweepTest) aim = ship.transform.TransformPoint(Quaternion.Euler(-18 - 16 * Mathf.Sin(Time.time * 1.1f), Time.time * 48, 0) * Vector3.forward * 500);
             else if (bench) aim = ship.transform.TransformPoint(new Vector3(0, 20, 500));
-            else if (live) { eye = rig.mode == ViewMode.Chase ? ship.transform.position + ship.transform.up * 3 : rig.transform.position; dir = FreeLooking ? rig.transform.forward : ship.transform.rotation * Quaternion.Euler(-stick.y * 6 * (settings.invert ? -1 : 1), stick.x * 6, 0) * Vector3.forward; var h = fx.Trace(eye + dir * 10, dir, 1400); aim = eye + dir * (h.any ? h.distance + 10 : 900); if (tools.tool == Tool.Guns && LeadValid && !FreeLooking && StanceOf(Locked) == Combat.Stance.Hostile && Vector3.Angle(dir, LeadPoint - eye) < AimAssist) aim = LeadPoint; }
+            else if (live) { eye = rig.mode == ViewMode.Chase ? ship.transform.position + ship.transform.up * 3 : rig.transform.position; dir = FreeLooking ? rig.transform.forward : ship.transform.rotation * Quaternion.Euler(-stick.y * 6 * (settings.invert ? -1 : 1), stick.x * 6, 0) * Vector3.forward; var h = fx.Trace(eye + dir * 10, dir, 1400); aim = eye + dir * (h.any ? h.distance + 10 : 900); if (tools.tool == Tool.Guns && LeadValid && !FreeLooking && StanceOf(Locked) == Combat.Stance.Hostile && Vector3.Angle(dir, LeadPoint - eye) < AimAssist) { aim = LeadPoint; GunsFollow = true; } }
             else aim = ship.transform.TransformPoint(new Vector3(0, 2.9f, 400));
             tools.Tick(live, i.fire, bench && menus.FireTest, eye, dir, aim, dt); fx.EndBeams(); audioDirector.ship.beamOn = tools.BeamOn; audioDirector.ship.pullOn = tools.Working && tools.tool == Tool.Recovery;
         }
 
         /// <summary>Degrees around the lead mark in which the guns follow it by themselves.</summary>
         public const float AimAssist = 4;
+
+        /// <summary>The guns are following the lead mark at the moment.</summary>
+        public bool GunsFollow { get; private set; }
+        /// <summary>Where one gun has to point. The mark is worked out for the first gun; faster and slower rounds each need a lead of their own.</summary>
+        public Vector3 AimFor(ComponentDefinition w, Vector3 from, Vector3 aim) => GunsFollow && w && w.damage > 0 && w.weapon == WeaponKind.Projectile && Locked != null && Locked.ship ? (Vector3)Combat.Lead.Point(from, ship.state.velocity, WorldSpace.ToLocal(Locked.position), Locked.velocity, w.projectileSpeed) : aim;
 
         /// <summary>One round leaves a barrel.</summary>
         public void FireRound(ComponentDefinition w, Vector3 from, Vector3 dir)

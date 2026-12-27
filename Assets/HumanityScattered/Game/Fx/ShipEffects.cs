@@ -105,10 +105,10 @@ namespace HumanityScattered.Fx
     /// <summary>Weapons fire, impacts, station beacons, dust streaks and docking markers.</summary>
     public sealed class WorldEffects : MonoBehaviour
     {
-        struct Shot { public Vector3 pos, vel; public float life, chip, size; public IFighter owner; public Blow blow; public int colour; }
+        struct Shot { public Vector3 pos, vel; public float life, chip, size; public string gun; public IFighter owner; public Blow blow; public int colour; }
         /// <summary>A light that swells and fades: hits on shields, explosions, shock waves.</summary>
         sealed class Flare { public Transform t; public Material m; public Color c; public float age = 9, life = 1, from, to; public Vector3 vel; public Transform follow; public Vector3 at; public bool flat; }
-        readonly List<Flare> flares = new List<Flare>(); Light blast; float blastLife; readonly Color[] colours = { new Color(4.5f, 2.2f, 0.7f, 1), new Color(5f, 0.9f, 0.5f, 1), new Color(1.1f, 2.6f, 5f, 1), new Color(1.4f, 4.6f, 3.2f, 1) }; Material[] tracers; public int Blasts { get; private set; } public int HitsOnShips { get; private set; }
+        readonly List<Flare> flares = new List<Flare>(); Light blast; float blastLife; readonly Color[] colours = { new Color(4.5f, 2.2f, 0.7f, 1), new Color(5f, 0.9f, 0.5f, 1), new Color(1.1f, 2.6f, 5f, 1), new Color(1.4f, 4.6f, 3.2f, 1) }; Material[] tracers; public int Blasts { get; private set; } public int HitsOnShips { get; private set; } /* hits by the player, by gun */ public readonly Dictionary<string, int> HitsWith = new Dictionary<string, int>();
         /// <summary>One continuous beam: the ray, its burning end and the light it throws.</summary>
         sealed class BeamView { public Transform ray, glow; public Material mat, glowMat; public Light light; public float tick; public bool used; }
         public struct BeamHit { public bool any, rock; public Vector3 point, normal; public float distance; /* index in the asteroid field, or -1 */ public int index; }
@@ -179,7 +179,7 @@ namespace HumanityScattered.Fx
         public void Fire(IFighter owner, ComponentDefinition w, Vector3 from, Vector3 dir, Vector3 carrier, float chip = 0)
         {
             if (shots.Count >= MaxShots) return; dir = Quaternion.Euler(Random.insideUnitSphere * w.spread) * dir; int c = owner == null || owner.Side == Side.Player ? w.shieldFactor > 1.05f ? 3 : 0 : owner.Side == Side.Pirate ? 1 : 2;
-            shots.Add(new Shot { pos = from, vel = dir * w.projectileSpeed + carrier, life = w.range / Mathf.Max(1, w.projectileSpeed), chip = chip, size = Mathf.Max(0.4f, w.calibre), owner = owner, blow = Blow.From(w), colour = c });
+            shots.Add(new Shot { pos = from, vel = dir * w.projectileSpeed + carrier, life = w.range / Mathf.Max(1, w.projectileSpeed), chip = chip, size = Mathf.Max(0.4f, w.calibre), owner = owner, gun = w.id, blow = Blow.From(w), colour = c });
         }
         const int MaxShots = 400;
 
@@ -246,7 +246,7 @@ namespace HumanityScattered.Fx
             for (int i = shots.Count - 1; i >= 0; i--)
             {
                 var s = shots[i]; float len = s.vel.magnitude * dt; if (len <= 0) break;
-                Vector3 way = s.vel / (len / dt); if (Meets(s, s.pos, way, len, out var on, out var who, out var part) && who != null) { HitsOnShips++; who.Struck(s.blow, on.point, on.normal, s.owner, part); shots.RemoveAt(i); continue; } var t = Trace(s.pos, way, len); if (t.any) { ImpactAt(t.point, t.normal, (t.rock ? 1.1f : 0.7f) * s.size, t.rock); if (t.index >= 0 && s.chip > 0) field.Cut(t.index, s.chip); shots.RemoveAt(i); continue; }
+                Vector3 way = s.vel / (len / dt); if (Meets(s, s.pos, way, len, out var on, out var who, out var part) && who != null) { HitsOnShips++; if (s.owner is GameFighter) { HitsWith.TryGetValue(s.gun, out int n); HitsWith[s.gun] = n + 1; } who.Struck(s.blow, on.point, on.normal, s.owner, part); shots.RemoveAt(i); continue; } var t = Trace(s.pos, way, len); if (t.any) { ImpactAt(t.point, t.normal, (t.rock ? 1.1f : 0.7f) * s.size, t.rock); if (t.index >= 0 && s.chip > 0) field.Cut(t.index, s.chip); shots.RemoveAt(i); continue; }
                 s.pos += s.vel * dt; s.life -= dt; if (s.life <= 0) shots.RemoveAt(i); else shots[i] = s;
             }
             for (int k = 0; k < tracers.Length; k++)

@@ -120,7 +120,7 @@ namespace HumanityScattered.Ships
             if (live) { if (Time.time >= lookNext) { lookNext = Time.time + 0.08f; /* it asks every rock around */ Look(eye, dir); } } else { lookNext = 0; LooksAtRock = false; Looked = null; LookedWreck = null; } TickScan(dt); Working = false; Blocked = null; var cam = g.rig.cam; var utility = hw.mounts.Find(m => m.module?.def == Recovery && Recovery)?.transform; g.fx.collector = ship.transform.position - ship.transform.up * 1.2f; int slot = 0; bool cutting = false;
             foreach (var t in ship.turrets)
             {
-                t.Aim(aim, dt); var w = t.Weapon; bool cut = Cuts(t), use = dt > 0 && w && (test || live && fire && tool == (cut ? Tool.Mining : Tool.Guns));
+                var w = t.Weapon; t.Aim(g.AimFor(w, t.Barrel.position, aim), dt); bool cut = Cuts(t), use = dt > 0 && w && (test || live && fire && tool == (cut ? Tool.Mining : Tool.Guns));
                 if (use && cut && !test && Full) { Blocked = "HOLD FULL"; use = false; } if (use && !cut && !test && w.energy > g.fighter.Body.energy) { Blocked = "CAPACITOR EMPTY"; use = false; } if (!t.TryFire(use, dt, out var from, out var to)) continue;
                 if (w.weapon == WeaponKind.Beam) { var h = g.fx.Beam(slot++, from, to, w.range, w.tracer, 0.24f * Mathf.Sqrt(Mathf.Max(6, w.mining) / 8), cam, dt); cutting = true; if (h.index >= 0 && !test) Cut(w, h, dt); else if (h.any) Blocked = "NOTHING TO MINE HERE"; }
                 else { if (!test) g.fighter.Body.Spend(w.energy); g.FireRound(w, from, to); }

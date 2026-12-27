@@ -14,7 +14,7 @@ Other ships: freighters that trade, diggers that mine, wardens and raiders, who 
 hull integrity, a weapon capacitor, lead marks, opponents that attack, dodge and run. Eight new modules for guns and
 defence. The Shrike, a fighter. The Mercenary Office opens with bounties, escorts, guard duty and distress calls, paid
 once and judged by a local reputation. Destroyed ships leave wrecks to salvage. Losing a fight costs money and cargo,
-never the game. Details in [docs/M005_HOSTILE_TERRITORY.md](docs/M005_HOSTILE_TERRITORY.md).
+never the game. When two different guns are fitted, each aims with its own lead. Details in [docs/M005_HOSTILE_TERRITORY.md](docs/M005_HOSTILE_TERRITORY.md).
 
 ## 0.4.0, M004: The Independent Contractor (2026-12-26)
 

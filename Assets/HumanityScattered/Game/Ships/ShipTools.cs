@@ -47,7 +47,7 @@ namespace HumanityScattered.Ships
         readonly Dictionary<ulong, int> scanned = new Dictionary<ulong, int>(); public bool Scanned(ulong id) => scanned.ContainsKey(id); public int SeamsShown(ulong id) => scanned.TryGetValue(id, out int n) ? n : 0;
         public readonly List<RockMark> marks = new List<RockMark>(); public float marksUntil;
 
-        public void NewSystem() { scanned.Clear(); marks.Clear(); Stop(); Looked = null; LookedWreck = null; LooksAtRock = false; }
+        public void NewSystem() { scanned.Clear(); marks.Clear(); Cutting = 0; Stop(); Looked = null; LookedWreck = null; LooksAtRock = false; }
         /// <summary>The wreck the ship is at, if any.</summary>
         public Wreck Near { get; private set; }
 
@@ -72,7 +72,7 @@ namespace HumanityScattered.Ships
             else scanning = ScanKind.Survey; ScanProgress = 0; g.audioDirector.Play("fold.plot", 0.45f, 1.5f);
         }
         /// <summary>In silent running the scanner only listens: nobody hears it, but it reaches less far and takes its time.</summary>
-        public const float ListenReach = 0.6f, ListenTime = 2.5f; public bool Emitting => scanning != ScanKind.None && !ship.quiet; float Range(ModuleDefinition s) => s.scanRange * (ship.quiet ? ListenReach : 1);
+        public const float ListenReach = 0.6f, ListenTime = 2.5f; public bool Listener => Scanner && Scanner.quirk == Quirk.Listener; public bool Emitting => scanning != ScanKind.None && (!ship.quiet || Listener) || g.Answering > 0; float Range(ModuleDefinition s) => s.scanRange * (ship.quiet ? ListenReach : 1);
         /// <summary>Ships that have more to show than a name: large ones, and dead ones somebody could go aboard.</summary>
         static bool Scans(Vessel v) => v != null && v.ship && (v.systems != null || Boarding.Boardable(v));
         static string Name(ModuleDefinition m) => m.displayName.ToUpperInvariant();
@@ -124,7 +124,7 @@ namespace HumanityScattered.Ships
 
         void FinishWreck(Wreck w)
         {
-            Salvage.Discover(g.save, w.def).scanned = true; if (g.world.Chart(w)) g.NewTargets(); int n = w.loot.Count, m = w.loot.Count(l => l.find.module); if (n > 0 && Has(Tool.Recovery)) Select(Tool.Recovery);
+            Salvage.Discover(g.save, w.def).scanned = true; if (g.world.Chart(w)) g.NewTargets(); if (w.def.discovery == DiscoveryKind.Transmission) { g.CopyLog(w.def, "transmission_read"); return; } if (w.def.vessel) { if (Has(Tool.Recovery)) Select(Tool.Recovery); g.Companion("scan_wreck", $"NO POWER SIGNATURE I KNOW. BOARDING PORT ON THE {(w.def.vessel.mounts.First(p => p.defaultModule && p.defaultModule.role == ModuleRole.Port).position.x > 0 ? "STARBOARD" : "PORT")} SIDE. [G] WITHIN {Boarding.Reach:0} M", 9); g.Save(); return; } int n = w.loot.Count, m = w.loot.Count(l => l.find.module); if (n > 0 && Has(Tool.Recovery)) Select(Tool.Recovery);
             g.Companion("scan_wreck", n == 0 ? $"{w.def.displayName.ToUpperInvariant()} HAS BEEN PICKED CLEAN" : $"{n} THINGS WORTH TAKING" + (m > 0 ? $", AND {(m == 1 ? "ONE OF THEM STILL WORKS" : m + " STILL WORK")}" : ""), 6); g.Save();
         }
 
@@ -136,8 +136,8 @@ namespace HumanityScattered.Ships
             }
             // The most valuable by unit, but one of every kind first, so ice can be found when ice is wanted.
             var sorted = found.OrderByDescending(m => m.value).ToList(); marks.AddRange(sorted.GroupBy(m => m.kind).Select(k => k.First())); marks.AddRange(sorted.Where(m => !marks.Exists(q => q.id == m.id)).Take(Mathf.Max(0, 8 - marks.Count))); marksUntil = Time.time + 90;
-            Wreck heard = null; foreach (var w in g.world.wrecks) if (!w.Known && math.distance(w.position, at) < s.signalKm * 1000 * w.def.signal) { Salvage.Discover(g.save, w.def); g.world.Chart(w); if (!heard || math.distance(w.position, at) < math.distance(heard.position, at)) heard = w; }
-            if (heard) { g.NewTargets(); g.Save(); if (g.Tracked == null) g.SetTarget(heard.target); /* a tracked contract keeps its course */ g.Companion("signal_found", $"METAL WHERE THERE SHOULD BE NONE. {heard.target.name.ToUpperInvariant()}, {UI.Format.Distance(g.DistanceTo(heard.target)).ToUpperInvariant()}. IT IS ON THE CHART", 8); }
+            Wreck heard = null; foreach (var w in g.world.wrecks) if (!w.Known && math.distance(w.position, at) < Discoveries.Heard(w.def, s)) { Salvage.Discover(g.save, w.def); g.world.Chart(w); if (!heard || math.distance(w.position, at) < math.distance(heard.position, at)) heard = w; }
+            if (heard) { g.NewTargets(); g.Save(); if (g.Tracked == null) g.SetTarget(heard.target); /* a tracked contract keeps its course */ g.Companion(heard.def.discovery == DiscoveryKind.Transmission ? "transmission_heard" : "signal_found", $"METAL WHERE THERE SHOULD BE NONE. {heard.target.name.ToUpperInvariant()}, {UI.Format.Distance(g.DistanceTo(heard.target)).ToUpperInvariant()}. IT IS ON THE CHART", 8); }
             else g.Companion("survey", marks.Count > 0 ? $"SURVEY DONE. {marks.Count} ROCKS MARKED, BEST ONE {Minerals.Name(sorted[0].kind)}" : "SURVEY DONE. NOTHING WORTH A MARK IN REACH", 5);
         }
 
@@ -150,7 +150,7 @@ namespace HumanityScattered.Ships
         /// <param name="test">a workshop test: everything fires, nothing is cut</param>
         public void Tick(bool live, bool fire, bool test, Vector3 eye, Vector3 dir, Vector3 aim, float dt)
         {
-            if (live) { if (Time.time >= lookNext) { lookNext = Time.time + 0.08f; /* it asks every rock around */ Look(eye, dir); } } else { lookNext = 0; LooksAtRock = false; Looked = null; LookedWreck = null; } TickScan(dt); Working = false; Blocked = null; var cam = g.rig.cam; var utility = hw.mounts.Find(m => m.module?.def == Recovery && Recovery)?.transform; g.fx.collector = ship.transform.position - ship.transform.up * 1.2f; int slot = 0; bool cutting = false;
+            if (live) { if (Time.time >= lookNext) { lookNext = Time.time + 0.08f; /* it asks every rock around */ Look(eye, dir); } } else { lookNext = 0; LooksAtRock = false; Looked = null; LookedWreck = null; } if (live && scanning == ScanKind.None && Listener && LooksAtRock && !Scanned(looked.id) && LookDistance < Range(Scanner) && ship.cruise == CruiseState.Off && !g.Docked) { scanning = ScanKind.Rock; scanId = looked.id; ScanProgress = 0; } TickScan(dt); Working = false; Blocked = null; var cam = g.rig.cam; var utility = hw.mounts.Find(m => m.module?.def == Recovery && Recovery)?.transform; g.fx.collector = ship.transform.position - ship.transform.up * 1.2f; int slot = 0; bool cutting = false;
             foreach (var t in ship.turrets)
             {
                 var w = t.Weapon; t.Aim(g.AimFor(w, t.Barrel.position, aim), dt); bool cut = Cuts(t), use = dt > 0 && w && (test || live && fire && tool == (cut ? Tool.Mining : Tool.Guns));
@@ -159,8 +159,14 @@ namespace HumanityScattered.Ships
                 else { if (!test) g.fighter.Body.Spend(w.energy); g.FireRound(w, from, to); }
             }
             if (cutting && !Working && Blocked == null && LooksAtRock) Blocked = LookDistance > ship.turrets.Where(Cuts).Max(t => t.Weapon.range) ? "OUT OF RANGE" : null;
-            BeamOn = cutting; TickRecovery(live && fire && dt > 0 && tool == Tool.Recovery, utility, cam, ref slot, dt); TickLoose(dt); if (Time.time > yieldUntil && haul.Count > 0) haul.Clear();
+            BeamOn = cutting; TickMeter(dt); TickRecovery(live && fire && dt > 0 && tool == Tool.Recovery, utility, cam, ref slot, dt); TickLoose(dt); if (Time.time > yieldUntil && haul.Count > 0) haul.Clear();
         }
+        // ------------------------------------------------------------------ the extraction meter
+        /// <summary>The rock being cut now or a moment ago, and what came out of it since the laser was first turned on it.</summary>
+        public ulong Cutting { get; private set; } public float CutUntil { get; private set; } public readonly int[] FromRock = new int[Minerals.Ids.Length];
+        readonly float[] rates = new float[Minerals.Ids.Length]; public float Loose(int mineral) => loose[mineral]; public float SecondsTo(int mineral) => Extraction.Seconds(loose[mineral], rates[mineral]); public int NextUnit => Extraction.Next(loose, rates, out _);
+        /// <summary>The newest unit that came aboard, for the display: which mineral, and when.</summary>
+        public int LastUnit { get; private set; } = -1; public float LastUnitAt { get; private set; } = -99; Vector3 cutAt, cutNormal;
         public bool BeamOn { get; private set; } bool Full => g.save.CargoUnits >= ship.Capacity;
 
         void Cut(ComponentDefinition laser, in Fx.WorldEffects.BeamHit h, float dt)
@@ -168,15 +174,21 @@ namespace HumanityScattered.Ships
             var r = field[h.index]; var c = field.Content(r); if (field.Taken(r.id) >= c.units - 0.001f) { Blocked = "THIS ROCK IS SPENT"; return; }
             Vector3 local = Quaternion.Inverse(field.RotationOf(r)) * (h.point - WorldSpace.ToLocal(r.position)); bool seam = Minerals.OnSeam(r.id, local); OnSeam = seam; Working = true; quiet = 0.4f; working = r.id;
             float got = field.Cut(h.index, laser.mining / 60 * dt * Power * ship.def.miningBonus * (seam ? Minerals.SeamSpeed : 1)); if (got <= 0) return;
-            for (int i = 0; i < loose.Length; i++) loose[i] += got * laser.efficiency * Minerals.Share(c, i, seam); for (int i = 0; i < loose.Length; i++) while (loose[i] >= 1 && !Full) { loose[i]--; Stow(Minerals.Ids[i]); }
+            if (Cutting != r.id) { Cutting = r.id; System.Array.Clear(FromRock, 0, FromRock.Length); System.Array.Clear(rates, 0, rates.Length); } CutUntil = Time.time + 2.5f; cutAt = h.point; cutNormal = h.normal;
+            for (int i = 0; i < loose.Length; i++) { float part = got * laser.efficiency * Minerals.Share(c, i, seam); loose[i] += part; flow[i] += part; } for (int i = 0; i < loose.Length; i++) while (loose[i] >= 1 && !Full) { loose[i]--; Stow(Minerals.Ids[i]); }
             chipTick -= dt * (seam ? 2 : 1); if (chipTick <= 0) { chipTick = 0.16f; g.fx.Chips(h.point, h.normal, 2, seam ? 0.75f : 0.55f); }
             var now = field[h.index]; if (field.Taken(r.id) < c.units - 0.001f) return;
             g.fx.ImpactAt(h.point, h.normal, 2.2f, true); g.fx.Chips(h.point, h.normal, 24, 0.9f); g.Companion("rock_spent", now.radius <= 0 ? "THAT ONE IS GONE. NEXT" : "THIS ROCK IS SPENT", 4); g.Save();
         }
         public bool OnSeam { get; private set; }
 
+        readonly float[] flow = new float[Minerals.Ids.Length];
+        /// <summary>Smooths what several lasers cut in one frame into a rate the display can count down with.</summary>
+        void TickMeter(float dt) { if (dt <= 0) return; for (int i = 0; i < rates.Length; i++) { float now = flow[i] / dt; rates[i] = Working ? rates[i] <= 0 ? now : Mathf.Lerp(rates[i], now, 1 - Mathf.Exp(-4 * dt)) : 0; flow[i] = 0; } if (Time.time > CutUntil) Cutting = 0; }
+
         void Stow(string id)
         {
+            int kind = System.Array.IndexOf(Minerals.Ids, id); FromRock[kind]++; LastUnit = kind; LastUnitAt = Time.time; g.audioDirector.Play("hand.cargo", 0.55f, Extraction.Pitch(kind)); g.audioDirector.Play("ui.ok", 0.5f, Extraction.Pitch(kind)); g.fx.Chips(cutAt, cutNormal, 6, 0.45f);
             g.save.Add(id, 1, 0, 1); g.Stowed(); haul[id] = (haul.TryGetValue(id, out int n) ? n : 0) + 1; LastYield = string.Join("   ", haul.Select(p => $"+{p.Value} {g.assets.Commodity(p.Key).displayName.ToUpperInvariant()}")); yieldUntil = Time.time + 6;
             if (Full) { g.Companion("hold_full", "THE HOLD IS FULL", 5); g.audioDirector.Play("warn.caution"); g.Save(); }
         }
@@ -199,7 +211,7 @@ namespace HumanityScattered.Ships
             {
                 var l = Near.loot[i]; if (!l.loose || !l.root) continue; Vector3 to = g.fx.collector - l.root.position; l.speed = Mathf.MoveTowards(l.speed, 45, dt * 30); float d = to.magnitude; if (d > 4) { l.root.position += to / d * Mathf.Min(d, (l.speed + ship.Speed) * dt); continue; }
                 var beam = Recovery; if (!beam || !Salvage.Take(g.save, Near.def, l.find, beam, ship.Capacity)) { l.loose = false; l.freed = 0; l.speed = 0; continue; }
-                g.audioDirector.Play(l.find.module ? "hand.module.lock" : "ui.ok"); g.Stowed(); if (l.find.module) g.Companion("module_found", $"{l.find.module.displayName.ToUpperInvariant()} ABOARD. AN ENGINEER CAN FIT IT", 7); else { LastYield = $"+{Salvage.Survives(l.find, beam)} {l.find.commodity.displayName.ToUpperInvariant()}"; yieldUntil = Time.time + 6; } Near.Remove(l); if (Near.loot.Count == 0) g.Companion("wreck_empty", "THAT WAS ALL OF IT", 5); g.Save();
+                g.audioDirector.Play(l.find.module ? "hand.module.lock" : "ui.ok"); g.Stowed(); if (l.find.module) g.AnomalyAboard(l.find.module); if (l.find.module) g.Companion("module_found", $"{l.find.module.displayName.ToUpperInvariant()} ABOARD. AN ENGINEER CAN FIT IT", 7); else { LastYield = $"+{Salvage.Survives(l.find, beam)} {l.find.commodity.displayName.ToUpperInvariant()}"; yieldUntil = Time.time + 6; } Near.Remove(l); if (Near.loot.Count == 0) g.Companion("wreck_empty", "THAT WAS ALL OF IT", 5); g.Save();
             }
         }
     }

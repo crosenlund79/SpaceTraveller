@@ -121,6 +121,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 34882d4b4afcf884385d31431c4f3af2, type: 2}
   - {fileID: 11400000, guid: e8be1f7c5fd7dd84d96cfd1022dc84eb, type: 2}
   - {fileID: 11400000, guid: a4a92297e245f9540866a49a79187a97, type: 2}
+  - {fileID: 11400000, guid: 8bef270c61cdf064f8fb416ff9ccb91c, type: 2}
+  - {fileID: 11400000, guid: 5404a40dd035aed4ea7560195d55753d, type: 2}
+  - {fileID: 11400000, guid: a47a6e28b7da4fa47acb163e5110b629, type: 2}
   - {fileID: 11400000, guid: 78da47e7f6740794a892e820fc127c51, type: 2}
   - {fileID: 11400000, guid: fd764d3980691134992ff1d054296100, type: 2}
   - {fileID: 11400000, guid: 412ef74103319c24c86d371c0d93c085, type: 2}
@@ -149,3 +152,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 9e89fdb1b4c31d5478f9ef96d2f5fca3, type: 2}
   - {fileID: 11400000, guid: 7683a4ce1278cb2418b38892fc492a77, type: 2}
   sounds: {fileID: 11400000, guid: 872441e4a9b80144597de8f2dd1e9235, type: 2}
+  dialogue: {fileID: 4900000, guid: f376a40f1934ba24e9eaa8f462163c36, type: 3}
+  voiceLines: []

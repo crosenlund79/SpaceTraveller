@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4e7dfd465c945348810e6d44f860564, type: 3}
+  m_Name: The Murmur
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.SalvageSiteDefinition
+  id: murmur
+  displayName: The Murmur
+  kind: UNKNOWN SIGNAL
+  description: A dish on a broken mast, far too small to be heard as far as it is. Nothing on it says who built it. It has no receiver, so it cannot know whether anybody ever answered.
+  body: {fileID: 0}
+  offsetKm: {x: -30, y: 6, z: 70}
+  euler: {x: 0, y: 0, z: 0}
+  radius: 70
+  signal: 2.2
+  pieces:
+  - model: wreck_dish
+    position: {x: 0, y: 0, z: 0}
+    euler: {x: 25, y: 0, z: 15}
+    scale: 1.5
+  - model: wreck_truss
+    position: {x: 3, y: -20, z: 2}
+    euler: {x: 80, y: 20, z: 0}
+    scale: 1.4
+  - model: wreck_panel
+    position: {x: -15, y: -14, z: 6}
+    euler: {x: 20, y: 70, z: 10}
+    scale: 1.4
+  items:
+  - label: A transmitter without a maker's plate
+    position: {x: 8, y: -12, z: -8}
+    commodity: {fileID: 11400000, guid: 65d8a8679ea701a4f9449c950af35782, type: 2}
+    least: 1
+    most: 2
+    modules: []
+    chance: 1
+    work: 1.6
+  - label: Its cells. They should have died long ago
+    position: {x: -8, y: -24, z: 8}
+    commodity: {fileID: 11400000, guid: e609ef2174313c64eb1aff219f30eda6, type: 2}
+    least: 1
+    most: 2
+    modules: []
+    chance: 1
+    work: 1
+  restockHours: 0
+  seed: 6101
+  discovery: 1
+  hidden: 0
+  vessel: {fileID: 0}
+  prize: {fileID: 0}
+  logTitle: REPEATING, NO CALL SIGN
+  log: '"...left it where the lane used to be, in the tank, under the floor. I did not sell it. I want that written down.
+
+
+    It found eleven ships for me that nobody had reported missing. On the way home it found a twelfth. That one was us, from the outside, about an hour ahead.
+
+
+    I switched it off. It thanked me."
+
+
+    The message is forty seconds long. Between the repeats there is a pause, and the pause gets shorter whenever a ship comes near.'
+  leadsTo: {fileID: 11400000, guid: ec665814ac90a0247bd76daa6deec1ef, type: 2}
+  request: {fileID: 0}

@@ -10,6 +10,8 @@ namespace HumanityScattered
     public sealed class GameSettings
     {
         public Quality quality = Quality.High; public int msaa = 4, shadows = 1; public bool bloom = true, vsync = true, invert; public float renderScale = 1, fov = 68, sensitivity = 1, centring = 0.55f, shake = 1, master = 1, effects = 0.9f, ambience = 0.9f, voice = 1, music = 0.5f;
+        /// <summary>The companion, since M008: written lines, and how often it speaks without need (0 never .. 3 often).</summary>
+        public bool subtitles = true; public int chatter = 2;
         static string Path => System.IO.Path.Combine(Application.persistentDataPath, "settings.json");
 
         public static GameSettings Load()

@@ -15,7 +15,7 @@ namespace HumanityScattered.Data
         public CelestialBodyDefinition star;
         public CelestialBodyDefinition[] planets;
         [Header("Fictional additions")] public BeltDefinition belt;
-        public SettlementDefinition[] sites; public ProspectingField[] fields = new ProspectingField[0]; public SalvageSiteDefinition[] salvage = new SalvageSiteDefinition[0];
+        public SettlementDefinition[] sites; public ProspectingField[] fields = new ProspectingField[0]; public SalvageSiteDefinition[] salvage = new SalvageSiteDefinition[0]; [Tooltip("Places nobody sells a chart for")] public SalvageSiteDefinition[] discoveries = new SalvageSiteDefinition[0];
         [Header("Traffic")] public TrafficPlan traffic;
         [Header("Light at the reference distance")] public Color lightColor = new Color(1f, 0.80f, 0.63f); public float lightIntensity = 2.5f; public double lightReferenceKm = 3120;
         [Tooltip("Where ships leave folded space: site, and offset in kilometres along the site's axes")] public SettlementDefinition arrivalSite; public Vector3 arrivalOffsetKm;
@@ -26,6 +26,8 @@ namespace HumanityScattered.Data
         /// <summary>Gameplay position in metres, star at the origin, orbits in the XZ plane.</summary>
         public double3 PositionOf(CelestialBodyDefinition b) => OnOrbit(OrbitKm(b), b.phaseDeg, 0);
         public double3 OutpostPosition => Place(sites[0]).position;
+        /// <summary>Every wreck and every discovery.</summary>
+        public System.Collections.Generic.IEnumerable<SalvageSiteDefinition> Wrecks { get { foreach (var w in salvage) yield return w; foreach (var w in discoveries) yield return w; } }
         public bool HasBelt => belt.orbitKm > 0;
         public SettlementDefinition Site(string siteId) => Array.Find(sites, x => x.id == siteId);
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.8.0, M008: The Necessary Evil (2026-12-28)
+
+The companion has a voice of its own: 201 written lines for everything from docking to danger, with priorities, rests, subtitles and a
+setting for how much it talks. Warnings always come first. Six places that are on nobody's chart wait to be
+found: transmissions, hidden caches, a dead ship and a station without a name. What lies in them is the first equipment of the anomaly class, which
+does things no other equipment does and asks something for each of them. In port, a wheel (Q) opens every service, and after the first visit there
+is a short way in and out. Mining shows when the next unit will be ready. Cruise passes through asteroids and comes out in free space. The pause
+menu and the help are sorted into pages. Now built with Unity 6000.7. Details in
+[docs/M008_THE_NECESSARY_EVIL.md](docs/M008_THE_NECESSARY_EVIL.md).
+
 ## 0.7.0, M007: Silent Running (2026-12-27)
 
 Ships can be seen or not seen. Drive, heat, power, scanner and hull add up to a signature; hostile crews notice it with the

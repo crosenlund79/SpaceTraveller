@@ -16,6 +16,8 @@ namespace HumanityScattered.UI
     {
         public static GameAssets Assets; static Sprite ring, dot, thinRing, diamond;
         public static Sprite Ring => ring ? ring : ring = Shape(128, r => Band(r, 0.93f, 0.035f)); public static Sprite ThinRing => thinRing ? thinRing : thinRing = Shape(256, r => Band(r, 0.965f, 0.011f)); public static Sprite Dot => dot ? dot : dot = Shape(32, r => Mathf.Clamp01((0.85f - r) * 12));
+        static Sprite disc; public static Sprite Disc => disc ? disc : disc = Shape(256, r => Mathf.Clamp01((0.99f - r) * 100)); /// <summary>A broad ring between two radii, for wheels.</summary>
+        public static Sprite Band(int size, float inner, float outer) => Shape(size, r => Mathf.Clamp01((r - inner) * size * 0.4f) * Mathf.Clamp01((outer - r) * size * 0.4f));
         public static Sprite Diamond => diamond ? diamond : diamond = Make(64, (x, y) => Mathf.Clamp01((0.08f - Mathf.Abs(Mathf.Abs(x) + Mathf.Abs(y) - 0.85f)) * 20));
         static float Band(float r, float c, float w) => Mathf.Clamp01((w - Mathf.Abs(r - c)) / 0.02f + 0.2f);
         static Sprite Shape(int n, System.Func<float, float> f) => Make(n, (x, y) => f(Mathf.Sqrt(x * x + y * y)));

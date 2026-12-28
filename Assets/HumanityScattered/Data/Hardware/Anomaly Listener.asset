@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea60660cdc3d41843b148c8a52dad259, type: 3}
+  m_Name: Anomaly Listener
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.ModuleDefinition
+  id: anomaly_listener
+  displayName: Listener
+  type: 3
+  size: 0
+  role: 4
+  description: It hears everything. It was never told that listening is something one does quietly.
+  mass: 310
+  power: -12
+  heat: 1
+  signature: 12
+  tier: 5
+  price: 45000
+  forSale: 0
+  thrust: 0
+  performance: 1
+  scanRange: 3600
+  scanSeconds: 0.9
+  signalKm: 220
+  seams: 3
+  salvageRange: 0
+  salvageRate: 0
+  efficiency: 1
+  shield: 0
+  shieldRegen: 0
+  shieldDelay: 0
+  watch: 0
+  watchArc: 0
+  dampEngine: 0
+  dampHeat: 0
+  dampField: 0
+  armour: 0
+  structure: 0
+  cargoUnits: 0
+  quirk: 2
+  parts:
+  - id: body
+    parent: 
+    model: anomaly_listener
+    position: {x: 0, y: 0, z: 0}
+    joint: 0
+    minAngle: 0
+    maxAngle: 0
+    speed: 0
+    slot: 
+  defaultComponents: []

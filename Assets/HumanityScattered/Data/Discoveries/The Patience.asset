@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4e7dfd465c945348810e6d44f860564, type: 3}
+  m_Name: The Patience
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.SalvageSiteDefinition
+  id: patience
+  displayName: The Patience
+  kind: SILENT SHIP
+  description: A lane freighter without a scratch on her. Both lifeboats are in their cradles and the galley table is laid for five. The insurers list her as delivered.
+  body: {fileID: 0}
+  offsetKm: {x: 30, y: 14, z: -110}
+  euler: {x: 9, y: 130, z: -22}
+  radius: 95
+  signal: 2
+  pieces:
+  - model: hauler_hull
+    position: {x: 0, y: 0, z: 0}
+    euler: {x: 0, y: 0, z: 0}
+    scale: 1
+  - model: war_port
+    position: {x: 4.8, y: 0, z: 0.4}
+    euler: {x: -90, y: -90, z: 0}
+    scale: 1
+  items:
+  - label: Ingots, lashed by somebody careful
+    position: {x: -9, y: 4, z: 6}
+    commodity: {fileID: 11400000, guid: 171dcf68b5879ef4fa2a8d9d86ba71ef, type: 2}
+    least: 3
+    most: 5
+    modules: []
+    chance: 1
+    work: 1
+  - label: Drinking water
+    position: {x: -9, y: -5, z: -6}
+    commodity: {fileID: 11400000, guid: 725e1f71ecd194e459f6892ca7f90fc0, type: 2}
+    least: 2
+    most: 4
+    modules: []
+    chance: 1
+    work: 1
+  - label: The galley stores
+    position: {x: -2, y: 9, z: 12}
+    commodity: {fileID: 11400000, guid: 156ef0e8c7584b64d9ab196366bae318, type: 2}
+    least: 2
+    most: 3
+    modules: []
+    chance: 1
+    work: 1
+  restockHours: 0
+  seed: 6103
+  discovery: 4
+  hidden: 0
+  vessel: {fileID: 11400000, guid: 8aed79ea214322c4a8828a716000d12f, type: 2}
+  prize: {fileID: 11400000, guid: 5be3d89ac6d667a498889aca42de869b, type: 2}
+  logTitle: MASTER'S LOG, THE PATIENCE
+  log: 'Took on one crate at a station that is not in the almanac. The people were polite and did not ask our names. They knew them.
+
+
+    Third day. The crate is lighter than on the first. Nobody has opened it.
+
+
+    Fourth day. The navigation computer offers a better course every hour. It is always the same one, and it is always back.
+
+
+    Fifth day. We voted. We are going to do as it says. It has been so patient with us.
+
+
+    (The position of the station is written in the margin, in a different hand.)'
+  leadsTo: {fileID: 11400000, guid: 029945e7b48a7bf4299f5ee0798de9ce, type: 2}
+  request: {fileID: 0}

@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4e7dfd465c945348810e6d44f860564, type: 3}
+  m_Name: The Answer
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.SalvageSiteDefinition
+  id: answer
+  displayName: The Answer
+  kind: UNKNOWN SIGNAL
+  description: The same dish, on the same broken mast, thirteen light-years away from the first. It started to transmit about when the other one was heard.
+  body: {fileID: 11400000, guid: 67b12bf5dde444c4283251445a45c7b6, type: 2}
+  offsetKm: {x: -620, y: 80, z: 300}
+  euler: {x: 0, y: 0, z: 0}
+  radius: 70
+  signal: 14
+  pieces:
+  - model: wreck_dish
+    position: {x: 0, y: 0, z: 0}
+    euler: {x: 25, y: 0, z: 15}
+    scale: 1.5
+  - model: wreck_truss
+    position: {x: 3, y: -20, z: 2}
+    euler: {x: 80, y: 20, z: 0}
+    scale: 1.4
+  - model: wreck_panel
+    position: {x: -15, y: -14, z: 6}
+    euler: {x: 20, y: 70, z: 10}
+    scale: 1.4
+  items:
+  - label: A transmitter without a maker's plate
+    position: {x: 8, y: -12, z: -8}
+    commodity: {fileID: 11400000, guid: 65d8a8679ea701a4f9449c950af35782, type: 2}
+    least: 1
+    most: 2
+    modules: []
+    chance: 1
+    work: 1.6
+  - label: Contacts, polished by use
+    position: {x: -8, y: -24, z: 8}
+    commodity: {fileID: 11400000, guid: 766dfc60148bf9c47aa1ce648e4ada52, type: 2}
+    least: 1
+    most: 1
+    modules: []
+    chance: 1
+    work: 1.3
+  restockHours: 0
+  seed: 6201
+  discovery: 1
+  hidden: 0
+  vessel: {fileID: 0}
+  prize: {fileID: 0}
+  logTitle: ADDRESSED TO THIS SHIP
+  log: '"Thank you for listening. We had not expected it to be you.
+
+
+    A cellar is kept near here, and what is in it is yours. Move slowly when you carry it.
+
+
+    We would also like something fetched from a ship that no longer needs it. Leave it at Farlight. Nobody there will ask who it is for, and we ask you not to ask either. You will be paid from an account that has always existed."
+
+
+    There is a second voice under the first. It is reading out the names of ships. Yours has not come up yet.'
+  leadsTo: {fileID: 11400000, guid: 5c7b944720fd1154fa38b1a6e9460b39, type: 2}
+  request: {fileID: 11400000, guid: 43d7977534c45d44caa10b5c6a66b523, type: 2}

@@ -77,7 +77,7 @@ namespace HumanityScattered
             walker = null; rig = Child<CameraRig>("Camera"); fold = Child<FoldDrive>("Fold drive"); fold.Init(assets); audioDirector = Child<AudioDirector>("Sound"); audioDirector.Init(assets, rig.gameObject); fx = Child<WorldEffects>("Effects"); fx.Init(assets); InitCombat(); tools = new ShipTools(this); BuildShip(hull); rig.Init(ship, walker);
             var vol = Child<Volume>("Post processing"); vol.isGlobal = true; var p = ScriptableObject.CreateInstance<VolumeProfile>(); vol.profile = p;
             bloom = p.Add<Bloom>(true); bloom.threshold.value = 1.05f; bloom.intensity.value = 0.55f; bloom.scatter.value = 0.62f; bloom.highQualityFiltering.value = false; var tone = p.Add<Tonemapping>(true); tone.mode.value = TonemappingMode.ACES; var vig = p.Add<Vignette>(true); vig.intensity.value = 0.22f; vig.smoothness.value = 0.5f; var col = p.Add<ColorAdjustments>(true); col.postExposure.value = 0.35f; col.contrast.value = 6; col.saturation.value = 4;
-            hud = Child<Hud>("Interface"); hud.Init(this); menus = Child<Menus>("Menus"); menus.Init(this); displays = ship.gameObject.AddComponent<CockpitDisplays>(); displays.Init(this);
+            hud = Child<Hud>("Interface"); hud.Init(this); menus = Child<Menus>("Menus"); menus.Init(this); InitCompanion(); displays = ship.gameObject.AddComponent<CockpitDisplays>(); displays.Init(this);
             WorldSpace.Shifted += OnShift; walker.Footstep += _ => audioDirector.ship.Step(this); Ui.Clicked += () => audioDirector.Play("ui.click"); fold.Changed += OnFold;
             fx.Hit += audioDirector.places.RockHit; ApplySettings();
         }
@@ -95,10 +95,10 @@ namespace HumanityScattered
             if (ship) { ship.gameObject.SetActive(false); Destroy(ship.gameObject); } if (docking != null) docking.Reset();
             ship = Child<PlayerShip>(d.displayName); ship.Build(d, assets); if (world && world.decal) Decals.ForShip(ship, world.decal); LoadTuning(); RestoreHardware();
             if (walker == null) walker = new InteriorWalker(ship); else walker.Board(ship); shipFx = ship.gameObject.AddComponent<ShipEffects>(); shipFx.Init(ship, assets); docking = new Docking(ship); tools.Refit(); ship.hardware.Changed += tools.Refit; ship.hardware.Changed += () => FitCombat(false); FitCombat(true); fighter.Body.shield = fighter.Body.shieldMax; ShowCargo();
-            ship.Impact += (v, p) => { rig.Shake(Mathf.Clamp(v * 0.03f, 0.15f, 1)); audioDirector.ship.Hit(v, p); if (v > 6) fx.ImpactAt(p, (ship.transform.position - p).normalized, Mathf.Clamp(v * 0.04f, 0.4f, 1.4f), true); if (v > 18) hud.Message("COLLISION. REDUCE SPEED"); };
-            ship.CruiseChanged += (a, b) => { audioDirector.ship.Cruise(a, b); if (b == CruiseState.Active) rig.Shake(0.8f); else if (a == CruiseState.Active) rig.Shake(0.5f); };
-            docking.Changed += s => { if (s == DockState.Guided || s == DockState.Landing && docking.InTransit) audioDirector.Play("ui.comm"); if (s == DockState.Departing) { fx.Vapour(ship.transform.position - ship.transform.up * 1.2f, -ship.transform.up * 2, 1, 20); menus.ResetLab(); } if (s == DockState.Docked || s == DockState.Departing) BuildUsables(); };
-            docking.Clamped += () => { var st = station; rig.Shake(0.45f); hud.Message($"{(st.OnSurface ? "LANDED" : "DOCKED")} AT {st.site.shortName}, {st.site.padName}"); for (int i = -1; i <= 1; i += 2) fx.Vapour(ship.transform.TransformPoint(new Vector3(1.3f * i, -1.2f, 0)), ship.transform.right * i * 2.5f, 1.2f, 14); save.lastDock = st.site.id; ship.quiet = false; boarding.Landed(st.site.id); Save(); };
+            ship.Impact += (v, p) => { rig.Shake(Mathf.Clamp(v * 0.03f, 0.15f, 1)); audioDirector.ship.Hit(v, p); if (v > 6) fx.ImpactAt(p, (ship.transform.position - p).normalized, Mathf.Clamp(v * 0.04f, 0.4f, 1.4f), true); if (v > 18) { hud.Message("COLLISION. REDUCE SPEED"); Speak("collision"); } };
+            ship.CruiseChanged += (a, b) => { if (a == CruiseState.Active && !ship.Placing) LeaveCruise(); audioDirector.ship.Cruise(a, b); if (b == CruiseState.Active) { rig.Shake(0.8f); Speak("cruise_on"); } else if (a == CruiseState.Active) { rig.Shake(0.5f); if (!ship.Placing) Speak("cruise_off"); } };
+            docking.Changed += s => { if (s == DockState.Guided || s == DockState.Landing && docking.InTransit) { audioDirector.Play("ui.comm"); if (s == DockState.Landing) Speak("docking"); } if (s == DockState.Departing) { Speak("undocked"); fx.Vapour(ship.transform.position - ship.transform.up * 1.2f, -ship.transform.up * 2, 1, 20); menus.ResetLab(); } if (s == DockState.Docked || s == DockState.Departing) BuildUsables(); };
+            docking.Clamped += () => { var st = station; rig.Shake(0.45f); hud.Message($"{(st.OnSurface ? "LANDED" : "DOCKED")} AT {st.site.shortName}, {st.site.padName}"); for (int i = -1; i <= 1; i += 2) fx.Vapour(ship.transform.TransformPoint(new Vector3(1.3f * i, -1.2f, 0)), ship.transform.right * i * 2.5f, 1.2f, 14); save.lastDock = st.site.id; ship.quiet = false; boarding.Landed(st.site.id); Speak(StationAccess.Visited(save, st.site.id) ? st.OnSurface && st.site.body && st.site.environment && st.site.environment.name == "Hot" ? "hazard_heat" : "docked" : "docked_new"); Save(); };
             BuildUsables();
         }
 
@@ -119,7 +119,7 @@ namespace HumanityScattered
             busy = true; menus.CloseService(); hud.FadeTo(1); while (hud.FadeLevel < 0.99f) yield return null; hud.Message("GROUND CREW: MOVING YOUR CARGO AND BRINGING THE SHIP ROUND", 6); yield return LoadModels(HullModels(d));
             StoreHardware(); save.Ship(ship.def.id).damage = Mathf.Clamp(1 - fighter.Body.HullShare, 0, 0.95f); Ownership.Switch(save, d.id, Equipment.Capacity(save, d, assets)); var st = station; Vector3 at = walker.InHall; bool ashore = walker.Ashore; float open = ship.hatchOpen; if (seated) { seated = false; rig.mode = ViewMode.Walking; }
             BuildShip(d); rig.Board(ship, walker); displays = ship.gameObject.AddComponent<CockpitDisplays>(); displays.Init(this); docking.PlaceDocked(st); BuildUsables(); walker.position = ashore ? Concourse.ToShip(at, d) : d.wakePosition; ship.hatchOpen = ship.hatchTarget = ashore ? 1 : 0; menus.NewShip();
-            Save(); yield return null; yield return null; hud.FadeTo(0); busy = false; hud.Message($"{d.displayName.ToUpperInvariant()} IS ON THE PAD. SHE IS YOURS TO FLY", 6);
+            Save(); yield return null; yield return null; hud.FadeTo(0); busy = false; hud.Message($"{d.displayName.ToUpperInvariant()} IS ON THE PAD. SHE IS YOURS TO FLY", 6); Speak("ship_new");
         }
 
         public OwnershipResult Acquire(string id) { var d = assets.Ship(id); var r = Ownership.Acquire(save, id, d.price); if (r == OwnershipResult.Ok) Save(); return r; }
@@ -152,7 +152,7 @@ namespace HumanityScattered
         /// <summary>Sleeps while docked. The world goes on.</summary>
         public IEnumerator Sleep(double hours)
         {
-            busy = true; hud.FadeTo(1); while (hud.FadeLevel < 0.99f) yield return null; for (int i = 0; i < 16; i++) { Pass(hours / 16); yield return null; } Save(); hud.FadeTo(0); busy = false; hud.Message("YOU SLEPT EIGHT HOURS. " + Concourse.Clock(save.clock), 5);
+            busy = true; hud.FadeTo(1); while (hud.FadeLevel < 0.99f) yield return null; for (int i = 0; i < 16; i++) { Pass(hours / 16); yield return null; } Save(); hud.FadeTo(0); busy = false; hud.Message("YOU SLEPT EIGHT HOURS. " + Concourse.Clock(save.clock), 5); Speak("slept");
         }
 
         // ------------------------------------------------------------------ places
@@ -198,7 +198,7 @@ namespace HumanityScattered
         public void Begin()
         {
             if (Started) return; Started = true; menus.CloseTitle(); rig.mode = ViewMode.Walking; rig.inspectPitch = 20; rig.inspectLift = 0.35f; hud.FadeTo(1, true); hud.FadeTo(0); audioDirector.Play("hand.switch"); nextSave = Time.time + 30;
-            hud.Message(Docked ? $"SHIP COMPUTER: DOCKED AT {station.site.shortName}. {Concourse.Clock(save.clock)}" : hadSave ? "SHIP COMPUTER: WELCOME BACK. ALL SYSTEMS NOMINAL" : "SHIP COMPUTER: DRIFTING NEAR KESSLER 7. ALL SYSTEMS NOMINAL", 7);
+            hud.Message(Docked ? $"SHIP COMPUTER: DOCKED AT {station.site.shortName}. {Concourse.Clock(save.clock)}" : hadSave ? "SHIP COMPUTER: WELCOME BACK. ALL SYSTEMS NOMINAL" : "SHIP COMPUTER: DRIFTING NEAR KESSLER 7. ALL SYSTEMS NOMINAL", 7); Speak(hadSave ? "wake" : "wake_new");
         }
 
         // ------------------------------------------------------------------ saved game

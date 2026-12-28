@@ -168,6 +168,16 @@ namespace HumanityScattered.Models
             r.Ball(Mat.GlowCool, float3(0, 0.82f, 0), 0.05f); r.Pipe(Mat.BareMetal, 0.018f, float3(0, 0.75f, -0.05f), float3(0, 1.25f, -0.12f)); return r;
         }
 
+        /// <summary>Equipment of the last class: a black body without screws or seams, and one pale light that is always on. 0 keel, 1 listener, 2 lantern.</summary>
+        public static VoxelRecipe Anomaly(string id, int kind)
+        {
+            var r = new VoxelRecipe(id); r.Cyl(Mat.DarkMetal, 0, float3(0, 0.1f, 0), 0.32f, 0.3f); r.Cyl(Mat.BareMetal, float3(0, 0.08f, 0), float3(0, 0.2f, 0), 0.12f);
+            if (kind == 0) { r.Box(Mat.ScreenGlass, float3(-0.13f, 0.18f, -0.5f), float3(0.13f, 0.72f, 0.5f), 0.1f); r.Box(Mat.GlowCool, float3(-0.14f, 0.44f, -0.4f), float3(0.14f, 0.46f, 0.4f)); r.Box(Mat.Air, float3(-0.2f, 0.52f, -0.12f), float3(0.2f, 0.8f, 0.12f), 0.05f, OpMode.Cut); r.Ball(Mat.GlowCool, float3(0, 0.6f, 0), 0.05f); }
+            else if (kind == 1) { r.Ball(Mat.ScreenGlass, float3(0, 0.5f, 0), float3(0.3f, 0.34f, 0.3f)); r.Cyl(Mat.Air, float3(0, 0.5f, 0.1f), float3(0, 0.5f, 0.5f), 0.05f, 0.2f, 0, OpMode.Cut); r.Ball(Mat.GlowCool, float3(0, 0.5f, 0.08f), 0.05f); for (int i = 0; i < 5; i++) { float a = i * 2 * PI / 5; r.Pipe(Mat.ScreenGlass, 0.018f, float3(cos(a) * 0.2f, 0.7f, sin(a) * 0.2f), float3(cos(a) * 0.36f, 1.05f, sin(a) * 0.36f)); } }
+            else { for (int i = 0; i < 6; i++) { float a = i * PI / 3; r.Pipe(Mat.ScreenGlass, 0.035f, float3(cos(a) * 0.24f, 0.18f, sin(a) * 0.24f), float3(cos(a) * 0.28f, 0.5f, sin(a) * 0.28f), float3(cos(a) * 0.1f, 0.86f, sin(a) * 0.1f)); } r.Ball(Mat.ScreenGlass, float3(0, 0.88f, 0), 0.13f); r.Ball(Mat.GlowCool, float3(0, 0.48f, 0), 0.07f); }
+            return r;
+        }
+
         /// <summary>Recovery beam: a short boom with a ring emitter and three guide claws.</summary>
         public static VoxelRecipe Recovery(string id, Mat paint)
         {

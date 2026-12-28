@@ -106,9 +106,15 @@ namespace HumanityScattered.Ships
         // ------------------------------------------------------------------ flight
         public void Teleport(double3 world, Quaternion rot)
         {
-            transform.SetPositionAndRotation(WorldSpace.ToLocal(world), rot); state.rotation = rot; state.velocity = 0; state.angularVelocity = 0; throttle = 0; SetCruise(CruiseState.Off); solid.Forget();
+            placing = true; SetCruise(CruiseState.Off); placing = false; transform.SetPositionAndRotation(WorldSpace.ToLocal(world), rot); state.rotation = rot; state.velocity = 0; state.angularVelocity = 0; throttle = 0; solid.Forget();
             Recenter(true);
         }
+
+        bool placing; /* somebody puts the ship somewhere: the end of cruise has no say in where */ public bool Placing => placing;
+        /// <summary>The drive is charging and a rock is right ahead: do not push.</summary>
+        public bool spoolHold;
+        /// <summary>The end of cruise: a free place and a speed that suits what lies ahead. What the hull touched before no longer counts.</summary>
+        public void ComeOut(double3 at, float speed) { transform.position = WorldSpace.ToLocal(at); state.velocity = math.mul(state.rotation, new float3(0, 0, speed)); throttle = speed < tuning.maxSpeed ? 0 : 0.35f; solid.Forget(); }
 
         void Recenter(bool force = false) { if (force || transform.position.sqrMagnitude > WorldSpace.ShiftDistance * WorldSpace.ShiftDistance) { WorldSpace.Recenter(transform.position); } }
         public void OnShift(Vector3 delta) { transform.position += delta; solid?.OnShift(delta); }
@@ -123,7 +129,7 @@ namespace HumanityScattered.Ships
             if (cruise == CruiseState.Active) TickCruise(dt);
             else
             {
-                if (cruise == CruiseState.Spooling) { cruiseTimer += dt; input.throttle = Mathf.Max(input.throttle, 0.6f); if (cruiseTimer >= tuning.cruiseSpool) { cruiseSpeed = math.length(state.velocity); SetCruise(CruiseState.Active); } }
+                if (cruise == CruiseState.Spooling) { cruiseTimer += dt; if (!spoolHold) input.throttle = Mathf.Max(input.throttle, 0.6f); if (cruiseTimer >= tuning.cruiseSpool) { cruiseSpeed = math.length(state.velocity); SetCruise(CruiseState.Active); } }
                 if (quiet) { throttle = Mathf.Clamp(throttle, -QuietThrottle, QuietThrottle); input.throttle = Mathf.Clamp(input.throttle, -QuietThrottle, QuietThrottle); input.boost = false; }
                 boosting = input.boost && boostCharge > 0.02f && performance.boost > 0 && !input.brake;
                 var i = input; i.boost = boosting;

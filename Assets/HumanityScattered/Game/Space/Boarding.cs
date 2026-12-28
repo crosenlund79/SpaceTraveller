@@ -61,7 +61,7 @@ namespace HumanityScattered.Space
         public IEnumerable<BoardingPoint> Points()
         {
             foreach (var v in g.traffic.all) if (v.portSeen && v.ship && Boardable(v)) foreach (var p in v.def.mounts) if (IsPort(p)) yield return new BoardingPoint { vessel = v, def = v.def, port = p, name = v.name, contract = Contracts.Find(g.save, v.contract), key = v.contract ?? "" };
-            foreach (var w in g.world.wrecks) { if (!w.Shown || !w.Scanned) continue; var h = g.save.hulks.Find(x => x.id == w.def.id); if (h == null || !h.intact) continue; var d = g.assets.Npc(h.vessel); if (!d || d.interior == "") continue; foreach (var p in d.mounts) if (IsPort(p)) yield return new BoardingPoint { wreck = w, def = d, port = p, name = h.name, key = h.id }; }
+            foreach (var w in g.world.wrecks) { if (!w.Shown || !w.Scanned) continue; if (w.def.vessel) { foreach (var p in w.def.vessel.mounts) if (IsPort(p)) yield return new BoardingPoint { wreck = w, def = w.def.vessel, port = p, name = w.def.displayName, key = Discoveries.Key(w.def) }; continue; } var h = g.save.hulks.Find(x => x.id == w.def.id); if (h == null || !h.intact) continue; var d = g.assets.Npc(h.vessel); if (!d || d.interior == "") continue; foreach (var p in d.mounts) if (IsPort(p)) yield return new BoardingPoint { wreck = w, def = d, port = p, name = h.name, key = h.id }; }
         }
         static bool IsPort(in MountPoint p) => p.defaultModule && p.defaultModule.role == ModuleRole.Port;
 
@@ -86,7 +86,7 @@ namespace HumanityScattered.Space
         Pose Local(Pose w) => new Pose(At.Hull.InverseTransformPoint(w.position), Quaternion.Inverse(At.Hull.rotation) * w.rotation); void Put(Pose l) { ship.transform.SetPositionAndRotation(At.Hull.TransformPoint(l.position), At.Hull.rotation * l.rotation); ship.state.rotation = ship.transform.rotation; ship.state.velocity = At.vessel?.velocity ?? 0; ship.state.angularVelocity = 0; }
 
         /// <summary>Loaded with everything else, so that nobody has to wait in front of a port while rooms are built.</summary>
-        public static IEnumerable<(string, int)> Models(GameAssets a) => a.npcShips.Where(d => d.interior != "").Select(d => (InteriorKit.Get(d.interior).Model, 0)).Distinct().Concat(new[] { ("door_leaf", 0), ("board_camera", 0), ("board_drone", 0), ("st_gangway", 0) });
+        public static IEnumerable<(string, int)> Models(GameAssets a) => a.npcShips.Concat(a.systems.SelectMany(s => s.discoveries).Select(d => d.vessel).Where(d => d)).Where(d => d.interior != "").Select(d => (InteriorKit.Get(d.interior).Model, 0)).Distinct().Concat(new[] { ("door_leaf", 0), ("board_camera", 0), ("board_drone", 0), ("st_gangway", 0) });
         /// <summary>For the playtest: how far the manoeuvre is.</summary>
         public string Progress => $"{State}, {along:0.00} along, sleeve {sleeve:0.00}{(loading ? ", still loading" : "")}{(Inside ? "" : ", no rooms")}";
 
@@ -94,7 +94,7 @@ namespace HumanityScattered.Space
         IEnumerator Prepare(BoardingPoint p)
         {
             loading = true; var l = InteriorKit.Get(p.def.interior); yield return Game.LoadModels(new[] { (l.Model, 0), ("door_leaf", 0), ("board_camera", 0), ("board_drone", 0), ("st_gangway", 0) }); if (At != p || Inside) { loading = false; yield break; }
-            record = p.vessel != null && p.contract == null ? loose.TryGetValue(p.vessel.id, out var r) ? r : loose[p.vessel.id] = new BoardRecord { key = "" } : Boardings.Record(g.save, p.key); prizeWanted = p.contract != null && p.contract.item != ""; prize = prizeWanted ? g.assets.Module(p.contract.item) : Boardings.Prize(g.assets, p.key != "" ? p.key : p.name, !p.Crewed); unclamped = false; dropped = null; cut.Clear();
+            record = p.vessel != null && p.contract == null ? loose.TryGetValue(p.vessel.id, out var r) ? r : loose[p.vessel.id] = new BoardRecord { key = "" } : Boardings.Record(g.save, p.key); prizeWanted = p.contract != null && p.contract.item != ""; prize = prizeWanted ? g.assets.Module(p.contract.item) : p.wreck && p.wreck.def.vessel ? p.wreck.def.prize : Boardings.Prize(g.assets, p.key != "" ? p.key : p.name, !p.Crewed); unclamped = false; dropped = null; cut.Clear();
             Inside = new GameObject("Boarded " + p.name).AddComponent<BoardedShip>(); Inside.transform.SetParent(ship.transform, false); Inside.transform.localPosition = BoardedShip.ToShip(Vector3.zero, ship.def); Inside.transform.localRotation = Quaternion.Euler(0, -90, 0); Inside.Build(l, g.assets, record.taken ? null : prize, p.Crewed); for (int i = 0; i < record.cut && i < l.couplings.Length; i++) cut.Add(i); Inside.DoorMoved = (d, open) => { if (Attached) g.audioDirector.PlayAt(open ? "door.port.open" : "door.port.close", Inside.transform, d.plan.At + Vector3.up, 1, 1); };
             tunnel = ModelLibrary.Spawn("st_gangway", ship.transform).transform; tunnel.localRotation = Quaternion.Euler(0, 180, 0); tunnel.localPosition = Hatch; Show(false); Sleeve(); loading = false;
         }
@@ -158,7 +158,7 @@ namespace HumanityScattered.Space
         }
 
         string heard = ""; bool thrown;
-        void Said(Vector3 p) { if (heard == At.key + At.name) return; if (p.z < 5) return; heard = At.key + At.name; g.hud.Message(Inside.layout.title, 5); }
+        void Said(Vector3 p) { if (heard == At.key + At.name) return; if (p.z < 5) return; heard = At.key + At.name; g.hud.Message(Inside.layout.title, 5); if (At.wreck && At.wreck.def.discovery == DiscoveryKind.Facility) g.Speak("facility_inside"); }
 
         void Changed(Security was)
         {
@@ -200,7 +200,7 @@ namespace HumanityScattered.Space
                 case Task.Terminal: g.audioDirector.Play("ui.ok"); g.hud.Message($"CAMERAS BLIND FOR {Infiltration.CamerasOff:0} SECONDS", 4); break;
                 case Task.Cover: g.audioDirector.Play("hand.module.lock", 0.7f, 1.3f); break;
                 case Task.Breaker: g.audioDirector.Play("shield.down", 0.5f, 1.4f); g.hud.Message($"GUARD OFF FOR {Infiltration.DroneOff:0} SECONDS", 4); break;
-                case Task.Records: record.records = true; g.audioDirector.Play("ui.trade"); if (At.contract != null && At.contract.kind == ContractKind.Intelligence) { At.contract.step = 1; g.Companion("records_copied", "THAT IS WHAT THEY WANTED. COME HOME", 6); } else if (At.contract == null && At.def.Capital) { g.save.credits += Boardings.Papers; g.save.earned += Boardings.Papers; g.save.fromSecurity += Boardings.Papers; g.Companion("records_sold", $"THE WARDENS PAY {Boardings.Papers} CREDITS FOR HER PAPERS", 6); } else g.Companion("records_old", "OLD MANIFESTS. NOTHING ANYBODY WOULD PAY FOR", 5); g.Save(); break;
+                case Task.Records: record.records = true; g.audioDirector.Play("ui.trade"); if (At.wreck && !string.IsNullOrEmpty(At.wreck.def.log)) { g.CopyLog(At.wreck.def, "log_read"); break; } if (At.contract != null && At.contract.kind == ContractKind.Intelligence) { At.contract.step = 1; g.Companion("records_copied", "THAT IS WHAT THEY WANTED. COME HOME", 6); } else if (At.contract == null && At.def.Capital) { g.save.credits += Boardings.Papers; g.save.earned += Boardings.Papers; g.save.fromSecurity += Boardings.Papers; g.Companion("records_sold", $"THE WARDENS PAY {Boardings.Papers} CREDITS FOR HER PAPERS", 6); } else g.Companion("records_old", "OLD MANIFESTS. NOTHING ANYBODY WOULD PAY FOR", 5); g.Save(); break;
                 case Task.Coupling: cut.Add(which); record.cut = cut.Count; g.audioDirector.Play("shield.down", 0.8f, 0.8f); if (PowerCut) { if (At.contract != null && At.contract.kind == ContractKind.Sabotage) At.contract.step = 1; g.Companion("power_cut", At.Crewed ? "HER POWER WILL FAIL WHEN WE LET GO" : "THAT WAS THE LAST OF HER POWER", 6); } else g.hud.Message($"{record.cut} OF {Couplings} COUPLINGS PREPARED", 4); g.Save(); break;
                 case Task.Clamps: unclamped = true; g.audioDirector.Play("hand.module.release"); break;
                 case Task.Lift: Carrying = prize; dropped = null; walker.burden = 0.76f; g.audioDirector.Play("hand.cargo"); if (heard != "lift" + At.key) { heard = "lift" + At.key; g.hud.Message("CARRY IT THROUGH THE SLEEVE INTO YOUR SHIP", 5); } break;
@@ -211,7 +211,7 @@ namespace HumanityScattered.Space
         void Stowed()
         {
             var m = Carrying; Carrying = null; walker.burden = 1; if (!Boardings.Stow(g.save, record, m, prizeWanted ? At.contract.id : "", ship.Capacity)) { dropped = new Vector3(0, 0, 3); Inside.Rest(dropped); g.audioDirector.Play("ui.deny"); return; }
-            if (Inside.prize) Inside.prize.gameObject.SetActive(false); if (prizeWanted) At.contract.step = 1; g.ShowCargo(); g.audioDirector.CargoMoved(); g.Companion("prize_aboard", $"{m.displayName.ToUpperInvariant()} IS IN OUR HOLD. {(prizeWanted ? "THEY ARE WAITING FOR IT" : "IT GOES TO YOUR STORE WHEN WE DOCK")}", 7); g.Save();
+            if (Inside.prize) Inside.prize.gameObject.SetActive(false); if (prizeWanted) At.contract.step = 1; g.ShowCargo(); g.audioDirector.CargoMoved(); g.Companion("prize_aboard", $"{m.displayName.ToUpperInvariant()} IS IN OUR HOLD. {(prizeWanted ? "THEY ARE WAITING FOR IT" : "IT GOES TO YOUR STORE WHEN WE DOCK")}", 7); g.AnomalyAboard(m); g.Save();
         }
 
         /// <summary>The visit has failed, the mission has not: back in the own seat, thrown off, and the other ship awake.</summary>

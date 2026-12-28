@@ -70,12 +70,23 @@ namespace HumanityScattered.Models
             terminal = V(-7.7f, 1.2f, 8.8f), records = V(5.6f, 1.2f, 11.05f), cradle = V(0.75f, 0.95f, 9.9f), couplings = new[] { V(7.65f, 1.2f, 8.0f) }
         };
 
+        /// <summary>A research station that was switched off and left. The lights are on, the air is good, and nobody has been here for a long time.</summary>
+        static InteriorLayout Facility() => new InteriorLayout
+        {
+            id = "facility", title = "NO NAME ON THE DOOR",
+            rooms = new[] { R(RoomKind.Airlock, "Airlock", -0.85f, 0.85f, 0, 4.4f, 2.35f), R(RoomKind.Corridor, "Reception", -9, 9, 4.9f, 7.1f, 2.5f), R(RoomKind.Cargo, "Sleeping hall", -9, -3.1f, 7.6f, 13.4f, 3.0f), R(RoomKind.Engineering, "Machine hall", 3.1f, 9, 7.6f, 16.6f, 3.2f), R(RoomKind.Service, "Glass passage", -1.1f, 1.1f, 7.6f, 9.7f, 2.3f), R(RoomKind.Chamber, "Quiet room", -2.6f, 2.6f, 10.2f, 16.6f, 3.0f) },
+            doors = new[] { D("port", 0, PortDoorZ), D("lock", 0, 4.65f), D("hold", -6.4f, 7.35f), D("engineering", 6.05f, 7.35f, DoorLock.Locked), D("service", 0, 7.35f, DoorLock.Locked), D("service_in", 0, 9.95f, DoorLock.Secure), D("chamber", 2.85f, 13.4f, DoorLock.Locked, true) },
+            cameras = new[] { new CameraPlan { at = V(-8.8f, 2.3f, 5.1f), yaw = 78, sweep = 42, seconds = 10 }, new CameraPlan { at = V(-3.3f, 2.75f, 13.2f), yaw = 225, sweep = 38, seconds = 11 } },
+            drones = new[] { new DronePlan { path = new[] { V(4.0f, 1.35f, 8.9f), V(4.0f, 1.35f, 15.6f), V(8.1f, 1.35f, 15.6f), V(8.1f, 1.35f, 8.9f) } } },
+            terminal = V(-8.65f, 1.2f, 10.4f), records = V(6.05f, 1.2f, 16.25f), cradle = V(0, 0.95f, 14.6f), couplings = new[] { V(8.65f, 1.2f, 10.4f) }
+        };
+
         static InteriorLayout Mirror(InteriorLayout l)
         {
             Vector3 M(Vector3 p) => new Vector3(-p.x, p.y, p.z); l.rooms = l.rooms.Select(r => { (r.x0, r.x1) = (-r.x1, -r.x0); return r; }).ToArray(); l.doors = l.doors.Select(d => { d.x = -d.x; return d; }).ToArray(); l.cameras = l.cameras.Select(c => { c.at = M(c.at); c.yaw = 360 - c.yaw; return c; }).ToArray(); l.drones = l.drones.Select(d => { d.path = d.path.Select(M).ToArray(); d.yaw = 360 - d.yaw; return d; }).ToArray(); l.terminal = M(l.terminal); l.records = M(l.records); l.cradle = M(l.cradle); l.couplings = l.couplings.Select(M).ToArray(); return l;
         }
 
-        static readonly Dictionary<string, InteriorLayout> Layouts = new[] { Frigate(), Monitor(), Derelict() }.ToDictionary(l => l.id);
+        static readonly Dictionary<string, InteriorLayout> Layouts = new[] { Frigate(), Monitor(), Derelict(), Facility() }.ToDictionary(l => l.id);
         public static IEnumerable<string> Ids => Layouts.Keys; public static InteriorLayout Get(string id) => id != null && Layouts.TryGetValue(id, out var l) ? l : null;
 
         // ------------------------------------------------------------------ building

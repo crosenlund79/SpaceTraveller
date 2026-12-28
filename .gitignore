@@ -144,3 +144,6 @@ crashlytics-build.properties
 # Generated sounds: licensed for use inside the game, not as separate files (see Tools/audio.py)
 /Assets/HumanityScattered/Audio/Generated/
 /Assets/HumanityScattered/Audio/Generated.meta
+# Recorded lines of the companion, for the same reason (see Tools/dialogue.py)
+/Assets/HumanityScattered/Audio/Voice/
+/Assets/HumanityScattered/Audio/Voice.meta

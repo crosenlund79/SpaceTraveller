@@ -17,7 +17,7 @@ namespace HumanityScattered.Tests
         [Test] public void NoShipCanBeTrappedInAWreck()
         {
             int runs = 0, touched = 0, held = 0, turned = 0; float worst = 0; var stuck = new List<string>();
-            foreach (var w in G.systems.SelectMany(s => s.salvage))
+            foreach (var w in G.systems.SelectMany(s => s.Wrecks))
             {
                 var root = new GameObject(w.id); try
                 {

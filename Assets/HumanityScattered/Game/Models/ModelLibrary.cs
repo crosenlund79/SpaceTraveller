@@ -77,6 +77,7 @@ namespace HumanityScattered.Models
             ["nightjar_hull"] = new Entry { make = InfiltratorModels.Hull, cell = 0.05f, lods = 2, ship = true },
             ["hall_board_frigate"] = new Entry { make = () => InteriorKit.Build("frigate"), cell = 0.05f, lods = 1, ship = true },
             ["hall_board_monitor"] = new Entry { make = () => InteriorKit.Build("monitor"), cell = 0.05f, lods = 1, ship = true },
+            ["hall_board_facility"] = new Entry { make = () => InteriorKit.Build("facility"), cell = 0.05f, lods = 1, ship = true },
             ["hall_board_derelict"] = new Entry { make = () => InteriorKit.Build("derelict"), cell = 0.05f, lods = 1, ship = true },
             ["war_port"] = new Entry { make = InteriorKit.Port, cell = 0.05f, lods = 2 },
             ["board_camera"] = new Entry { make = InteriorKit.Camera, cell = 0.0125f, lods = 1 },
@@ -89,6 +90,10 @@ namespace HumanityScattered.Models
             ["wreck_tank"] = new Entry { make = WreckModels.Tank, cell = 0.08f, lods = 3 },
             ["wreck_truss"] = new Entry { make = WreckModels.Truss, cell = 0.08f, lods = 3 },
             ["wreck_panel"] = new Entry { make = WreckModels.Panel, cell = 0.08f, lods = 3 },
+            ["facility_hull"] = new Entry { make = WreckModels.Facility, cell = 0.12f, lods = 3 },
+            ["anomaly_keel"] = new Entry { make = () => HardwareModels.Anomaly("anomaly_keel", 0), cell = 0.02f, lods = 1 },
+            ["anomaly_listener"] = new Entry { make = () => HardwareModels.Anomaly("anomaly_listener", 1), cell = 0.02f, lods = 1 },
+            ["anomaly_lantern"] = new Entry { make = () => HardwareModels.Anomaly("anomaly_lantern", 2), cell = 0.02f, lods = 1 },
             ["wreck_dish"] = new Entry { make = WreckModels.Dish, cell = 0.08f, lods = 3 },
         };
 

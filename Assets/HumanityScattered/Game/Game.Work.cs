@@ -64,7 +64,7 @@ namespace HumanityScattered
         // ------------------------------------------------------------------ contracts
         public ContractResult Accept(Contract c)
         {
-            var r = Contracts.Accept(save, c, ship.Capacity); if (r != ContractResult.Ok) return r; if (c.kind == ContractKind.Freight) audioDirector.CargoMoved(); ShowCargo(); stepKey = ""; nextWork = 0; Save(); return r;
+            var r = Contracts.Accept(save, c, ship.Capacity); if (r != ContractResult.Ok) return r; if (c.kind == ContractKind.Freight) audioDirector.CargoMoved(); ShowCargo(); stepKey = ""; nextWork = 0; Save(); Speak("contract_new"); return r;
         }
         public ContractResult Deliver(Contract c)
         {
@@ -80,20 +80,20 @@ namespace HumanityScattered
 
         // ------------------------------------------------------------------ equipment
         public bool OnShelf(ModuleDefinition m) => Docked && System.Array.IndexOf(station.site.equipment, m) >= 0;
-        FitResult Fitted(FitResult r, string sound)
+        FitResult Fitted(FitResult r, string sound, ModuleDefinition m = null)
         {
-            if (r != FitResult.Ok) { audioDirector.Play("ui.deny"); return r; } ship.hardware.Match(save.Ship(ship.def.id).hardware, assets); tools.Refit(); ShowCargo(); audioDirector.Play(sound); stepKey = ""; Save(); return r;
+            if (r != FitResult.Ok) { audioDirector.Play("ui.deny"); return r; } ship.hardware.Match(save.Ship(ship.def.id).hardware, assets); tools.Refit(); ShowCargo(); audioDirector.Play(sound); stepKey = ""; Save(); if (m && m.tier == EquipmentTier.Anomaly) Speak("anomaly_fitted"); return r;
         }
         public FitResult BuyModule(ModuleDefinition m) => Fitted(Equipment.Buy(save, m, OnShelf(m)), "ui.trade");
         public FitResult SellModule(ModuleDefinition m) => Docked ? Fitted(Equipment.Sell(save, m), "ui.trade") : FitResult.NotStored;
-        public FitResult InstallModule(string mount, ModuleDefinition m) => Fitted(Equipment.Install(save, ship.def, assets, mount, m), "hand.module.lock");
+        public FitResult InstallModule(string mount, ModuleDefinition m) => Fitted(Equipment.Install(save, ship.def, assets, mount, m), "hand.module.lock", m);
         public FitResult RemoveModule(string mount) => Fitted(Equipment.Remove(save, ship.def, assets, mount), "hand.module.release");
         public FitResult BuyAndInstall(string mount, ModuleDefinition m) => Fitted(Equipment.BuyAndInstall(save, ship.def, assets, mount, m, OnShelf(m)), "hand.module.lock");
 
         // ------------------------------------------------------------------ wrecks
         /// <summary>Price of a chart of one unknown wreck at a mining office.</summary>
         public const int DriftChart = 650;
-        public Wreck Uncharted => world.wrecks.Find(w => !w.Known);
+        public Wreck Uncharted => world.wrecks.Find(w => !w.Known && w.def.discovery == DiscoveryKind.None);
         public bool BuyDriftChart() { var w = Uncharted; if (!w || save.credits < DriftChart) { audioDirector.Play("ui.deny"); return false; } save.credits -= DriftChart; Reveal(w); audioDirector.Play("ui.trade"); Save(); return true; }
         void Reveal(Wreck w) { Salvage.Discover(save, w.def); world.Chart(w); NewTargets(); }
 

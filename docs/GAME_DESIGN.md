@@ -344,7 +344,7 @@ to change after listening:
 - Nothing sounds in a vacuum. The outside view plays what the hull carries, with the treble cut; air opens the filter.
 - Warnings are rare and short, never continuous, and are given by time to danger rather than by distance.
 - Ports and folded space have no music. Farlight is the quiet one.
-- The companion stays text until it has a name, a character and a voice. Its lines already carry ids for speech.
+- The companion stays text until it has a name, a character and a voice (the character came with M008). Its lines already carry ids for speech.
 
 Details are in [M003_ECHOES_OF_THE_FRONTIER.md](M003_ECHOES_OF_THE_FRONTIER.md).
 
@@ -403,12 +403,27 @@ Stealth, boarding and equipment theft, section 10 in practice. No combat on foot
 
 Numbers and test results are in [M007_SILENT_RUNNING.md](M007_SILENT_RUNNING.md).
 
+### M008, The Necessary Evil
+
+The companion gets a character, exploration gets something to find, and daily work gets shorter ways. Settled in the prototype, open to change after playtesting:
+
+- The companion is calm, precise, kind and dryly funny, says "we", has no name, and is now and then too well informed. It never threatens and never explains.
+- It works offline from a written catalogue. Every line has a permanent id; recordings are added by file name. Warnings come first, remarks need quiet.
+- The first visit to a port is made on foot. After that there is a short way in, and walking stays possible.
+- A wheel opens the services, inside the hall only. It replaces no person at a counter.
+- Cruise carries a ship through loose rock and through nothing else. It ends in free space.
+- Discoveries are placed by hand, never at random. They reuse scanning, salvage, boarding and contracts, and stay emptied.
+- Anomaly equipment does what no other equipment does and asks something for it. It is never sold. Its certificate is atmosphere, not a chance of failure.
+- Logs say only what somebody saw. Where the devices come from, and what the old networks do, stays open.
+
+Details and test results are in [M008_THE_NECESSARY_EVIL.md](M008_THE_NECESSARY_EVIL.md).
+
 ## 13. Open design decisions / deferred work
 
 - Final commercial title and name clearance; Humanity Scattered is a working title.
 - Specific cultures, political entities and final industrial identities across the eleven systems; M002 prototype placements are not final lore.
 - Timeline dates, reasons for AI betrayal, nature of the abandoned networks and AI certification rules.
-- Exact AI companion identity, voice, personality and trust mechanics.
+- The companion's name, recorded voice and trust mechanics. Its personality is settled since M008.
 - Flight controls, assistance modes, speed scales, large-ship handling and travel/jump rules after playtest.
 - Final ship class and equipment tier terms, hull sizes, rarity colors and item generation.
 - Extent of mount conversion and shipyard/hardware designer capabilities.

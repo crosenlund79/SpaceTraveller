@@ -18,7 +18,7 @@ namespace HumanityScattered.EditorTools
 
         static void BuildSound(GameAssets g)
         {
-            var lines = SoundBank.Parse(File.ReadAllText(SoundList)); var synth = Clips(Root + "Audio", false); var made = Directory.Exists(Generated) ? Clips(Generated, true) : new Dictionary<string, AudioClip>();
+            var lines = SoundBank.Parse(File.ReadAllText(SoundList)); var synth = Clips(Root + "Audio", false); g.dialogue = Load<TextAsset>("Data/Dialogue/companion.txt"); Audio.DialogueCatalogue.Parse(g.dialogue.text); g.voiceLines = Directory.Exists(Root + "Audio/Voice") ? Clips(Root + "Audio/Voice", false).OrderBy(c => c.Key).Select(c => c.Value).ToArray() : new AudioClip[0]; var made = Directory.Exists(Generated) ? Clips(Generated, true) : new Dictionary<string, AudioClip>();
             var bank = LoadOrCreate<SoundBank>(Root + "Data/Sound/SoundBank.asset"); int stand = 0; var needed = new HashSet<string>(); var changed = new List<string>();
             foreach (var l in lines)
             {

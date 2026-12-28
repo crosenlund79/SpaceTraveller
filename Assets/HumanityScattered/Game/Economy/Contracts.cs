@@ -117,6 +117,9 @@ namespace HumanityScattered.Economy
             return new Contract { id = id, kind = kind, origin = at.id, destination = at.id, commodity = "", units = 1, foes = foes, foe = kind == ContractKind.Recovery ? "" : Hulls[r.NextInt(Hulls.Length)], ward = kind == ContractKind.Recovery ? Wards[r.NextInt(Wards.Length)] : "", vessel = vessel, item = item, x = place.x, y = place.y, z = place.z, reward = reward, penalty = reward / 10, difficulty = hard, note = kind switch { ContractKind.Recovery => "Abandoned ship", ContractKind.Intelligence => "Intelligence", ContractKind.Retrieval => "Equipment retrieval", _ => "Sabotage" } };
         }
 
+        /// <summary>Recovery work that nobody has put a name to. It pays better than it should, and giving it up costs nothing.</summary>
+        public static Contract Unsigned(GameAssets a, SettlementDefinition at, string id) { var sys = SystemOf(a, at); var r = new Random(Seed(id)); var c = Quiet(a, at, id, sys.Place(at).position, ContractKind.Recovery, sys, ref r); if (c == null) return null; c.reward = (long)(c.reward * 0.15) * 10; c.penalty = 0; c.note = "No sender"; return c; }
+
         /// <summary>A place in open space, some kilometres from a port and well clear of the star and every planet.</summary>
         /* in planet radii. Farlight itself orbits at 1.57, so more than this would leave it without contracts */ const double PlanetClearance = 1.6;
         static double3 Clear(StarSystemDefinition sys, double3 from, ref Random r, float least, float most)
@@ -125,7 +128,7 @@ namespace HumanityScattered.Economy
             double3 best = from; double roomiest = double.MinValue; for (int i = 0; i < 60; i++)
             {
                 var d = r.NextFloat2Direction(); double3 p = math.round(from + new double3(d.x, r.NextFloat(-0.06f, 0.06f), d.y) * r.NextFloat(least, most) * 1000); double room = math.length(p) / (sys.star.radiusKm * 2500); foreach (var b in sys.planets) room = math.min(room, math.distance(p, sys.PositionOf(b)) / (b.radiusKm * PlanetClearance * 1000));
-                foreach (var w in sys.salvage) room = math.min(room, math.distance(p, (w.body ? sys.PositionOf(w.body) : sys.OutpostPosition) + (double3)(float3)w.offsetKm * 1000) / 20000); if (room > 1) return p; if (room > roomiest) { roomiest = room; best = p; }
+                foreach (var w in sys.Wrecks) room = math.min(room, math.distance(p, (w.body ? sys.PositionOf(w.body) : sys.OutpostPosition) + (double3)(float3)w.offsetKm * 1000) / 20000); if (room > 1) return p; if (room > roomiest) { roomiest = room; best = p; }
             }
             return best;
         }

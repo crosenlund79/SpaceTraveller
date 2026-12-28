@@ -15,8 +15,7 @@ MonoBehaviour:
   id: gliese687
   displayName: Gliese 687
   starClass: RED DWARF
-  description: Two giants and a great deal of dark. The only port is Farlight, above
-    the outer giant.
+  description: Two giants and a great deal of dark. The only port is Farlight, above the outer giant.
   kmPerAU: 6000
   star: {fileID: 11400000, guid: 9d0589544f29ee844a02e250164621a4, type: 2}
   planets:
@@ -34,6 +33,9 @@ MonoBehaviour:
   fields: []
   salvage:
   - {fileID: 11400000, guid: 970aa41a05197a54e908e8205dd676b9, type: 2}
+  discoveries:
+  - {fileID: 11400000, guid: 9fc312415bade2c45a26ba52570d8b37, type: 2}
+  - {fileID: 11400000, guid: 5c7b944720fd1154fa38b1a6e9460b39, type: 2}
   traffic:
     haulers: 1
     miners: 0

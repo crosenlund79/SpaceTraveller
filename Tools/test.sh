@@ -1,7 +1,7 @@
 #!/bin/bash
 # One entry for everyday testing. Rebuilds only when the game changed, plays in simulated time, several playtests side by side.
 #   bash Tools/test.sh unit [Filter]                 rules only, no build
-#   bash Tools/test.sh fast [mode[:part,part]] ...   default: every part of play work ports combat warship stealth saves
+#   bash Tools/test.sh fast [mode[:part,part]] ...   default: every part of play work ports combat warship stealth evil saves
 #   bash Tools/test.sh real mode[:part,part] ...     the same at normal speed, one after the other
 # JOBS=3 playtests at once (fast only), FAILFAST=1 stops each at its first failure, BUILD=<folder> plays a finished build instead.
 # Exit 0 only when everything that was asked for ran and passed. Results: Logs/fast-<mode>[-<first part>]/, or Logs/real-.... See docs/TESTING.md.
@@ -13,7 +13,7 @@ case $kind in
   *) sed -n 2,7p "$0"; exit 3;;
 esac
 # Together these are every part of every playtest. Long ones are split into parts that do not need each other.
-all="stealth:retrieval,derelict stealth:caught,sabotage combat:traffic,bounty,duel,run,npc work warship stealth:broker,signature,approach combat:protection,distress,escort,defeat ports play saves"
+all="evil:station,menus,companion,mining,cruise evil:signal,derelict,facility,anomaly evil:gliese stealth:retrieval,derelict stealth:caught,sabotage combat:traffic,bounty,duel,run,npc work warship stealth:broker,signature,approach combat:protection,distress,escort,defeat ports play saves"
 [ $# = 0 ] && { [ $kind = fast ] && set -- $all || { echo "NOT RUN: name a playtest"; exit 3; }; }
 mkdir -p Logs; dev=${BUILD:-C:/FrogBox/Builds/SpaceTraveller/dev}
 if [ -z "$BUILD" ]; then

@@ -16,10 +16,10 @@ namespace HumanityScattered.UI
     public sealed partial class Menus : MonoBehaviour
     {
         /// <summary>Shown on the title screen; a test compares it with the changelog and the version.</summary>
-        public const string Milestone = "M007  SILENT RUNNING";
+        public const string Milestone = "M008  THE NECESSARY EVIL";
         Game g; Canvas canvas; GameObject title, pause, help, map, bench, tune; Text titleName, titlePrompt, titleInfo, mapName, mapReal, mapGame, benchInfo, benchStatus; LineGraphic chart; RectTransform chartArea, benchList, moduleList; readonly List<(RectTransform r, NavTarget t, Image icon, Text label)> chartItems = new List<(RectTransform, NavTarget, Image, Text)>(); NavTarget selected; HardwareMount mount;
         public bool TitleOpen => title.activeSelf; public bool PauseOpen => pause.activeSelf; public bool MapOpen => map.activeSelf; public bool BenchOpen => bench.activeSelf; public bool TuneOpen => tune.activeSelf; public bool HelpOpen => help.activeSelf;
-        public bool NeedsCursor => PauseOpen || MapOpen || BenchOpen || TuneOpen || ServiceOpen || LabOpen || JournalOpen || DevOpen; public bool SweepTest, FireTest; ViewMode before;
+        public bool NeedsCursor => PauseOpen || MapOpen || BenchOpen || TuneOpen || ServiceOpen || LabOpen || JournalOpen || DevOpen || WheelOpen; public bool SweepTest, FireTest; ViewMode before;
 
         public void Init(Game game)
         {
@@ -42,35 +42,6 @@ namespace HumanityScattered.UI
         public void AskNewGame(bool on) { AskingNewGame = on; titlePrompt.text = on ? "START OVER? YOUR SAVED GAME WILL BE REPLACED.        [Y]  START OVER        [ESC]  KEEP IT" : titleText; titleInfo.enabled = !on; }
         public void CloseTitle() => title.SetActive(false);
         public void HideTitleForCapture(bool hide) { title.transform.localScale = hide ? Vector3.zero : Vector3.one; }
-
-        // ---- pause and settings ----
-        void BuildPause()
-        {
-            pause = Root("Pause"); Ui.Fill(Ui.Box(pause.transform, new Color(0.01f, 0.015f, 0.02f, 0.62f))).raycastTarget = true; var p = Ui.Place(Ui.Panel(pause.transform, "Menu", "PAUSED"), new Vector2(.5f, .5f), Vector2.zero, new Vector2(1040, 836)); var t = p.transform; float y = -76;
-            void B(string s, System.Action a) { Ui.Place(Ui.Button(t, s, a), new Vector2(0, 1), new Vector2(24, y), new Vector2(260, 46)); y -= 56; }
-            B("RESUME", () => g.SetPaused(false)); B("CONTROLS", () => ToggleHelp()); B("SAVE NOW", () => { if (g.Save()) { g.SetPaused(false); g.hud.Message("GAME SAVED"); } }); B("RETURN TO LAST PAD", () => { g.SetPaused(false); g.ReturnToDock(); }); B("TITLE SCREEN", () => { g.Save(); g.Reload(); }); B("QUIT", () => g.Quit());
-            Wrap(Ui.Place(Ui.Label(t, "The game saves itself when you dock, trade and jump, and once a minute.", 16, Tone.Dim, TextAnchor.LowerLeft), Vector2.zero, new Vector2(24, 48), new Vector2(260, 90)));
-            Ui.Place(Ui.Label(t, "Humanity Scattered M005 prototype", 16, Tone.Dim), Vector2.zero, new Vector2(24, 18), new Vector2(300, 20));
-            y = -76; var s = g.settings; void Row(string label, System.Func<string> value, params (string, System.Action)[] acts)
-            {
-                Ui.Place(Ui.Label(t, label, 20, Tone.Dim, TextAnchor.MiddleLeft, Ui.Face.Heading), new Vector2(0, 1), new Vector2(330, y), new Vector2(230, 34)); float w = (440 - 6 * (acts.Length - 1)) / (float)acts.Length, x = 560;
-                foreach (var (n, a) in acts) { Ui.Place(Ui.Button(t, n, () => { a(); g.ApplySettings(); RefreshSettings(); }, 18), new Vector2(0, 1), new Vector2(x, y), new Vector2(w, 34)); choice.Add((t.GetChild(t.childCount - 1).GetComponent<Image>(), () => value() == n)); x += w + 6; } y -= 43;
-            }
-            void Slide(string label, float min, float max, System.Func<float> get, System.Action<float> set, string fmt) { Ui.Place(Ui.Label(t, label, 20, Tone.Dim, TextAnchor.MiddleLeft, Ui.Face.Heading), new Vector2(0, 1), new Vector2(330, y), new Vector2(230, 34)); var v = Ui.Place(Ui.Label(t, get().ToString(fmt), 18, Tone.Text, TextAnchor.MiddleRight, Ui.Face.Mono), new Vector2(0, 1), new Vector2(920, y), new Vector2(80, 34)); Ui.Place(Ui.Slider(t, min, max, get(), x => { set(x); v.text = x.ToString(fmt); g.ApplySettings(); }), new Vector2(0, 1), new Vector2(560, y), new Vector2(350, 34)); y -= 43; }
-            Row("GRAPHICS", () => s.quality.ToString().ToUpperInvariant(), ("LOW", () => s.SetPreset(Quality.Low)), ("MEDIUM", () => s.SetPreset(Quality.Medium)), ("HIGH", () => s.SetPreset(Quality.High))); Row("ANTI-ALIASING", () => s.msaa <= 1 ? "OFF" : "MSAA " + s.msaa, ("OFF", () => s.msaa = 1), ("MSAA 2", () => s.msaa = 2), ("MSAA 4", () => s.msaa = 4)); Row("SHADOWS", () => s.shadows == 0 ? "OFF" : s.shadows == 1 ? "NORMAL" : "FINE", ("OFF", () => s.shadows = 0), ("NORMAL", () => s.shadows = 1), ("FINE", () => s.shadows = 2)); Row("BLOOM", () => s.bloom ? "ON" : "OFF", ("ON", () => s.bloom = true), ("OFF", () => s.bloom = false)); Row("V-SYNC", () => s.vsync ? "ON" : "OFF", ("ON", () => s.vsync = true), ("OFF", () => s.vsync = false)); Row("DISPLAY", () => Screen.fullScreen ? "FULL SCREEN" : "WINDOW", ("FULL SCREEN", () => Screen.fullScreenMode = FullScreenMode.FullScreenWindow), ("WINDOW", () => Screen.SetResolution(1600, 900, false)));
-            Slide("RENDER SCALE", 0.5f, 1, () => s.renderScale, x => s.renderScale = Mathf.Round(x * 20) / 20, "0.00"); Slide("FIELD OF VIEW", 55, 85, () => s.fov, x => s.fov = x, "0"); Slide("MOUSE SENSITIVITY", 0.2f, 3, () => s.sensitivity, x => s.sensitivity = x, "0.00"); Slide("STICK CENTRING", 0, 2, () => s.centring, x => s.centring = x, "0.00"); Row("INVERT PITCH", () => s.invert ? "ON" : "OFF", ("OFF", () => s.invert = false), ("ON", () => s.invert = true)); Slide("CAMERA SHAKE", 0, 1.5f, () => s.shake, x => s.shake = x, "0.00"); Slide("MASTER VOLUME", 0, 1, () => s.master, x => s.master = x, "0.00"); Slide("EFFECTS", 0, 1, () => s.effects, x => s.effects = x, "0.00"); Slide("AMBIENCE", 0, 1, () => s.ambience, x => s.ambience = x, "0.00"); Slide("VOICES", 0, 1, () => s.voice, x => s.voice = x, "0.00"); Slide("MUSIC", 0, 1, () => s.music, x => s.music = x, "0.00"); RefreshSettings();
-        }
-        readonly List<(Image, System.Func<bool>)> choice = new List<(Image, System.Func<bool>)>();
-        void RefreshSettings() { foreach (var (i, on) in choice) i.color = on() ? new Color(0.42f, 0.27f, 0.09f, 1) : Tone.Button; }
-        public void ShowPause(bool on) { pause.SetActive(on); if (on) RefreshSettings(); else help.SetActive(false); }
-
-        // ---- help ----
-        public const string Controls = "FLIGHT\nMouse|Steer (pitch and yaw)\nW / S|Throttle up / down (S below zero reverses)\nA / D|Slide left / right\nSpace / C|Slide up / down\nQ / E|Roll\nLeft Shift|Boost\nX|Brake to a stop\nJ|Cruise drive on / off\nLeft mouse|Fire, or use the chosen tool\n1 / 2 / 3|Guns / mining laser / recovery beam\nR|Scan ahead, or survey the surroundings\nB|Track the next contract\nRight mouse|Look around\nT|Next target\nH|Pick the next hostile ship, or any ship\nU|Pick a system of the large ship\nG|Dock, land, go alongside / depart\nK|Fold to another star (plot it on the map)\nZ|Silent running on / off\nL|Headlights\nV|Cockpit / exterior view\nMouse wheel|Exterior camera distance\nABOARD\nW A S D, mouse|Walk and look\nF|Use, talk, take the seat, stand up\nSYSTEM\nTab|Journal: contracts, hold, ledger\nM|System map and star map\nF1|This page\nF2|Look over the ship's hardware\nF3|Performance overlay\nF4|Flight tuning\nF5|Environment lab\nF6|Developer options (testing only)\nF12|Screenshot\nEsc|Pause and settings";
-        void BuildHelp()
-        {
-            help = Root("Help"); var lines = Controls.Split('\n'); var p = Ui.Place(Ui.Panel(help.transform, "Controls", "CONTROLS"), new Vector2(1, .5f), new Vector2(-40, 0), new Vector2(560, 70 + lines.Length * 24.5f)); float y = -58; foreach (var l in lines) { var f = l.Split('|'); if (f.Length == 1) Ui.Place(Ui.Label(p.transform, f[0], 17, Tone.Accent, TextAnchor.MiddleLeft, Ui.Face.Heading), new Vector2(0, 1), new Vector2(24, y), new Vector2(300, 26)); else { Ui.Place(Ui.Label(p.transform, f[0], 19, Tone.Info, TextAnchor.MiddleLeft, Ui.Face.Heading), new Vector2(0, 1), new Vector2(24, y), new Vector2(180, 26)); Ui.Place(Ui.Label(p.transform, f[1], 19, Tone.Text), new Vector2(0, 1), new Vector2(200, y), new Vector2(330, 26)); } y -= 24.5f; }
-        }
-        public void ToggleHelp() => help.SetActive(!help.activeSelf);
 
         // ---- system map ----
         void BuildMap()
@@ -171,7 +142,7 @@ namespace HumanityScattered.UI
 
         public void Tick()
         {
-            if (TitleOpen) titlePrompt.color = Tone.Text.A(0.55f + 0.45f * Mathf.Sin(GameClock.Now * 3.9f)); if (MapOpen) TickMap(); TickService(); TickLab(); TickJournal();
+            if (TitleOpen) titlePrompt.color = Tone.Text.A(0.55f + 0.45f * Mathf.Sin(GameClock.Now * 3.9f)); if (MapOpen) TickMap(); TickService(); TickWheel(); TickLab(); TickJournal();
             if (BenchOpen && g.rig.mode == ViewMode.Inspect && Input.GetMouseButton(1)) { g.rig.inspectYaw += Input.GetAxisRaw("Mouse X") * 3; g.rig.inspectPitch = Mathf.Clamp(g.rig.inspectPitch - Input.GetAxisRaw("Mouse Y") * 3, -20, 85); }
         }
     }

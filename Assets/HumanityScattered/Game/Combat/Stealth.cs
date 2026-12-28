@@ -24,6 +24,9 @@ namespace HumanityScattered.Combat
         /// <summary>Signature at which a sensor reaches exactly as far as its data sheet says.</summary>
         public const float Nominal = 60; public const float ActiveScan = 45, GunFire = 38, CruiseGlow = 160, Lamps = 7, Floor = 1.2f; const float HeatShare = 0.16f, PowerShare = 0.075f, QuietPower = 0.3f;
 
+        /// <summary>The cold lantern: drive output below which it works, what it leaves of a signature then, and what it makes of it under way.</summary>
+        public const float LanternStill = 0.1f, LanternCold = 0.1f, LanternWarm = 1.35f;
+
         public static Signature Of(ShipDefinition d, IEnumerable<InstalledModule> modules, in Conduct c)
         {
             var s = default(Signature); float drives = 0, boosters = 0, heat = 0, demand = 0, other = 0, engineLeft = 1, heatLeft = 1, fieldLeft = 1;
@@ -32,6 +35,7 @@ namespace HumanityScattered.Combat
                 if (m == null) continue; float sig = m.def.signature; heat += math.max(0, m.Heat); if (m.online) demand -= math.min(0, m.Power);
                 if (m.def.role == ModuleRole.MainEngine) drives += sig; else if (m.def.role == ModuleRole.Booster) boosters += sig; else if (m.def.role == ModuleRole.Shield) other += sig * (0.3f + 0.7f * c.shield); else other += sig; if (m.online && m.def.role == ModuleRole.Damper) { engineLeft *= 1 - m.def.dampEngine; heatLeft *= 1 - m.def.dampHeat; fieldLeft *= 1 - m.def.dampField; }
             }
+            foreach (var m in modules) if (m != null && m.online && m.def.quirk == Quirk.Lantern) { float k = !c.boost && !c.cruise && math.abs(c.throttle) < LanternStill ? LanternCold : LanternWarm; engineLeft *= k; heatLeft *= k; fieldLeft *= k; }
             float hull = d.stealth <= 0 ? 1 : d.stealth; s.engine = (drives * (0.1f + 0.9f * math.saturate(c.throttle)) + (c.boost ? boosters * 3.5f + drives : 0)) * hull * engineLeft + (c.cruise ? CruiseGlow : 0);
             s.heat = heat * HeatShare * math.saturate(c.heat) * hull * heatLeft; s.power = demand * PowerShare * (c.quiet ? QuietPower : 1) * hull * fieldLeft; s.sensors = c.scanning ? ActiveScan : 0; s.equipment = (Size(d) + other) * hull * fieldLeft + (c.firing ? GunFire : 0) + (c.lights ? Lamps : 0); if (s.Total < Floor) s.equipment += Floor - s.Total; return s;
         }

@@ -38,13 +38,13 @@ namespace HumanityScattered.UI
             var t = g.tools; var s = g.ship; used = 0; bool open = s.cruise == CruiseState.Off && !s.controlsLocked && !g.fold.Busy && !g.Docked && g.docking.State == DockState.None; if (bench.gameObject.activeSelf != open) bench.gameObject.SetActive(open); yields.enabled = blocked.enabled = open; bool rock = open && t.LooksAtRock;
             if (open)
             {
-                toolName.text = "[" + ((int)t.tool + 1) + "]  " + ShipTools.Name(t.tool); toolInfo.text = $"HOLD {g.save.CargoUnits} / {s.Capacity}" + (t.Power < 0.995f ? $"\nPOWER SHORT: TOOLS AT {t.Power * 100:0}%" : ""); toolInfo.color = g.save.CargoUnits >= s.Capacity || t.Power < 0.995f ? Tone.Accent : Tone.Dim; yields.text = Time.time < t.yieldUntil ? t.LastYield : ""; blocked.text = t.Blocked ?? "";
+                toolName.text = "[" + ((int)t.tool + 1) + "]  " + ShipTools.Name(t.tool); toolInfo.text = $"HOLD {g.save.CargoUnits} / {s.Capacity}" + (t.Power < 0.995f ? $"\nPOWER SHORT: TOOLS AT {t.Power * 100:0}%" : ""); toolInfo.color = g.save.CargoUnits >= s.Capacity || t.Power < 0.995f ? Tone.Accent : Tone.Dim; yields.text = Time.time < t.yieldUntil && t.Cutting == 0 ? t.LastYield : ""; blocked.text = t.Blocked ?? "";
                 if (t.scanning != ScanKind.None) { scanTitle.text = $"{(t.scanning == ScanKind.Survey ? "SURVEYING" : "SCANNING")}  {t.ScanProgress * 100:0}%"; scanInfo.text = ""; lines.Circle(nose, 60, 2.5f, Tone.Info.A(0.9f), 40, 90 - 360 * t.ScanProgress, 90); if (t.scanning == ScanKind.Survey) lines.Circle(nose, 60 + 240 * t.ScanProgress, 1.2f, Tone.Info.A(0.5f * (1 - t.ScanProgress)), 64); }
                 else if (t.LookedWreck) Wreckage(t.LookedWreck); else if (rock) Rock(t); else { scanTitle.text = ""; scanInfo.text = t.Scanner ? "[R]  SURVEY" : "NO SCANNER"; }
                 if (t.Freed > 0) lines.Circle(nose, 60, 3, Tone.Info, 40, 90 - 360 * t.Freed, 90);
                 if (Time.time < t.marksUntil) foreach (var m in t.marks) { int i = g.field.Find(m.id); if (i < 0 || g.field[i].radius <= 0 || rock && t.looked.id == m.id) continue; Vector3 at = WorldSpace.ToLocal(m.position); if (!Project(at, out var q)) continue; float r = Radius(at, m.radius * 0.8f); Brackets(q, r, Tone.Info.A(0.5f)); Mark(at, $"{Minerals.Name(m.kind)}  {m.grade}\n{Format.Distance(Vector3.Distance(at, s.transform.position))}", Tone.Info.A(0.85f), r + 6); }
             }
-            for (int i = used; i < MarkCount; i++) marks[i].enabled = false;
+            TickMeter(nose, open); for (int i = used; i < MarkCount; i++) marks[i].enabled = false;
         }
 
         void Rock(ShipTools t)
@@ -57,7 +57,7 @@ namespace HumanityScattered.UI
 
         void Wreckage(Wreck w)
         {
-            var beam = g.tools.Recovery; scanTitle.text = w.def.displayName.ToUpperInvariant(); float d = Vector3.Distance(g.ship.transform.position, WorldSpace.ToLocal(w.position)); if (!w.Scanned) { scanInfo.text = $"{Format.Distance(d)}    [R]  SCAN"; return; } var sb = new System.Text.StringBuilder(w.loot.Count == 0 ? "PICKED CLEAN" : $"{w.loot.Count} THINGS TO RECOVER\n" + (beam ? "" : "<color=#FF5A3C>NO RECOVERY BEAM FITTED</color>\n"));
+            var beam = g.tools.Recovery; scanTitle.text = w.def.displayName.ToUpperInvariant(); float d = Vector3.Distance(g.ship.transform.position, WorldSpace.ToLocal(w.position)); if (!w.Scanned) { scanInfo.text = $"{Format.Distance(d)}    [R]  SCAN"; return; } var sb = new System.Text.StringBuilder(w.def.vessel ? "BOARDING PORT MARKED. [G] ALONGSIDE\n" : ""); sb.Append(w.loot.Count == 0 ? w.def.vessel ? "" : "PICKED CLEAN" : $"{w.loot.Count} THINGS TO RECOVER\n" + (beam ? "" : "<color=#FF5A3C>NO RECOVERY BEAM FITTED</color>\n"));
             foreach (var l in w.loot) { if (!l.root) continue; float far = Vector3.Distance(g.ship.transform.position, l.root.position); bool it = l == g.tools.Looked, reach = beam && far < beam.salvageRange; var col = l.find.module ? Tone.Info : Tone.Accent; if (it || far < 220) Mark(l.root.position, it || l.find.module ? $"{l.find.Name.ToUpperInvariant()}\n{far:0} M" : $"{far:0} M", (reach ? Tone.Good : col).A(it ? 1 : 0.7f), 16); if (Project(l.root.position, out var q)) lines.Circle(q, it ? 15 : 9, it ? 2.2f : 1.4f, (reach ? Tone.Good : col).A(0.9f), 4); if (it && l.find.label != "") sb.Append(l.find.label).Append('\n'); } scanInfo.text = sb.ToString();
         }
     }

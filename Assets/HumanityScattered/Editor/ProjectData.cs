@@ -41,7 +41,7 @@ namespace HumanityScattered.EditorTools
             var scanner = Simple("Scanner", "scanner_s1", "S1 scanner dish", MountType.Utility, MountSize.Small, ModuleRole.Scanner, "utility_scanner", 120, -4, 1, 1, 0, 600, "Short-range survey dish. Tells you what a rock is made of, if you are patient."); if (scanner.scanRange <= 0) { scanner.scanRange = 1400; scanner.scanSeconds = 3; scanner.signalKm = 25; scanner.seams = 1; EditorUtility.SetDirty(scanner); }
             var heavy = Simple("Heavy Engine", "engine_hd90", "HD-90 heavy engine", MountType.MainEngine, MountSize.Large, ModuleRole.MainEngine, "engine_heavy", 6400, -70, 110, 24, 0.5f, 9500, "Freight torch. Fitted in pairs: plenty of push, no hurry.");
             var reactorL = Simple("Heavy Reactor", "reactor_c6", "C6 reactor", MountType.InteriorReactor, MountSize.Large, ModuleRole.Reactor, "reactor", 3400, 260, 38, 9, 0, 9000, "Freight-rated fusion plant. Two C3 cores in one jacket.");
-            g.modules = new[] { turret, engine, heavy, booster, reactor, reactorL, scanner }; g.components = new[] { cannon, beam }; BuildEquipment(g, beam); BuildArms(g); BuildStealthGear(g);
+            g.modules = new[] { turret, engine, heavy, booster, reactor, reactorL, scanner }; g.components = new[] { cannon, beam }; BuildEquipment(g, beam); BuildArms(g); BuildStealthGear(g); BuildAnomalies(g);
 
             // ---------------------------------------------------------------- starter ship
             var tuning = Data<FlightTuning>("Ships/Wayfarer Flight", t => t.values = FlightValues.Default);
@@ -83,7 +83,7 @@ namespace HumanityScattered.EditorTools
             });
             g.ships = new[] { g.starterShip, drayhorse, BuildDelver(g), BuildShrike(g), BuildNightjar(g) }; var small = Find(g, "shield_s1");
             Defend(g.starterShip, 420, Mount("shield", "Defence", MountType.Defensive, MountSize.Small, new Vector3(0, 2.76f, -1.2f), small)); Defend(drayhorse, 820, Mount("shield", "Defence fore", MountType.Defensive, MountSize.Medium, new Vector3(0, 3.3f, 0.6f), small), Mount("shield_2", "Defence aft", MountType.Defensive, MountSize.Medium, new Vector3(0, 3.3f, -4.4f), null)); Defend(g.ships[2], 560, Mount("shield", "Defence", MountType.Defensive, MountSize.Medium, new Vector3(0, 2.92f, 1.2f), small));
-            BuildVessels(g); BuildWarships(g); BuildWorldData(g); BuildWorkplaces(g); BuildConflict(g); BuildInfiltration(g);
+            BuildVessels(g); BuildWarships(g); BuildWorldData(g); BuildWorkplaces(g); BuildConflict(g); BuildInfiltration(g); BuildDiscoveries(g);
         }
 
         /// <summary>The usual set: red port light (its green twin is mirrored), strobe, belly beacon and a pair of headlights.</summary>
@@ -127,7 +127,7 @@ namespace HumanityScattered.EditorTools
 
         static void PlayerDefaults()
         {
-            PlayerSettings.productName = "Humanity Scattered"; PlayerSettings.companyName = "FrogBox Games"; PlayerSettings.bundleVersion = "0.7.0"; PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow; PlayerSettings.defaultScreenWidth = 1920; PlayerSettings.defaultScreenHeight = 1080; PlayerSettings.resizableWindow = true; PlayerSettings.enableFrameTimingStats = true; PlayerSettings.runInBackground = true;
+            PlayerSettings.productName = "Humanity Scattered"; PlayerSettings.companyName = "FrogBox Games"; PlayerSettings.bundleVersion = "0.8.0"; PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow; PlayerSettings.defaultScreenWidth = 1920; PlayerSettings.defaultScreenHeight = 1080; PlayerSettings.resizableWindow = true; PlayerSettings.enableFrameTimingStats = true; PlayerSettings.runInBackground = true;
             // Unity 6 would start with Direct3D 12, which measured up to 27% slower here than 11 in light scenes. See docs/UNITY_6_MIGRATION.md.
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.StandaloneWindows64, false); PlayerSettings.SetGraphicsAPIs(BuildTarget.StandaloneWindows64, new[] { UnityEngine.Rendering.GraphicsDeviceType.Direct3D11 });
         }

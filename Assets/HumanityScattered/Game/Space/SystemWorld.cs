@@ -30,14 +30,14 @@ namespace HumanityScattered.Space
         public static IEnumerable<(string id, int lod)> Models(StarSystemDefinition sys)
         {
             var ids = sys.sites.SelectMany(Station.ModelIds); if (sys.HasBelt || sys.sites.Any(s => s.placement == SitePlacement.Surface)) ids = ids.Concat(Enumerable.Range(0, AsteroidField.Variants).Select(AsteroidField.ModelId));
-            ids = ids.Concat(sys.salvage.SelectMany(s => s.pieces).Select(p => p.model)); ids = ids.Concat(new[] { "wreck_hull", "wreck_bow", "wreck_panel", "wreck_truss" }); foreach (var id in ids.Distinct()) for (int l = 0; l < ModelLibrary.Get(id).lods; l++) yield return (id, l);
+            ids = ids.Concat(sys.Wrecks.SelectMany(s => s.pieces).Select(p => p.model)); ids = ids.Concat(new[] { "wreck_hull", "wreck_bow", "wreck_panel", "wreck_truss" }); foreach (var id in ids.Distinct()) for (int l = 0; l < ModelLibrary.Get(id).lods; l++) yield return (id, l);
         }
 
         /// <summary>Builds the system in steps, one per frame, so a fold in progress keeps moving.</summary>
         public IEnumerator Build(StarSystemDefinition sys, SaveData save, GameAssets a, int planetTexture)
         {
             system = sys; view = Child<SolarSystemView>("Star and planets"); view.Build(sys, a, planetTexture); view.clock = save.clock;
-            var main = sys.sites[0]; field = Child<AsteroidField>("Asteroids"); var home = sys.Place(main, save.SkyHours(main.id)).position; field.Init(sys.belt, a, home, 620, sys.HasBelt ? sys.fields.Select(f => home + (double3)(float3)f.offsetKm * 1000).ToArray() : null, sys.salvage.Select(d => new double4((d.body ? sys.PositionOf(d.body) : home) + (double3)(float3)d.offsetKm * 1000, d.radius + 60)).ToArray());
+            var main = sys.sites[0]; field = Child<AsteroidField>("Asteroids"); var home = sys.Place(main, save.SkyHours(main.id)).position; field.Init(sys.belt, a, home, 620, sys.HasBelt ? sys.fields.Select(f => home + (double3)(float3)f.offsetKm * 1000).ToArray() : null, sys.Wrecks.Select(d => new double4((d.body ? sys.PositionOf(d.body) : home) + (double3)(float3)d.offsetKm * 1000, d.radius + 60)).ToArray());
             foreach (var r in save.rocks) if (ulong.TryParse(r.rock, System.Globalization.NumberStyles.HexNumber, null, out ulong id)) field.taken[id] = r.taken;
             decal = new Material(a.decal); decal.SetTexture("_Tex", a.decals); decal.SetColor("_Color", Color.white);
             foreach (var b in view.bodies)
@@ -51,7 +51,7 @@ namespace HumanityScattered.Space
                 if (st.OnSurface) { yield return null; surface = Child<SurfaceView>("Surface of " + s.body.displayName); surface.Init(st, view, a); }
             }
             if (sys.HasBelt) foreach (var f in sys.fields) targets.Add(new NavTarget { name = f.displayName, kind = "PROSPECTING FIELD", description = f.description, position = home + (double3)(float3)f.offsetKm * 1000, radius = 1500, arrival = 1500 });
-            foreach (var d in sys.salvage)
+            foreach (var d in sys.Wrecks)
             {
                 double3 at = (d.body ? sys.PositionOf(d.body) : home) + (double3)(float3)d.offsetKm * 1000; var w = Child<Wreck>(d.displayName); w.Init(d, at, save, a); wrecks.Add(w); if (save.Wreck(d.id) != null) Chart(w);
             }

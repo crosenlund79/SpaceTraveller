@@ -42,7 +42,7 @@ In the M005 to M007 session more than nine tenths of the testing time was playte
 | `-Fast` | As fast as possible |
 | `-Fast -Speed 4` | At most four times real time |
 | `-hsStep 20` (argument of the game) | Step in milliseconds, up to 50 |
-| `JOBS=3` | Playtests side by side in `test.sh fast`. Three suit 4 cores |
+| `JOBS=3` | Playtests side by side in `test.sh fast`. Three suit 4 cores. Take 2 when less than about 5 GB of memory is free |
 | `BUILD=<folder>` | Plays that build instead of making one |
 
 `sound`, `bench`, `tour` and `views` refuse simulated time: they judge sound, frame times and pictures.
@@ -61,6 +61,7 @@ When a playtest finds a fault in a rule, write the rule test first, see it fail,
 | `combat` | `traffic bounty duel run npc protection distress escort defeat` |
 | `warship` | `scan blind parts propulsion sensors weapons destroy` |
 | `stealth` | `broker signature approach retrieval caught sabotage derelict` |
+| `evil` | `station menus companion mining cruise signal derelict facility anomaly gliese` |
 | `saves` | loads the saved games of earlier releases from `Tools/saves` (or the folder in `HS_SAVES`) and plays on |
 | `play`, `work`, `ports` | Always whole |
 
@@ -90,7 +91,7 @@ shows how much time passed since the one before, so slow stretches can be found.
 
 1. `bench` and `sound` at normal speed, before the laptop is hot;
 2. every part of every playtest in simulated time;
-3. at normal speed, one after the other: `play` (flight, docking, collision), `combat:bounty,duel`, `warship:propulsion,weapons`,
+3. at normal speed, one after the other: `play` (flight, docking, collision), `evil:station,menus,companion,cruise`, `evil:derelict,facility`, `combat:bounty,duel`, `warship:propulsion,weapons`,
    `stealth:retrieval` (one whole mission).
 
 Leave the computer alone meanwhile, on mains power. After about two minutes of load this laptop lowers its processor clock from 150 % to

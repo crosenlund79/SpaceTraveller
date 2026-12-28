@@ -40,6 +40,6 @@ namespace HumanityScattered.Economy
         }
 
         /// <summary>Emptied sites gather new debris after a while. Returns true when this one just has.</summary>
-        public static bool Restock(SaveData s, SalvageSiteDefinition site) { var w = s.Wreck(site.id); if (w == null || Left(s, site).Count > 0 || s.clock < w.emptied + site.restockHours) return false; w.cycle++; w.taken.Clear(); w.scanned = false; return true; }
+        public static bool Restock(SaveData s, SalvageSiteDefinition site) { var w = s.Wreck(site.id); if (site.restockHours <= 0 || w == null || Left(s, site).Count > 0 || s.clock < w.emptied + site.restockHours) return false; w.cycle++; w.taken.Clear(); w.scanned = false; return true; }
     }
 }

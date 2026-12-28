@@ -53,7 +53,7 @@ namespace HumanityScattered.Economy
         public static void Repair(SaveData s)
         {
             s.aboard = s.aboard ?? new List<AboardItem>(); s.boarded = s.boarded ?? new List<BoardRecord>(); s.aboard.RemoveAll(i => i == null || string.IsNullOrEmpty(i.module)); foreach (var i in s.aboard) { i.contract = i.contract ?? ""; i.components = i.components ?? new string[0]; i.units = Math.Max(1, i.units); }
-            s.aboard.RemoveAll(i => i.contract != "" && Contracts.Find(s, i.contract)?.Open != true); var seen = new HashSet<string>(); s.boarded.RemoveAll(r => r == null || string.IsNullOrEmpty(r.key) || !seen.Add(r.key) || Contracts.Find(s, r.key)?.Open != true && !s.hulks.Exists(h => h.id == r.key));
+            s.aboard.RemoveAll(i => i.contract != "" && Contracts.Find(s, i.contract)?.Open != true); var seen = new HashSet<string>(); s.boarded.RemoveAll(r => r == null || string.IsNullOrEmpty(r.key) || !seen.Add(r.key) || Contracts.Find(s, r.key)?.Open != true && !s.hulks.Exists(h => h.id == r.key) && !r.key.StartsWith(Discoveries.Place));
             foreach (var c in Contracts.Open(s)) { if (c.step < 0) c.step = 0; if (c.step > 0 && (c.kind == ContractKind.Retrieval || c.kind == ContractKind.Recovery) && !s.aboard.Exists(i => i.contract == c.id)) { c.step = 0; s.boarded.RemoveAll(r => r.key == c.id); } }
         }
     }

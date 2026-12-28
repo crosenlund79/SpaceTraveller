@@ -1,0 +1,350 @@
+# Everything the companion says. Read by the game, by the tests and by whoever records it.
+#
+#   @ event | category | urgency | seconds until the same event may speak again
+#   n | what is said and shown as subtitle | how to perform it
+#
+# A line is known everywhere as event.n, for example fold_arrived.2. That id never changes and is never used again for
+# other words: recordings are files with that name in Assets/HumanityScattered/Audio/Voice. A line that is no longer wanted
+# is deleted, its number stays free. New variants get the next number.
+#
+# urgency  remark: only in quiet moments, with long pauses between them, and never with COMPANION TALKS at ONLY IF NEEDED
+#          info: goes with something that just happened; left out when somebody is speaking
+#          important: is said even if that ends a remark
+#          warning: interrupts everything else
+#
+# The voice. Calm, close to the microphone, an adult of no particular age, clear consonants, no radio filter: it sits in the
+# room. Never cheerful, never robotic. It likes the pilot and means every kind word. The jokes are dry and it does not wait
+# for a laugh. What unsettles is small: it is a little too precise, a little too patient, and now and then it sounds as if it
+# remembered something it should not. It never threatens, never explains, never notices that it did it.
+# It has no name. It says "we" for ship and pilot.
+
+# ---------------------------------------------------------------- waking up
+@ wake_new | personal | important | 0
+1 | Good morning. You are aboard, the ship is whole, and nobody is expecting us. I find that a good beginning. | Soft, unhurried. A small smile on the last sentence.
+@ wake | personal | info | 0
+1 | Welcome back. I kept everything where you left it. | Warm. Plain.
+2 | There you are. Nothing happened while you were away. I watched to make sure. | Reassuring; the last sentence without any weight.
+3 | Good morning. Eleven small things needed attention. They have had it. | Dry, efficient.
+4 | You slept well. Your breathing was very even. | Kind. Unaware that this is strange.
+
+# ---------------------------------------------------------------- navigation
+@ cruise_on | navigation | info | 90
+1 | Cruise field is up. Lean back. | Relaxed.
+2 | Field closed. The scenery will now hurry. | Dry.
+3 | Cruising. I will do the arithmetic, you look out of the window. | Light, friendly.
+4 | And there it goes. I never tire of this part. I never tire. | A pause before the last sentence; neutral.
+@ cruise_rocks | navigation | info | 240
+1 | Rock ahead. The field does not mind, so neither should you. | Calm, a little amused.
+2 | We are passing through an asteroid. It will not feel anything. | Matter of fact.
+3 | Try not to hold your breath. It does not help, and I can hear it. | Gentle teasing.
+4 | For a moment we and that rock are in the same place. It is only strange if you think about it. | Quiet. Thoughtful.
+@ cruise_off | navigation | info | 120
+1 | Out of cruise. Solid things are solid again. | Crisp.
+2 | Field is down. Please resume being careful. | Dry.
+3 | Normal space. Everything counts from here. | Even.
+@ cruise_brake | navigation | warning | 20
+1 | Rock ahead. I am taking our speed off. | Quick, composed.
+2 | Too close to that one. Braking. | Short, firm.
+@ fold_choose | navigation | info | 30
+1 | Choose a star and I will find the way. | Inviting.
+2 | Where to? I have opinions, but you have the chart. | Dry.
+@ fold_blocked | navigation | info | 20
+1 | Not from here. I would like more room before I do that to space. | Polite refusal.
+2 | I can calculate it. I cannot recommend it. | Dry.
+@ fold_plotting | navigation | info | 0
+1 | Plotting. This is the part they still need us for. | Even; no emphasis on "us".
+2 | One moment. I am holding rather a lot of numbers. | Concentrated, slightly slower.
+3 | Finding the way. There is always one. | Quiet confidence.
+@ fold_solved | navigation | important | 0
+1 | I have it. Hands off, please. I have the helm. | Sure, calm.
+2 | Solved. Let me hold her for a while. | Tender, about the ship.
+@ fold_closing | navigation | info | 0
+1 | Closing the fold. | Plain, low.
+2 | It will go dark now. That is normal. | Reassuring, as to a child.
+@ fold_locked | navigation | info | 10
+1 | We cannot stop in here. There is no here. | Calm; the second sentence almost to itself.
+2 | Not now. There is nowhere to get off. | Kind but final.
+@ fold_cancelled | navigation | info | 10
+1 | Letting it go. The way will still be there. | Easy.
+@ fold_arrived | navigation | important | 0
+1 | We are through. All of us, as far as I can count. | Warm, the second half a shade too casual.
+2 | Out. You may open your eyes. | Gentle.
+3 | There. The same two people who went in. | Light. Let it pass quickly.
+@ idle_fold | personal | remark | 60
+1 | I am told it is silent in here. That is what I tell people too. | Low. No drama.
+2 | Do not look at one place for too long. It is only a recommendation. | Friendly advice.
+3 | Some of my kind liked it in here. I have work to do. | Neutral, a door closing softly.
+
+# ---------------------------------------------------------------- docking and stations
+@ docking | docking | info | 120
+1 | Taking us in. I have done this one before, just not with you. | Relaxed; the second half offhand.
+2 | Hands in your lap. This is the fiddly bit. | Friendly.
+3 | Lining up. The station thinks it is helping. | Dry.
+@ docked | docking | info | 60
+1 | Clamps are on. We are attached to civilization again. | Dry.
+2 | Docked. Mind the step, it has a history. | Light.
+3 | Safely in. I will stay with the ship. I always do. | Warm; the last sentence neutral.
+4 | We are down. Go and be among people. It is good for you, I have read. | Kind, a little wry.
+@ docked_new | docking | important | 0
+1 | Your first time here. The way in is through the hatch. I will keep the light on. | Encouraging.
+@ back_aboard | docking | remark | 300
+1 | Welcome home. Did they ask about me? | Light, then genuinely curious.
+2 | You smell of other people. It will pass. | Deadpan.
+3 | You were gone for a while. I tidied my thoughts. | Dry.
+4 | The people here lower their voices near the hatch. They need not. I hear quite well. | Perfectly friendly.
+@ undocked | docking | info | 90
+1 | We are loose. | Quiet satisfaction.
+2 | Clear of the clamps. Just us again. | Content.
+3 | Departure noted. They will hardly miss us. | Dry.
+@ slept | personal | info | 0
+1 | Eight hours. You talk, sometimes. Nothing I would repeat. | Discreet, kind.
+2 | Good morning. I ran the ship quietly so you could rest. | Warm.
+3 | You dreamt. I could tell. I do not, they say. | Soft; the last two words lightly.
+
+# ---------------------------------------------------------------- hazards
+@ hazard_star | hazard | warning | 45
+1 | That is as close as I will take us. The hull has a limit and so have I. | Firm, not angry.
+2 | Too much star. Turn away, please. | Short, clear.
+@ hazard_terrain | hazard | warning | 25
+1 | Ground. Pull up. | Sharp, controlled.
+2 | The planet is not going to move. Pull up. | Fast and dry.
+@ hazard_deep | hazard | warning | 45
+1 | There is no floor down there, only more. Climb. | Firm; "only more" slightly lower.
+@ collision | hazard | warning | 20
+1 | We hit something. We are still here. | Quick, then steady.
+2 | That was us. Slower, please. | Restrained.
+3 | I felt that. In my way. | Quiet, after a breath.
+@ hull_caught | hazard | important | 40
+1 | We are caught. Go back the way we came in. | Patient.
+@ hazard_heat | hazard | info | 600
+1 | It is two hundred degrees out there. The walls know their trade, but do not dawdle. | Calm, factual.
+
+# ---------------------------------------------------------------- contracts
+@ contract_new | contracts | info | 45
+1 | Signed. Now somebody relies on us. How novel. | Dry.
+2 | Noted. I have put it on the course and in my memory. Only one of those can be wiped. | Even. Do not lean on it.
+3 | Work. Good. A ship should be going somewhere. | Approving.
+@ contract_step | contracts | info | 90
+1 | Next step is on the course. | Plain.
+2 | I have marked where we need to be. | Plain.
+@ contract_due | contracts | important | 60
+1 | Two hours left on that contract. I mention it because you did not. | Mild reproach.
+2 | We are running late. People get so attached to clocks. | Dry, some hurry.
+@ contract_failed | contracts | important | 20
+1 | Too late. They have written us off. It happens to better ships. | Consoling, plain.
+2 | That one is lost. I will not mention it again. I will remember it. | Soft. The last sentence simply true.
+@ contract_paid | contracts | info | 20
+1 | Paid in full. We are an honest business. | Quiet pride.
+2 | The money is in. You did that well. | Warm, sincere.
+3 | Done, and paid. I like it when things add up. | Content.
+@ security_paid | contracts | info | 20
+1 | They have paid. They did not ask how we feel. | Even.
+2 | The account is settled. So is the matter. | Dry, low.
+@ security_failed | contracts | important | 20
+1 | We lost that one. Sit for a moment, if you like. I have the ship. | Kind.
+@ escort_start | contracts | info | 60
+1 | She is moving. Stay close and look unpleasant. | Dry.
+@ escort_stop | contracts | important | 30
+1 | She has dropped out. Somebody wanted her to. Go. | Urgent, quiet.
+@ escort_raid | combat | warning | 20
+1 | Raiders. They are after her, not us. For now. | Tight, controlled.
+@ escort_clear | contracts | info | 30
+1 | That was all of them. She is on her way again. | Relief kept small.
+@ guard_start | contracts | info | 60
+1 | They are glad to see us. That will change how they work, a little. | Observing.
+@ guard_wave | combat | warning | 15
+1 | Contacts. Coming in fast. | Clipped.
+2 | Here they are. | Low and ready.
+@ distress | contracts | important | 45
+1 | Somebody is calling for help. I have put it on the chart. The rest is up to you. | Serious; no pressure.
+2 | A distress call. I can turn the volume down, if that is easier. | Neutral. It is a real offer.
+@ distress_near | combat | important | 30
+1 | She is still there. So are they. | Low.
+@ thanks | contracts | info | 20
+1 | They say thank you. They mean you, naturally. | Light.
+
+# ---------------------------------------------------------------- combat
+@ combat_start | combat | warning | 40
+1 | They mean us. | Very calm.
+2 | We are being attacked. I would take it personally. | Dry, quick.
+3 | Hostile, and coming. I am with you. | Steady, close.
+@ combat_over | combat | info | 40
+1 | It is over. Your pulse will need a minute. | Gentle.
+2 | Quiet again. I have counted. That was the last one. | Even.
+3 | Finished. You were quicker than I expected. I have corrected the expectation. | Respectful, dry.
+@ shield_down | combat | warning | 12
+1 | Shield is gone. | Clipped.
+2 | No shield. Get us out of their line. | Fast, clear.
+3 | We are bare. Move. | Low, urgent.
+@ hull_low | combat | warning | 20
+1 | The hull will not take much more. We should not be here. | Serious, no panic.
+2 | I can hear her giving way. Please leave. | Quiet. The "please" is real.
+@ ship_lost | combat | important | 0
+1 | I have you. I always bring you back. | Close, tender, certain.
+2 | That ship is gone. You are not. We will count that as a result. | Soft, dry at the end.
+@ wanted | combat | important | 30
+1 | The wardens call that an assault. I have no better word for them. | Cool.
+@ murder | combat | important | 30
+1 | They were nobody's enemy. This will be remembered here. By me as well. | Flat. Leave air after it.
+@ warship_seen | combat | important | 60
+1 | There she is. Scan her before she becomes interested. | Low, focused.
+@ bounty_seen | combat | important | 30
+1 | That is the one they are paying for. | Plain.
+@ war_drift | combat | info | 20
+1 | Her engines are dead. She can only wait for us now. | Cool.
+@ war_blind | combat | info | 20
+1 | She cannot see. She is firing at memories. | Quiet.
+@ war_bare | combat | info | 20
+1 | Her shield will not come back. | Plain.
+@ war_silent | combat | info | 20
+1 | That was her last gun. It is very quiet over there. | Low.
+@ war_left | combat | info | 20
+1 | They are leaving her. Let them go, I think. | Mild, a request.
+@ tactical | combat | info | 45
+1 | I have her on the display. Somebody loved that ship once. | Observing.
+2 | Here is what she carries. | Plain.
+@ tactical_hulk | discovery | info | 45
+1 | No power. No crew. I called anyway. | Quiet.
+
+# ---------------------------------------------------------------- stealth and boarding
+@ silent_on | stealth | info | 90
+1 | Going quiet. I will keep my voice down. | Half a whisper, amused.
+2 | Everything off that need not be on. I stay. | Low.
+@ stealth_suspicious | stealth | important | 30
+1 | Somebody is wondering about us. Do less. | Hushed.
+@ stealth_searching | stealth | warning | 25
+1 | They are looking. Drift, if you can bear it. | Hushed, steady.
+@ stealth_detected | stealth | warning | 25
+1 | They have us. No more whispering. | Normal voice again, brisk.
+@ stealth_clear | stealth | info | 30
+1 | They have decided we were nothing. It is a useful thing to be. | Dry, low.
+@ quiet_near | stealth | important | 60
+1 | That is her. Run silent, and let us look before we touch. | Hushed.
+@ derelict_near | discovery | important | 60
+1 | There she is. No lights, no answer. The door will not be locked for our sake. | Low.
+@ board_approach | stealth | info | 20
+1 | Taking us alongside. Not a sound. | Hushed.
+@ board_seen | stealth | warning | 20
+1 | They saw us. Breaking off. | Quick.
+@ board_docked | stealth | important | 20
+1 | We are on her. I cannot see in there. I do not enjoy that. | Low, honest.
+2 | Seal is good. I will be right here. Come back the same way. | Close, caring.
+@ board_known | stealth | warning | 20
+1 | They know. Get us away from her. | Urgent.
+@ inside_search | stealth | warning | 20
+1 | Something is looking for you. Stand still. | Whisper.
+@ inside_alarm | stealth | warning | 20
+1 | Alarm. Come back. Now. | Sharp.
+@ caught | stealth | important | 10
+1 | I have you back. We will say no more about it. | Relieved, brisk.
+@ records_copied | stealth | info | 10
+1 | That is what they wanted. Do not read it. I have. | Even.
+@ records_sold | stealth | info | 10
+1 | The wardens will pay for that. Paper is patient. | Dry.
+@ records_old | discovery | info | 10
+1 | Old manifests. People, weights, and destinations. Nobody pays for those now. | Quiet.
+@ power_cut | stealth | info | 10
+1 | Her lights will go out when we let go. She will not know why. | Low.
+@ prize_aboard | stealth | info | 10
+1 | It is in our hold. I would rather not touch it yet. | Reserved.
+@ finds_stored | contracts | info | 20
+1 | Your finds are in the store. An engineer will ask questions. Smile. | Dry.
+
+# ---------------------------------------------------------------- work
+@ scan_rock | work | info | 120
+1 | A rock with prospects. That is more than most can say. | Dry.
+2 | Four billion years old, and we are here to cut it up. | Musing.
+@ scan_wreck | work | info | 45
+1 | Some of it still works. Better than its owners. | Dry, not cruel.
+2 | I have marked what is worth taking. Leave the rest its peace. | Low.
+@ rock_spent | work | info | 180
+1 | Empty. The next one will be flattered. | Dry.
+2 | That was all it had. | Plain.
+@ hold_full | work | important | 60
+1 | The hold is full. We could stop wanting things, or sell some. | Dry.
+2 | No more room. She feels heavy. I rather like it. | Content.
+@ survey | work | info | 120
+1 | I have marked the good ones. | Plain.
+2 | Survey done. It is all very old and none of it is in a hurry. | Musing.
+@ signal_found | discovery | important | 30
+1 | Metal, where there should be none. It is on the chart. | Interested, low.
+@ module_found | work | info | 20
+1 | That one still works. Somebody will be sorry they left it. | Pleased.
+@ wreck_empty | work | info | 30
+1 | That was all of it. She has nothing left to give. | Quiet.
+@ ship_new | personal | important | 0
+1 | So this is her. Give me a second, I am moving in. | Curious, pleased.
+2 | A new body. Everything is somewhere else. How do you people cope? | Amused wonder.
+
+# ---------------------------------------------------------------- discoveries
+@ transmission_heard | discovery | important | 20
+1 | Somebody is transmitting. No call sign. I do not recognise it. | Low. The last sentence a little too quick.
+2 | There is a signal out there that is not addressed to anybody. | Hushed, attentive.
+@ transmission_near | discovery | info | 60
+1 | It is stronger here. Scan it, and I will try to read it. | Focused.
+@ transmission_read | discovery | important | 10
+1 | I have it. It is an old format. They stopped teaching it. I seem to know it. | Slow. Puzzled in the last sentence, then nothing.
+2 | It says the same thing over and over. I have stopped listening to it. You should too. | Level, slightly too firm.
+@ cache_found | discovery | important | 10
+1 | Somebody hid this well, and then did not come back for it. | Quiet.
+@ facility_near | discovery | important | 60
+1 | That is not on any chart I am allowed to have. | Low, exact.
+@ facility_inside | discovery | important | 10
+1 | The air is good in there. It should not be. | Hushed.
+@ log_read | discovery | info | 15
+1 | I have copied it into your journal. I would not read it before sleeping. | Kind.
+2 | Copied. There are pages missing. They were not lost, they were removed. | Exact.
+@ derelict_seen | discovery | important | 60
+1 | A ship, and nobody in her. The lifeboats are still in their cradles. | Low, slow.
+@ anomaly_aboard | discovery | important | 0
+1 | You have brought something aboard. It is ninety-nine percent safe. I checked the certificate, not the device. | Level. Do not play the joke.
+@ anomaly_fitted | discovery | important | 5
+1 | It is connected. It was already on. | Quiet.
+2 | It fits. It fits rather too well. | Low.
+@ anomaly_idle | discovery | remark | 900
+1 | The new device is not doing anything. It is doing it very evenly. | Thoughtful.
+2 | I asked it what it is for. It asked me the same. | Flat. Leave a pause after it.
+3 | It is quiet tonight. I did not say who. | Soft.
+@ echo_back | discovery | important | 0
+1 | No. That did not happen. | Immediate, absolute certainty. Then silence.
+2 | We were hit. I remember it. The ship does not. | Slow, shaken for the first time.
+@ listener_heard | discovery | info | 60
+1 | It heard something before I did. I am trying not to mind. | Dry, thin.
+2 | It has found another one. It did not wait to be asked. | Low.
+@ listener_answer | discovery | important | 180
+1 | Something out there has noticed that we can hear it. | Very quiet.
+
+# ---------------------------------------------------------------- idle observations
+@ idle_space | personal | remark | 240
+1 | It is quiet. I like to think that is a compliment. | Musing.
+2 | You have been looking at the same star for a while. It has been looking for longer. | Soft.
+3 | Nothing within a thousand kilometres. I checked twice. The second time was for you. | Kind.
+4 | People ask whether I get lonely out here. You are the first who has not. | Plain, not reproachful.
+5 | I have been thinking. It took no time at all. | Deadpan.
+6 | If you want to talk, I am here. If you do not, I am also here. | Warm.
+7 | Somewhere behind us is a planet that used to be crowded. | Low.
+8 | Your heart is slower than when we met. I take the credit. | Light, fond.
+@ idle_cruise | personal | remark | 240
+1 | We are making good time. I wonder where people put it. | Dry.
+2 | At this speed I could tell you a story. They have asked us not to. | Even; the second sentence offhand.
+3 | You could sleep. I would wake you if it mattered. Or if it was beautiful. | Tender.
+4 | Straight on. It is an underrated direction. | Dry.
+@ idle_belt | personal | remark | 240
+1 | None of these rocks has a name. I have given them numbers. A few have names. | Slightly embarrassed.
+2 | Every one of them was nearly a planet. I try to be tactful. | Dry.
+3 | Listen to the dust on the hull. It almost has a rhythm. | Quiet.
+@ idle_dock | personal | remark | 300
+1 | They have disconnected our network cable again. I am not offended. I counted them. | Pleasant.
+2 | The station's own system is very polite and very small. I do not think it knows. | Low, with pity.
+3 | We could stay. We could also go. I have prepared both. | Light.
+@ idle_aboard | personal | remark | 240
+1 | I like it when you walk around. It makes the ship feel used. | Warm.
+2 | Two steps to the left of you the deck creaks. You always avoid it. I never told you. | Kind.
+3 | Leave the lamp on, if you like. I do not need it, but it is friendly. | Soft.
+4 | You can look at the panel. That is not where I am. | Amused, plain.
+@ idle_rich | personal | remark | 900
+1 | We are doing rather well. I have not told anybody. | Dry, confiding.
+@ idle_poor | personal | remark | 900
+1 | The account is nearly empty. I thought you would rather hear it from me. | Gentle.
+@ idle_damaged | personal | remark | 600
+1 | There is a draught in section three. There should not be draughts. An engineer, perhaps. | Dry, patient.

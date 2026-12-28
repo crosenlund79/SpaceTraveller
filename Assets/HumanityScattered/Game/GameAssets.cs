@@ -19,7 +19,7 @@ namespace HumanityScattered
         [Header("Rendering: low, medium, high")]
         public UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset[] pipelines;
         [Header("Audio")]
-        public HumanityScattered.Audio.SoundBank sounds;
+        public HumanityScattered.Audio.SoundBank sounds; [Tooltip("Everything the companion says, see the top of the file")] public TextAsset dialogue; [Tooltip("Recorded lines, named by the id of the line. Not in the repository; without them there are only subtitles")] public AudioClip[] voiceLines = new AudioClip[0];
 
         public ShipDefinition Ship(string id) => System.Array.Find(ships, s => s.id == id);
         public ShipDefinition Npc(string id) => System.Array.Find(npcShips, s => s.id == id);

@@ -15,8 +15,7 @@ MonoBehaviour:
   id: barnard
   displayName: Barnard's Star
   starClass: RED DWARF
-  description: Four small worlds packed close to an old red dwarf, and a belt full
-    of metal. Home.
+  description: Four small worlds packed close to an old red dwarf, and a belt full of metal. Home.
   kmPerAU: 60000
   star: {fileID: 11400000, guid: c22e892955385394c905400ae3ce7393, type: 2}
   planets:
@@ -30,8 +29,7 @@ MonoBehaviour:
     halfWidthKm: 60
     halfHeightKm: 9
     seed: 4711
-    description: A fictional ring of rock, dirty ice and metal-rich fragments outside
-      the known planets.
+    description: A fictional ring of rock, dirty ice and metal-rich fragments outside the known planets.
   sites:
   - {fileID: 11400000, guid: 089aed651c7aaa34aafcf4dd0a3d5ad2, type: 2}
   - {fileID: 11400000, guid: 95c5707fa0528fa4f8951e904ed01f00, type: 2}
@@ -39,16 +37,19 @@ MonoBehaviour:
   fields:
   - displayName: Tally Field
     offsetKm: {x: -4, y: 0, z: 44}
-    description: The nearest dense part of the belt. Every miner on Kessler 7 started
-      here.
+    description: The nearest dense part of the belt. Every miner on Kessler 7 started here.
   - displayName: Coldwater Reach
     offsetKm: {x: 6, y: -2, z: -122}
-    description: Two hours of old claims, then rocks that nobody has marked. Rich,
-      and far from help.
+    description: Two hours of old claims, then rocks that nobody has marked. Rich, and far from help.
   salvage:
   - {fileID: 11400000, guid: 1e1915540c2c3cc48818ef34b61bb05d, type: 2}
   - {fileID: 11400000, guid: 0276ff939b890e347ac0591e3ef2347e, type: 2}
   - {fileID: 11400000, guid: fe7e8bd342091ed438ddd5babe70bc0a, type: 2}
+  discoveries:
+  - {fileID: 11400000, guid: 9eb9c74ea491be744b6cc92a048f7921, type: 2}
+  - {fileID: 11400000, guid: ec665814ac90a0247bd76daa6deec1ef, type: 2}
+  - {fileID: 11400000, guid: 23d2c277450005549bdcfdf7a2ba096b, type: 2}
+  - {fileID: 11400000, guid: 029945e7b48a7bf4299f5ee0798de9ce, type: 2}
   traffic:
     haulers: 4
     miners: 3

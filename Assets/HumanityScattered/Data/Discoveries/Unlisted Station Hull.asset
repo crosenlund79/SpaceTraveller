@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de9683dc9e7414f45925c50dd09d6b16, type: 3}
+  m_Name: Unlisted Station Hull
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.ShipDefinition
+  id: unlisted_station
+  displayName: Unlisted station
+  registry: 
+  hullClass: 0
+  hullModel: facility_hull
+  hullMass: 900000
+  flight: {fileID: 0}
+  mounts:
+  - id: port
+    displayName: Boarding port stbd
+    type: 7
+    size: 2
+    position: {x: 6.4, y: 0, z: 0}
+    euler: {x: -90, y: -90, z: 0}
+    mirrored: 0
+    arc: 0
+    scale: 0
+    defaultModule: {fileID: 11400000, guid: a4a92297e245f9540866a49a79187a97, type: 2}
+  collision:
+  - m_Center: {x: 0, y: 0, z: 0}
+    m_Extent: {x: 6.3, y: 3.4, z: 8}
+  hullPoints: 400
+  sections: []
+  seatPosition: {x: 0, y: 0, z: 0}
+  pilotEye: {x: 0, y: 0, z: 0}
+  standUpPosition: {x: 0, y: 0, z: 0}
+  wakePosition: {x: 0, y: 0, z: 0}
+  wakeYaw: 0
+  hatchPosition: {x: 0, y: 0, z: 0}
+  doors: []
+  props: []
+  lightSwitch: {x: 0, y: 0, z: 0}
+  bunk: {x: 0, y: 0, z: 0}
+  landedHeight: 1.44
+  dashOffset: {x: 0, y: 0, z: 0}
+  cockpitZone: {x: 0, y: 0}
+  cabinZone: {x: 0, y: 0}
+  cargoZone: {x: 0, y: 0}
+  reactorZone: {x: 0, y: 0}
+  cargoCapacity: 16
+  description: 
+  price: 0
+  miningBonus: 1
+  purpose: 
+  stealth: 1
+  interior: facility
+  cargoSlots: []
+  chaseDistance: 25
+  jets: []
+  lamps: []
+  sound: {fileID: 0}
+  engineLight: {x: 0, y: 0, z: 0}
+  muzzleLight: {x: 0, y: 0, z: 0}
+  headLight: {x: 0, y: 0, z: 0}
+  markings: 

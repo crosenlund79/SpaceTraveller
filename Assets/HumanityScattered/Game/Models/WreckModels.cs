@@ -51,6 +51,15 @@ namespace HumanityScattered.Models
             for (int x = 0; x < 5; x++) r.Pipe(Mat.DarkMetal, 0.07f, float3(-6 + x * 3, 0, -2.3f), float3(-6 + x * 3, 0, 2.3f)); r.Box(Mat.StationDark, float3(-7.2f, -0.5f, -0.6f), float3(-5.9f, 0.5f, 0.6f), 0.1f); return r;
         }
 
+        /// <summary>A small research station that was closed, not lost: a hexagonal block, a drum, blind windows, and one that is lit. The port belongs at x 6.4.</summary>
+        public static VoxelRecipe Facility()
+        {
+            var r = new VoxelRecipe("facility_hull"); r.Box(Mat.HullDark, float3(-6, -3.4f, -8), float3(6, 3.4f, 8), 0.9f); r.Box(Mat.StationDark, float3(-6.2f, -1.9f, -6.5f), float3(6.4f, 1.9f, 6.5f), 0.4f); r.Cyl(Mat.HullDark, float3(0, 3.2f, -2), float3(0, 7.2f, -2), 4.0f, 3.2f); r.Cyl(Mat.DarkMetal, float3(0, 7.0f, -2), float3(0, 7.8f, -2), 2.0f); r.Cyl(Mat.StationDark, float3(0, -7.4f, 1), float3(0, -3.2f, 1), 1.5f); r.Ball(Mat.HullDark, float3(0, -8.6f, 1), 2.4f);
+            for (int i = 0; i < 6; i++) { float z = -5.6f + i * 2.1f; r.Mirrored(() => r.Box(Mat.ScreenGlass, float3(6.0f, 2.2f, z), float3(6.1f, 2.9f, z + 1.2f))); r.Box(Mat.DarkMetal, float3(-6.3f, -2.3f, z + 1.4f), float3(6.3f, 2.3f, z + 1.6f)); } r.Box(Mat.GlowWindow, float3(6.02f, 2.25f, 2.85f), float3(6.14f, 2.85f, 3.95f)); // somebody left a light on
+            for (int i = 0; i < 8; i++) { float a = i * PI / 4; r.Box(Mat.DarkMetal, float3(cos(a) * 3.7f - 0.2f, 3.4f, -2 + sin(a) * 3.7f - 0.2f), float3(cos(a) * 3.7f + 0.2f, 6.9f, -2 + sin(a) * 3.7f + 0.2f)); }
+            r.Pipe(Mat.BareMetal, 0.14f, float3(0, 7.6f, -2), float3(0, 13, -2)); r.Pipe(Mat.BareMetal, 0.1f, float3(-1.4f, 11, -2), float3(1.4f, 11, -2)); r.Box(Mat.Rust, float3(-3, 3.3f, 3.5f), float3(2.5f, 3.6f, 6.6f), 0.1f); r.Paint(Mat.DarkMetal, float3(-7, -4, -8.5f), float3(7, -2.6f, 8.5f)); return r;
+        }
+
         /// <summary>A relay dish with its mast, long dark.</summary>
         public static VoxelRecipe Dish()
         {

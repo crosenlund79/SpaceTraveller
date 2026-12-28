@@ -9,7 +9,7 @@
   bash .claude/gdt/gdt.sh run --kind test -- powershell -NoProfile -ExecutionPolicy Bypass -File Tools/play.ps1 play -Build C:/FrogBox/Builds/SpaceTraveller/dev
 #>
 param(
-    [Parameter(Mandatory = $true)][ValidateSet('play', 'ports', 'work', 'tour', 'views', 'bench', 'sound', 'combat', 'warship', 'stealth', 'saves')][string]$Mode,
+    [Parameter(Mandatory = $true)][ValidateSet('play', 'ports', 'work', 'tour', 'views', 'bench', 'sound', 'combat', 'warship', 'stealth', 'evil', 'saves')][string]$Mode,
     [Parameter(Mandatory = $true)][string]$Build,
     [int]$Width = 0, [int]$Height = 0, [int]$TimeoutMinutes = 0, [string]$Out = '',
     [switch]$Fast, [double]$Speed = 0, [string]$Part = '', [switch]$FailFast
@@ -17,7 +17,7 @@ param(
 $ErrorActionPreference = 'Stop'
 if ($Fast -and $Mode -in 'sound', 'bench', 'tour', 'views') { Write-Host "NOT RUN: '$Mode' judges sound, frame times or pictures and needs real time."; exit 3 }
 # A guard against runs that hang, no measure of speed: a hot laptop needs up to four times as long as a cool one. A run that hangs says where, instead of filling an evening.
-if (-not $TimeoutMinutes) { $TimeoutMinutes = if ($Fast) { @{ play = 8; ports = 12; work = 15; combat = 15; warship = 12; stealth = 18; saves = 8 }[$Mode] } else { @{ play = 10; ports = 22; work = 30; combat = 36; warship = 22; stealth = 50; sound = 26 }[$Mode] }; if (-not $TimeoutMinutes) { $TimeoutMinutes = 30 } }
+if (-not $TimeoutMinutes) { $TimeoutMinutes = if ($Fast) { @{ play = 8; ports = 12; work = 15; combat = 15; warship = 12; stealth = 18; evil = 15; saves = 8 }[$Mode] } else { @{ play = 10; ports = 22; work = 30; combat = 36; warship = 22; stealth = 50; evil = 30; sound = 26 }[$Mode] }; if (-not $TimeoutMinutes) { $TimeoutMinutes = 30 } }
 if (-not $Width) { $Width = if ($Fast) { 640 } else { 1600 } }; if (-not $Height) { $Height = if ($Fast) { 360 } else { 900 } }
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $exe = Join-Path $Build 'HumanityScattered.exe'
@@ -27,7 +27,7 @@ if (-not $Out) { $Out = Join-Path $root "Logs/$Mode" }
 if (-not [IO.Path]::IsPathRooted($Out)) { $Out = Join-Path $root $Out }
 New-Item -ItemType Directory -Force $Out | Out-Null
 Get-ChildItem $Out -File | Where-Object { $_.Extension -in '.png', '.json', '.log', '.wav', '.tsv' } | Remove-Item -Force
-$flag = @{ play = '-hsPlay'; ports = '-hsPorts'; work = '-hsWork'; tour = '-hsTour'; views = '-hsViews'; bench = '-hsBench'; sound = '-hsSound'; combat = '-hsCombat'; warship = '-hsWarship'; stealth = '-hsStealth'; saves = '-hsSaves' }[$Mode]
+$flag = @{ play = '-hsPlay'; ports = '-hsPorts'; work = '-hsWork'; tour = '-hsTour'; views = '-hsViews'; bench = '-hsBench'; sound = '-hsSound'; combat = '-hsCombat'; warship = '-hsWarship'; stealth = '-hsStealth'; evil = '-hsEvil'; saves = '-hsSaves' }[$Mode]
 if ($Mode -eq 'saves' -and -not $env:HS_SAVES) { $env:HS_SAVES = Join-Path $root 'Tools/saves' }
 $log = Join-Path $Out 'player.log'
 $more = @('-hsLimit', ($TimeoutMinutes * 60 - 20)); if ($Fast) { $more += @('-hsFast', $Speed.ToString([Globalization.CultureInfo]::InvariantCulture)) }; if ($FailFast) { $more += '-hsFailFast' }; if ($Part) { $env:HS_PART = $Part }

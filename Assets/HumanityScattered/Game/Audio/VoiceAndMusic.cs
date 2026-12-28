@@ -22,6 +22,9 @@ namespace HumanityScattered.Audio
             queue.Add(new Line { id = id, priority = priority, until = GameClock.Now + relevantFor }); return true;
         }
 
+        /// <summary>Ends what is being said, for a line that cannot wait.</summary>
+        public void Stop() { queue.Clear(); if (!Speaking) return; now.Stop(0.12f); ends = 0; }
+
         public void Tick(float dt)
         {
             Duck = Mathf.MoveTowards(Duck, Speaking ? 1 : 0, dt * (Speaking ? 6 : 1.6f)); queue.RemoveAll(l => GameClock.Now > l.until); if (Speaking || queue.Count == 0) return;

@@ -31,7 +31,7 @@ namespace HumanityScattered.Tests
         [Test] public void DampersWorkOnWhatTheyAreMadeForAndCostSomething()
         {
             var d = G.Ship("nightjar"); var none = Signature.Of(d, Fit(d, "scanner_s1"), Cruising); var e = Signature.Of(d, Fit(d, "scanner_s1", "damper_e2"), Cruising); var h = Signature.Of(d, Fit(d, "scanner_s1", "damper_h1"), Cruising); Assert.Less(e.engine, none.engine * 0.6f); Assert.Less(h.heat, none.heat * 0.6f); Assert.AreEqual(none.engine, h.engine, 0.01f);
-            var all = G.modules.Where(m => m.role == ModuleRole.Damper).ToArray(); Assert.GreaterOrEqual(all.Length, 6); foreach (var m in all) { Assert.Greater(m.mass, 100, m.id); Assert.Less(m.power, 0, m.id + " needs power"); Assert.Greater(m.dampEngine + m.dampHeat + m.dampField, 0.3f); Assert.Less(Mathf.Max(m.dampEngine, m.dampHeat, m.dampField), 0.75f); Assert.IsTrue(G.ships.All(s => s.mounts.Any(p => ShipHardware.Compatible(p, m, out _))), m.id + " fits every ship"); }
+            var all = G.modules.Where(m => m.role == ModuleRole.Damper && m.quirk == Quirk.None).ToArray(); Assert.GreaterOrEqual(all.Length, 6); foreach (var m in all) { Assert.Greater(m.mass, 100, m.id); Assert.Less(m.power, 0, m.id + " needs power"); Assert.Greater(m.dampEngine + m.dampHeat + m.dampField, 0.3f); Assert.Less(Mathf.Max(m.dampEngine, m.dampHeat, m.dampField), 0.75f); Assert.IsTrue(G.ships.All(s => s.mounts.Any(p => ShipHardware.Compatible(p, m, out _))), m.id + " fits every ship"); }
         }
 
         [Test] public void CoverageComesFromTheSensorsThatAreFitted()
@@ -155,7 +155,7 @@ namespace HumanityScattered.Tests
         // ------------------------------------------------------------------ equipment and contracts
         [Test] public void RareEquipmentIsNotForSaleAndComesOutOfShips()
         {
-            var proto = Boardings.Rare(G, EquipmentTier.Prototype); var legacy = Boardings.Rare(G, EquipmentTier.Legacy); Assert.GreaterOrEqual(proto.Length, 2); Assert.GreaterOrEqual(legacy.Length, 2); foreach (var m in proto.Concat(legacy)) { Assert.IsFalse(G.Sites.Any(s => s.equipment.Contains(m) && m.forSale), m.id); Assert.IsTrue(G.ships.Any(s => s.mounts.Any(p => ShipHardware.Compatible(p, m, out _))), m.id + " can be used"); } Assert.IsFalse(G.modules.Any(m => m.tier == EquipmentTier.Anomaly), "not yet");
+            var proto = Boardings.Rare(G, EquipmentTier.Prototype); var legacy = Boardings.Rare(G, EquipmentTier.Legacy); Assert.GreaterOrEqual(proto.Length, 2); Assert.GreaterOrEqual(legacy.Length, 2); foreach (var m in proto.Concat(legacy)) { Assert.IsFalse(G.Sites.Any(s => s.equipment.Contains(m) && m.forSale), m.id); Assert.IsTrue(G.ships.Any(s => s.mounts.Any(p => ShipHardware.Compatible(p, m, out _))), m.id + " can be used"); } Assert.IsFalse(proto.Concat(legacy).Any(m => m.tier == EquipmentTier.Anomaly), "those are placed by hand, see DiscoveryTests");
             var ids = Enumerable.Range(0, 60).Select(i => Boardings.Prize(G, "ship " + i, i % 2 == 0).id).ToArray(); Assert.Greater(ids.Distinct().Count(), 3); CollectionAssert.AreEqual(ids, Enumerable.Range(0, 60).Select(i => Boardings.Prize(G, "ship " + i, i % 2 == 0).id).ToArray(), "always the same thing in the same ship");
         }
 

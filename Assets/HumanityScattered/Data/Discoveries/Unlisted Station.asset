@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4e7dfd465c945348810e6d44f860564, type: 3}
+  m_Name: Unlisted Station
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.SalvageSiteDefinition
+  id: unlisted_station
+  displayName: Unlisted Station
+  kind: NOT ON ANY CHART
+  description: 'A small station above Barnard b. It was closed in good order: the ports are sealed, the beds are made, one window is lit. No authority in this system admits to having paid for it.'
+  body: {fileID: 11400000, guid: 18634de75e23e9f42923ada91b9cdec7, type: 2}
+  offsetKm: {x: 260, y: -60, z: -190}
+  euler: {x: 0, y: 62, z: 0}
+  radius: 95
+  signal: 1
+  pieces:
+  - model: facility_hull
+    position: {x: 0, y: 0, z: 0}
+    euler: {x: 0, y: 0, z: 0}
+    scale: 1
+  - model: war_port
+    position: {x: 6.4, y: 0, z: 0}
+    euler: {x: -90, y: -90, z: 0}
+    scale: 1
+  - model: wreck_panel
+    position: {x: -26, y: 6, z: -14}
+    euler: {x: 0, y: 20, z: 12}
+    scale: 1.6
+  - model: wreck_dish
+    position: {x: -20, y: 22, z: 20}
+    euler: {x: 30, y: 200, z: 0}
+    scale: 1.1
+  items:
+  - label: Instruments, packed for a move that never came
+    position: {x: -18, y: -12, z: 14}
+    commodity: {fileID: 11400000, guid: 65d8a8679ea701a4f9449c950af35782, type: 2}
+    least: 2
+    most: 4
+    modules: []
+    chance: 1
+    work: 1.3
+  - label: Spare radiation tiles
+    position: {x: -16, y: 10, z: -20}
+    commodity: {fileID: 11400000, guid: 1d6a7277240bae4468556b00607b5f73, type: 2}
+    least: 2
+    most: 4
+    modules: []
+    chance: 1
+    work: 1
+  restockHours: 0
+  seed: 6104
+  discovery: 3
+  hidden: 1
+  vessel: {fileID: 11400000, guid: a8e4bf7b91d3164419afbc4fac5dfefd, type: 2}
+  prize: {fileID: 11400000, guid: 8bef270c61cdf064f8fb416ff9ccb91c, type: 2}
+  logTitle: SHIFT LOG, LAST PAGE THAT IS LEFT
+  log: 'Day 212. The device in the quiet room passed again. Ninety-nine percent. We asked what the other one is. The answer was that the question had been withdrawn.
+
+
+    Day 213. Ran the drop test. Ruth says it fell and broke. The recording shows it on the table the whole time. We have both the pieces and the device.
+
+
+    Day 214. We were told to leave the lights on.
+
+
+    Day 214. We were told to leave the lights on.
+
+
+    (Pages 215 to 380 have been removed. The cuts are very straight.)'
+  leadsTo: {fileID: 0}
+  request: {fileID: 0}

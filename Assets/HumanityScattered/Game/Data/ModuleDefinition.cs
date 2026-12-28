@@ -4,6 +4,9 @@ using UnityEngine;
 
 namespace HumanityScattered.Data
 {
+    /// <summary>What equipment of the anomaly class does that no other does. None: nothing, it works like its data sheet.</summary>
+    public enum Quirk { None, Echo, Listener, Lantern }
+
     [CreateAssetMenu(menuName = "Humanity Scattered/Module")]
     public sealed class ModuleDefinition : ScriptableObject
     {
@@ -18,7 +21,7 @@ namespace HumanityScattered.Data
         [Tooltip("Sensors of other ships: metres at which a ship with an ordinary signature is noticed, and half of the sector watched in degrees, 0: all round")] public float watch; public float watchArc; [Tooltip("Dampers: share of the signature of drives, of heat, and of power and hull that they take away")] [Range(0, 0.9f)] public float dampEngine; [Range(0, 0.9f)] public float dampHeat, dampField;
         [Tooltip("Armour: points of hull integrity it adds")] public float armour;
         [Tooltip("What it takes, as a part of a large ship, before it fails. 0: by size")] public float structure;
-        [Tooltip("Cargo modules: extra units")] public int cargoUnits;
+        [Tooltip("Cargo modules: extra units")] public int cargoUnits; [Tooltip("Behaviour that cannot be expressed in numbers. Only for the anomaly class")] public Quirk quirk;
         public ModulePart[] parts;
         public ComponentDefinition[] defaultComponents;
     }

@@ -102,9 +102,10 @@ Development build, Unity 6000.7.0f1, 2026-12-28, on a desktop with an RTX 3070 T
 | Rule tests | 194 of 194 |
 | All playtests of M001 to M008 in simulated time | 329 of 329 |
 | `evil` at normal speed, without `gliese` | 81 of 81, pictures looked at |
+| Frame times (`bench`), without the recordings | 44 of 44 |
 
 **No release has been made yet.** The recorded sound effects are not on the computer this was built on, and without them the release check
-refuses to run. Frame times and sound are therefore not checked for M008.
+refuses to run. How M008 sounds, and its release files, are therefore not checked.
 
 ## Limits
 

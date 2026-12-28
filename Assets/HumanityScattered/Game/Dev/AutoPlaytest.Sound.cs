@@ -52,7 +52,7 @@ namespace HumanityScattered.Dev
 
         IEnumerator Sound()
         {
-            tape = g.GetComponentInChildren<AudioListener>(true)?.gameObject.AddComponent<MixRecorder>() ?? FindObjectOfType<AudioListener>().gameObject.AddComponent<MixRecorder>(); g.audioDirector.Played += id => { heard[id] = Heard(id) + 1; events.Add($"{part}\t{tape.Seconds:0.0}\t{id}"); }; string only = System.Environment.GetEnvironmentVariable("HS_PART") ?? ""; bool Want(string p) => only == "" || only.Split(',').Contains(p);
+            tape = g.GetComponentInChildren<AudioListener>(true)?.gameObject.AddComponent<MixRecorder>() ?? FindAnyObjectByType<AudioListener>().gameObject.AddComponent<MixRecorder>(); g.audioDirector.Played += id => { heard[id] = Heard(id) + 1; events.Add($"{part}\t{tape.Seconds:0.0}\t{id}"); }; string only = System.Environment.GetEnvironmentVariable("HS_PART") ?? ""; bool Want(string p) => only == "" || only.Split(',').Contains(p);
             part = "title"; yield return Listen("title", 3); g.Begin(); yield return Wait(1.5f);
             if (Want("flight")) yield return FlightSound("wayfarer");
             if (Want("heavy")) { g.save.lastDock = "kessler7"; g.ReturnToDock(); yield return Wait(1); g.DevShip("drayhorse"); g.SwitchShip("drayhorse"); yield return WaitFor(() => g.ship.def.id == "drayhorse" && g.hud.FadeLevel < 0.05f, 40); yield return Wait(1); if (!g.Seated) { g.SitDown(); yield return Wait(1.3f); } yield return Depart(); Check("Freighter leaves for its sound check", !g.Docked, g.hud.LastMessage); g.StandUp(); yield return Wait(1.3f); yield return FlightSound("drayhorse"); }

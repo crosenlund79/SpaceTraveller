@@ -17,17 +17,11 @@ MonoBehaviour:
   shortName: ANVIL LANDING
   kind: SURFACE FOUNDRY
   padName: PAD 01
-  description: Foundry on the evening side of Barnard d, where the star never sets
-    and never climbs. Behind 0.6 m of ceramic it smelts belt ore with heat that costs
-    nothing.
-  administration: 'Outside: 210 degrees at the pad, more by the lake. The star stands
-    fourteen degrees above the horizon and stays there: this side of Barnard d has
-    no morning and no night.
+  description: Foundry on the evening side of Barnard d, where the star never sets and never climbs. Behind 0.6 m of ceramic it smelts belt ore with heat that costs nothing.
+  administration: 'Outside: 210 degrees at the pad, more by the lake. The star stands fourteen degrees above the horizon and stays there: this side of Barnard d has no morning and no night.
 
 
-    The outer shell runs at 160 degrees, the coolant
-    at 40, and in here it is 26 on a good shift. If the lights turn red, stay away
-    from the windows.'
+    The outer shell runs at 160 degrees, the coolant at 40, and in here it is 26 on a good shift. If the lights turn red, stay away from the windows.'
   placement: 2
   body: {fileID: 11400000, guid: 504d9e7c6612aa547992c1947b3e5bdf, type: 2}
   orbitKm: 0
@@ -53,8 +47,7 @@ MonoBehaviour:
     clerk: Rosa Ibarra
     seated: 0
     look: 1
-    greeting: Metals and hot-side tiles, straight off the line. We pay well for ore,
-      water and anything cold.
+    greeting: Metals and hot-side tiles, straight off the line. We pay well for ore, water and anything cold.
   - kind: 1
     service: 0
     clerk: 
@@ -66,8 +59,7 @@ MonoBehaviour:
     clerk: Osei Lindqvist
     seated: 0
     look: 4
-    greeting: I keep this place from melting. A ship is easy after that. Big engines,
-      big reactors, no small talk.
+    greeting: I keep this place from melting. A ship is easy after that. Big engines, big reactors, no small talk.
   - kind: 2
     service: 0
     clerk: 
@@ -92,8 +84,7 @@ MonoBehaviour:
     clerk: Pavel Duarte
     seated: 0
     look: 3
-    greeting: The furnaces eat faster than the belt boats can feed them. Bring ore,
-      bring nickel, bring more.
+    greeting: The furnaces eat faster than the belt boats can feed them. Bring ore, bring nickel, bring more.
   - kind: 1
     service: 0
     clerk: 

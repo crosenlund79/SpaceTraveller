@@ -1,0 +1,465 @@
+{
+    "version": 1,
+    "clock": 29.99357564779768,
+    "credits": 44996,
+    "earned": 4356,
+    "trades": 5,
+    "jumps": 1,
+    "activeShip": "delver",
+    "ships": [
+        {
+            "id": "wayfarer",
+            "damage": 0.0,
+            "hardware": [
+                {
+                    "mount": "dorsal",
+                    "module": "mining_m1",
+                    "components": [
+                        "mining_beam"
+                    ]
+                },
+                {
+                    "mount": "engine",
+                    "module": "engine_hd40",
+                    "components": []
+                },
+                {
+                    "mount": "booster_s",
+                    "module": "booster_b2",
+                    "components": []
+                },
+                {
+                    "mount": "booster_p",
+                    "module": "booster_b2",
+                    "components": []
+                },
+                {
+                    "mount": "utility",
+                    "module": "scanner_s1",
+                    "components": []
+                },
+                {
+                    "mount": "reactor",
+                    "module": "reactor_c3",
+                    "components": []
+                },
+                {
+                    "mount": "utility_2",
+                    "module": "recovery_r1",
+                    "components": []
+                },
+                {
+                    "mount": "hold",
+                    "module": "",
+                    "components": []
+                },
+                {
+                    "mount": "shield",
+                    "module": "shield_s1",
+                    "components": []
+                }
+            ]
+        },
+        {
+            "id": "delver",
+            "damage": 0.0,
+            "hardware": [
+                {
+                    "mount": "pod_s",
+                    "module": "mining_m2",
+                    "components": [
+                        "mining_deep"
+                    ]
+                },
+                {
+                    "mount": "pod_p",
+                    "module": "mining_m1",
+                    "components": [
+                        "mining_beam"
+                    ]
+                },
+                {
+                    "mount": "engine_s",
+                    "module": "engine_hd40",
+                    "components": []
+                },
+                {
+                    "mount": "engine_p",
+                    "module": "engine_hd40",
+                    "components": []
+                },
+                {
+                    "mount": "booster_s",
+                    "module": "booster_b2",
+                    "components": []
+                },
+                {
+                    "mount": "booster_p",
+                    "module": "booster_b2",
+                    "components": []
+                },
+                {
+                    "mount": "utility",
+                    "module": "scanner_s1",
+                    "components": []
+                },
+                {
+                    "mount": "utility_2",
+                    "module": "scanner_s2",
+                    "components": []
+                },
+                {
+                    "mount": "reactor",
+                    "module": "reactor_c6",
+                    "components": []
+                },
+                {
+                    "mount": "hold",
+                    "module": "rack_r12",
+                    "components": []
+                },
+                {
+                    "mount": "shield",
+                    "module": "shield_s1",
+                    "components": []
+                }
+            ]
+        }
+    ],
+    "cargo": [
+        {
+            "id": "ore",
+            "units": 5,
+            "paid": 0,
+            "mined": 5,
+            "salvaged": 0,
+            "contract": ""
+        },
+        {
+            "id": "nickel_iron",
+            "units": 3,
+            "paid": 0,
+            "mined": 3,
+            "salvaged": 0,
+            "contract": ""
+        },
+        {
+            "id": "rare_earths",
+            "units": 1,
+            "paid": 0,
+            "mined": 1,
+            "salvaged": 0,
+            "contract": ""
+        },
+        {
+            "id": "platinoids",
+            "units": 1,
+            "paid": 0,
+            "mined": 1,
+            "salvaged": 0,
+            "contract": ""
+        }
+    ],
+    "markets": [
+        {
+            "site": "kessler7",
+            "clock": 29.75,
+            "ids": [
+                "ore",
+                "food",
+                "water",
+                "energy_cells",
+                "electronics",
+                "metals",
+                "nickel_iron",
+                "rare_earths",
+                "platinoids"
+            ],
+            "stock": [
+                517.1268427590137,
+                31.148687758962678,
+                98.33417628192827,
+                53.87842280210064,
+                11.610337386775415,
+                31.34852023679745,
+                43.783547096463198,
+                11.084158107128749,
+                6.273591710259139
+            ]
+        },
+        {
+            "site": "anvil",
+            "clock": 29.75,
+            "ids": [
+                "metals",
+                "shielding",
+                "ore",
+                "water",
+                "food",
+                "electronics",
+                "energy_cells",
+                "nickel_iron",
+                "rare_earths",
+                "platinoids"
+            ],
+            "stock": [
+                276.83309999180099,
+                130.45300057648127,
+                87.16872384007796,
+                43.546284619390878,
+                24.161392033064439,
+                10.810534660671762,
+                35.3737581961763,
+                62.83249489934712,
+                14.768481352930266,
+                7.9481784758593518
+            ]
+        },
+        {
+            "site": "emberline",
+            "clock": 29.75,
+            "ids": [
+                "energy_cells",
+                "water",
+                "food",
+                "electronics",
+                "shielding",
+                "pharma",
+                "platinoids"
+            ],
+            "stock": [
+                808.1402093697138,
+                27.51276061139232,
+                23.49472183570356,
+                15.521456926423147,
+                21.12457931847735,
+                4.952960153761956,
+                6.843942450712779
+            ]
+        },
+        {
+            "site": "farlight",
+            "clock": 29.75,
+            "ids": [
+                "energy_cells",
+                "electronics",
+                "pharma",
+                "water",
+                "food",
+                "metals",
+                "ore",
+                "rare_earths",
+                "platinoids"
+            ],
+            "stock": [
+                52.7586900939015,
+                211.94231500980787,
+                95.52162403920653,
+                169.44179318792809,
+                26.795730944249084,
+                27.716515777051109,
+                16.322526514422113,
+                15.961009662023234,
+                8.355381189060849
+            ]
+        }
+    ],
+    "system": "gliese687",
+    "dockedAt": "farlight",
+    "x": 5629382.132471766,
+    "y": -6.559999465942383,
+    "z": 3654713.879776031,
+    "qx": 0.0,
+    "qy": 0.7513464093208313,
+    "qz": 0.0,
+    "qw": 0.6599080562591553,
+    "skies": [
+        {
+            "site": "kessler7",
+            "hours": 0.0
+        },
+        {
+            "site": "anvil",
+            "hours": 0.0
+        },
+        {
+            "site": "emberline",
+            "hours": 13.390977117912648
+        },
+        {
+            "site": "farlight",
+            "hours": 0.05499944966286413
+        }
+    ],
+    "target": "Farlight",
+    "lastDock": "farlight",
+    "stores": [
+        {
+            "module": "turret_mk2",
+            "components": [
+                "autocannon_long"
+            ]
+        },
+        {
+            "module": "mining_m1",
+            "components": [
+                "mining_beam"
+            ]
+        }
+    ],
+    "contracts": [
+        {
+            "id": "M-kessler7-1-0",
+            "origin": "kessler7",
+            "destination": "kessler7",
+            "commodity": "ore",
+            "note": "Delivered",
+            "kind": 1,
+            "state": 2,
+            "units": 7,
+            "delivered": 7,
+            "difficulty": 1,
+            "reward": 990,
+            "penalty": 0,
+            "hours": 20.0,
+            "deadline": 28.822769544956239,
+            "accepted": 8.822769544956234,
+            "closed": 12.961061469587556,
+            "foe": "",
+            "ward": "",
+            "foes": 0,
+            "vessel": "",
+            "objective": 0,
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "item": "",
+            "step": 0
+        },
+        {
+            "id": "F-kessler7-1-0",
+            "origin": "kessler7",
+            "destination": "anvil",
+            "commodity": "energy_cells",
+            "note": "Delivered",
+            "kind": 0,
+            "state": 2,
+            "units": 5,
+            "delivered": 5,
+            "difficulty": 1,
+            "reward": 820,
+            "penalty": 164,
+            "hours": 9.0,
+            "deadline": 18.02165644373701,
+            "accepted": 9.021656443737012,
+            "closed": 16.14102965009362,
+            "foe": "",
+            "ward": "",
+            "foes": 0,
+            "vessel": "",
+            "objective": 0,
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "item": "",
+            "step": 0
+        },
+        {
+            "id": "F-kessler7-2-4",
+            "origin": "kessler7",
+            "destination": "farlight",
+            "commodity": "ore",
+            "note": "Delivered",
+            "kind": 0,
+            "state": 2,
+            "units": 21,
+            "delivered": 21,
+            "difficulty": 2,
+            "reward": 2250,
+            "penalty": 450,
+            "hours": 0.0,
+            "deadline": 0.0,
+            "accepted": 19.36099743035448,
+            "closed": 29.948020548076945,
+            "foe": "",
+            "ward": "",
+            "foes": 0,
+            "vessel": "",
+            "objective": 0,
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "item": "",
+            "step": 0
+        },
+        {
+            "id": "F-farlight-3-0",
+            "origin": "farlight",
+            "destination": "kessler7",
+            "commodity": "pharma",
+            "note": "Deadline missed",
+            "kind": 0,
+            "state": 3,
+            "units": 8,
+            "delivered": 0,
+            "difficulty": 3,
+            "reward": 2390,
+            "penalty": 478,
+            "hours": 16.12,
+            "deadline": 29.938020548076943,
+            "accepted": 29.948020548076945,
+            "closed": 29.948576098073539,
+            "foe": "",
+            "ward": "",
+            "foes": 0,
+            "vessel": "",
+            "objective": 0,
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0,
+            "item": "",
+            "step": 0
+        }
+    ],
+    "tracked": "",
+    "rocks": [
+        {
+            "rock": "1d71a93691e49a53",
+            "taken": 12.892635345458985
+        },
+        {
+            "rock": "1da6cc117cd11908",
+            "taken": 2.8969004154205324
+        },
+        {
+            "rock": "d1c6ee4a6837f7bf",
+            "taken": 13.58586311340332
+        }
+    ],
+    "wrecks": [
+        {
+            "site": "marigold",
+            "scanned": true,
+            "cycle": 0,
+            "emptied": 0.0,
+            "taken": [
+                5,
+                1,
+                2
+            ]
+        }
+    ],
+    "fromTrade": 0,
+    "fromMining": 1418,
+    "fromFreight": 3070,
+    "fromSalvage": 346,
+    "standing": [],
+    "hulks": [],
+    "fromSecurity": 0,
+    "kills": 0,
+    "losses": 0,
+    "hulkSerial": 0,
+    "aboard": [],
+    "boarded": [],
+    "developer": true
+}

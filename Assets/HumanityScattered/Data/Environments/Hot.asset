@@ -38,9 +38,7 @@ MonoBehaviour:
   weatherAmount: 0.7
   ambience: world.hot
   hazards: Ground at 200 degrees and more, lava, sulphur vapour, flares.
-  shielding: 0.6 m of ceramic and foil outside the pressure shell, coolant loops,
-    narrow double viewports.
+  shielding: 0.6 m of ceramic and foil outside the pressure shell, coolant loops, narrow double viewports.
   known: Orbit and minimum mass of Barnard d; about 480 K if dark and without air.
-  assumed: A rocky surface, active volcanoes, a thin vapour that carries dust, one
-    face always towards the star.
+  assumed: A rocky surface, active volcanoes, a thin vapour that carries dust, one face always towards the star.
   styled: Colours, lava, embers and the size of the star in the sky.

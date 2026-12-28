@@ -50,7 +50,7 @@ $text = if (Test-Path $log) { Get-Content $log } else { @() }
 # Newly added files make Unity compile twice; C# errors that a later successful compile resolved are not errors.
 $lastGood = ($text | Select-String -Pattern 'Tundra build success' | Select-Object -Last 1).LineNumber
 if ($lastGood) { $text = @($text | Select-Object -First $lastGood | Where-Object { $_ -notmatch 'error CS\d+' }) + @($text | Select-Object -Skip $lastGood) }
-$errors = @($text | Select-String -Pattern 'error CS\d+|Shader error in|: error:|Burst error|\[HS\]' | ForEach-Object { $_.Line } | Select-Object -Unique)
+$errors = @($text | Select-String -Pattern 'error CS\d+|invalid dependencies|cannot be found|Shader error in|: error:|Burst error|\[HS\]' | ForEach-Object { $_.Line } | Select-Object -Unique)
 $errors | Select-Object -First 60 | ForEach-Object { Write-Host $_ }
 $compile = @($errors | Where-Object { $_ -match 'error CS|Shader error' }).Count
 if ($compile -gt 0 -and $code -eq 0) { $code = 1 }

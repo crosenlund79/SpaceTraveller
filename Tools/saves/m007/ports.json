@@ -1,0 +1,288 @@
+{
+    "version": 1,
+    "clock": 40.76345476345085,
+    "credits": 54,
+    "earned": 2445,
+    "trades": 7,
+    "jumps": 2,
+    "activeShip": "drayhorse",
+    "ships": [
+        {
+            "id": "wayfarer",
+            "damage": 0.0,
+            "hardware": [
+                {
+                    "mount": "dorsal",
+                    "module": "turret_mk1",
+                    "components": [
+                        "autocannon_twin"
+                    ]
+                },
+                {
+                    "mount": "engine",
+                    "module": "engine_hd40",
+                    "components": []
+                },
+                {
+                    "mount": "booster_s",
+                    "module": "booster_b2",
+                    "components": []
+                },
+                {
+                    "mount": "booster_p",
+                    "module": "booster_b2",
+                    "components": []
+                },
+                {
+                    "mount": "utility",
+                    "module": "scanner_s1",
+                    "components": []
+                },
+                {
+                    "mount": "reactor",
+                    "module": "reactor_c3",
+                    "components": []
+                },
+                {
+                    "mount": "utility_2",
+                    "module": "",
+                    "components": []
+                },
+                {
+                    "mount": "hold",
+                    "module": "",
+                    "components": []
+                },
+                {
+                    "mount": "shield",
+                    "module": "shield_s1",
+                    "components": []
+                }
+            ]
+        },
+        {
+            "id": "drayhorse",
+            "damage": 0.0,
+            "hardware": [
+                {
+                    "mount": "dorsal",
+                    "module": "turret_mk1",
+                    "components": [
+                        "autocannon_twin"
+                    ]
+                },
+                {
+                    "mount": "engine_s",
+                    "module": "engine_hd90",
+                    "components": []
+                },
+                {
+                    "mount": "engine_p",
+                    "module": "engine_hd90",
+                    "components": []
+                },
+                {
+                    "mount": "booster_s",
+                    "module": "booster_b2",
+                    "components": []
+                },
+                {
+                    "mount": "booster_p",
+                    "module": "booster_b2",
+                    "components": []
+                },
+                {
+                    "mount": "utility",
+                    "module": "scanner_s1",
+                    "components": []
+                },
+                {
+                    "mount": "reactor",
+                    "module": "reactor_c6",
+                    "components": []
+                },
+                {
+                    "mount": "utility_2",
+                    "module": "",
+                    "components": []
+                },
+                {
+                    "mount": "hold",
+                    "module": "",
+                    "components": []
+                },
+                {
+                    "mount": "shield",
+                    "module": "shield_s1",
+                    "components": []
+                },
+                {
+                    "mount": "shield_2",
+                    "module": "",
+                    "components": []
+                }
+            ]
+        }
+    ],
+    "cargo": [
+        {
+            "id": "energy_cells",
+            "units": 59,
+            "paid": 4891,
+            "mined": 0,
+            "salvaged": 0,
+            "contract": ""
+        }
+    ],
+    "markets": [
+        {
+            "site": "kessler7",
+            "clock": 40.75,
+            "ids": [
+                "ore",
+                "food",
+                "water",
+                "energy_cells",
+                "electronics",
+                "metals",
+                "nickel_iron",
+                "rare_earths",
+                "platinoids"
+            ],
+            "stock": [
+                489.5469738659835,
+                30.844067172627179,
+                119.70126241146464,
+                35.083483365624228,
+                12.409431998291849,
+                25.1362236331251,
+                42.057191581770847,
+                11.31340820315447,
+                6.1222265065601999
+            ]
+        },
+        {
+            "site": "anvil",
+            "clock": 40.75,
+            "ids": [
+                "metals",
+                "shielding",
+                "ore",
+                "water",
+                "food",
+                "electronics",
+                "energy_cells",
+                "nickel_iron",
+                "rare_earths",
+                "platinoids"
+            ],
+            "stock": [
+                268.7636021609687,
+                131.226832269097,
+                81.20893448601396,
+                31.234213988780707,
+                26.00647676455041,
+                10.669919351504202,
+                33.95045224166029,
+                62.10633225717401,
+                14.755812047637856,
+                7.622966701638205
+            ]
+        },
+        {
+            "site": "emberline",
+            "clock": 40.75,
+            "ids": [
+                "energy_cells",
+                "water",
+                "food",
+                "electronics",
+                "shielding",
+                "pharma",
+                "platinoids"
+            ],
+            "stock": [
+                783.821279179295,
+                29.25593180731492,
+                25.078988552054999,
+                33.232627300833637,
+                37.949594133925589,
+                4.935355896116064,
+                6.616089133694491
+            ]
+        },
+        {
+            "site": "farlight",
+            "clock": 40.75,
+            "ids": [
+                "energy_cells",
+                "electronics",
+                "pharma",
+                "water",
+                "food",
+                "metals",
+                "ore",
+                "rare_earths",
+                "platinoids"
+            ],
+            "stock": [
+                40.77659050001323,
+                202.18437599248117,
+                95.85751263299504,
+                173.44935252443873,
+                28.05534848623799,
+                24.582982193645678,
+                16.15011612565427,
+                13.87380143270222,
+                8.359680821700522
+            ]
+        }
+    ],
+    "system": "barnard",
+    "dockedAt": "emberline",
+    "x": -697113.4132751273,
+    "y": -6.560001373291016,
+    "z": 706739.9427207479,
+    "qx": 0.0,
+    "qy": -0.15851832926273347,
+    "qz": 0.0,
+    "qw": -0.9873560667037964,
+    "skies": [
+        {
+            "site": "kessler7",
+            "hours": 0.0
+        },
+        {
+            "site": "anvil",
+            "hours": 0.0
+        },
+        {
+            "site": "emberline",
+            "hours": 6.606045009505838
+        },
+        {
+            "site": "farlight",
+            "hours": 8.598327346332273
+        }
+    ],
+    "target": "Emberline Depot",
+    "lastDock": "emberline",
+    "stores": [],
+    "contracts": [],
+    "tracked": "",
+    "rocks": [],
+    "wrecks": [],
+    "fromTrade": 2445,
+    "fromMining": 0,
+    "fromFreight": 0,
+    "fromSalvage": 0,
+    "standing": [],
+    "hulks": [],
+    "fromSecurity": 0,
+    "kills": 0,
+    "losses": 0,
+    "hulkSerial": 0,
+    "aboard": [],
+    "boarded": [],
+    "developer": true
+}

@@ -1,0 +1,502 @@
+{
+    "version": 1,
+    "clock": 24.29211923690695,
+    "credits": 58949,
+    "earned": 2849,
+    "trades": 0,
+    "jumps": 0,
+    "activeShip": "shrike",
+    "ships": [
+        {
+            "id": "wayfarer",
+            "damage": 0.0,
+            "hardware": [
+                {
+                    "mount": "dorsal",
+                    "module": "turret_mk1",
+                    "components": [
+                        "autocannon_twin"
+                    ]
+                },
+                {
+                    "mount": "engine",
+                    "module": "engine_hd40",
+                    "components": []
+                },
+                {
+                    "mount": "booster_s",
+                    "module": "booster_b2",
+                    "components": []
+                },
+                {
+                    "mount": "booster_p",
+                    "module": "booster_b2",
+                    "components": []
+                },
+                {
+                    "mount": "utility",
+                    "module": "scanner_s1",
+                    "components": []
+                },
+                {
+                    "mount": "reactor",
+                    "module": "reactor_c3",
+                    "components": []
+                },
+                {
+                    "mount": "utility_2",
+                    "module": "",
+                    "components": []
+                },
+                {
+                    "mount": "hold",
+                    "module": "",
+                    "components": []
+                },
+                {
+                    "mount": "shield",
+                    "module": "shield_s1",
+                    "components": []
+                }
+            ]
+        },
+        {
+            "id": "shrike",
+            "damage": 0.0,
+            "hardware": [
+                {
+                    "mount": "wing_s",
+                    "module": "turret_mk1",
+                    "components": [
+                        "autocannon_twin"
+                    ]
+                },
+                {
+                    "mount": "wing_p",
+                    "module": "turret_p2",
+                    "components": [
+                        "pulse_lance"
+                    ]
+                },
+                {
+                    "mount": "engine_s",
+                    "module": "engine_hd40",
+                    "components": []
+                },
+                {
+                    "mount": "engine_p",
+                    "module": "engine_hd40",
+                    "components": []
+                },
+                {
+                    "mount": "booster_s",
+                    "module": "booster_b2",
+                    "components": []
+                },
+                {
+                    "mount": "booster_p",
+                    "module": "booster_b2",
+                    "components": []
+                },
+                {
+                    "mount": "shield",
+                    "module": "shield_s2",
+                    "components": []
+                },
+                {
+                    "mount": "shield_2",
+                    "module": "armour_a1",
+                    "components": []
+                },
+                {
+                    "mount": "utility",
+                    "module": "scanner_s1",
+                    "components": []
+                },
+                {
+                    "mount": "utility_2",
+                    "module": "recovery_r1",
+                    "components": []
+                },
+                {
+                    "mount": "reactor",
+                    "module": "reactor_c4",
+                    "components": []
+                }
+            ]
+        }
+    ],
+    "cargo": [],
+    "markets": [
+        {
+            "site": "kessler7",
+            "clock": 24.25,
+            "ids": [
+                "ore",
+                "food",
+                "water",
+                "energy_cells",
+                "electronics",
+                "metals",
+                "nickel_iron",
+                "rare_earths",
+                "platinoids"
+            ],
+            "stock": [
+                476.635647060927,
+                30.220236730471436,
+                97.42828055193175,
+                39.13264120367997,
+                11.128086774335005,
+                26.277860085619176,
+                44.04134829081477,
+                11.068542590215924,
+                6.364924970290876
+            ]
+        },
+        {
+            "site": "anvil",
+            "clock": 24.25,
+            "ids": [
+                "metals",
+                "shielding",
+                "ore",
+                "water",
+                "food",
+                "electronics",
+                "energy_cells",
+                "nickel_iron",
+                "rare_earths",
+                "platinoids"
+            ],
+            "stock": [
+                275.9381797763059,
+                126.03483651911061,
+                84.85626258090996,
+                39.02151387086875,
+                24.666275860551786,
+                10.526579704397811,
+                35.941900885691278,
+                61.39877503184152,
+                15.054872417160349,
+                7.720146255231958
+            ]
+        },
+        {
+            "site": "emberline",
+            "clock": 24.25,
+            "ids": [
+                "energy_cells",
+                "water",
+                "food",
+                "electronics",
+                "shielding",
+                "pharma",
+                "platinoids"
+            ],
+            "stock": [
+                793.3021639879368,
+                27.27411312195048,
+                21.76892457226633,
+                16.467681819487106,
+                21.097945325177585,
+                5.325120987388634,
+                6.679510807132646
+            ]
+        },
+        {
+            "site": "farlight",
+            "clock": 24.25,
+            "ids": [
+                "energy_cells",
+                "electronics",
+                "pharma",
+                "water",
+                "food",
+                "metals",
+                "ore",
+                "rare_earths",
+                "platinoids"
+            ],
+            "stock": [
+                52.983787135133848,
+                207.93603527882252,
+                95.78951485774609,
+                166.36171563616106,
+                26.88112979677096,
+                27.521641749409235,
+                16.000982386396367,
+                16.71197908726877,
+                8.078548265359938
+            ]
+        }
+    ],
+    "system": "barnard",
+    "dockedAt": "",
+    "x": 3118787.0343170168,
+    "y": 406.0,
+    "z": 2100.8565979003906,
+    "qx": 0.0,
+    "qy": -0.2588251829147339,
+    "qz": 0.0,
+    "qw": 0.9659242033958435,
+    "skies": [
+        {
+            "site": "kessler7",
+            "hours": 0.0
+        },
+        {
+            "site": "anvil",
+            "hours": 0.0
+        },
+        {
+            "site": "emberline",
+            "hours": 10.292119236909358
+        }
+    ],
+    "target": "Kessler 7",
+    "lastDock": "kessler7",
+    "stores": [
+        {
+            "module": "turret_mk1",
+            "components": [
+                "autocannon_twin"
+            ]
+        },
+        {
+            "module": "shield_s1",
+            "components": []
+        }
+    ],
+    "contracts": [
+        {
+            "id": "S-kessler7-1-0",
+            "origin": "kessler7",
+            "destination": "kessler7",
+            "commodity": "",
+            "note": "Wanted",
+            "kind": 2,
+            "state": 1,
+            "units": 1,
+            "delivered": 0,
+            "difficulty": 1,
+            "reward": 1280,
+            "penalty": 128,
+            "hours": 0.0,
+            "deadline": 0.0,
+            "accepted": 8.50555049690086,
+            "closed": 0.0,
+            "foe": "The Widow Ansel",
+            "ward": "Golden Kettle",
+            "foes": 1,
+            "vessel": "",
+            "objective": 0,
+            "x": 3059368.0,
+            "y": -7188.0,
+            "z": -169357.0,
+            "item": "",
+            "step": 0
+        },
+        {
+            "id": "S-kessler7-1-2",
+            "origin": "kessler7",
+            "destination": "kessler7",
+            "commodity": "",
+            "note": "Done",
+            "kind": 4,
+            "state": 2,
+            "units": 1,
+            "delivered": 1,
+            "difficulty": 1,
+            "reward": 1720,
+            "penalty": 172,
+            "hours": 0.0,
+            "deadline": 0.0,
+            "accepted": 9.131655343062694,
+            "closed": 10.787749882910454,
+            "foe": "Dragan Moss",
+            "ward": "Anna's Promise",
+            "foes": 2,
+            "vessel": "",
+            "objective": 0,
+            "x": 3111148.0,
+            "y": 800.0,
+            "z": -1625.0,
+            "item": "",
+            "step": 0
+        },
+        {
+            "id": "S-kessler7-1-3",
+            "origin": "kessler7",
+            "destination": "kessler7",
+            "commodity": "",
+            "note": "Done",
+            "kind": 5,
+            "state": 2,
+            "units": 1,
+            "delivered": 1,
+            "difficulty": 2,
+            "reward": 1810,
+            "penalty": 181,
+            "hours": 14.0,
+            "deadline": 24.796638682855965,
+            "accepted": 10.796638682855964,
+            "closed": 12.44717772273778,
+            "foe": "Kit Farrow",
+            "ward": "Honest Margin",
+            "foes": 2,
+            "vessel": "",
+            "objective": 0,
+            "x": 3059158.0,
+            "y": -2241.0,
+            "z": 57909.0,
+            "item": "",
+            "step": 0
+        },
+        {
+            "id": "S-kessler7-1-1",
+            "origin": "kessler7",
+            "destination": "emberline",
+            "commodity": "",
+            "note": "Done",
+            "kind": 3,
+            "state": 2,
+            "units": 1,
+            "delivered": 1,
+            "difficulty": 1,
+            "reward": 1660,
+            "penalty": 166,
+            "hours": 0.0,
+            "deadline": 0.0,
+            "accepted": 12.455510972686696,
+            "closed": 17.115464344120114,
+            "foe": "Tam Skerry",
+            "ward": "Honest Margin",
+            "foes": 2,
+            "vessel": "",
+            "objective": 0,
+            "x": 3120000.0,
+            "y": 400.0,
+            "z": 0.0,
+            "item": "",
+            "step": 0
+        }
+    ],
+    "tracked": "S-kessler7-1-0",
+    "rocks": [
+        {
+            "rock": "d7cbba4864b03469",
+            "taken": 0.03703703731298447
+        }
+    ],
+    "wrecks": [],
+    "fromTrade": 0,
+    "fromMining": 0,
+    "fromFreight": 0,
+    "fromSalvage": 0,
+    "standing": [
+        {
+            "with": "barnard",
+            "value": 20.0
+        }
+    ],
+    "hulks": [
+        {
+            "id": "hulk_1",
+            "name": "Spite",
+            "system": "barnard",
+            "vessel": "raider",
+            "cargo": "",
+            "units": 0,
+            "seed": 7932,
+            "x": 3108796.7189941408,
+            "y": 2205.44677734375,
+            "z": 1530.3583679199219,
+            "expires": 40.1733115866771,
+            "modules": [],
+            "intact": false,
+            "ex": 0.0,
+            "ey": 0.0,
+            "ez": 0.0
+        },
+        {
+            "id": "hulk_2",
+            "name": "Bitter Pill",
+            "system": "barnard",
+            "vessel": "raider",
+            "cargo": "",
+            "units": 0,
+            "seed": 15851,
+            "x": 3109392.3825683596,
+            "y": 1213.2743225097656,
+            "z": -2839.2560119628906,
+            "expires": 40.787194332913859,
+            "modules": [],
+            "intact": false,
+            "ex": 0.0,
+            "ey": 0.0,
+            "ez": 0.0
+        },
+        {
+            "id": "hulk_3",
+            "name": "Gravel",
+            "system": "barnard",
+            "vessel": "raider",
+            "cargo": "",
+            "units": 0,
+            "seed": 23770,
+            "x": 3061799.96282959,
+            "y": -3407.5303955078125,
+            "z": 53195.27798461914,
+            "expires": 41.806628576664497,
+            "modules": [],
+            "intact": false,
+            "ex": 0.0,
+            "ey": 0.0,
+            "ez": 0.0
+        },
+        {
+            "id": "hulk_4",
+            "name": "Rust Fang",
+            "system": "barnard",
+            "vessel": "raider",
+            "cargo": "",
+            "units": 0,
+            "seed": 31689,
+            "x": 3059801.4653930666,
+            "y": -362.86785888671877,
+            "z": 60670.23666381836,
+            "expires": 42.446622172741189,
+            "modules": [],
+            "intact": false,
+            "ex": 0.0,
+            "ey": 0.0,
+            "ez": 0.0
+        },
+        {
+            "id": "hulk_5",
+            "name": "Crooked Mile",
+            "system": "barnard",
+            "vessel": "raider",
+            "cargo": "",
+            "units": 0,
+            "seed": 39608,
+            "x": 1556637.6204833985,
+            "y": 1825.6204528808594,
+            "z": 354112.1491088867,
+            "expires": 45.189372505927497,
+            "modules": [],
+            "intact": false,
+            "ex": 0.0,
+            "ey": 0.0,
+            "ez": 0.0
+        }
+    ],
+    "fromSecurity": 5790,
+    "kills": 5,
+    "losses": 1,
+    "hulkSerial": 5,
+    "aboard": [],
+    "boarded": [],
+    "developer": true
+}

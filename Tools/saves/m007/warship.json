@@ -1,0 +1,516 @@
+{
+    "version": 1,
+    "clock": 81.4610164419999,
+    "credits": 225390,
+    "earned": 22890,
+    "trades": 0,
+    "jumps": 0,
+    "activeShip": "shrike",
+    "ships": [
+        {
+            "id": "wayfarer",
+            "damage": 0.0,
+            "hardware": [
+                {
+                    "mount": "dorsal",
+                    "module": "turret_mk1",
+                    "components": [
+                        "autocannon_twin"
+                    ]
+                },
+                {
+                    "mount": "engine",
+                    "module": "engine_hd40",
+                    "components": []
+                },
+                {
+                    "mount": "booster_s",
+                    "module": "booster_b2",
+                    "components": []
+                },
+                {
+                    "mount": "booster_p",
+                    "module": "booster_b2",
+                    "components": []
+                },
+                {
+                    "mount": "utility",
+                    "module": "scanner_s1",
+                    "components": []
+                },
+                {
+                    "mount": "reactor",
+                    "module": "reactor_c3",
+                    "components": []
+                },
+                {
+                    "mount": "utility_2",
+                    "module": "",
+                    "components": []
+                },
+                {
+                    "mount": "hold",
+                    "module": "",
+                    "components": []
+                },
+                {
+                    "mount": "shield",
+                    "module": "shield_s1",
+                    "components": []
+                }
+            ]
+        },
+        {
+            "id": "shrike",
+            "damage": 0.4103943109512329,
+            "hardware": [
+                {
+                    "mount": "wing_s",
+                    "module": "turret_wp",
+                    "components": [
+                        "pulse_lance"
+                    ]
+                },
+                {
+                    "mount": "wing_p",
+                    "module": "turret_p2",
+                    "components": [
+                        "pulse_lance"
+                    ]
+                },
+                {
+                    "mount": "engine_s",
+                    "module": "engine_hd40",
+                    "components": []
+                },
+                {
+                    "mount": "engine_p",
+                    "module": "engine_hd40",
+                    "components": []
+                },
+                {
+                    "mount": "booster_s",
+                    "module": "booster_b2",
+                    "components": []
+                },
+                {
+                    "mount": "booster_p",
+                    "module": "booster_b2",
+                    "components": []
+                },
+                {
+                    "mount": "shield",
+                    "module": "shield_m1",
+                    "components": []
+                },
+                {
+                    "mount": "shield_2",
+                    "module": "armour_a2",
+                    "components": []
+                },
+                {
+                    "mount": "utility",
+                    "module": "scanner_s3",
+                    "components": []
+                },
+                {
+                    "mount": "utility_2",
+                    "module": "recovery_r1",
+                    "components": []
+                },
+                {
+                    "mount": "reactor",
+                    "module": "reactor_c4",
+                    "components": []
+                }
+            ]
+        }
+    ],
+    "cargo": [],
+    "markets": [
+        {
+            "site": "kessler7",
+            "clock": 81.25,
+            "ids": [
+                "ore",
+                "food",
+                "water",
+                "energy_cells",
+                "electronics",
+                "metals",
+                "nickel_iron",
+                "rare_earths",
+                "platinoids"
+            ],
+            "stock": [
+                479.4237409966199,
+                31.82555758085079,
+                122.20436789158804,
+                34.56173465498223,
+                11.426486496860138,
+                23.140579315960357,
+                42.72330144778682,
+                11.504701967110354,
+                6.414104054332709
+            ]
+        },
+        {
+            "site": "anvil",
+            "clock": 81.25,
+            "ids": [
+                "metals",
+                "shielding",
+                "ore",
+                "water",
+                "food",
+                "electronics",
+                "energy_cells",
+                "nickel_iron",
+                "rare_earths",
+                "platinoids"
+            ],
+            "stock": [
+                270.95802816319226,
+                133.97924384145206,
+                72.5438983087164,
+                37.19604823548664,
+                22.274353237116388,
+                10.026012668007157,
+                35.52162252637489,
+                58.89053243520327,
+                14.628440778866269,
+                7.510630647657372
+            ]
+        },
+        {
+            "site": "emberline",
+            "clock": 81.25,
+            "ids": [
+                "energy_cells",
+                "water",
+                "food",
+                "electronics",
+                "shielding",
+                "pharma",
+                "platinoids"
+            ],
+            "stock": [
+                818.1902930545746,
+                24.35266255377913,
+                22.10203221176509,
+                19.18887911891124,
+                19.876515262797285,
+                4.745121000892858,
+                6.500698049339691
+            ]
+        },
+        {
+            "site": "farlight",
+            "clock": 81.25,
+            "ids": [
+                "energy_cells",
+                "electronics",
+                "pharma",
+                "water",
+                "food",
+                "metals",
+                "ore",
+                "rare_earths",
+                "platinoids"
+            ],
+            "stock": [
+                55.30907357317865,
+                213.04894360504148,
+                91.9094742692978,
+                168.72740193760164,
+                28.69070264197584,
+                26.788417340011234,
+                16.630019024235769,
+                15.559419153615944,
+                7.903467516842391
+            ]
+        }
+    ],
+    "system": "barnard",
+    "dockedAt": "kessler7",
+    "x": 3119970.574344635,
+    "y": 393.44000005722048,
+    "z": 50.96521759033203,
+    "qx": 0.0,
+    "qy": 0.9659242033958435,
+    "qz": 0.0,
+    "qw": 0.2588252127170563,
+    "skies": [
+        {
+            "site": "kessler7",
+            "hours": 0.0
+        },
+        {
+            "site": "anvil",
+            "hours": 0.0
+        },
+        {
+            "site": "emberline",
+            "hours": 9.461016442004209
+        }
+    ],
+    "target": "Kessler 7",
+    "lastDock": "kessler7",
+    "stores": [
+        {
+            "module": "turret_mk1",
+            "components": [
+                "autocannon_twin"
+            ]
+        },
+        {
+            "module": "turret_mk1",
+            "components": [
+                "autocannon_twin"
+            ]
+        },
+        {
+            "module": "shield_s1",
+            "components": []
+        },
+        {
+            "module": "scanner_s3",
+            "components": []
+        },
+        {
+            "module": "turret_mk2",
+            "components": [
+                "autocannon_long"
+            ]
+        }
+    ],
+    "contracts": [
+        {
+            "id": "S-kessler7-1-6",
+            "origin": "kessler7",
+            "destination": "kessler7",
+            "commodity": "",
+            "note": "Done",
+            "kind": 6,
+            "state": 2,
+            "units": 1,
+            "delivered": 1,
+            "difficulty": 3,
+            "reward": 5370,
+            "penalty": 537,
+            "hours": 0.0,
+            "deadline": 0.0,
+            "accepted": 10.761083483073924,
+            "closed": 11.782739926810937,
+            "foe": "Widowmaker's Son",
+            "ward": "",
+            "foes": 1,
+            "vessel": "harrow_refit",
+            "objective": 1,
+            "x": 3083957.0,
+            "y": -7455.0,
+            "z": 182966.0,
+            "item": "",
+            "step": 0
+        },
+        {
+            "id": "S-kessler7-2-6",
+            "origin": "kessler7",
+            "destination": "kessler7",
+            "commodity": "",
+            "note": "Done",
+            "kind": 6,
+            "state": 2,
+            "units": 1,
+            "delivered": 1,
+            "difficulty": 3,
+            "reward": 4220,
+            "penalty": 422,
+            "hours": 0.0,
+            "deadline": 0.0,
+            "accepted": 20.244401973980844,
+            "closed": 20.942172769703349,
+            "foe": "Iron Tithe",
+            "ward": "",
+            "foes": 1,
+            "vessel": "harrow",
+            "objective": 3,
+            "x": 3210889.0,
+            "y": 2993.0,
+            "z": -212744.0,
+            "item": "",
+            "step": 0
+        },
+        {
+            "id": "S-kessler7-7-7",
+            "origin": "kessler7",
+            "destination": "kessler7",
+            "commodity": "",
+            "note": "Done",
+            "kind": 6,
+            "state": 2,
+            "units": 1,
+            "delivered": 1,
+            "difficulty": 4,
+            "reward": 6750,
+            "penalty": 675,
+            "hours": 0.0,
+            "deadline": 0.0,
+            "accepted": 60.96995026953307,
+            "closed": 63.04104065685005,
+            "foe": "Vulture's Due",
+            "ward": "",
+            "foes": 2,
+            "vessel": "harrow_refit",
+            "objective": 2,
+            "x": 2933486.0,
+            "y": 1355.0,
+            "z": 197686.0,
+            "item": "",
+            "step": 0
+        },
+        {
+            "id": "S-kessler7-9-7",
+            "origin": "kessler7",
+            "destination": "kessler7",
+            "commodity": "",
+            "note": "Done",
+            "kind": 6,
+            "state": 2,
+            "units": 1,
+            "delivered": 1,
+            "difficulty": 4,
+            "reward": 6310,
+            "penalty": 631,
+            "hours": 0.0,
+            "deadline": 0.0,
+            "accepted": 79.06770705668674,
+            "closed": 81.4426832921124,
+            "foe": "Iron Tithe",
+            "ward": "",
+            "foes": 2,
+            "vessel": "harrow_refit",
+            "objective": 0,
+            "x": 3254860.0,
+            "y": -9825.0,
+            "z": -122160.0,
+            "item": "",
+            "step": 0
+        }
+    ],
+    "tracked": "",
+    "rocks": [
+        {
+            "rock": "38422cbc2ffa9a49",
+            "taken": 0.35999995470046999
+        }
+    ],
+    "wrecks": [
+        {
+            "site": "hulk_1",
+            "scanned": true,
+            "cycle": 0,
+            "emptied": 0.0,
+            "taken": [
+                7
+            ]
+        }
+    ],
+    "fromTrade": 0,
+    "fromMining": 0,
+    "fromFreight": 0,
+    "fromSalvage": 0,
+    "standing": [
+        {
+            "with": "barnard",
+            "value": 65.8000259399414
+        }
+    ],
+    "hulks": [
+        {
+            "id": "hulk_3",
+            "name": "Weasel",
+            "system": "barnard",
+            "vessel": "raider",
+            "cargo": "",
+            "units": 0,
+            "seed": 23770,
+            "x": 2935544.6638183596,
+            "y": 410.232177734375,
+            "z": 198354.17073059086,
+            "expires": 92.0749392127663,
+            "modules": [],
+            "intact": false,
+            "ex": 0.0,
+            "ey": 0.0,
+            "ez": 0.0
+        },
+        {
+            "id": "hulk_4",
+            "name": "Vulture's Due",
+            "system": "barnard",
+            "vessel": "harrow_refit",
+            "cargo": "",
+            "units": 0,
+            "seed": 31689,
+            "x": 2935877.8388671877,
+            "y": 1600.4186935424805,
+            "z": 199128.23358154298,
+            "expires": 93.04104065685005,
+            "modules": [
+                "sensor_w",
+                "sensor_w"
+            ],
+            "intact": true,
+            "ex": 1.9107304811477662,
+            "ey": 114.08252716064453,
+            "ez": 359.39727783203127
+        },
+        {
+            "id": "hulk_5",
+            "name": "Old Debt",
+            "system": "barnard",
+            "vessel": "raider",
+            "cargo": "",
+            "units": 0,
+            "seed": 39608,
+            "x": 3255723.13319397,
+            "y": -9981.710662841797,
+            "z": -121895.2050933838,
+            "expires": 110.18436254983424,
+            "modules": [],
+            "intact": false,
+            "ex": 0.0,
+            "ey": 0.0,
+            "ez": 0.0
+        },
+        {
+            "id": "hulk_6",
+            "name": "Iron Tithe",
+            "system": "barnard",
+            "vessel": "harrow_refit",
+            "cargo": "",
+            "units": 0,
+            "seed": 47527,
+            "x": 3256566.1832733156,
+            "y": -9512.221179962158,
+            "z": -121644.0810546875,
+            "expires": 111.44212774211582,
+            "modules": [
+                "sensor_w",
+                "sensor_w"
+            ],
+            "intact": false,
+            "ex": 358.2168884277344,
+            "ey": 359.2128601074219,
+            "ez": 1.2448533773422242
+        }
+    ],
+    "fromSecurity": 22890,
+    "kills": 6,
+    "losses": 0,
+    "hulkSerial": 6,
+    "aboard": [],
+    "boarded": [],
+    "developer": true
+}

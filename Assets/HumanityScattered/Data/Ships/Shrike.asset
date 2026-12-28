@@ -190,8 +190,7 @@ MonoBehaviour:
   cargoZone: {x: 0.4, y: 0.4}
   reactorZone: {x: -2.4, y: 0.2}
   cargoCapacity: 8
-  description: Two engines, two heavy gun mounts, two for defence, and a bunk as
-    an afterthought. Goes where it looks. Carries almost nothing.
+  description: Two engines, two heavy gun mounts, two for defence, and a bunk as an afterthought. Goes where it looks. Carries almost nothing.
   price: 58000
   miningBonus: 1
   purpose: Fighter

@@ -17,15 +17,11 @@ MonoBehaviour:
   shortName: KESSLER 7
   kind: MINING OUTPOST
   padName: PAD 01
-  description: Independent mining outpost anchored to a captured asteroid. It cracks
-    ore, grows a little food and buys everything else.
-  administration: 'Kessler 7 is held by the miners who work it: 212 people, one landing
-    pad, no company flag. Weight comes from the ring; the concourse is spun up with
-    it.
+  description: Independent mining outpost anchored to a captured asteroid. It cracks ore, grows a little food and buys everything else.
+  administration: 'Kessler 7 is held by the miners who work it: 212 people, one landing pad, no company flag. Weight comes from the ring; the concourse is spun up with it.
 
 
-    The rock below is nickel-iron with a vein of ice. We sell ore and buy
-    power, because Barnard''s Star is too dim out here to run a crusher.'
+    The rock below is nickel-iron with a vein of ice. We sell ore and buy power, because Barnard''s Star is too dim out here to run a crusher.'
   placement: 0
   body: {fileID: 0}
   orbitKm: 3120
@@ -51,8 +47,7 @@ MonoBehaviour:
     clerk: Bram Holt
     seated: 0
     look: 4
-    greeting: Claims office. The belt is open to anyone with a cutter. I buy what
-      you bring, and I can sell you the cutter.
+    greeting: Claims office. The belt is open to anyone with a cutter. I buy what you bring, and I can sell you the cutter.
   - kind: 1
     service: 0
     clerk: 
@@ -70,8 +65,7 @@ MonoBehaviour:
     clerk: Sanna Reyes
     seated: 1
     look: 0
-    greeting: Freight desk. Sealed goods, fixed pay. You bring the hold, I bring
-      the paperwork.
+    greeting: Freight desk. Sealed goods, fixed pay. You bring the hold, I bring the paperwork.
   right:
   - kind: 1
     service: 0
@@ -84,8 +78,7 @@ MonoBehaviour:
     clerk: Teodor Vance
     seated: 0
     look: 2
-    greeting: Looking to move up? A hauler, a digger, or something with teeth, depending
-      on how you like to spend your days.
+    greeting: Looking to move up? A hauler, a digger, or something with teeth, depending on how you like to spend your days.
   - kind: 0
     service: 5
     clerk: Mika Sorensen
@@ -97,8 +90,7 @@ MonoBehaviour:
     clerk: Captain Aldous Rhee
     seated: 1
     look: 3
-    greeting: Security contracts. Bring them back alive, or do not come back. The
-      easy ones are for new faces.
+    greeting: Security contracts. Bring them back alive, or do not come back. The easy ones are for new faces.
   - kind: 1
     service: 0
     clerk: 

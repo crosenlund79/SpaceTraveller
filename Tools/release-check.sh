@@ -8,6 +8,8 @@
 cd "$(dirname "$0")/.." || exit 3
 name=${1:?name of the milestone, for example M007}; g() { bash .claude/gdt/gdt.sh run --kind "$1" -- "${@:2}"; }; ps="powershell -NoProfile -ExecutionPolicy Bypass -File"; bad=0; export BUILD=C:/FrogBox/Builds/SpaceTraveller/$name-release-check/HumanityScattered
 REAL=${REAL:-play combat:bounty,duel warship:propulsion,weapons stealth:retrieval}
+# The recordings are not in Git. Without them the game builds with synthesised stand-ins, which nobody should publish by accident.
+made=$(ls Assets/HumanityScattered/Audio/Generated 2>/dev/null | grep -vc '\.meta$'); if [ "$made" -lt 200 ]; then echo "NOT RUN: only $made recordings in Assets/HumanityScattered/Audio/Generated. Copy them from the computer that has them, then: python Tools/audio.py make"; exit 3; fi
 if [[ $SKIP != *test* ]]; then g test $ps Tools/unity.ps1 test || { echo "STEP tests: FAILED"; exit 1; }; echo "STEP tests: passed"; fi
 if [[ $SKIP != *build* ]]; then g build $ps Tools/unity.ps1 build -Output "C:/FrogBox/Builds/SpaceTraveller/$name" || { echo "STEP build: FAILED"; exit 1; }; echo "STEP build: ok"; python Tools/package.py "$name" || exit 1; fi
 if [[ $SKIP != *measure* ]]; then echo "Cooling down for ${COOL:=300} s"; sleep $COOL; if bash Tools/test.sh real bench sound; then echo "STEP frame times and sound: passed"; else echo "STEP frame times and sound: FAILED"; bad=1; fi; fi

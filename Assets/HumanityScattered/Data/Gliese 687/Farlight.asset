@@ -17,15 +17,11 @@ MonoBehaviour:
   shortName: FARLIGHT
   kind: REMOTE STATION
   padName: PAD 01
-  description: Research and electronics station above Gliese 687 c, far outside the
-    warmth of its star. It cannot charge its own cells, and pays well for full ones.
-  administration: 'Out here the star gives us a few watts per square metre. Every
-    lamp you see burns a cell that somebody carried thirteen light-years, so we count
-    them.
+  description: Research and electronics station above Gliese 687 c, far outside the warmth of its star. It cannot charge its own cells, and pays well for full ones.
+  administration: 'Out here the star gives us a few watts per square metre. Every lamp you see burns a cell that somebody carried thirteen light-years, so we count them.
 
 
-    We make circuit boards and medicine, because cold is free. We buy
-    energy, metal and food. If the hall is dark when you leave, that is why.'
+    We make circuit boards and medicine, because cold is free. We buy energy, metal and food. If the hall is dark when you leave, that is why.'
   placement: 1
   body: {fileID: 11400000, guid: 67b12bf5dde444c4283251445a45c7b6, type: 2}
   orbitKm: 660
@@ -76,8 +72,7 @@ MonoBehaviour:
     clerk: Piotr Sandoval
     seated: 1
     look: 5
-    greeting: Contracts are filed on paper, to save power. They pay in the usual
-      way.
+    greeting: Contracts are filed on paper, to save power. They pay in the usual way.
   - kind: 1
     service: 0
     clerk: 
@@ -95,8 +90,7 @@ MonoBehaviour:
     clerk: Ruben Achterberg
     seated: 0
     look: 4
-    greeting: We build the good scanners here. Fitting one takes an hour and most
-      of my heating.
+    greeting: We build the good scanners here. Fitting one takes an hour and most of my heating.
   - kind: 1
     service: 0
     clerk: 

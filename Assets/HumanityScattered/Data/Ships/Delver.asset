@@ -202,8 +202,7 @@ MonoBehaviour:
   cargoZone: {x: -4, y: 1.4}
   reactorZone: {x: -7, y: -4.3}
   cargoCapacity: 36
-  description: Two laser pods, an ore crusher and drums along the stern. Holds still
-    like nothing else, and takes all day to get anywhere.
+  description: Two laser pods, an ore crusher and drums along the stern. Holds still like nothing else, and takes all day to get anywhere.
   price: 46000
   miningBonus: 1.35
   purpose: Mining vessel

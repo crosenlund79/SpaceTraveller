@@ -2,7 +2,7 @@
 
 > AI gave us the stars. Then it took our world.
 
-A single-player space sandbox set in the real stellar neighbourhood, made in Unity 2022.3.5f1 (URP). Working title;
+A single-player space sandbox set in the real stellar neighbourhood, made in Unity 6000.7.0f1 (URP). Working title;
 the repository is called SpaceTraveller. The full vision is in [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md).
 
 **Current state: M007, Silent Running.** Five voxel ships you can live in and fly, four ports you can walk into,
@@ -17,7 +17,7 @@ and large warships can be scanned, taken apart gun by gun and salvaged, or appro
 
 ## Working on it
 
-Open the project in Unity **2022.3.5f1** and play `Assets/HumanityScattered/Scenes/Main.unity`. Everything of the game
+Open the project in Unity **6000.7.0f1** and play `Assets/HumanityScattered/Scenes/Main.unity`. Everything of the game
 is in `Assets/HumanityScattered`.
 
 **Testing: start with [docs/TESTING.md](docs/TESTING.md).** In Git Bash, `bash Tools/test.sh unit` checks the rules, `bash Tools/test.sh fast` plays

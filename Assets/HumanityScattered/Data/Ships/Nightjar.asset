@@ -180,8 +180,7 @@ MonoBehaviour:
   cargoZone: {x: 0.4, y: 0.4}
   reactorZone: {x: -2.4, y: 0.2}
   cargoCapacity: 10
-  description: Flat plates, sunken engines, and a boarding collar no honest ship
-    needs. Stops on a coin. In a fair fight, leave.
+  description: Flat plates, sunken engines, and a boarding collar no honest ship needs. Stops on a coin. In a fair fight, leave.
   price: 72000
   miningBonus: 1
   purpose: Infiltrator

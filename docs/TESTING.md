@@ -61,9 +61,10 @@ When a playtest finds a fault in a rule, write the rule test first, see it fail,
 | `combat` | `traffic bounty duel run npc protection distress escort defeat` |
 | `warship` | `scan blind parts propulsion sensors weapons destroy` |
 | `stealth` | `broker signature approach retrieval caught sabotage derelict` |
+| `saves` | loads the saved games of earlier releases from `Tools/saves` (or the folder in `HS_SAVES`) and plays on |
 | `play`, `work`, `ports` | Always whole |
 
-Two parts need an earlier one: the check of a captured gun at the end of `warship` needs `propulsion`, and the find in the saved game of `stealth` needs `derelict`.
+Three things need an earlier part: the count of deliveries and attacks at the end of `combat` needs the time of the whole group, so `duel` alone fails it; the check of a captured gun at the end of `warship` needs `propulsion`, and the find in the saved game of `stealth` needs `derelict`.
 
 ## Builds
 

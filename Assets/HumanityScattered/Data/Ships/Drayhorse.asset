@@ -204,8 +204,7 @@ MonoBehaviour:
   cargoZone: {x: -6.8, y: 2.5}
   reactorZone: {x: -10, y: -7.1}
   cargoCapacity: 64
-  description: Light freighter. Four times the hold, twin engines, two bunks. Turns
-    like a warehouse, and earns like one.
+  description: Light freighter. Four times the hold, twin engines, two bunks. Turns like a warehouse, and earns like one.
   price: 38000
   miningBonus: 1
   purpose: Light freighter

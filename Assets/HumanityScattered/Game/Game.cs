@@ -66,7 +66,7 @@ namespace HumanityScattered
         void Awake()
         {
             System.Threading.Thread.CurrentThread.CurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
-            Physics.simulationMode = SimulationMode.Script; Physics.autoSyncTransforms = false; Time.timeScale = 1; Ui.ResetStatics(); Ui.Assets = assets; settings = GameSettings.Load(); Application.targetFrameRate = -1;
+            Physics.simulationMode = SimulationMode.Script; Time.timeScale = 1; Ui.ResetStatics(); Ui.Assets = assets; settings = GameSettings.Load(); Application.targetFrameRate = -1;
             var args = System.Environment.GetCommandLineArgs(); if (args.Any(a => a.StartsWith("-hs"))) gameObject.AddComponent<Dev.AutoPlaytest>().Init(this, args);
             gameObject.AddComponent<Dev.PerfOverlay>().Init(this); StartCoroutine(Load());
         }

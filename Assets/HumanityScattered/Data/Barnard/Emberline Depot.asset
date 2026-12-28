@@ -17,16 +17,11 @@ MonoBehaviour:
   shortName: EMBERLINE DEPOT
   kind: ENERGY DEPOT
   padName: PAD 01
-  description: Solar and thermal plant in orbit around Barnard d, close enough to
-    the star to charge cells by the thousand. The cheapest energy within thirteen
-    light-years.
-  administration: 'Emberline turns around Barnard d once every nine hours. For about
-    a third of that the planet hides the star, and we run on the bank: forty thousand
-    cells in the hull around you.
+  description: Solar and thermal plant in orbit around Barnard d, close enough to the star to charge cells by the thousand. The cheapest energy within thirteen light-years.
+  administration: 'Emberline turns around Barnard d once every nine hours. For about a third of that the planet hides the star, and we run on the bank: forty thousand cells in the hull around you.
 
 
-    We charge, we sell, we charge again. Bulk
-    buyers should ask what they are paying out at Gliese 687.'
+    We charge, we sell, we charge again. Bulk buyers should ask what they are paying out at Gliese 687.'
   placement: 1
   body: {fileID: 11400000, guid: 504d9e7c6612aa547992c1947b3e5bdf, type: 2}
   orbitKm: 168
@@ -52,8 +47,7 @@ MonoBehaviour:
     clerk: Lin Haverford
     seated: 0
     look: 0
-    greeting: Fresh cells, full charge. Nobody sells them cheaper. Take them somewhere
-      dark.
+    greeting: Fresh cells, full charge. Nobody sells them cheaper. Take them somewhere dark.
   - kind: 2
     service: 0
     clerk: 
@@ -65,8 +59,7 @@ MonoBehaviour:
     clerk: Yusuf Amari
     seated: 1
     look: 5
-    greeting: Cells to carry, and people waiting for them in the dark. Pick a line
-      on the board.
+    greeting: Cells to carry, and people waiting for them in the dark. Pick a line on the board.
   - kind: 1
     service: 0
     clerk: 

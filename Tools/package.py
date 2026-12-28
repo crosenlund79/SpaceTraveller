@@ -6,7 +6,7 @@ if not (src / "HumanityScattered.exe").exists(): sys.exit(f"NOT RUN: no build in
 fonts = pathlib.Path(__file__).parent.parent / "Assets/HumanityScattered/Fonts"
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
     for f in sorted(src.rglob("*")):
-        if f.is_file() and "DoNotShip" not in str(f): z.write(f, "HumanityScattered/" + f.relative_to(src).as_posix())
+        if f.is_file() and not any(k in part for part in f.relative_to(src).parts for k in ("DoNotShip", "DontShip")): z.write(f, "HumanityScattered/" + f.relative_to(src).as_posix())
     for lic in ("Rajdhani-OFL.txt", "ShareTechMono-OFL.txt"): z.write(fonts / lic, "HumanityScattered/Licences/" + lic)
     count = len(z.namelist())
 if check.exists(): shutil.rmtree(check)

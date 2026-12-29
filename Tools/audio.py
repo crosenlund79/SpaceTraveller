@@ -4,6 +4,7 @@ usage: python Tools/audio.py              what is missing and what it would cost
        python Tools/audio.py go [max]     generate missing takes, never more than max credits in total (default 10000)
        python Tools/audio.py redo id ...  generate all takes of these sounds again (counts towards the same total)
        python Tools/audio.py make [id ..] raw takes -> finished clips (needs ffmpeg), then a report
+       python Tools/audio.py verify       is every clip of the list in the game, and the same as its original? Changes nothing, exit 1 if not
        python Tools/audio.py sheet file.png [id ..]  spectrograms of the finished clips
        python Tools/audio.py mix folder    loudness and timbre of a mix recorded by Tools/play.ps1 sound
 
@@ -171,6 +172,18 @@ def make(only):
     print(f"{total} clips written, {bad} takes missing, {sum(f.stat().st_size for f in GAME.glob('*.ogg')) / 1e6:.1f} MB in the game folder")
 
 
+def verify():
+    bad = []; count = 0
+    for s in sounds():
+        want = int(s["n"]) if s["kind"] == "set" else s["takes"]; have = sorted(DONE.glob(s["id"] + "_*.ogg")); count += len(have)
+        if len(have) < want: bad.append(f"{s['id']}: {len(have)} of {want} finished clips in {DONE}")
+        for f in have:
+            copy = GAME / f.name
+            if not copy.exists(): bad.append(f"{f.name}: not in the game folder")
+            elif copy.read_bytes() != f.read_bytes(): bad.append(f"{f.name}: differs from its original")
+    print("\n".join(bad[:20]) or f"All {count} recordings are in the game folder and identical to their originals"); return bool(bad)
+
+
 def sheet(out, only):
     from PIL import Image, ImageDraw
     rows = []
@@ -208,6 +221,7 @@ if __name__ == "__main__":
     if a[:1] == ["go"]: order(int(a[1]) if len(a) > 1 else 10000)
     elif a[:1] == ["redo"]: order(10000, a[1:])
     elif a[:1] == ["make"]: make(a[1:])
+    elif a[:1] == ["verify"]: sys.exit(verify())
     elif a[:1] == ["sheet"]: sheet(a[1], a[2:])
     elif a[:1] == ["mix"]: mix(a[1])
     else: order(None)

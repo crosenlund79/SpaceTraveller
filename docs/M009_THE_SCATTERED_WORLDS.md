@@ -63,13 +63,49 @@ What is measured and what is invented: [ASTRONOMY.md](ASTRONOMY.md).
 
 ## How it was checked
 
-RESULTS
+Release check on 2026-12-30, Unity 6000.7.0f1, on a laptop with a Quadro P520 on mains power. **No person has played the build.** Every playtest ran on the
+unzipped release files. The 185 recordings in the build are byte for byte the originals; none was made again.
+
+| Check | Simulated time | Normal speed |
+| --- | --- | --- |
+| Rule tests | | 231 of 231 passed |
+| Star map, all eleven systems, 14 new ports, a contract between two stars (`worlds`) | 78 of 78, in four parts | Star map and contract: 22 of 22 |
+| Flight, docking, collision (`play`) | 36 of 36 | 36 of 36 |
+| Companion, stations, mining, cruise, discoveries (`evil`) | 71 of 71, in three parts | 47 of 47, without `mining`, `signal`, `anomaly` and `gliese` |
+| Stealth and boarding (`stealth`) | 44 of 44, in three parts | One whole retrieval: 15 of 15 |
+| Fights and security contracts (`combat`) | 43 of 43, in two parts | Bounty and duel: 19 of 19 |
+| Warships (`warship`) | 25 of 25 | Stop her and disarm her: 11 of 11 |
+| Work (`work`) | 45 of 45 | Not repeated |
+| Trading (`ports`) | 34 of 34 | Not repeated |
+| Saved games of earlier versions (`saves`) | 31 of 31 | Not repeated |
+| Frame times (`bench`) | Not possible | 55 of 55 |
+| Sound (`sound`) | Not possible | 35 of 35 |
+
+**Not every journey was flown.** There are 110 between eleven stars. Rule tests go through all of them as numbers: distance, hours, a clear point of arrival. Playtests fold to each system at least once.
+The nine new systems were also visited at normal speed, with pictures of every new port and hall looked at, on development builds shortly before the release.
+
+**What the first release check missed.** It passed, but its log named a sound that does not exist: there was no wind on Mars, at Greenhouse Shore and at Rimewatch. They now have the wind synthesised for M002.
+A rule test and the playtest at each port listen for it, and the whole release check was run again on the new build. The numbers here are from that second run.
+
+Frame times at Medium, 1600 x 900, Quadro P520:
+
+| Scene | Average |
+| --- | ---: |
+| Arrival at Sol, Alpha Centauri, Lalande 21185 | 91, 106, 96 fps |
+| On the pad of Ceres Breakers, Meridian Cordon, Hellas Depot | 71, 62, 64 fps |
+| On the pad of Proxima Exchange, Deep Tally | 60, 72 fps |
+| Fight with six other ships | 56 fps |
+| Warship and two raiders | 76 fps |
+
+The next system is built behind the fold in 2.4 to 6.8 s. The game uses 477 MB of memory.
 
 ## Limits
 
 - **No new sound.** The new ports use the recordings that exist, at other speeds and in other rooms. The sound budget of this project is spent.
 - Planets do not move, and orbits are circles. Moons are not shown, except Earth's.
 - Flares at YZ Ceti are told, not shown.
+- **Now and then a picture stands still for about half a second**, in fights and elsewhere: 21 times in nine minutes of measuring, 0.7 s at most. The game's own work takes 3 to 60 ms in those frames; the rest is
+  waiting for the picture to be shown. M005 and M006 noted the same on this laptop. Whether it happens on other computers is not known.
 - Prices and pay were balanced by calculation and scripts, not by people playing.
 
 ## Where the hidden places are

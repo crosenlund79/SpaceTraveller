@@ -10,7 +10,7 @@ How this game is tested without spending the day on it. Applies to every milesto
 | Looking into one failure | `FAILFAST=1 bash Tools/test.sh fast stealth:approach` | 1 to 2 min, half of it the build |
 | Before a commit that matters | `bash Tools/test.sh unit && bash Tools/test.sh fast` | 10 min cool, 18 min hot |
 | Something only real time shows | `bash Tools/test.sh real combat:duel` | as long as it plays |
-| Release | `bash Tools/release-check.sh M009` | 65 min, 5 of them cooling down |
+| Release | `bash Tools/release-check.sh M009` | 80 min, 10 of them cooling down |
 
 Run them in Git Bash with the project closed in the Unity Editor. They report to the GameDevTracker by themselves.
 Exit code 0 means that everything asked for ran and passed. 3 means that something could not run.
@@ -97,7 +97,7 @@ shows how much time passed since the one before, so slow stretches can be found.
 
 Leave the computer alone meanwhile, on mains power. After about two minutes of load this laptop lowers its processor clock from 150 % to
 between 35 and 80 % of the nominal one, up and down. A simulated run then takes up to four times as long, and frame times vary by more than the
-checks allow. The script therefore waits five minutes before it measures (`COOL=0` does not).
+checks allow. The script therefore waits five minutes before the frame times, and again before the sound (`COOL=0` does not).
 
 A frame time check that fails is measured again after a pause, **together with the last published build**: M007 failed three times that
 way, and was as fast as M006 when both were measured from a cool start.

@@ -12,7 +12,7 @@ REAL=${REAL:-play worlds:map,trade evil:station,menus,companion,cruise evil:dere
 python -B Tools/audio.py verify || { echo "NOT RUN: recordings are missing from Assets/HumanityScattered/Audio/Generated. Copy C:/FrogBox/Assets/SpaceTraveller/audio from the computer that has it, then: python Tools/audio.py make"; exit 3; }
 if [[ $SKIP != *test* ]]; then g test $ps Tools/unity.ps1 test || { echo "STEP tests: FAILED"; exit 1; }; echo "STEP tests: passed"; fi
 if [[ $SKIP != *build* ]]; then g build $ps Tools/unity.ps1 build -Output "C:/FrogBox/Builds/SpaceTraveller/$name" || { echo "STEP build: FAILED"; exit 1; }; echo "STEP build: ok"; python Tools/package.py "$name" || exit 1; fi
-if [[ $SKIP != *measure* ]]; then echo "Cooling down for ${COOL:=300} s"; sleep $COOL; if bash Tools/test.sh real bench sound; then echo "STEP frame times and sound: passed"; else echo "STEP frame times and sound: FAILED"; bad=1; fi; fi
+if [[ $SKIP != *measure* ]]; then echo "Cooling down for ${COOL:=300} s"; sleep $COOL; if bash Tools/test.sh real bench; r=$?; echo "Cooling down for $COOL s"; sleep $COOL; bash Tools/test.sh real sound && [ $r = 0 ]; then echo "STEP frame times and sound: passed"; else echo "STEP frame times and sound: FAILED"; bad=1; fi; fi
 if [[ $SKIP != *fast* ]]; then if bash Tools/test.sh fast $FAST; then echo "STEP simulated playtests: passed"; else echo "STEP simulated playtests: FAILED"; bad=1; fi; fi
 if [[ $SKIP != *real* ]]; then if bash Tools/test.sh real $REAL; then echo "STEP normal speed playtests: passed"; else echo "STEP normal speed playtests: FAILED"; bad=1; fi; fi
 exit $bad

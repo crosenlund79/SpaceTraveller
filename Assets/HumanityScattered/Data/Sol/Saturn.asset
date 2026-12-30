@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0afbebd40bd0fb458403e316daa6419, type: 3}
+  m_Name: Saturn
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.CelestialBodyDefinition
+  id: saturn
+  displayName: Saturn
+  kind: 1
+  astronomy:
+    semiMajorAxisAU: 9.57
+    periodDays: 10747
+    minMassEarth: 95.2
+    measured: 1
+    radiusEarthEstimate: 9.45
+    massSun: 0
+    radiusSun: 0
+    temperatureK: 0
+    distanceLightYears: 0
+    source: NASA Planetary Fact Sheet. Measured, not estimated.
+    periodError: 0
+    axisError: 0
+    massError: 0
+    eccentricity: 0.052
+    spectralType: 
+    rightAscensionDeg: 0
+    declinationDeg: 0
+    url: https://nssdc.gsfc.nasa.gov/planetary/factsheet/
+  radiusKm: 350
+  phaseDeg: 75
+  surface: 1
+  synchronous: 0
+  dayHours: 10.7
+  description: Pilots who have never been to Sol know this one from the backs of playing cards.
+  unknown: How old the rings are.
+  assumption: The game draws a circular orbit and a globe that is far too large for its distance.
+  parent: {fileID: 0}
+  moonOrbitKm: 0
+  look:
+    lowland: {r: 0.65882355, g: 0.5411765, b: 0.36862746, a: 1}
+    highland: {r: 0.9098039, g: 0.8352941, b: 0.6509804, a: 1}
+    accent: {r: 0.7882353, g: 0.68235296, b: 0.49411765, a: 1}
+    atmosphere: {r: 0.9411765, g: 0.8666667, b: 0.6901961, a: 1}
+    bands: 0.55
+    craters: 0
+    ridges: 0
+    lava: 0
+    frost: 0
+    atmosphereStrength: 0.55
+    seed: 29
+    ocean: 0
+    clouds: 0
+    lights: 0
+    rings: {x: 1.24, y: 2.27}
+    tilt: 26.7

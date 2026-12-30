@@ -45,6 +45,7 @@ MonoBehaviour:
   armour: 0
   structure: 0
   cargoUnits: 0
+  quirk: 0
   parts:
   - id: adapter
     parent: 

@@ -1,0 +1,101 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4e7dfd465c945348810e6d44f860564, type: 3}
+  m_Name: Ninth Notice
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.SalvageSiteDefinition
+  id: ninth_notice
+  displayName: Ninth Notice
+  kind: RAIDED FREIGHTER
+  description: Eight times her owners were warned to pay an escort. The ninth letter was returned.
+  body: {fileID: 0}
+  offsetKm: {x: 20, y: 5, z: -54}
+  euler: {x: 0, y: 80, z: -30}
+  radius: 140
+  signal: 1.4
+  pieces:
+  - model: wreck_hull
+    position: {x: 0, y: 0, z: 0}
+    euler: {x: 0, y: 0, z: 0}
+    scale: 3.04
+  - model: wreck_bow
+    position: {x: -11.4, y: 7.6, z: 60.8}
+    euler: {x: 20, y: -20, z: 40}
+    scale: 3.04
+  - model: wreck_hull
+    position: {x: 19, y: -11.4, z: -64.6}
+    euler: {x: 14, y: 30, z: 70}
+    scale: 2.4699998
+  - model: wreck_tank
+    position: {x: 41.8, y: 19, z: 11.4}
+    euler: {x: 0, y: 30, z: 0}
+    scale: 2.28
+  - model: wreck_truss
+    position: {x: -38, y: -22.8, z: 19}
+    euler: {x: 40, y: 30, z: 0}
+    scale: 2.6599998
+  - model: wreck_panel
+    position: {x: -34.2, y: 26.6, z: -38}
+    euler: {x: 20, y: 60, z: 50}
+    scale: 2.6599998
+  items:
+  - label: Ore they did not bother with
+    position: {x: 0, y: -1.9, z: 11.4}
+    commodity: {fileID: 11400000, guid: 73108d147659dd542b5974f98fc9c265, type: 2}
+    least: 5
+    most: 9
+    modules: []
+    chance: 1
+    work: 1
+  - label: A sack marked laundry
+    position: {x: 22.8, y: -7.6, z: -53.2}
+    commodity: {fileID: 11400000, guid: 766dfc60148bf9c47aa1ce648e4ada52, type: 2}
+    least: 1
+    most: 2
+    modules: []
+    chance: 0.8
+    work: 2
+  - label: Provisions
+    position: {x: -15.2, y: 7.6, z: 49.399998}
+    commodity: {fileID: 11400000, guid: 156ef0e8c7584b64d9ab196366bae318, type: 2}
+    least: 2
+    most: 5
+    modules: []
+    chance: 1
+    work: 1
+  - label: Drill heads
+    position: {x: 38, y: 15.2, z: 19}
+    commodity: {fileID: 11400000, guid: ec585cb72d1c39340ac981a86ead8c64, type: 2}
+    least: 1
+    most: 3
+    modules: []
+    chance: 1
+    work: 1.4
+  - label: One of the raiders' own guns
+    position: {x: -26.6, y: 19, z: -26.6}
+    commodity: {fileID: 0}
+    least: 0
+    most: 0
+    modules:
+    - {fileID: 11400000, guid: 28af26e3a5252564c8e1320fb79c42f3, type: 2}
+    - {fileID: 11400000, guid: 22dbcdf8f76a8154b96a71683dd5906f, type: 2}
+    chance: 0.7
+    work: 3
+  restockHours: 54
+  seed: 7501
+  discovery: 0
+  hidden: 0
+  vessel: {fileID: 0}
+  prize: {fileID: 0}
+  logTitle: 
+  log: 
+  leadsTo: {fileID: 0}
+  request: {fileID: 0}

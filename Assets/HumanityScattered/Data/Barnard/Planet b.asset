@@ -19,13 +19,13 @@ MonoBehaviour:
     semiMajorAxisAU: 0.0229
     periodDays: 3.1542
     minMassEarth: 0.299
+    measured: 0
     radiusEarthEstimate: 0.76
     massSun: 0
     radiusSun: 0
     temperatureK: 0
     distanceLightYears: 0
-    source: 'Basant et al. 2025, NASA Exoplanet Archive. Radial velocity: minimum
-      mass only, no transit, no measured radius.'
+    source: 'Basant et al. 2025, NASA Exoplanet Archive. Radial velocity: minimum mass only, no transit, no measured radius.'
     periodError: 0.0004
     axisError: 0.0003
     massError: 0.026
@@ -39,11 +39,11 @@ MonoBehaviour:
   surface: 0
   synchronous: 1
   dayHours: 0
-  description: Imagined as basalt plains dusted with sulphur, ochre and bone white
-    from orbit.
+  description: Imagined as basalt plains dusted with sulphur, ochre and bone white from orbit.
   unknown: Radius, density, surface, atmosphere and rotation have not been measured.
-  assumption: Rocky, and turned so that one side always faces the star. Expected
-    so close in, but not observed.
+  assumption: Rocky, and turned so that one side always faces the star. Expected so close in, but not observed.
+  parent: {fileID: 0}
+  moonOrbitKm: 0
   look:
     lowland: {r: 0.2901961, g: 0.22745098, b: 0.15686275, a: 1}
     highland: {r: 0.7882353, g: 0.64705884, b: 0.39607844, a: 1}
@@ -56,3 +56,8 @@ MonoBehaviour:
     frost: 0
     atmosphereStrength: 0.12
     seed: 23
+    ocean: 0
+    clouds: 0
+    lights: 0
+    rings: {x: 0, y: 0}
+    tilt: 0

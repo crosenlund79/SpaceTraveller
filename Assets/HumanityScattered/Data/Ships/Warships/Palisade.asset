@@ -250,8 +250,7 @@ MonoBehaviour:
   cargoZone: {x: 0, y: 0}
   reactorZone: {x: 0, y: 0}
   cargoCapacity: 0
-  description: Two heavy batteries in front and a bastion on each side. It was built
-    to stop in front of a port and stay there.
+  description: Two heavy batteries in front and a bastion on each side. It was built to stop in front of a port and stay there.
   price: 0
   miningBonus: 1
   purpose: 

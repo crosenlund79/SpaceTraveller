@@ -19,13 +19,13 @@ MonoBehaviour:
     semiMajorAxisAU: 0.163
     periodDays: 38.142
     minMassEarth: 17.2
+    measured: 0
     radiusEarthEstimate: 4.2
     massSun: 0
     radiusSun: 0
     temperatureK: 0
     distanceLightYears: 0
-    source: 'Feng et al. 2020 (planet b first reported by Burt et al. 2014), NASA
-      Exoplanet Archive. Radial velocity: minimum mass only.'
+    source: 'Feng et al. 2020 (planet b first reported by Burt et al. 2014), NASA Exoplanet Archive. Radial velocity: minimum mass only.'
     periodError: 0.007
     axisError: 0.003
     massError: 1
@@ -41,8 +41,9 @@ MonoBehaviour:
   dayHours: 14
   description: The inner giant. Imagined with warm, streaked clouds.
   unknown: Radius, density, surface, atmosphere and rotation have not been measured.
-  assumption: A Neptune-like giant without a surface to land on, judging by its mass.
-    The game draws a circular orbit and an invented day.
+  assumption: A Neptune-like giant without a surface to land on, judging by its mass. The game draws a circular orbit and an invented day.
+  parent: {fileID: 0}
+  moonOrbitKm: 0
   look:
     lowland: {r: 0.36862746, g: 0.27450982, b: 0.21176471, a: 1}
     highland: {r: 0.7882353, g: 0.64705884, b: 0.5137255, a: 1}
@@ -55,3 +56,8 @@ MonoBehaviour:
     frost: 0
     atmosphereStrength: 0.55
     seed: 71
+    ocean: 0
+    clouds: 0
+    lights: 0
+    rings: {x: 0, y: 0}
+    tilt: 0

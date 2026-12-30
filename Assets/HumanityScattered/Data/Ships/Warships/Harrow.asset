@@ -216,8 +216,7 @@ MonoBehaviour:
   cargoZone: {x: 0, y: 0}
   reactorZone: {x: 0, y: 0}
   cargoCapacity: 0
-  description: Three quick guns on the bow and one very large one behind the tower.
-    It goes at things head first.
+  description: Three quick guns on the bow and one very large one behind the tower. It goes at things head first.
   price: 0
   miningBonus: 1
   purpose: 

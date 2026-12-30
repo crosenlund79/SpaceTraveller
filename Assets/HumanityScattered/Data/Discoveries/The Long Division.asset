@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4e7dfd465c945348810e6d44f860564, type: 3}
+  m_Name: The Long Division
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.SalvageSiteDefinition
+  id: long_division
+  displayName: The Long Division
+  kind: SILENT SHIP
+  description: An ore carrier that never reached Halden Deep. Her hold is empty and her scales say it is full.
+  body: {fileID: 0}
+  offsetKm: {x: -34, y: 12, z: 92}
+  euler: {x: -12, y: 40, z: 16}
+  radius: 95
+  signal: 2
+  pieces:
+  - model: hauler_hull
+    position: {x: 0, y: 0, z: 0}
+    euler: {x: 0, y: 0, z: 0}
+    scale: 1
+  - model: war_port
+    position: {x: 4.8, y: 0, z: 0.4}
+    euler: {x: -90, y: -90, z: 0}
+    scale: 1
+  items:
+  - label: What the crew had packed
+    position: {x: -9.5, y: 5.7, z: 7.6}
+    commodity: {fileID: 11400000, guid: 8bc83336f5bc50f4d97881127142201b, type: 2}
+    least: 1
+    most: 2
+    modules: []
+    chance: 1
+    work: 1.4
+  - label: Tools
+    position: {x: -11.4, y: -5.7, z: -7.6}
+    commodity: {fileID: 11400000, guid: ec585cb72d1c39340ac981a86ead8c64, type: 2}
+    least: 1
+    most: 3
+    modules: []
+    chance: 1
+    work: 1
+  - label: Tinned dinners
+    position: {x: -3.8, y: 9.5, z: 13.3}
+    commodity: {fileID: 11400000, guid: 156ef0e8c7584b64d9ab196366bae318, type: 2}
+    least: 2
+    most: 4
+    modules: []
+    chance: 1
+    work: 1
+  restockHours: 0
+  seed: 7901
+  discovery: 4
+  hidden: 0
+  vessel: {fileID: 11400000, guid: 8aed79ea214322c4a8828a716000d12f, type: 2}
+  prize: {fileID: 11400000, guid: 42fc2f93fbeab854596df6c46fc96111, type: 2}
+  logTitle: PURSER'S BOOK, THE LONG DIVISION
+  log: 'Loaded 36 units at Lower Claims. Weighed: 36.
+
+
+    First night. Weighed 36. The hold looks half empty. It is a large hold.
+
+
+    Second night. Weighed 36. Olena went in with a lamp and says there is one rock left, and that it is not one of ours.
+
+
+    Third night. The hold is empty. Weighed 36.
+
+
+    We have divided it every way we can. If the ore is gone, something else is being weighed. We have decided to walk to the other end of the ship and wait for the patrol there. We took the good chairs.'
+  leadsTo: {fileID: 0}
+  request: {fileID: 0}

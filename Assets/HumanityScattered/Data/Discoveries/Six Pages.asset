@@ -1,0 +1,81 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4e7dfd465c945348810e6d44f860564, type: 3}
+  m_Name: Six Pages
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.SalvageSiteDefinition
+  id: six_pages
+  displayName: Six Pages
+  kind: UNKNOWN SIGNAL
+  description: A weather buoy that belongs to Rimewatch. It was meant to report wind. For nine years it has been reading something aloud instead.
+  body: {fileID: 11400000, guid: 9271574c8e90b584ba180fe4043db497, type: 2}
+  offsetKm: {x: 120, y: 90, z: 160}
+  euler: {x: 0, y: 0, z: 0}
+  radius: 70
+  signal: 8
+  pieces:
+  - model: wreck_dish
+    position: {x: 0, y: 0, z: 0}
+    euler: {x: 15, y: 40, z: 0}
+    scale: 1.52
+  - model: wreck_truss
+    position: {x: 1.9, y: -19, z: 3.8}
+    euler: {x: 85, y: 0, z: 0}
+    scale: 1.52
+  - model: wreck_panel
+    position: {x: 13.3, y: -13.3, z: -7.6}
+    euler: {x: 30, y: 40, z: 20}
+    scale: 1.7099999
+  items:
+  - label: Weather instruments
+    position: {x: -7.6, y: -11.4, z: 7.6}
+    commodity: {fileID: 11400000, guid: 65d8a8679ea701a4f9449c950af35782, type: 2}
+    least: 1
+    most: 3
+    modules: []
+    chance: 1
+    work: 1.4
+  - label: Its cells
+    position: {x: 9.5, y: -22.8, z: -5.7}
+    commodity: {fileID: 11400000, guid: e609ef2174313c64eb1aff219f30eda6, type: 2}
+    least: 1
+    most: 2
+    modules: []
+    chance: 1
+    work: 1
+  restockHours: 0
+  seed: 7801
+  discovery: 1
+  hidden: 0
+  vessel: {fileID: 0}
+  prize: {fileID: 0}
+  logTitle: BUOY 4, INSTEAD OF WEATHER
+  log: '"Page one. There are forty of us, and the count at breakfast was forty-one. We counted again, and it was forty, so we wrote forty.
+
+
+    Page two. The same.
+
+
+    Page three. We have built a second stove, at a distance, for whoever it is. It seemed unkind not to.
+
+
+    Page four. The wood is being used.
+
+
+    Page five is a drawing.
+
+
+    Page six. Whoever finds this may take the good receiver. We hear quite enough."
+
+
+    Then the buoy gives the wind speed, correctly, and begins again.'
+  leadsTo: {fileID: 11400000, guid: aadbb5693060d054aa6631dc633ada43, type: 2}
+  request: {fileID: 0}

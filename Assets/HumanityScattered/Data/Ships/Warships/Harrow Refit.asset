@@ -226,8 +226,7 @@ MonoBehaviour:
   cargoZone: {x: 0, y: 0}
   reactorZone: {x: 0, y: 0}
   cargoCapacity: 0
-  description: The same hull after somebody had money. Pulse guns in front, a pair
-    that fires in turns behind, and a gun under the chin.
+  description: The same hull after somebody had money. Pulse guns in front, a pair that fires in turns behind, and a gun under the chin.
   price: 0
   miningBonus: 1
   purpose: 

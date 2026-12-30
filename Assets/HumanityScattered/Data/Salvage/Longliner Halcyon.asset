@@ -15,8 +15,7 @@ MonoBehaviour:
   id: halcyon
   displayName: Longliner Halcyon
   kind: PASSENGER LINER
-  description: She came from Sol with eleven hundred people, and they walked off
-    her at Kessler in one night. Her name is in a good many families.
+  description: She came from Sol with eleven hundred people, and they walked off her at Kessler in one night. Her name is in a good many families.
   body: {fileID: 11400000, guid: 04555d408ff4b2d428fd1dfe786c6d14, type: 2}
   offsetKm: {x: -190, y: -30, z: 210}
   euler: {x: -14, y: 120, z: 32}
@@ -119,3 +118,11 @@ MonoBehaviour:
     work: 3
   restockHours: 96
   seed: 5303
+  discovery: 0
+  hidden: 0
+  vessel: {fileID: 0}
+  prize: {fileID: 0}
+  logTitle: 
+  log: 
+  leadsTo: {fileID: 0}
+  request: {fileID: 0}

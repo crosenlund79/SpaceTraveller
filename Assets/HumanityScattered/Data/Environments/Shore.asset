@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3087f89a0a919141bfbb8ee533924b6, type: 3}
+  m_Name: Shore
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.EnvironmentProfile
+  id: shore
+  displayName: Dim shore
+  kind: 4
+  kitStyle: garden
+  terrain:
+    low: {r: 0.18039216, g: 0.19607843, b: 0.20392157, a: 1}
+    high: {r: 0.43137255, g: 0.40392157, b: 0.36862746, a: 1}
+    accent: {r: 0.24313726, g: 0.29803923, b: 0.27450982, a: 1}
+    rockTint: {r: 0.46666667, g: 0.4509804, b: 0.41568628, a: 1}
+    lava: 0
+    frost: 0
+    craters: 0.05
+    relief: 0.55
+    smoothness: 0.5
+    seed: 71
+    volcanoes: 0
+  sky:
+    density: 0.9
+    horizon: {r: 0.7882353, g: 0.6117647, b: 0.5019608, a: 1}
+    zenith: {r: 0.29803923, g: 0.32941177, b: 0.4392157, a: 1}
+    sunset: {r: 1, g: 0.49411765, b: 0.28235295, a: 1}
+    haze: 0.075
+  weather: 4
+  weatherAmount: 0.45
+  ambience: amb_wind
+  hazards: Rain without end, flares, air nobody can breathe.
+  shielding: Ordinary walls, large windows, glass that filters flares.
+  known: The planet's orbit and mass. It receives somewhat less starlight than Earth.
+  assumed: A dense atmosphere and liquid water on the day side. Possible, but nobody has observed either.
+  styled: 'Everything you see: the wet stone, the clouds and their colour.'

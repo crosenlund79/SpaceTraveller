@@ -1,0 +1,169 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cdcecdc141ffffc4ba2491b0d32130ae, type: 3}
+  m_Name: Greenhouse Shore
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.SettlementDefinition
+  id: greenshore
+  displayName: Greenhouse Shore
+  shortName: GREENHOUSE SHORE
+  kind: RESEARCH COLONY
+  padName: PAD 01
+  description: Glass gardens on a black beach. The seed banks of eleven systems are kept here, and most of the medicine begins here.
+  administration: 'The star does not move. It has been a quarter to four in the afternoon here for some billions of years, and you will find that people linger.
+
+
+    Please walk through the foot bath. Then through the other foot bath. What we grow has never met what you carry, and one of the two would lose.
+
+
+    Do not take off your mask outside. The view is not worth it, although people disagree.'
+  placement: 2
+  body: {fileID: 11400000, guid: 1d510d09ef85ec74a8f03385370cfa2a, type: 2}
+  orbitKm: 0
+  phaseDeg: 0
+  heightKm: 0.6
+  forward: {x: 0, y: 0, z: 1}
+  heading: 26
+  fromSubstellarDeg: 58
+  orbitHours: 0
+  environment: {fileID: 11400000, guid: b4eab1fe83fe0cd47b9783d2783a148b, type: 2}
+  layout: greenhouse
+  kitStyle: garden
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  left:
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 2
+    clerk: Dr. Mireille Osman
+    seated: 0
+    look: 1
+    greeting: Food, medicine, living cultures. Keep the green cases upright and talk to them a little.
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 7
+    clerk: Anselm Rautio
+    seated: 1
+    look: 6
+    greeting: Foot bath. Both of them. Thank you.
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  right:
+  - kind: 0
+    service: 6
+    clerk: Zofia Mendes
+    seated: 1
+    look: 0
+    greeting: Half of this is alive. Please read the word urgent as if I had shouted it.
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 2
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 5
+    clerk: Kofi Bergstrom
+    seated: 0
+    look: 4
+    greeting: Pumps are my trade. Ships are only pumps with ambitions.
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  sound: {fileID: 11400000, guid: ba13a29c008c0e044951f6c2ff610ef4, type: 2}
+  market:
+  - commodity: {fileID: 11400000, guid: 156ef0e8c7584b64d9ab196366bae318, type: 2}
+    target: 260
+    capacity: 720
+    production: 15
+    consumption: 1.5
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 75b62eefe43a3874ca52e72f0b534630, type: 2}
+    target: 70
+    capacity: 200
+    production: 3.2
+    consumption: 0.2
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 4ec5a2916aad6e74495aa57095970308, type: 2}
+    target: 60
+    capacity: 180
+    production: 2.4
+    consumption: 0.3
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 725e1f71ecd194e459f6892ca7f90fc0, type: 2}
+    target: 120
+    capacity: 340
+    production: 5
+    consumption: 2
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: ec585cb72d1c39340ac981a86ead8c64, type: 2}
+    target: 40
+    capacity: 130
+    production: 0
+    consumption: 1.6
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 65d8a8679ea701a4f9449c950af35782, type: 2}
+    target: 40
+    capacity: 130
+    production: 0
+    consumption: 1.4
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: e609ef2174313c64eb1aff219f30eda6, type: 2}
+    target: 90
+    capacity: 260
+    production: 0.5
+    consumption: 4.2
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 4a7e285adf42f06429d5a86a39f9e607, type: 2}
+    target: 50
+    capacity: 160
+    production: 0
+    consumption: 1.8
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 1d6a7277240bae4468556b00607b5f73, type: 2}
+    target: 24
+    capacity: 80
+    production: 0
+    consumption: 0.6
+    traffic: 0.06
+  spread: 0.08
+  marketSeed: 577
+  equipment:
+  - {fileID: 11400000, guid: 95f4b83c02e6f1441aaafb4749ec8a5c, type: 2}
+  - {fileID: 11400000, guid: 112fb99dae481eb4c9969857596e7c8a, type: 2}
+  - {fileID: 11400000, guid: 1752c5fe6bf49b747ab8ca5a14864300, type: 2}
+  - {fileID: 11400000, guid: d85a6f818f7335d459c46bc47111fa7f, type: 2}
+  - {fileID: 11400000, guid: 8e65614254a170645b1eb7d67b73db51, type: 2}
+  - {fileID: 11400000, guid: 425c52f4edee6c346bffa5e85864a2ad, type: 2}
+  - {fileID: 11400000, guid: 616a3d1804c225449899e5bb2af4973d, type: 2}
+  shipPrices: 1

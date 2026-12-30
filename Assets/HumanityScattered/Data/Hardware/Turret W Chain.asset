@@ -17,8 +17,7 @@ MonoBehaviour:
   type: 0
   size: 1
   role: 3
-  description: One of a set that fired in turn. Alone it keeps a slower time, but
-    every round counts.
+  description: One of a set that fired in turn. Alone it keeps a slower time, but every round counts.
   mass: 940
   power: -10
   heat: 6
@@ -46,6 +45,7 @@ MonoBehaviour:
   armour: 0
   structure: 180
   cargoUnits: 0
+  quirk: 0
   parts:
   - id: adapter
     parent: 

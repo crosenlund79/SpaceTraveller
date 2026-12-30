@@ -27,6 +27,8 @@ MonoBehaviour:
     decay: 2.2
     wet: -13
     bright: 0.55
+  bedPitch: 1
+  machinePitch: 1
   exterior: world.station
   exteriorPitch: 1.02
   exteriorVolume: 0.5

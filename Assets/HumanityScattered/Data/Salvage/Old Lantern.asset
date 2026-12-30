@@ -15,8 +15,7 @@ MonoBehaviour:
   id: lantern
   displayName: Old Lantern
   kind: DEAD RELAY
-  description: The relay that brought the first lane to Gliese 687. Farlight took
-    its place, and nobody came back to switch it off.
+  description: The relay that brought the first lane to Gliese 687. Farlight took its place, and nobody came back to switch it off.
   body: {fileID: 11400000, guid: 67b12bf5dde444c4283251445a45c7b6, type: 2}
   offsetKm: {x: -420, y: 60, z: 640}
   euler: {x: 0, y: 0, z: 0}
@@ -101,3 +100,11 @@ MonoBehaviour:
     work: 3
   restockHours: 96
   seed: 5404
+  discovery: 0
+  hidden: 0
+  vessel: {fileID: 0}
+  prize: {fileID: 0}
+  logTitle: 
+  log: 
+  leadsTo: {fileID: 0}
+  request: {fileID: 0}

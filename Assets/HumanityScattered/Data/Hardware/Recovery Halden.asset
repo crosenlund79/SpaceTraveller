@@ -17,8 +17,7 @@ MonoBehaviour:
   type: 3
   size: 0
   role: 7
-  description: Older than the lanes. Takes things out of a wreck without a scratch,
-    and nobody builds them any more.
+  description: Older than the lanes. Takes things out of a wreck without a scratch, and nobody builds them any more.
   mass: 210
   power: -12
   heat: 4
@@ -46,6 +45,7 @@ MonoBehaviour:
   armour: 0
   structure: 0
   cargoUnits: 0
+  quirk: 0
   parts:
   - id: body
     parent: 

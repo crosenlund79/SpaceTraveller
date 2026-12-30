@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83e96817d3755f34288e8733caf3e99e, type: 3}
+  m_Name: System
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.StarSystemDefinition
+  id: gliese1061
+  displayName: Gliese 1061
+  starClass: RED DWARF
+  description: Three small worlds around a red ember. On the third, people have planted gardens.
+  purpose: BIOTECHNOLOGY
+  economy: Feeds its neighbours and supplies their medicine. Needs pumps, boards and power, and gases for the soil.
+  people: About twelve thousand
+  danger: Quiet. The colony frowns on weapons, and so far that has been enough.
+  kmPerAU: 60000
+  orbitPower: 1
+  star: {fileID: 11400000, guid: f61d7480846e863459ec09be6b56c7a0, type: 2}
+  planets:
+  - {fileID: 11400000, guid: a33ccfc0c39cf2c46afc088784111c3a, type: 2}
+  - {fileID: 11400000, guid: 657ae9685c9f4bd4fa9ed99f06992dbc, type: 2}
+  - {fileID: 11400000, guid: 1d510d09ef85ec74a8f03385370cfa2a, type: 2}
+  belt:
+    displayName: 
+    orbitKm: 0
+    halfWidthKm: 0
+    halfHeightKm: 0
+    seed: 0
+    description: 
+    mixture:
+      stony: 0
+      stonyIron: 0
+      metallic: 0
+      carbonaceous: 0
+      icy: 0
+  farSuns: []
+  sites:
+  - {fileID: 11400000, guid: a87269c0f3c50ec4fa820e07e4e075c1, type: 2}
+  fields: []
+  salvage: []
+  discoveries: []
+  traffic:
+    haulers: 3
+    miners: 0
+    patrols: 1
+    raiders: 0
+  lightColor: {r: 1, g: 0.77, b: 0.58, a: 1}
+  lightIntensity: 2.4
+  lightReferenceKm: 3240
+  arrivalSite: {fileID: 11400000, guid: a87269c0f3c50ec4fa820e07e4e075c1, type: 2}
+  arrivalOffsetKm: {x: 8, y: 72, z: 58}

@@ -17,8 +17,7 @@ MonoBehaviour:
   type: 5
   size: 1
   role: 5
-  description: The C3 with a denser core. Room for a sprint engine and a working
-    laser at the same time.
+  description: The C3 with a denser core. Room for a sprint engine and a working laser at the same time.
   mass: 1800
   power: 165
   heat: 26
@@ -46,6 +45,7 @@ MonoBehaviour:
   armour: 0
   structure: 0
   cargoUnits: 0
+  quirk: 0
   parts:
   - id: body
     parent: 

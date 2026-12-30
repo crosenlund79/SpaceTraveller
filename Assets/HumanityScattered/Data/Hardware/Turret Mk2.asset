@@ -17,8 +17,7 @@ MonoBehaviour:
   type: 0
   size: 1
   role: 3
-  description: Reach and flat fire for ships with a medium mount. Chips rock, but
-    the chips are lost.
+  description: Reach and flat fire for ships with a medium mount. Chips rock, but the chips are lost.
   mass: 460
   power: -6
   heat: 3
@@ -46,6 +45,7 @@ MonoBehaviour:
   armour: 0
   structure: 0
   cargoUnits: 0
+  quirk: 0
   parts:
   - id: adapter
     parent: 

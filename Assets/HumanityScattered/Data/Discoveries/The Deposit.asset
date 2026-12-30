@@ -1,0 +1,84 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4e7dfd465c945348810e6d44f860564, type: 3}
+  m_Name: The Deposit
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.SalvageSiteDefinition
+  id: the_deposit
+  displayName: The Deposit
+  kind: HIDDEN CACHE
+  description: Three tanks from three different ships, welded together in the dark. Inside, everything is labelled in the same patient handwriting.
+  body: {fileID: 11400000, guid: 6d751ecdf21910c4a8778ea96c192705, type: 2}
+  offsetKm: {x: -230, y: -50, z: -190}
+  euler: {x: 0, y: 0, z: 0}
+  radius: 70
+  signal: 1
+  pieces:
+  - model: wreck_tank
+    position: {x: 0, y: 0, z: 0}
+    euler: {x: 0, y: 0, z: 0}
+    scale: 2.28
+  - model: wreck_tank
+    position: {x: 15.2, y: 5.7, z: 11.4}
+    euler: {x: 30, y: 0, z: 0}
+    scale: 1.9
+  - model: wreck_tank
+    position: {x: -13.3, y: -5.7, z: 13.3}
+    euler: {x: 0, y: 40, z: 0}
+    scale: 1.9
+  - model: wreck_truss
+    position: {x: 0, y: -17.1, z: 0}
+    euler: {x: 0, y: 60, z: 0}
+    scale: 1.9
+  items:
+  - label: A library, the paper kind
+    position: {x: 3.8, y: 9.5, z: 7.6}
+    commodity: {fileID: 11400000, guid: 8bc83336f5bc50f4d97881127142201b, type: 2}
+    least: 3
+    most: 4
+    modules: []
+    chance: 1
+    work: 1.5
+  - label: Seed, dated by hand
+    position: {x: -11.4, y: -11.4, z: 19}
+    commodity: {fileID: 11400000, guid: 75b62eefe43a3874ca52e72f0b534630, type: 2}
+    least: 2
+    most: 3
+    modules: []
+    chance: 1
+    work: 1.4
+  - label: Medicine for a small town
+    position: {x: 19, y: 0, z: 15.2}
+    commodity: {fileID: 11400000, guid: 4ec5a2916aad6e74495aa57095970308, type: 2}
+    least: 2
+    most: 3
+    modules: []
+    chance: 1
+    work: 1
+  - label: Wrapped in a flag nobody uses any more
+    position: {x: 0, y: -11.4, z: -9.5}
+    commodity: {fileID: 0}
+    least: 0
+    most: 0
+    modules:
+    - {fileID: 11400000, guid: 42fc2f93fbeab854596df6c46fc96111, type: 2}
+    chance: 1
+    work: 4
+  restockHours: 0
+  seed: 7112
+  discovery: 2
+  hidden: 1
+  vessel: {fileID: 0}
+  prize: {fileID: 0}
+  logTitle: 
+  log: 
+  leadsTo: {fileID: 0}
+  request: {fileID: 0}

@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3087f89a0a919141bfbb8ee533924b6, type: 3}
+  m_Name: Mars
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.EnvironmentProfile
+  id: mars
+  displayName: Mars
+  kind: 3
+  kitStyle: barrack
+  terrain:
+    low: {r: 0.3529412, g: 0.18431373, b: 0.11764706, a: 1}
+    high: {r: 0.65882355, g: 0.38431373, b: 0.23529412, a: 1}
+    accent: {r: 0.47843137, g: 0.2901961, b: 0.20392157, a: 1}
+    rockTint: {r: 0.5411765, g: 0.3529412, b: 0.26666668, a: 1}
+    lava: 0
+    frost: 0
+    craters: 0.7
+    relief: 0.75
+    smoothness: 0.12
+    seed: 63
+    volcanoes: 0
+  sky:
+    density: 0.42
+    horizon: {r: 0.76862746, g: 0.5803922, b: 0.40784314, a: 1}
+    zenith: {r: 0.43137255, g: 0.2901961, b: 0.21960784, a: 1}
+    sunset: {r: 0.56078434, g: 0.7058824, b: 0.8627451, a: 1}
+    haze: 0.085
+  weather: 3
+  weatherAmount: 0.6
+  ambience: amb_wind
+  hazards: Air at less than a hundredth of Earth's pressure, fine dust that gets into everything, nights below minus eighty degrees.
+  shielding: Vaulted barracks under a skin of concrete, seals changed every week.
+  known: Pressure about 6 millibar of carbon dioxide, 214 K on average, a day of 24.7 hours, dust storms, and sunsets that are blue around the Sun. NASA Mars fact sheet.
+  assumed: Which valley the depot stands in.
+  styled: The shapes of the hills, and a sky a little brighter than cameras on Mars have shown it.

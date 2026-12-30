@@ -15,8 +15,7 @@ MonoBehaviour:
   id: cinder
   displayName: Cinder Drift
   kind: DEBRIS FIELD
-  description: What is left of a survey platform above Barnard e. Somebody was testing
-    engines here, and somebody else stopped paying for it.
+  description: What is left of a survey platform above Barnard e. Somebody was testing engines here, and somebody else stopped paying for it.
   body: {fileID: 11400000, guid: 23197bb570e8e7f489361327e4b05fd9, type: 2}
   offsetKm: {x: 170, y: 26, z: 180}
   euler: {x: 0, y: 0, z: 0}
@@ -118,3 +117,11 @@ MonoBehaviour:
     work: 3
   restockHours: 72
   seed: 5202
+  discovery: 0
+  hidden: 0
+  vessel: {fileID: 0}
+  prize: {fileID: 0}
+  logTitle: 
+  log: 
+  leadsTo: {fileID: 0}
+  request: {fileID: 0}

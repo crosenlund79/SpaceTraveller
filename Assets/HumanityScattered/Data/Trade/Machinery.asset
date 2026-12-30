@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d18c0f016af6be47a7b6bd7ce8e96af, type: 3}
+  m_Name: Machinery
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.CommodityDefinition
+  id: machinery
+  displayName: Machinery
+  unit: crate
+  basePrice: 260
+  mass: 360
+  description: Pumps, drives and machine tools. Every colony can repair them. Few can make them.
+  model: cargo_machinery
+  color: {r: 0.8784314, g: 0.63529414, b: 0.2901961, a: 1}

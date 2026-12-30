@@ -96,8 +96,7 @@ MonoBehaviour:
   cargoZone: {x: 0, y: 0}
   reactorZone: {x: 0, y: 0}
   cargoCapacity: 60
-  description: Six containers on a spine. Goes from port to port and hopes for the
-    best.
+  description: Six containers on a spine. Goes from port to port and hopes for the best.
   price: 0
   miningBonus: 1
   purpose: 

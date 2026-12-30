@@ -45,6 +45,7 @@ MonoBehaviour:
   armour: 0
   structure: 420
   cargoUnits: 0
+  quirk: 0
   parts:
   - id: body
     parent: 

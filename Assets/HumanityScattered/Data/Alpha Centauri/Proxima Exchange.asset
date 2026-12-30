@@ -1,0 +1,207 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cdcecdc141ffffc4ba2491b0d32130ae, type: 3}
+  m_Name: Proxima Exchange
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.SettlementDefinition
+  id: exchange
+  displayName: Proxima Exchange
+  shortName: PROXIMA EXCHANGE
+  kind: TRADE STATION
+  padName: PAD 01
+  description: The oldest port outside Sol and still the busiest. Eleven stars keep an account here.
+  administration: 'Forty-one thousand people, nine languages, one clock. The Exchange does not make anything worth mentioning. It knows who does, and who is short of it.
+
+
+    Prices here move less than elsewhere, because the stores are large and everybody is watching. The two bright stars in the long window are Alpha Centauri A and B. No, there is no port there. Yes, people ask every day.'
+  placement: 1
+  body: {fileID: 11400000, guid: 230e29d12c94a49498988d8a10018abc, type: 2}
+  orbitKm: 214
+  phaseDeg: 58
+  heightKm: 0
+  forward: {x: 0, y: 0, z: 1}
+  heading: -74
+  fromSubstellarDeg: 0
+  orbitHours: 10
+  environment: {fileID: 11400000, guid: 6affde9930adf784a8e0b3696ac32c70, type: 2}
+  layout: exchange
+  kitStyle: exchange
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  left:
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 2
+    clerk: Priya Vandermeer
+    seated: 0
+    look: 1
+    greeting: Everything, at a fair price. If you want an unfair one, there are ten other stars.
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 1
+    clerk: Lucien Abara
+    seated: 0
+    look: 2
+    greeting: The yard builds them, I sell them. Walk around her once before you sign.
+  - kind: 2
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 3
+    clerk: Commander Ute Salazar
+    seated: 1
+    look: 3
+    greeting: Insurance is cheaper than bravery. I sell both.
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  right:
+  - kind: 0
+    service: 7
+    clerk: Emeka Lindahl
+    seated: 1
+    look: 6
+    greeting: Welcome to the middle of everything.
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 6
+    clerk: Saoirse Kimura
+    seated: 1
+    look: 5
+    greeting: Wherever you are going, somebody has a box that should be there already.
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 5
+    clerk: Matthias Obi
+    seated: 0
+    look: 4
+    greeting: Full catalogue, no waiting. You pay for the no waiting.
+  - kind: 2
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  sound: {fileID: 11400000, guid: 4b307992178245e449b9adb9a82dcd1a, type: 2}
+  market:
+  - commodity: {fileID: 11400000, guid: 156ef0e8c7584b64d9ab196366bae318, type: 2}
+    target: 220
+    capacity: 700
+    production: 5
+    consumption: 7
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 65d8a8679ea701a4f9449c950af35782, type: 2}
+    target: 90
+    capacity: 300
+    production: 1.6
+    consumption: 1.6
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: ec585cb72d1c39340ac981a86ead8c64, type: 2}
+    target: 60
+    capacity: 200
+    production: 0.4
+    consumption: 1
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 4ec5a2916aad6e74495aa57095970308, type: 2}
+    target: 50
+    capacity: 170
+    production: 0.8
+    consumption: 1
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 171dcf68b5879ef4fa2a8d9d86ba71ef, type: 2}
+    target: 160
+    capacity: 520
+    production: 0
+    consumption: 1.5
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: e609ef2174313c64eb1aff219f30eda6, type: 2}
+    target: 200
+    capacity: 640
+    production: 4
+    consumption: 7
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 8bc83336f5bc50f4d97881127142201b, type: 2}
+    target: 20
+    capacity: 70
+    production: 0
+    consumption: 0.9
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 75b62eefe43a3874ca52e72f0b534630, type: 2}
+    target: 24
+    capacity: 90
+    production: 0
+    consumption: 0.7
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 766dfc60148bf9c47aa1ce648e4ada52, type: 2}
+    target: 20
+    capacity: 80
+    production: 0
+    consumption: 0.6
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 725e1f71ecd194e459f6892ca7f90fc0, type: 2}
+    target: 160
+    capacity: 480
+    production: 6
+    consumption: 6
+    traffic: 0.06
+  spread: 0.05
+  marketSeed: 541
+  equipment:
+  - {fileID: 11400000, guid: 71509fce75d331143b41bee24940b9bc, type: 2}
+  - {fileID: 11400000, guid: 539350d1851c94f49989e763bb8a9d0c, type: 2}
+  - {fileID: 11400000, guid: 7ac702993491b2b47b96e3a229994e70, type: 2}
+  - {fileID: 11400000, guid: e25e47d9708636543a3987e158337c6e, type: 2}
+  - {fileID: 11400000, guid: 95f4b83c02e6f1441aaafb4749ec8a5c, type: 2}
+  - {fileID: 11400000, guid: 770c04c06f2c1de4cb9c88f1ac7b753e, type: 2}
+  - {fileID: 11400000, guid: fdc419bc970f1a04cbf375c1215a783d, type: 2}
+  - {fileID: 11400000, guid: f5258a1c28a167345a6fac1dc961736f, type: 2}
+  - {fileID: 11400000, guid: 4531b1d3d6028e941ba08b046ec15472, type: 2}
+  - {fileID: 11400000, guid: 112fb99dae481eb4c9969857596e7c8a, type: 2}
+  - {fileID: 11400000, guid: 42d742e9518da964783c714596212336, type: 2}
+  - {fileID: 11400000, guid: d85a6f818f7335d459c46bc47111fa7f, type: 2}
+  - {fileID: 11400000, guid: 59b7552215f326642a1fa38ec6085177, type: 2}
+  - {fileID: 11400000, guid: 425c52f4edee6c346bffa5e85864a2ad, type: 2}
+  - {fileID: 11400000, guid: 4a8619618851bc643951a5b1ab0c1f85, type: 2}
+  - {fileID: 11400000, guid: 616a3d1804c225449899e5bb2af4973d, type: 2}
+  - {fileID: 11400000, guid: 574ce88fdcf1cd84798aaf95d44bf9cc, type: 2}
+  - {fileID: 11400000, guid: 4b0789dbce2fa8e43a3e69d68107ba46, type: 2}
+  shipPrices: 1

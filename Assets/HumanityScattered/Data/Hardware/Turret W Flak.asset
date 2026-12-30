@@ -17,8 +17,7 @@ MonoBehaviour:
   type: 0
   size: 1
   role: 3
-  description: Taken off a warship. Ten rounds, a pause, ten rounds. Unpleasant from
-    in front.
+  description: Taken off a warship. Ten rounds, a pause, ten rounds. Unpleasant from in front.
   mass: 700
   power: -8
   heat: 6
@@ -46,6 +45,7 @@ MonoBehaviour:
   armour: 0
   structure: 150
   cargoUnits: 0
+  quirk: 0
   parts:
   - id: adapter
     parent: 

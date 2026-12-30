@@ -17,8 +17,7 @@ MonoBehaviour:
   type: 1
   size: 1
   role: 1
-  description: An HD-40 with a new throat. More push, more speed, and a hungrier
-    injector.
+  description: An HD-40 with a new throat. More push, more speed, and a hungrier injector.
   mass: 3000
   power: -52
   heat: 72
@@ -46,6 +45,7 @@ MonoBehaviour:
   armour: 0
   structure: 0
   cargoUnits: 0
+  quirk: 0
   parts:
   - id: body
     parent: 

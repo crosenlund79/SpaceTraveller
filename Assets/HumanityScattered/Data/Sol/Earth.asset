@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0afbebd40bd0fb458403e316daa6419, type: 3}
+  m_Name: Earth
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.CelestialBodyDefinition
+  id: earth
+  displayName: Earth
+  kind: 1
+  astronomy:
+    semiMajorAxisAU: 1
+    periodDays: 365.2
+    minMassEarth: 1
+    measured: 1
+    radiusEarthEstimate: 1
+    massSun: 0
+    radiusSun: 0
+    temperatureK: 0
+    distanceLightYears: 0
+    source: NASA Planetary Fact Sheet. Measured, not estimated.
+    periodError: 0
+    axisError: 0
+    massError: 0
+    eccentricity: 0.017
+    spectralType: 
+    rightAscensionDeg: 0
+    declinationDeg: 0
+    url: https://nssdc.gsfc.nasa.gov/planetary/factsheet/
+  radiusKm: 130
+  phaseDeg: 160
+  surface: 0
+  synchronous: 0
+  dayHours: 24
+  description: Nine billion people were promised an assistant that would never lie to them. Three networks were burned to get rid of it, and the cities never quite recovered. From here you still see the lights. Fewer every year.
+  unknown: What goes on under the clouds. The Cordon says it does not know either.
+  assumption: 'The game draws a circular orbit and a globe that is far too large for its distance. Its history after our own time is fiction. Nobody lands: that is the law, and there is no port.'
+  parent: {fileID: 0}
+  moonOrbitKm: 0
+  look:
+    lowland: {r: 0.2901961, g: 0.3529412, b: 0.20392157, a: 1}
+    highland: {r: 0.5568628, g: 0.4862745, b: 0.34509805, a: 1}
+    accent: {r: 0.17254902, g: 0.43137255, b: 0.54901963, a: 1}
+    atmosphere: {r: 0.49411765, g: 0.7058824, b: 0.9411765, a: 1}
+    bands: 0
+    craters: 0
+    ridges: 0.35
+    lava: 0
+    frost: 0.75
+    atmosphereStrength: 0.75
+    seed: 3
+    ocean: 0.62
+    clouds: 0.52
+    lights: 0.55
+    rings: {x: 0, y: 0}
+    tilt: 23.4

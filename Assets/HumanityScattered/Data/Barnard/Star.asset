@@ -19,6 +19,7 @@ MonoBehaviour:
     semiMajorAxisAU: 0
     periodDays: 0
     minMassEarth: 0
+    measured: 0
     radiusEarthEstimate: 0
     massSun: 0.162
     radiusSun: 0.185
@@ -38,10 +39,11 @@ MonoBehaviour:
   surface: 0
   synchronous: 1
   dayHours: 0
-  description: A dim, old red dwarf. Everything in this system lives by its amber
-    light.
+  description: A dim, old red dwarf. Everything in this system lives by its amber light.
   unknown: Its age is not listed in the archive.
   assumption: 
+  parent: {fileID: 0}
+  moonOrbitKm: 0
   look:
     lowland: {r: 0, g: 0, b: 0, a: 0}
     highland: {r: 0, g: 0, b: 0, a: 0}
@@ -54,3 +56,8 @@ MonoBehaviour:
     frost: 0
     atmosphereStrength: 0
     seed: 0
+    ocean: 0
+    clouds: 0
+    lights: 0
+    rings: {x: 0, y: 0}
+    tilt: 0

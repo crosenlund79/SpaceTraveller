@@ -17,8 +17,7 @@ MonoBehaviour:
   type: 0
   size: 1
   role: 3
-  description: The pulse lance on a warship's traverse. Comes from yards that do
-    not advertise.
+  description: The pulse lance on a warship's traverse. Comes from yards that do not advertise.
   mass: 820
   power: -10
   heat: 6
@@ -46,6 +45,7 @@ MonoBehaviour:
   armour: 0
   structure: 150
   cargoUnits: 0
+  quirk: 0
   parts:
   - id: adapter
     parent: 

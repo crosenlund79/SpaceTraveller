@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4e7dfd465c945348810e6d44f860564, type: 3}
+  m_Name: The Register
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.SalvageSiteDefinition
+  id: the_register
+  displayName: The Register
+  kind: UNKNOWN SIGNAL
+  description: A hand-built transmitter on a barrack roof beam, sending a list. It runs on a school's solar panel.
+  body: {fileID: 11400000, guid: 6d751ecdf21910c4a8778ea96c192705, type: 2}
+  offsetKm: {x: 150, y: 70, z: 190}
+  euler: {x: 0, y: 0, z: 0}
+  radius: 70
+  signal: 9
+  pieces:
+  - model: wreck_dish
+    position: {x: 0, y: 0, z: 0}
+    euler: {x: 25, y: 0, z: 15}
+    scale: 1.52
+  - model: wreck_truss
+    position: {x: 3.8, y: -20.9, z: 1.9}
+    euler: {x: 80, y: 20, z: 0}
+    scale: 1.52
+  - model: wreck_panel
+    position: {x: -15.2, y: -15.2, z: 5.7}
+    euler: {x: 20, y: 70, z: 10}
+    scale: 1.7099999
+  items:
+  - label: The transmitter. Somebody soldered it on a kitchen table
+    position: {x: 7.6, y: -11.4, z: -7.6}
+    commodity: {fileID: 11400000, guid: 65d8a8679ea701a4f9449c950af35782, type: 2}
+    least: 1
+    most: 2
+    modules: []
+    chance: 1
+    work: 1.4
+  - label: A tin box
+    position: {x: -7.6, y: -22.8, z: 7.6}
+    commodity: {fileID: 11400000, guid: 8bc83336f5bc50f4d97881127142201b, type: 2}
+    least: 1
+    most: 1
+    modules: []
+    chance: 1
+    work: 1.6
+  restockHours: 0
+  seed: 7111
+  discovery: 1
+  hidden: 0
+  vessel: {fileID: 0}
+  prize: {fileID: 0}
+  logTitle: NAMES, IN ALPHABETICAL ORDER
+  log: '"This is the register of Hellas school, all years. If your name is on it, you were loved. If you can hear it, you got out.
+
+
+    We were told to hand in the books before the ships left. We handed in the covers.
+
+
+    The rest is where the third class went for its last excursion. Anybody who was there will remember the way. For everybody else, the numbers follow."
+
+
+    Then there are numbers, and then the names. It takes nineteen minutes. The voice changes twice. The last one is a child''s.'
+  leadsTo: {fileID: 11400000, guid: 172bce693675dac4bab7befb2f1ad732, type: 2}
+  request: {fileID: 0}

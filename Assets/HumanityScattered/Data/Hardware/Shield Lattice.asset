@@ -17,8 +17,7 @@ MonoBehaviour:
   type: 4
   size: 0
   role: 8
-  description: The strength of a bulwark in a small housing, and almost silent. Stolen
-    at least twice.
+  description: The strength of a bulwark in a small housing, and almost silent. Stolen at least twice.
   mass: 300
   power: -20
   heat: 5
@@ -46,6 +45,7 @@ MonoBehaviour:
   armour: 0
   structure: 0
   cargoUnits: 0
+  quirk: 0
   parts:
   - id: body
     parent: 

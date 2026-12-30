@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0afbebd40bd0fb458403e316daa6419, type: 3}
+  m_Name: Planet b
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.CelestialBodyDefinition
+  id: gj1061_b
+  displayName: Gliese 1061 b
+  kind: 1
+  astronomy:
+    semiMajorAxisAU: 0.021
+    periodDays: 3.2073
+    minMassEarth: 1.11
+    measured: 0
+    radiusEarthEstimate: 1.03
+    massSun: 0
+    radiusSun: 0
+    temperatureK: 0
+    distanceLightYears: 0
+    source: 'Dreizler et al. 2025 (first reported by Dreizler et al. 2020). NASA Exoplanet Archive. Radial velocity: minimum mass only, no measured radius.'
+    periodError: 0.0002
+    axisError: 0.0006
+    massError: 0.11
+    eccentricity: 0.05
+    spectralType: 
+    rightAscensionDeg: 0
+    declinationDeg: 0
+    url: https://exoplanetarchive.ipac.caltech.edu/overview/GJ-1061
+  radiusKm: 100
+  phaseDeg: -140
+  surface: 0
+  synchronous: 1
+  dayHours: 0
+  description: Close and scorched. Imagined with a cracked, sulphur-yellow face.
+  unknown: Radius, density, surface, atmosphere and rotation have not been measured.
+  assumption: Rocky, and turned so that one side always faces the star. Expected so close in, but not observed.
+  parent: {fileID: 0}
+  moonOrbitKm: 0
+  look:
+    lowland: {r: 0.3529412, g: 0.2901961, b: 0.15686275, a: 1}
+    highland: {r: 0.72156864, g: 0.6117647, b: 0.34509805, a: 1}
+    accent: {r: 0.9411765, g: 0.8627451, b: 0.59607846, a: 1}
+    atmosphere: {r: 0.9411765, g: 0.8156863, b: 0.5647059, a: 1}
+    bands: 0
+    craters: 0.4
+    ridges: 0.7
+    lava: 0
+    frost: 0
+    atmosphereStrength: 0.15
+    seed: 151
+    ocean: 0
+    clouds: 0
+    lights: 0
+    rings: {x: 0, y: 0}
+    tilt: 0

@@ -17,8 +17,7 @@ MonoBehaviour:
   type: 0
   size: 1
   role: 3
-  description: The best cutter that money buys. Two of them ask more of a reactor
-    than most ships have.
+  description: The best cutter that money buys. Two of them ask more of a reactor than most ships have.
   mass: 520
   power: -6
   heat: 3
@@ -46,6 +45,7 @@ MonoBehaviour:
   armour: 0
   structure: 0
   cargoUnits: 0
+  quirk: 0
   parts:
   - id: adapter
     parent: 

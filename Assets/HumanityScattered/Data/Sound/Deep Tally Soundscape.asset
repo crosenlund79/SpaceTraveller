@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de586e0f89f4e714fab843c8ed5a8215, type: 3}
+  m_Name: Deep Tally Soundscape
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Audio.SoundscapeDefinition
+  bed: port.farlight.bed
+  machine: port.kessler7.machine
+  events:
+  - sound: port.kessler7.drill
+    every: {x: 24, y: 60}
+    distant: 1
+    volume: 0.9
+  - sound: port.farlight.hull
+    every: {x: 20, y: 55}
+    distant: 1
+    volume: 1
+  hall:
+    decay: 1.6
+    wet: -13
+    bright: 0.5
+  bedPitch: 0.88
+  machinePitch: 1.06
+  exterior: world.station
+  exteriorPitch: 0.9
+  exteriorVolume: 0.9

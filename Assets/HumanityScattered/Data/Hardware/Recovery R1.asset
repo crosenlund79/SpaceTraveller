@@ -17,8 +17,7 @@ MonoBehaviour:
   type: 3
   size: 0
   role: 7
-  description: Cuts loose what a wreck still holds and draws it in. Rough on fragile
-    goods.
+  description: Cuts loose what a wreck still holds and draws it in. Rough on fragile goods.
   mass: 240
   power: -10
   heat: 5
@@ -46,6 +45,7 @@ MonoBehaviour:
   armour: 0
   structure: 0
   cargoUnits: 0
+  quirk: 0
   parts:
   - id: body
     parent: 

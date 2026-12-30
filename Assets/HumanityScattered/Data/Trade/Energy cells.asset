@@ -17,7 +17,6 @@ MonoBehaviour:
   unit: rack
   basePrice: 120
   mass: 210
-  description: 'Charged storage cells. Cargo, not ship''s fuel: stations far from
-    a star live on them.'
+  description: 'Charged storage cells. Cargo, not ship''s fuel: stations far from a star live on them.'
   model: cargo_cells
   color: {r: 0.34509805, g: 1, b: 0.76862746, a: 1}

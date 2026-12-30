@@ -1,0 +1,167 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cdcecdc141ffffc4ba2491b0d32130ae, type: 3}
+  m_Name: Flarewall
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.SettlementDefinition
+  id: flarewall
+  displayName: Flarewall
+  shortName: FLAREWALL
+  kind: SHIELDED VAULT
+  padName: PAD 01
+  description: A power station and a tile works under two metres of rock. It catches flares for a living.
+  administration: 'White lamp: go about your day. Amber lamp: be indoors. Red lamp: go down one more floor and count your children.
+
+
+    When the star flares, the collectors take in more in ten minutes than in the week before. We have built our whole economy on being hit in the face. The tiles we make have been tested by the only laboratory that matters. It is outside, and it is awake.'
+  placement: 2
+  body: {fileID: 11400000, guid: af00355cedfbc8e439826d543e9ca7bc, type: 2}
+  orbitKm: 0
+  phaseDeg: 0
+  heightKm: 0.6
+  forward: {x: 0, y: 0, z: 1}
+  heading: 22
+  fromSubstellarDeg: 52
+  orbitHours: 0
+  environment: {fileID: 11400000, guid: 61d1122cc6880964292a75aaa0852e5d, type: 2}
+  layout: vault
+  kitStyle: vault
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  left:
+  - kind: 2
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 2
+    clerk: Ingrid Sato
+    seated: 0
+    look: 0
+    greeting: Cells and tiles, and both have been through worse than you have.
+  - kind: 2
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 7
+    clerk: Warden Tobias Eze
+    seated: 1
+    look: 6
+    greeting: What colour is the lamp? You should always know what colour the lamp is.
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  right:
+  - kind: 0
+    service: 5
+    clerk: Lotte Zhang
+    seated: 0
+    look: 5
+    greeting: Shields. Armour. Hardened everything. I will not sell you a scanner without a cover.
+  - kind: 2
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 6
+    clerk: Ruy Hansson
+    seated: 1
+    look: 4
+    greeting: Departures are when the lamp says so.
+  - kind: 2
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  sound: {fileID: 11400000, guid: b2953078b1ce131429a461a58e992db0, type: 2}
+  market:
+  - commodity: {fileID: 11400000, guid: e609ef2174313c64eb1aff219f30eda6, type: 2}
+    target: 380
+    capacity: 960
+    production: 22
+    consumption: 2
+    traffic: 0.07
+  - commodity: {fileID: 11400000, guid: 1d6a7277240bae4468556b00607b5f73, type: 2}
+    target: 150
+    capacity: 420
+    production: 5.4
+    consumption: 0.4
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 156ef0e8c7584b64d9ab196366bae318, type: 2}
+    target: 60
+    capacity: 180
+    production: 0
+    consumption: 2.6
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 725e1f71ecd194e459f6892ca7f90fc0, type: 2}
+    target: 70
+    capacity: 210
+    production: 0
+    consumption: 2.8
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 171dcf68b5879ef4fa2a8d9d86ba71ef, type: 2}
+    target: 80
+    capacity: 260
+    production: 0
+    consumption: 2.6
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: f6d570513fed4f6499e8bb41a84386d7, type: 2}
+    target: 34
+    capacity: 110
+    production: 0
+    consumption: 1.1
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 766dfc60148bf9c47aa1ce648e4ada52, type: 2}
+    target: 20
+    capacity: 66
+    production: 0
+    consumption: 0.6
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 4ec5a2916aad6e74495aa57095970308, type: 2}
+    target: 36
+    capacity: 110
+    production: 0
+    consumption: 1.6
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 4a7e285adf42f06429d5a86a39f9e607, type: 2}
+    target: 30
+    capacity: 96
+    production: 0
+    consumption: 1
+    traffic: 0.06
+  spread: 0.08
+  marketSeed: 587
+  equipment:
+  - {fileID: 11400000, guid: 616a3d1804c225449899e5bb2af4973d, type: 2}
+  - {fileID: 11400000, guid: 574ce88fdcf1cd84798aaf95d44bf9cc, type: 2}
+  - {fileID: 11400000, guid: 5fde2b237ba657c4d92e277a5ac57b33, type: 2}
+  - {fileID: 11400000, guid: 4b0789dbce2fa8e43a3e69d68107ba46, type: 2}
+  - {fileID: 11400000, guid: 1d4226f161c64ee418ccf662e3ca390b, type: 2}
+  - {fileID: 11400000, guid: d85a6f818f7335d459c46bc47111fa7f, type: 2}
+  - {fileID: 11400000, guid: 409efd7d8d7ec014fb5fab68c83078a6, type: 2}
+  - {fileID: 11400000, guid: e25e47d9708636543a3987e158337c6e, type: 2}
+  shipPrices: 1

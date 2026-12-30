@@ -1,0 +1,169 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cdcecdc141ffffc4ba2491b0d32130ae, type: 3}
+  m_Name: Ninefold Works
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.SettlementDefinition
+  id: ninefold
+  displayName: Ninefold Works
+  shortName: NINEFOLD WORKS
+  kind: MACHINE WORKS
+  padName: PAD 01
+  description: Six assembly halls that turn ingots into pumps, drives, looms and presses. The number in the name is a long story about a contract.
+  administration: 'If a machine anywhere on the lanes has a plate with a nine on it, it was made within two hundred metres of where you are standing.
+
+
+    We do not use thinking machines to make machines. It costs us a fifth of our output. We regard it as cheap.'
+  placement: 1
+  body: {fileID: 11400000, guid: b1792527fb8c1f446ac780dd762cacec, type: 2}
+  orbitKm: 262
+  phaseDeg: -56
+  heightKm: 0
+  forward: {x: 0, y: 0, z: 1}
+  heading: -72
+  fromSubstellarDeg: 0
+  orbitHours: 10
+  environment: {fileID: 11400000, guid: 6affde9930adf784a8e0b3696ac32c70, type: 2}
+  layout: works
+  kitStyle: assembly
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  left:
+  - kind: 0
+    service: 2
+    clerk: Noemi Falk
+    seated: 0
+    look: 1
+    greeting: Machinery, crated and greased. Metal in, please. Magnets in, please, please.
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 2
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 5
+    clerk: Arvid Mensah
+    seated: 0
+    look: 4
+    greeting: Racks, recovery gear, cutters. Built downstairs, fitted upstairs.
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  right:
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 6
+    clerk: Colette Ibarra
+    seated: 1
+    look: 5
+    greeting: Eleven systems are waiting for spare parts. Ten of them write letters.
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 2
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 1
+    clerk: Isak Tembo
+    seated: 0
+    look: 2
+    greeting: Haulers. I do not see why anybody would want another kind.
+  sound: {fileID: 11400000, guid: 7575fe3d61353d048b23d9c168523a44, type: 2}
+  market:
+  - commodity: {fileID: 11400000, guid: ec585cb72d1c39340ac981a86ead8c64, type: 2}
+    target: 160
+    capacity: 460
+    production: 6.4
+    consumption: 0.4
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 65d8a8679ea701a4f9449c950af35782, type: 2}
+    target: 60
+    capacity: 190
+    production: 1.8
+    consumption: 0.6
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 171dcf68b5879ef4fa2a8d9d86ba71ef, type: 2}
+    target: 260
+    capacity: 720
+    production: 0
+    consumption: 9
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: f6d570513fed4f6499e8bb41a84386d7, type: 2}
+    target: 50
+    capacity: 160
+    production: 0
+    consumption: 2
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 766dfc60148bf9c47aa1ce648e4ada52, type: 2}
+    target: 24
+    capacity: 80
+    production: 0
+    consumption: 0.8
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: e609ef2174313c64eb1aff219f30eda6, type: 2}
+    target: 90
+    capacity: 280
+    production: 0
+    consumption: 3.4
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 156ef0e8c7584b64d9ab196366bae318, type: 2}
+    target: 90
+    capacity: 260
+    production: 0
+    consumption: 4
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 725e1f71ecd194e459f6892ca7f90fc0, type: 2}
+    target: 70
+    capacity: 200
+    production: 0
+    consumption: 2.4
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 75b62eefe43a3874ca52e72f0b534630, type: 2}
+    target: 12
+    capacity: 44
+    production: 0
+    consumption: 0.3
+    traffic: 0.06
+  spread: 0.08
+  marketSeed: 569
+  equipment:
+  - {fileID: 11400000, guid: cfeaec179bc79a642963dd83f8fd3d8a, type: 2}
+  - {fileID: 11400000, guid: 33672889057a1bc41a3056843423d590, type: 2}
+  - {fileID: 11400000, guid: 77f8b1da88f8db845a1d443389f2c119, type: 2}
+  - {fileID: 11400000, guid: ab79f915bb97ea047bb1614b7abce125, type: 2}
+  - {fileID: 11400000, guid: 8e65614254a170645b1eb7d67b73db51, type: 2}
+  - {fileID: 11400000, guid: 425c52f4edee6c346bffa5e85864a2ad, type: 2}
+  - {fileID: 11400000, guid: 4a8619618851bc643951a5b1ab0c1f85, type: 2}
+  - {fileID: 11400000, guid: f5258a1c28a167345a6fac1dc961736f, type: 2}
+  - {fileID: 11400000, guid: 89d755b370efe754786e94422181ffff, type: 2}
+  - {fileID: 11400000, guid: ea1290c18ce7fd440bed301bebf5202d, type: 2}
+  shipPrices: 1

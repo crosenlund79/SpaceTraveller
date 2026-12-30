@@ -17,8 +17,7 @@ MonoBehaviour:
   type: 0
   size: 0
   role: 3
-  description: Takes a shield apart in seconds and drains the capacitor just as fast.
-    Pair it with something that hurts.
+  description: Takes a shield apart in seconds and drains the capacitor just as fast. Pair it with something that hurts.
   mass: 320
   power: -6
   heat: 3
@@ -46,6 +45,7 @@ MonoBehaviour:
   armour: 0
   structure: 0
   cargoUnits: 0
+  quirk: 0
   parts:
   - id: adapter
     parent: 

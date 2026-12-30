@@ -17,8 +17,7 @@ MonoBehaviour:
   type: 0
   size: 2
   role: 3
-  description: Fourteen tonnes. No small ship can carry it, but plenty of people
-    will pay for it.
+  description: Fourteen tonnes. No small ship can carry it, but plenty of people will pay for it.
   mass: 14000
   power: -40
   heat: 6
@@ -46,6 +45,7 @@ MonoBehaviour:
   armour: 0
   structure: 380
   cargoUnits: 0
+  quirk: 0
   parts:
   - id: adapter
     parent: 

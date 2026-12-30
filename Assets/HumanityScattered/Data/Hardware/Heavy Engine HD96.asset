@@ -17,8 +17,7 @@ MonoBehaviour:
   type: 1
   size: 2
   role: 1
-  description: Freight torch with a better nozzle. Exchange both engines, or fly
-    in circles.
+  description: Freight torch with a better nozzle. Exchange both engines, or fly in circles.
   mass: 6100
   power: -85
   heat: 125
@@ -46,6 +45,7 @@ MonoBehaviour:
   armour: 0
   structure: 0
   cargoUnits: 0
+  quirk: 0
   parts:
   - id: body
     parent: 

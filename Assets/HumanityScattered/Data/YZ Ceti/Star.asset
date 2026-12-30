@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0afbebd40bd0fb458403e316daa6419, type: 3}
+  m_Name: Star
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.CelestialBodyDefinition
+  id: yzceti
+  displayName: YZ Ceti
+  kind: 0
+  astronomy:
+    semiMajorAxisAU: 0
+    periodDays: 0
+    minMassEarth: 0
+    measured: 0
+    radiusEarthEstimate: 0
+    massSun: 0.142
+    radiusSun: 0.157
+    temperatureK: 3151
+    distanceLightYears: 12.1071390292
+    source: NASA Exoplanet Archive.
+    periodError: 0
+    axisError: 0
+    massError: 0
+    eccentricity: 0
+    spectralType: M4.5 V
+    rightAscensionDeg: 18.1330792
+    declinationDeg: -16.9962434
+    url: https://exoplanetarchive.ipac.caltech.edu/overview/YZ+Cet
+  radiusKm: 440
+  phaseDeg: 0
+  surface: 0
+  synchronous: 1
+  dayHours: 0
+  description: A flare star. Most hours it is a red lamp. Then, for some minutes, it is something else.
+  unknown: Radio bursts suggest that its innermost planet disturbs its magnetic field. This is still being studied.
+  assumption: 
+  parent: {fileID: 0}
+  moonOrbitKm: 0
+  look:
+    lowland: {r: 0, g: 0, b: 0, a: 0}
+    highland: {r: 0, g: 0, b: 0, a: 0}
+    accent: {r: 0, g: 0, b: 0, a: 0}
+    atmosphere: {r: 0, g: 0, b: 0, a: 0}
+    bands: 0
+    craters: 0
+    ridges: 0
+    lava: 0
+    frost: 0
+    atmosphereStrength: 0
+    seed: 0
+    ocean: 0
+    clouds: 0
+    lights: 0
+    rings: {x: 0, y: 0}
+    tilt: 0

@@ -141,6 +141,19 @@ MonoBehaviour:
     production: 0
     consumption: 0.2
     traffic: 0.06
+  - commodity: {fileID: 11400000, guid: ec585cb72d1c39340ac981a86ead8c64, type: 2}
+    target: 16
+    capacity: 56
+    production: 0
+    consumption: 0.5
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 4a7e285adf42f06429d5a86a39f9e607, type: 2}
+    target: 30
+    capacity: 96
+    production: 0
+    consumption: 0.8
+    traffic: 0.06
   spread: 0.08
   marketSeed: 307
   equipment: []
+  shipPrices: 1

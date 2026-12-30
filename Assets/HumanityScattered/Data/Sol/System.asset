@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83e96817d3755f34288e8733caf3e99e, type: 3}
+  m_Name: System
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.StarSystemDefinition
+  id: sol
+  displayName: Sol
+  starClass: YELLOW DWARF
+  description: Eight planets, one of them famous. Humanity began here and mostly left. What remains lives on salvage, relief goods and memory.
+  purpose: SALVAGE AND RELICS
+  economy: Cuts up old fleets for metal and boards, mines rare earths on Mars, and sells what is left of Earth. Cannot feed itself.
+  people: Nobody has counted since the third network
+  danger: Patrols around Earth are strict. Scavengers work the belt, and they do not like company.
+  kmPerAU: 2200
+  orbitPower: 0.5
+  star: {fileID: 11400000, guid: b3f69cb3d82e8dc45bed83ea84d365c0, type: 2}
+  planets:
+  - {fileID: 11400000, guid: 46603136081ca364a9235f22c1fab935, type: 2}
+  - {fileID: 11400000, guid: 6987290074ca28c4583c405c9702e64a, type: 2}
+  - {fileID: 11400000, guid: f91f1791ed6f2ba4ebde5e90f14ccdd9, type: 2}
+  - {fileID: 11400000, guid: 46b4fd145f029e646b03ef62bb687eba, type: 2}
+  - {fileID: 11400000, guid: 6d751ecdf21910c4a8778ea96c192705, type: 2}
+  - {fileID: 11400000, guid: 24908bf55c76a334dbddebd5ae1e7ca5, type: 2}
+  - {fileID: 11400000, guid: 0741d2ec60a20ee4cb66172c02077b76, type: 2}
+  - {fileID: 11400000, guid: 4c9c8700bb8a7bf46b38311c304ca015, type: 2}
+  - {fileID: 11400000, guid: 50b84c460d4b9a44fb776d045dbdc134, type: 2}
+  belt:
+    displayName: Main belt
+    orbitKm: 3661
+    halfWidthKm: 190
+    halfHeightKm: 16
+    seed: 1801
+    description: The real asteroid belt between Mars and Jupiter, 2.1 to 3.3 astronomical units from the Sun. The game shows it far denser than it is.
+    mixture:
+      stony: 3
+      stonyIron: 1
+      metallic: 1
+      carbonaceous: 4
+      icy: 1
+  farSuns: []
+  sites:
+  - {fileID: 11400000, guid: f123f166a55ec3e438b9e3b2626e7ee2, type: 2}
+  - {fileID: 11400000, guid: e615e7d9b0f02c948b350ed87c8de65a, type: 2}
+  - {fileID: 11400000, guid: ca5918707dda3054ba93e4c9115d0bff, type: 2}
+  fields:
+  - displayName: Ceres Roads
+    offsetKm: {x: 30.62806, y: 3, z: -1.9840937}
+    description: The old approach to the yard. Picked over, but close to a hot meal.
+  - displayName: Long Quiet
+    offsetKm: {x: -172.74118, y: -5, z: -3.8574877}
+    description: Dark rocks, rare earths, and nobody at all.
+  salvage:
+  - {fileID: 11400000, guid: ef6b89ff88e14994e91ae701a4648d0e, type: 2}
+  - {fileID: 11400000, guid: 00922e1e07bebdc49ab668b949fcd743, type: 2}
+  discoveries:
+  - {fileID: 11400000, guid: e2af02525e195774587b33a89ab6d376, type: 2}
+  - {fileID: 11400000, guid: 172bce693675dac4bab7befb2f1ad732, type: 2}
+  traffic:
+    haulers: 3
+    miners: 2
+    patrols: 3
+    raiders: 2
+  lightColor: {r: 1, g: 0.975, b: 0.93, a: 1}
+  lightIntensity: 2.7
+  lightReferenceKm: 2200
+  arrivalSite: {fileID: 11400000, guid: e615e7d9b0f02c948b350ed87c8de65a, type: 2}
+  arrivalOffsetKm: {x: -26, y: 12, z: 62}

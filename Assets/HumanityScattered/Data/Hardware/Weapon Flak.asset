@@ -16,8 +16,7 @@ MonoBehaviour:
   displayName: Quad 25 mm flak
   slot: weapon
   model: weapon_flak
-  description: Four barrels, ten rounds at a time. It does not aim so much as fill
-    the air.
+  description: Four barrels, ten rounds at a time. It does not aim so much as fill the air.
   mass: 420
   power: -10
   heat: 18

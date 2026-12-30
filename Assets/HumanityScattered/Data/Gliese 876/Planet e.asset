@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0afbebd40bd0fb458403e316daa6419, type: 3}
+  m_Name: Planet e
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.CelestialBodyDefinition
+  id: gj876_e
+  displayName: Gliese 876 e
+  kind: 1
+  astronomy:
+    semiMajorAxisAU: 0.3343
+    periodDays: 124.26
+    minMassEarth: 14.6
+    measured: 0
+    radiusEarthEstimate: 4
+    massSun: 0
+    radiusSun: 0
+    temperatureK: 0
+    distanceLightYears: 0
+    source: Rivera et al. 2010. NASA Exoplanet Archive. Radial velocity; the masses are true masses, because b and c disturb each other.
+    periodError: 0.7
+    axisError: 0.0013
+    massError: 1.7
+    eccentricity: 0.055
+    spectralType: 
+    rightAscensionDeg: 0
+    declinationDeg: 0
+    url: https://exoplanetarchive.ipac.caltech.edu/overview/GJ876
+  radiusKm: 200
+  phaseDeg: -160
+  surface: 1
+  synchronous: 0
+  dayHours: 15
+  description: The outer one, a Neptune by weight. Imagined pale blue, with a narrow ring.
+  unknown: Radius, cloud colours and rotation have not been measured.
+  assumption: A giant without a surface to land on, judging by its mass. The orbit is drawn as a circle, and the day and the ring are invented.
+  parent: {fileID: 0}
+  moonOrbitKm: 0
+  look:
+    lowland: {r: 0.2509804, g: 0.34509805, b: 0.43137255, a: 1}
+    highland: {r: 0.5803922, g: 0.6901961, b: 0.76862746, a: 1}
+    accent: {r: 0.78431374, g: 0.84705883, b: 0.8784314, a: 1}
+    atmosphere: {r: 0.65882355, g: 0.8, b: 0.9098039, a: 1}
+    bands: 0.5
+    craters: 0
+    ridges: 0
+    lava: 0
+    frost: 0
+    atmosphereStrength: 0.65
+    seed: 233
+    ocean: 0
+    clouds: 0
+    lights: 0
+    rings: {x: 1.5, y: 1.95}
+    tilt: 14

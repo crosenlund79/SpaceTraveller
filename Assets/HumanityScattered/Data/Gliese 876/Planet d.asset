@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0afbebd40bd0fb458403e316daa6419, type: 3}
+  m_Name: Planet d
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.CelestialBodyDefinition
+  id: gj876_d
+  displayName: Gliese 876 d
+  kind: 1
+  astronomy:
+    semiMajorAxisAU: 0.02080665
+    periodDays: 1.93778
+    minMassEarth: 6.83
+    measured: 0
+    radiusEarthEstimate: 1.9
+    massSun: 0
+    radiusSun: 0
+    temperatureK: 0
+    distanceLightYears: 0
+    source: Rivera et al. 2010. NASA Exoplanet Archive. Radial velocity; the masses are true masses, because b and c disturb each other.
+    periodError: 0.00002
+    axisError: 0.00000015
+    massError: 0.4
+    eccentricity: 0.207
+    spectralType: 
+    rightAscensionDeg: 0
+    declinationDeg: 0
+    url: https://exoplanetarchive.ipac.caltech.edu/overview/GJ876
+  radiusKm: 62
+  phaseDeg: 70
+  surface: 0
+  synchronous: 1
+  dayHours: 0
+  description: Seven Earths on a two-day orbit. Imagined as a furnace with a crust.
+  unknown: Radius, density, surface, atmosphere and rotation have not been measured.
+  assumption: Rocky, and turned so that one side always faces the star. Expected so close in, but not observed.
+  parent: {fileID: 0}
+  moonOrbitKm: 0
+  look:
+    lowland: {r: 0.16470589, g: 0.10980392, b: 0.101960786, a: 1}
+    highland: {r: 0.41568628, g: 0.23529412, b: 0.17254902, a: 1}
+    accent: {r: 1, g: 0.3529412, b: 0.1254902, a: 1}
+    atmosphere: {r: 1, g: 0.5411765, b: 0.34509805, a: 1}
+    bands: 0
+    craters: 0.3
+    ridges: 0.8
+    lava: 0.7
+    frost: 0
+    atmosphereStrength: 0.25
+    seed: 223
+    ocean: 0
+    clouds: 0
+    lights: 0
+    rings: {x: 0, y: 0}
+    tilt: 0

@@ -27,6 +27,7 @@ MonoBehaviour:
   terrain: {fileID: 4800000, guid: 1e5e6147b829b0c41ac6be092edd47ef, type: 3}
   skyDome: {fileID: 4800000, guid: c7bf83ed6c2f7134597ad5f972a521f0, type: 3}
   fold: {fileID: 4800000, guid: 859384cf762b4e644966050e73d16ec1, type: 3}
+  rings: {fileID: 4800000, guid: 124819627908ab044bb805e3826a9a8b, type: 3}
   detail: {fileID: 2800000, guid: 0d2d8ba075a162d40aad90b55277dd9b, type: 3}
   detailNormal: {fileID: 2800000, guid: cb094c30abe0faf4cb143c3b732a72d9, type: 3}
   glow: {fileID: 2800000, guid: 9f5325e88f71ad34fa3f6e2d56207cda, type: 3}
@@ -41,6 +42,15 @@ MonoBehaviour:
   systems:
   - {fileID: 11400000, guid: 5defa1586f8aa3f43bb6d9f0e1112edc, type: 2}
   - {fileID: 11400000, guid: 85662b1baad852a4d801882823961663, type: 2}
+  - {fileID: 11400000, guid: ffd0a5333b2583548ac6176cb581999d, type: 2}
+  - {fileID: 11400000, guid: 26fe6c25fca70a94ca91045b1dc420f5, type: 2}
+  - {fileID: 11400000, guid: f65ed77c5c879ae418488474872c59a0, type: 2}
+  - {fileID: 11400000, guid: 77b7399bab0c1e94d98a2677d3428b8d, type: 2}
+  - {fileID: 11400000, guid: 60d1812dc3e69ab4681bf2a35916d607, type: 2}
+  - {fileID: 11400000, guid: 5e4a7e9ff59bdb843861e1964d6a2624, type: 2}
+  - {fileID: 11400000, guid: b7f43df93d933fd43bb3d15c4e88164b, type: 2}
+  - {fileID: 11400000, guid: ac624bf3d604a554d8c75f017413ef5e, type: 2}
+  - {fileID: 11400000, guid: efa2fefb018d47f43ab42261f6f68f36, type: 2}
   ships:
   - {fileID: 11400000, guid: e713c709924f37d418245658af0aee57, type: 2}
   - {fileID: 11400000, guid: 0386bc4ff19861f4984f342ad332dced, type: 2}
@@ -59,12 +69,20 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 1d6a7277240bae4468556b00607b5f73, type: 2}
   - {fileID: 11400000, guid: f6d570513fed4f6499e8bb41a84386d7, type: 2}
   - {fileID: 11400000, guid: 766dfc60148bf9c47aa1ce648e4ada52, type: 2}
+  - {fileID: 11400000, guid: ec585cb72d1c39340ac981a86ead8c64, type: 2}
+  - {fileID: 11400000, guid: 4a7e285adf42f06429d5a86a39f9e607, type: 2}
+  - {fileID: 11400000, guid: 75b62eefe43a3874ca52e72f0b534630, type: 2}
+  - {fileID: 11400000, guid: 8bc83336f5bc50f4d97881127142201b, type: 2}
   environments:
   - {fileID: 11400000, guid: 6affde9930adf784a8e0b3696ac32c70, type: 2}
   - {fileID: 11400000, guid: ffcf067e4e6f6ce4a8cfc041a9cc05c2, type: 2}
   - {fileID: 11400000, guid: 2d046ea2932c8e5419c1a5486edb6abb, type: 2}
   - {fileID: 11400000, guid: 189877ebfd38c40428e953c6659c1fac, type: 2}
   - {fileID: 11400000, guid: 4129a6ac1fdc2f141aeae011dacc3c6c, type: 2}
+  - {fileID: 11400000, guid: 2bd70812b007ee840a8c45858597f020, type: 2}
+  - {fileID: 11400000, guid: b4eab1fe83fe0cd47b9783d2783a148b, type: 2}
+  - {fileID: 11400000, guid: 61d1122cc6880964292a75aaa0852e5d, type: 2}
+  - {fileID: 11400000, guid: e77fdb506185444469aee35b149e4be9, type: 2}
   catalogue: {fileID: 11400000, guid: 60520b6a2e777b54f928db65625e1cc6, type: 2}
   npcShips:
   - {fileID: 11400000, guid: 8aed79ea214322c4a8828a716000d12f, type: 2}

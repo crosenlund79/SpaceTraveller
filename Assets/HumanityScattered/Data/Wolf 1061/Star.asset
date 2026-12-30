@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0afbebd40bd0fb458403e316daa6419, type: 3}
+  m_Name: Star
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.CelestialBodyDefinition
+  id: wolf1061
+  displayName: Wolf 1061
+  kind: 0
+  astronomy:
+    semiMajorAxisAU: 0
+    periodDays: 0
+    minMassEarth: 0
+    measured: 0
+    radiusEarthEstimate: 0
+    massSun: 0.294
+    radiusSun: 0.307
+    temperatureK: 3342
+    distanceLightYears: 14.0440164352
+    source: NASA Exoplanet Archive.
+    periodError: 0
+    axisError: 0
+    massError: 0
+    eccentricity: 0
+    spectralType: M3.5
+    rightAscensionDeg: 247.5748276
+    declinationDeg: -12.6676866
+    url: https://exoplanetarchive.ipac.caltech.edu/overview/Wolf-1061
+  radiusKm: 140
+  phaseDeg: 0
+  surface: 0
+  synchronous: 1
+  dayHours: 0
+  description: A steady red dwarf with a great deal of rock around it, if you believe the prospectors.
+  unknown: Its age is not known.
+  assumption: 
+  parent: {fileID: 0}
+  moonOrbitKm: 0
+  look:
+    lowland: {r: 0, g: 0, b: 0, a: 0}
+    highland: {r: 0, g: 0, b: 0, a: 0}
+    accent: {r: 0, g: 0, b: 0, a: 0}
+    atmosphere: {r: 0, g: 0, b: 0, a: 0}
+    bands: 0
+    craters: 0
+    ridges: 0
+    lava: 0
+    frost: 0
+    atmosphereStrength: 0
+    seed: 0
+    ocean: 0
+    clouds: 0
+    lights: 0
+    rings: {x: 0, y: 0}
+    tilt: 0

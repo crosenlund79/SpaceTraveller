@@ -16,8 +16,7 @@ MonoBehaviour:
   displayName: Twin 50 mm chain cannon
   slot: weapon
   model: weapon_chain
-  description: Made to fire in turns with its neighbours, so that somebody is always
-    shooting.
+  description: Made to fire in turns with its neighbours, so that somebody is always shooting.
   mass: 640
   power: -14
   heat: 24

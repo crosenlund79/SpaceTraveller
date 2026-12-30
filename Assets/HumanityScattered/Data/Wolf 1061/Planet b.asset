@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0afbebd40bd0fb458403e316daa6419, type: 3}
+  m_Name: Planet b
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.CelestialBodyDefinition
+  id: wolf1061_b
+  displayName: Wolf 1061 b
+  kind: 1
+  astronomy:
+    semiMajorAxisAU: 0.0375
+    periodDays: 4.8869
+    minMassEarth: 1.91
+    measured: 0
+    radiusEarthEstimate: 1.2
+    massSun: 0
+    radiusSun: 0
+    temperatureK: 0
+    distanceLightYears: 0
+    source: 'Astudillo-Defru et al. 2017 (first reported by Wright et al. 2016). NASA Exoplanet Archive. Radial velocity: minimum mass only, no measured radius.'
+    periodError: 0.0005
+    axisError: 0.0012
+    massError: 0.26
+    eccentricity: 0.15
+    spectralType: 
+    rightAscensionDeg: 0
+    declinationDeg: 0
+    url: https://exoplanetarchive.ipac.caltech.edu/overview/Wolf-1061
+  radiusKm: 72
+  phaseDeg: -20
+  surface: 0
+  synchronous: 1
+  dayHours: 0
+  description: Close, hot and small in the sky. Imagined as cinders.
+  unknown: Radius, density, surface, atmosphere and rotation have not been measured.
+  assumption: Rocky, and turned so that one side always faces the star. Expected so close in, but not observed.
+  parent: {fileID: 0}
+  moonOrbitKm: 0
+  look:
+    lowland: {r: 0.18039216, g: 0.14901961, b: 0.14117648, a: 1}
+    highland: {r: 0.45490196, g: 0.34509805, b: 0.2901961, a: 1}
+    accent: {r: 0.8784314, g: 0.4392157, b: 0.21960784, a: 1}
+    atmosphere: {r: 1, g: 0.6039216, b: 0.4392157, a: 1}
+    bands: 0
+    craters: 0.55
+    ridges: 0.7
+    lava: 0.25
+    frost: 0
+    atmosphereStrength: 0.12
+    seed: 197
+    ocean: 0
+    clouds: 0
+    lights: 0
+    rings: {x: 0, y: 0}
+    tilt: 0

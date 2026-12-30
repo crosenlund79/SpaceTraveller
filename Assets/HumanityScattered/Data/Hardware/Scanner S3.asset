@@ -17,8 +17,7 @@ MonoBehaviour:
   type: 3
   size: 0
   role: 4
-  description: Built at Farlight for people who look at quiet things. Shows every
-    seam of a rock.
+  description: Built at Farlight for people who look at quiet things. Shows every seam of a rock.
   mass: 260
   power: -14
   heat: 3
@@ -46,6 +45,7 @@ MonoBehaviour:
   armour: 0
   structure: 0
   cargoUnits: 0
+  quirk: 0
   parts:
   - id: body
     parent: 

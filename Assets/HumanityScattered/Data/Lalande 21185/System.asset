@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83e96817d3755f34288e8733caf3e99e, type: 3}
+  m_Name: System
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.StarSystemDefinition
+  id: lalande
+  displayName: Lalande 21185
+  starClass: RED DWARF
+  description: A hot world, a cold giant, and a great deal of ice in between.
+  purpose: ICE AND RAW MATERIALS
+  economy: Water, gases and ore by the shipload. Grows nothing, builds nothing, and is always short of power.
+  people: A few hundred
+  danger: Claims are disputed, sometimes with cannons. One patrol for the whole belt.
+  kmPerAU: 4000
+  orbitPower: 0.5
+  star: {fileID: 11400000, guid: 03ac77dcb63635147a8f119ed0f348c2, type: 2}
+  planets:
+  - {fileID: 11400000, guid: aa93caeed264cef45a763ed55cbbcfd1, type: 2}
+  - {fileID: 11400000, guid: 29791c58969a1b44582b80c7b302705c, type: 2}
+  belt:
+    displayName: The Tally
+    orbitKm: 3400
+    halfWidthKm: 85
+    halfHeightKm: 11
+    seed: 2118
+    description: A fictional ring of ice and dark rock in the wide gap between the two known planets.
+    mixture:
+      stony: 1
+      stonyIron: 0
+      metallic: 1
+      carbonaceous: 3
+      icy: 5
+  farSuns: []
+  sites:
+  - {fileID: 11400000, guid: f51eef1d061cab94b8dc0488e2b4df20, type: 2}
+  fields:
+  - displayName: White Roads
+    offsetKm: {x: 12.2461815, y: -1, z: -27.780264}
+    description: Ice as far as the lamps reach. Slow money, but certain.
+  - displayName: Under Ledger
+    offsetKm: {x: -42.381653, y: -1, z: 129.70087}
+    description: Darker rocks, better cargo, and disputed since the first winter.
+  salvage:
+  - {fileID: 11400000, guid: 3ed019d27a2fc8a4c8af010c4bd86d03, type: 2}
+  discoveries: []
+  traffic:
+    haulers: 2
+    miners: 4
+    patrols: 1
+    raiders: 2
+  lightColor: {r: 1, g: 0.86, b: 0.7, a: 1}
+  lightIntensity: 2.1
+  lightReferenceKm: 3400
+  arrivalSite: {fileID: 11400000, guid: f51eef1d061cab94b8dc0488e2b4df20, type: 2}
+  arrivalOffsetKm: {x: -14, y: 9, z: 40}

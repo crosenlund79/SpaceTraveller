@@ -15,8 +15,7 @@ MonoBehaviour:
   id: marigold
   displayName: The Marigold
   kind: ORE CARRIER
-  description: She missed her approach to Kessler 7 nineteen years ago. The crew
-    was picked up the same day. The cargo was not.
+  description: She missed her approach to Kessler 7 nineteen years ago. The crew was picked up the same day. The cargo was not.
   body: {fileID: 0}
   offsetKm: {x: 3, y: 1.4, z: 21}
   euler: {x: 8, y: 40, z: -17}
@@ -115,3 +114,11 @@ MonoBehaviour:
     work: 3
   restockHours: 60
   seed: 5101
+  discovery: 0
+  hidden: 0
+  vessel: {fileID: 0}
+  prize: {fileID: 0}
+  logTitle: 
+  log: 
+  leadsTo: {fileID: 0}
+  request: {fileID: 0}

@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0afbebd40bd0fb458403e316daa6419, type: 3}
+  m_Name: Moon
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.CelestialBodyDefinition
+  id: moon
+  displayName: The Moon
+  kind: 1
+  astronomy:
+    semiMajorAxisAU: 0.00257
+    periodDays: 27.3
+    minMassEarth: 0.0123
+    measured: 1
+    radiusEarthEstimate: 0.273
+    massSun: 0
+    radiusSun: 0
+    temperatureK: 0
+    distanceLightYears: 0
+    source: NASA Planetary Fact Sheet. Measured, not estimated.
+    periodError: 0
+    axisError: 0
+    massError: 0
+    eccentricity: 0.055
+    spectralType: 
+    rightAscensionDeg: 0
+    declinationDeg: 0
+    url: https://nssdc.gsfc.nasa.gov/planetary/factsheet/
+  radiusKm: 35
+  phaseDeg: 40
+  surface: 0
+  synchronous: 0
+  dayHours: 655.7
+  description: The first place anybody built away from home. The old mirrors still face Earth.
+  unknown: Nothing that matters to a pilot.
+  assumption: Its distance to Earth is compressed, like everything else.
+  parent: {fileID: 11400000, guid: f91f1791ed6f2ba4ebde5e90f14ccdd9, type: 2}
+  moonOrbitKm: 470
+  look:
+    lowland: {r: 0.36078432, g: 0.3529412, b: 0.34509805, a: 1}
+    highland: {r: 0.63529414, g: 0.61960787, b: 0.59607846, a: 1}
+    accent: {r: 0.7607843, g: 0.74509805, b: 0.7137255, a: 1}
+    atmosphere: {r: 1, g: 1, b: 1, a: 1}
+    bands: 0
+    craters: 1
+    ridges: 0.2
+    lava: 0
+    frost: 0
+    atmosphereStrength: 0
+    seed: 13
+    ocean: 0
+    clouds: 0
+    lights: 0
+    rings: {x: 0, y: 0}
+    tilt: 0

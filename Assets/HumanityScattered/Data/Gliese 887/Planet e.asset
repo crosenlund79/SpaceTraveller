@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0afbebd40bd0fb458403e316daa6419, type: 3}
+  m_Name: Planet e
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.CelestialBodyDefinition
+  id: gj887_e
+  displayName: Gliese 887 e
+  kind: 1
+  astronomy:
+    semiMajorAxisAU: 0.0417
+    periodDays: 4.4249
+    minMassEarth: 1.46
+    measured: 0
+    radiusEarthEstimate: 1.12
+    massSun: 0
+    radiusSun: 0
+    temperatureK: 0
+    distanceLightYears: 0
+    source: 'Hartogh et al. 2026 (b and c first reported by Jeffers et al. 2020). NASA Exoplanet Archive. Radial velocity: minimum mass only, no measured radius.'
+    periodError: 0.00014
+    axisError: 0.0014
+    massError: 0.19
+    eccentricity: 0
+    spectralType: 
+    rightAscensionDeg: 0
+    declinationDeg: 0
+    url: https://exoplanetarchive.ipac.caltech.edu/overview/GJ%20887
+  radiusKm: 98
+  phaseDeg: 80
+  surface: 0
+  synchronous: 1
+  dayHours: 0
+  description: 'Innermost and smallest. Imagined as slag: black plains with seams that have not cooled.'
+  unknown: Radius, density, surface, atmosphere and rotation have not been measured.
+  assumption: Rocky, and turned so that one side always faces the star. Expected so close in, but not observed.
+  parent: {fileID: 0}
+  moonOrbitKm: 0
+  look:
+    lowland: {r: 0.14901961, g: 0.13333334, b: 0.14117648, a: 1}
+    highland: {r: 0.3529412, g: 0.2901961, b: 0.26666668, a: 1}
+    accent: {r: 1, g: 0.4392157, b: 0.1882353, a: 1}
+    atmosphere: {r: 1, g: 0.627451, b: 0.4392157, a: 1}
+    bands: 0
+    craters: 0.4
+    ridges: 0.7
+    lava: 0.35
+    frost: 0
+    atmosphereStrength: 0.12
+    seed: 131
+    ocean: 0
+    clouds: 0
+    lights: 0
+    rings: {x: 0, y: 0}
+    tilt: 0

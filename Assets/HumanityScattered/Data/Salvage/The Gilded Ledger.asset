@@ -1,0 +1,101 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4e7dfd465c945348810e6d44f860564, type: 3}
+  m_Name: The Gilded Ledger
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.SalvageSiteDefinition
+  id: gilded_ledger
+  displayName: The Gilded Ledger
+  kind: BANK SHIP
+  description: She carried the reserves of a bank from Sol to Proxima. The bank arrived. The reserves are still a matter of debate.
+  body: {fileID: 11400000, guid: 54a4b2b099b31a64e9484e72c989a680, type: 2}
+  offsetKm: {x: -240, y: 36, z: 190}
+  euler: {x: -10, y: 60, z: 20}
+  radius: 150
+  signal: 7
+  pieces:
+  - model: wreck_hull
+    position: {x: 0, y: 0, z: 0}
+    euler: {x: 0, y: 0, z: 0}
+    scale: 3.23
+  - model: wreck_bow
+    position: {x: 9.5, y: 3.8, z: 64.6}
+    euler: {x: 14, y: 12, z: 30}
+    scale: 3.23
+  - model: wreck_hull
+    position: {x: -22.8, y: -15.2, z: -68.4}
+    euler: {x: 24, y: -30, z: 50}
+    scale: 2.6599998
+  - model: wreck_panel
+    position: {x: 41.8, y: 22.8, z: -11.4}
+    euler: {x: 30, y: 60, z: 20}
+    scale: 2.85
+  - model: wreck_tank
+    position: {x: -45.6, y: 19, z: 15.2}
+    euler: {x: 0, y: 20, z: 30}
+    scale: 2.28
+  - model: wreck_truss
+    position: {x: 34.2, y: -26.6, z: 45.6}
+    euler: {x: 60, y: 40, z: 0}
+    scale: 2.4699998
+  items:
+  - label: One vault drawer that the others missed
+    position: {x: 1.9, y: 0, z: 7.6}
+    commodity: {fileID: 11400000, guid: 766dfc60148bf9c47aa1ce648e4ada52, type: 2}
+    least: 1
+    most: 3
+    modules: []
+    chance: 1
+    work: 2
+  - label: Gifts for the directors
+    position: {x: 13.3, y: 5.7, z: 57}
+    commodity: {fileID: 11400000, guid: 8bc83336f5bc50f4d97881127142201b, type: 2}
+    least: 1
+    most: 2
+    modules: []
+    chance: 0.8
+    work: 1.6
+  - label: Office machines
+    position: {x: -15.2, y: -11.4, z: -57}
+    commodity: {fileID: 11400000, guid: 65d8a8679ea701a4f9449c950af35782, type: 2}
+    least: 1
+    most: 3
+    modules: []
+    chance: 1
+    work: 1.4
+  - label: Hull plate
+    position: {x: -38, y: 11.4, z: 22.8}
+    commodity: {fileID: 11400000, guid: 171dcf68b5879ef4fa2a8d9d86ba71ef, type: 2}
+    least: 2
+    most: 5
+    modules: []
+    chance: 1
+    work: 1
+  - label: Her guns. They were never fired
+    position: {x: 22.8, y: 15.2, z: 26.6}
+    commodity: {fileID: 0}
+    least: 0
+    most: 0
+    modules:
+    - {fileID: 11400000, guid: 539350d1851c94f49989e763bb8a9d0c, type: 2}
+    - {fileID: 11400000, guid: 7ac702993491b2b47b96e3a229994e70, type: 2}
+    chance: 0.7
+    work: 3
+  restockHours: 110
+  seed: 7201
+  discovery: 0
+  hidden: 0
+  vessel: {fileID: 0}
+  prize: {fileID: 0}
+  logTitle: 
+  log: 
+  leadsTo: {fileID: 0}
+  request: {fileID: 0}

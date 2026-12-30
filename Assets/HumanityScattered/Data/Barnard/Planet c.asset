@@ -19,13 +19,13 @@ MonoBehaviour:
     semiMajorAxisAU: 0.0274
     periodDays: 4.1244
     minMassEarth: 0.335
+    measured: 0
     radiusEarthEstimate: 0.78
     massSun: 0
     radiusSun: 0
     temperatureK: 0
     distanceLightYears: 0
-    source: 'Basant et al. 2025, NASA Exoplanet Archive. Radial velocity: minimum
-      mass only, no transit, no measured radius.'
+    source: 'Basant et al. 2025, NASA Exoplanet Archive. Radial velocity: minimum mass only, no transit, no measured radius.'
     periodError: 0.0006
     axisError: 0.0004
     massError: 0.03
@@ -39,11 +39,11 @@ MonoBehaviour:
   surface: 0
   synchronous: 1
   dayHours: 0
-  description: The heaviest of the four. Imagined with rust-red highlands under a
-    thin haze of dust.
+  description: The heaviest of the four. Imagined with rust-red highlands under a thin haze of dust.
   unknown: Radius, density, surface, atmosphere and rotation have not been measured.
-  assumption: Rocky, and turned so that one side always faces the star. Expected
-    so close in, but not observed.
+  assumption: Rocky, and turned so that one side always faces the star. Expected so close in, but not observed.
+  parent: {fileID: 0}
+  moonOrbitKm: 0
   look:
     lowland: {r: 0.29411766, g: 0.12156863, b: 0.08235294, a: 1}
     highland: {r: 0.7058824, g: 0.34901962, b: 0.22745098, a: 1}
@@ -56,3 +56,8 @@ MonoBehaviour:
     frost: 0
     atmosphereStrength: 0.6
     seed: 37
+    ocean: 0
+    clouds: 0
+    lights: 0
+    rings: {x: 0, y: 0}
+    tilt: 0

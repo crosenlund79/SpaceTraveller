@@ -17,8 +17,7 @@ MonoBehaviour:
   type: 3
   size: 0
   role: 12
-  description: A blanket of woven metal from before the lanes. It drinks heat and
-    light alike, and it cannot be repaired, only patched.
+  description: A blanket of woven metal from before the lanes. It drinks heat and light alike, and it cannot be repaired, only patched.
   mass: 160
   power: -4
   heat: 0
@@ -46,6 +45,7 @@ MonoBehaviour:
   armour: 0
   structure: 0
   cargoUnits: 0
+  quirk: 0
   parts:
   - id: body
     parent: 

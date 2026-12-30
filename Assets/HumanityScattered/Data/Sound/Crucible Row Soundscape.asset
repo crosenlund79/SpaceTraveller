@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de586e0f89f4e714fab843c8ed5a8215, type: 3}
+  m_Name: Crucible Row Soundscape
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Audio.SoundscapeDefinition
+  bed: port.anvil.bed
+  machine: port.anvil.machine
+  events:
+  - sound: port.anvil.press
+    every: {x: 8, y: 22}
+    distant: 1
+    volume: 1
+  - sound: port.anvil.event
+    every: {x: 10, y: 26}
+    distant: 0
+    volume: 1
+  - sound: port.emberline.surge
+    every: {x: 40, y: 100}
+    distant: 1
+    volume: 0.7
+  hall:
+    decay: 1.3
+    wet: -11
+    bright: 0.3
+  bedPitch: 0.86
+  machinePitch: 0.84
+  exterior: world.station
+  exteriorPitch: 0.78
+  exteriorVolume: 1

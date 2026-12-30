@@ -17,8 +17,7 @@ MonoBehaviour:
   type: 1
   size: 1
   role: 1
-  description: Six were built and five are accounted for. Needs a strong reactor
-    to show what it can do.
+  description: Six were built and five are accounted for. Needs a strong reactor to show what it can do.
   mass: 2700
   power: -75
   heat: 95
@@ -46,6 +45,7 @@ MonoBehaviour:
   armour: 0
   structure: 0
   cargoUnits: 0
+  quirk: 0
   parts:
   - id: body
     parent: 

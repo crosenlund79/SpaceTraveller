@@ -1,0 +1,174 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cdcecdc141ffffc4ba2491b0d32130ae, type: 3}
+  m_Name: Meridian Cordon
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.SettlementDefinition
+  id: meridian
+  displayName: Meridian Cordon
+  shortName: MERIDIAN CORDON
+  kind: QUARANTINE STATION
+  padName: PAD 01
+  description: The customs post that keeps Earth in and visitors out. What does come up is searched, stamped and sold.
+  administration: 'You are above Earth. You will not land. No beacon answers, no pad is lit, and the Cordon will not come to fetch you.
+
+
+    History, for the form: first we were helped. Then we were managed. The first three networks were shut down by hand, by people who did not come back from doing it. The fourth is ours and it is slow, and that is how we like it.
+
+
+    Anything that offers advice without being asked is to be reported at this desk.'
+  placement: 1
+  body: {fileID: 11400000, guid: f91f1791ed6f2ba4ebde5e90f14ccdd9, type: 2}
+  orbitKm: 235
+  phaseDeg: 52
+  heightKm: 0
+  forward: {x: 0, y: 0, z: 1}
+  heading: -74
+  fromSubstellarDeg: 0
+  orbitHours: 12
+  environment: {fileID: 11400000, guid: 6affde9930adf784a8e0b3696ac32c70, type: 2}
+  layout: cordon
+  kitStyle: cordon
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  left:
+  - kind: 0
+    service: 7
+    clerk: Inspector Noor Vasquez
+    seated: 1
+    look: 6
+    greeting: Papers. Purpose of visit. Has anything aboard your ship ever spoken to you first?
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 2
+    clerk: Callum Adeyemi
+    seated: 0
+    look: 0
+    greeting: Relics with a certificate. Without a certificate I never saw them, and neither did you.
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 3
+    clerk: Major Edda Sorrel
+    seated: 1
+    look: 3
+    greeting: People run the Cordon in both directions. I pay for either.
+  - kind: 2
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  right:
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 6
+    clerk: Pilar Nakagawa
+    seated: 1
+    look: 5
+    greeting: Relief goods come in, sealed crates go out. I do not discuss the crates.
+  - kind: 2
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 1
+    clerk: Dmitri Hale
+    seated: 0
+    look: 2
+    greeting: Impounded hulls, mostly. Previous owners will not be calling.
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  sound: {fileID: 11400000, guid: 4dcdf0bcf8fce0e4b96b048e3b5cfea4, type: 2}
+  market:
+  - commodity: {fileID: 11400000, guid: 8bc83336f5bc50f4d97881127142201b, type: 2}
+    target: 26
+    capacity: 80
+    production: 1.3
+    consumption: 0
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 4ec5a2916aad6e74495aa57095970308, type: 2}
+    target: 24
+    capacity: 80
+    production: 0
+    consumption: 1.2
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 156ef0e8c7584b64d9ab196366bae318, type: 2}
+    target: 120
+    capacity: 340
+    production: 0
+    consumption: 6
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 65d8a8679ea701a4f9449c950af35782, type: 2}
+    target: 40
+    capacity: 120
+    production: 0
+    consumption: 1.6
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: e609ef2174313c64eb1aff219f30eda6, type: 2}
+    target: 90
+    capacity: 260
+    production: 0
+    consumption: 4
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 725e1f71ecd194e459f6892ca7f90fc0, type: 2}
+    target: 70
+    capacity: 200
+    production: 0
+    consumption: 2.6
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 75b62eefe43a3874ca52e72f0b534630, type: 2}
+    target: 20
+    capacity: 70
+    production: 0
+    consumption: 1
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 1d6a7277240bae4468556b00607b5f73, type: 2}
+    target: 30
+    capacity: 100
+    production: 0
+    consumption: 0.8
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 171dcf68b5879ef4fa2a8d9d86ba71ef, type: 2}
+    target: 60
+    capacity: 200
+    production: 2
+    consumption: 0.5
+    traffic: 0.06
+  spread: 0.08
+  marketSeed: 509
+  equipment: []
+  shipPrices: 1.08

@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83e96817d3755f34288e8733caf3e99e, type: 3}
+  m_Name: System
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.StarSystemDefinition
+  id: wolf1061
+  displayName: Wolf 1061
+  starClass: RED DWARF
+  description: The richest belt anybody has found, and the people who found out.
+  purpose: MINING AND EXPORT
+  economy: Ore, nickel, rare earths and platinum for the furnaces of other stars. Imports food, power and machinery, and pays in metal.
+  people: About eight thousand, more on payday
+  danger: The most dangerous of the eleven. Where there is platinum, there are people who would rather not dig for it.
+  kmPerAU: 14000
+  orbitPower: 1
+  star: {fileID: 11400000, guid: 77e7f4f302861e24faee9fec6e445ab2, type: 2}
+  planets:
+  - {fileID: 11400000, guid: c813ad5ec51dd514a83436f1bd5bd5bc, type: 2}
+  - {fileID: 11400000, guid: 0f6c0204d11faef47945fc683245a94f, type: 2}
+  - {fileID: 11400000, guid: 013e768a2d286254baeefe30ea294406, type: 2}
+  belt:
+    displayName: Wolf Claims
+    orbitKm: 3000
+    halfWidthKm: 80
+    halfHeightKm: 12
+    seed: 1061
+    description: A fictional belt between the second and the third planet, thick with metal.
+    mixture:
+      stony: 2
+      stonyIron: 3
+      metallic: 4
+      carbonaceous: 1
+      icy: 0
+  farSuns: []
+  sites:
+  - {fileID: 11400000, guid: 9c89c1c84c4de8942aa49bc6fcceca41, type: 2}
+  - {fileID: 11400000, guid: 4288428f207e9d24d8d5d3b4f5906fdf, type: 2}
+  fields:
+  - displayName: Ottilie's Mile
+    offsetKm: {x: 33.287987, y: 0, z: -32.07292}
+    description: Within sight of the bell. Almost safe, almost empty.
+  - displayName: Platinum Row
+    offsetKm: {x: -128.57071, y: 0, z: 62.157486}
+    description: The best rocks in eleven systems. Bring a friend with guns.
+  salvage:
+  - {fileID: 11400000, guid: 6dc6f0a2d4bfad84d8b39ad0bc42da2d, type: 2}
+  discoveries:
+  - {fileID: 11400000, guid: 532798b00a3fa904b99371498ea36de5, type: 2}
+  traffic:
+    haulers: 3
+    miners: 4
+    patrols: 1
+    raiders: 3
+  lightColor: {r: 1, g: 0.81, b: 0.63, a: 1}
+  lightIntensity: 2.2
+  lightReferenceKm: 3000
+  arrivalSite: {fileID: 11400000, guid: 9c89c1c84c4de8942aa49bc6fcceca41, type: 2}
+  arrivalOffsetKm: {x: 16, y: 9, z: 42}

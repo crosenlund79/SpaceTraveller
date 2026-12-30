@@ -1,0 +1,153 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cdcecdc141ffffc4ba2491b0d32130ae, type: 3}
+  m_Name: Rimewatch
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.SettlementDefinition
+  id: rimewatch
+  displayName: Rimewatch
+  shortName: RIMEWATCH
+  kind: LISTENING POST
+  padName: PAD 01
+  description: Two radio dishes, forty people and a stove. They listen to stars, and sometimes the stars are not all they hear.
+  administration: 'You will be the first new face in eleven days. Expect to be asked for news, and expect it to be written down.
+
+
+    We built here because it is quiet. No lanes, no yards, no fourth network. What the dishes hear goes into the book by the door. You may read the book. Please do not read the last six pages aloud.'
+  placement: 2
+  body: {fileID: 11400000, guid: 9271574c8e90b584ba180fe4043db497, type: 2}
+  orbitKm: 0
+  phaseDeg: 0
+  heightKm: 0.6
+  forward: {x: 0, y: 0, z: 1}
+  heading: 20
+  fromSubstellarDeg: 46
+  orbitHours: 0
+  environment: {fileID: 11400000, guid: e77fdb506185444469aee35b149e4be9, type: 2}
+  layout: icewatch
+  kitStyle: lodge
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  left:
+  - kind: 0
+    service: 2
+    clerk: Aino Delacroix
+    seated: 0
+    look: 1
+    greeting: Instruments, and they are good ones. For food you can have two. Did you bring coffee?
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 7
+    clerk: Professor Idris Holm
+    seated: 1
+    look: 6
+    greeting: Close the door. The other door. Now, what is happening in the world?
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  right:
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 5
+    clerk: Suki Aaltonen
+    seated: 0
+    look: 5
+    greeting: I make receivers. I have never once made one too sensitive. People say so, but I have not.
+  - kind: 2
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 6
+    clerk: Bruno Okeke
+    seated: 1
+    look: 4
+    greeting: Four ships a month. You are one of them. You could be two.
+  sound: {fileID: 11400000, guid: c04f34633ca1b0c418ef22063f9e1a15, type: 2}
+  market:
+  - commodity: {fileID: 11400000, guid: 65d8a8679ea701a4f9449c950af35782, type: 2}
+    target: 50
+    capacity: 160
+    production: 1.9
+    consumption: 0.2
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 4a7e285adf42f06429d5a86a39f9e607, type: 2}
+    target: 40
+    capacity: 130
+    production: 1.4
+    consumption: 0.2
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 156ef0e8c7584b64d9ab196366bae318, type: 2}
+    target: 34
+    capacity: 110
+    production: 0
+    consumption: 1.6
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: e609ef2174313c64eb1aff219f30eda6, type: 2}
+    target: 60
+    capacity: 200
+    production: 0
+    consumption: 3
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: ec585cb72d1c39340ac981a86ead8c64, type: 2}
+    target: 14
+    capacity: 50
+    production: 0
+    consumption: 0.6
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 4ec5a2916aad6e74495aa57095970308, type: 2}
+    target: 12
+    capacity: 40
+    production: 0
+    consumption: 0.5
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 171dcf68b5879ef4fa2a8d9d86ba71ef, type: 2}
+    target: 20
+    capacity: 70
+    production: 0
+    consumption: 0.7
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: f6d570513fed4f6499e8bb41a84386d7, type: 2}
+    target: 14
+    capacity: 50
+    production: 0
+    consumption: 0.5
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 8bc83336f5bc50f4d97881127142201b, type: 2}
+    target: 5
+    capacity: 20
+    production: 0
+    consumption: 0.12
+    traffic: 0.06
+  spread: 0.08
+  marketSeed: 593
+  equipment:
+  - {fileID: 11400000, guid: e25e47d9708636543a3987e158337c6e, type: 2}
+  - {fileID: 11400000, guid: 95f4b83c02e6f1441aaafb4749ec8a5c, type: 2}
+  - {fileID: 11400000, guid: 770c04c06f2c1de4cb9c88f1ac7b753e, type: 2}
+  - {fileID: 11400000, guid: 1752c5fe6bf49b747ab8ca5a14864300, type: 2}
+  - {fileID: 11400000, guid: 112fb99dae481eb4c9969857596e7c8a, type: 2}
+  - {fileID: 11400000, guid: 9b32642672e42fc4e8e41de2e109c274, type: 2}
+  shipPrices: 1

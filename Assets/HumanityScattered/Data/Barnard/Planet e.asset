@@ -19,13 +19,13 @@ MonoBehaviour:
     semiMajorAxisAU: 0.0381
     periodDays: 6.7392
     minMassEarth: 0.193
+    measured: 0
     radiusEarthEstimate: 0.64
     massSun: 0
     radiusSun: 0
     temperatureK: 0
     distanceLightYears: 0
-    source: 'Basant et al. 2025, NASA Exoplanet Archive. Radial velocity: minimum
-      mass only, no transit, no measured radius.'
+    source: 'Basant et al. 2025, NASA Exoplanet Archive. Radial velocity: minimum mass only, no transit, no measured radius.'
     periodError: 0.003
     axisError: 0.0005
     massError: 0.033
@@ -39,11 +39,11 @@ MonoBehaviour:
   surface: 0
   synchronous: 1
   dayHours: 0
-  description: Outermost and lightest. Imagined as a pale, battered world with frost
-    in the craters of its night side.
+  description: Outermost and lightest. Imagined as a pale, battered world with frost in the craters of its night side.
   unknown: Radius, density, surface, atmosphere and rotation have not been measured.
-  assumption: Rocky, and turned so that one side always faces the star. Expected
-    so close in, but not observed.
+  assumption: Rocky, and turned so that one side always faces the star. Expected so close in, but not observed.
+  parent: {fileID: 0}
+  moonOrbitKm: 0
   look:
     lowland: {r: 0.3372549, g: 0.3372549, b: 0.3529412, a: 1}
     highland: {r: 0.65882355, g: 0.64705884, b: 0.61960787, a: 1}
@@ -56,3 +56,8 @@ MonoBehaviour:
     frost: 0.55
     atmosphereStrength: 0
     seed: 53
+    ocean: 0
+    clouds: 0
+    lights: 0
+    rings: {x: 0, y: 0}
+    tilt: 0

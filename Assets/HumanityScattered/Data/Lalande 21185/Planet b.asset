@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0afbebd40bd0fb458403e316daa6419, type: 3}
+  m_Name: Planet b
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.CelestialBodyDefinition
+  id: lalande_b
+  displayName: Lalande 21185 b
+  kind: 1
+  astronomy:
+    semiMajorAxisAU: 0.07879
+    periodDays: 12.9394
+    minMassEarth: 2.69
+    measured: 0
+    radiusEarthEstimate: 1.4
+    massSun: 0
+    radiusSun: 0
+    temperatureK: 0
+    distanceLightYears: 0
+    source: 'Hurt et al. 2022 (first reported by Diaz et al. 2019). NASA Exoplanet Archive. Radial velocity: minimum mass only, no measured radius.'
+    periodError: 0.0014
+    axisError: 0.00056
+    massError: 0.19
+    eccentricity: 0.063
+    spectralType: 
+    rightAscensionDeg: 0
+    declinationDeg: 0
+    url: https://exoplanetarchive.ipac.caltech.edu/overview/GJ-411
+  radiusKm: 118
+  phaseDeg: 130
+  surface: 0
+  synchronous: 1
+  dayHours: 0
+  description: At least two and a half Earths, and hot. Imagined under a lid of brown cloud.
+  unknown: Radius, density, surface, atmosphere and rotation have not been measured.
+  assumption: Rocky, and turned so that one side always faces the star. Expected so close in, but not observed.
+  parent: {fileID: 0}
+  moonOrbitKm: 0
+  look:
+    lowland: {r: 0.3529412, g: 0.24313726, b: 0.17254902, a: 1}
+    highland: {r: 0.65882355, g: 0.49411765, b: 0.34509805, a: 1}
+    accent: {r: 0.78431374, g: 0.627451, b: 0.4392157, a: 1}
+    atmosphere: {r: 0.8784314, g: 0.65882355, b: 0.47058824, a: 1}
+    bands: 0
+    craters: 0.1
+    ridges: 0.7
+    lava: 0
+    frost: 0
+    atmosphereStrength: 0.7
+    seed: 121
+    ocean: 0
+    clouds: 0
+    lights: 0
+    rings: {x: 0, y: 0}
+    tilt: 0

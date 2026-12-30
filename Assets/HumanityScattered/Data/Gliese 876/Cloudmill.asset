@@ -1,0 +1,187 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cdcecdc141ffffc4ba2491b0d32130ae, type: 3}
+  m_Name: Cloudmill
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.SettlementDefinition
+  id: cloudmill
+  displayName: Cloudmill
+  shortName: CLOUDMILL
+  kind: GAS REFINERY
+  padName: PAD 01
+  description: Six spheres and three long lines above a planet that is nothing but weather. It separates gases and does chemistry with what is left.
+  administration: 'Nobody lands on Gliese 876 b. There is nothing to land on. If you fall, you will fall for about nine hours, and we will be able to hear you for two of them.
+
+
+    Barges skim the top of the haze and come back full. We split it: hydrogen here, helium there, nitrogen in the green bottles. The rest becomes medicine, plastics and an argument about pensions.'
+  placement: 1
+  body: {fileID: 11400000, guid: 8ee6bd1b4b8638f48a82aa6dc55b6793, type: 2}
+  orbitKm: 640
+  phaseDeg: 48
+  heightKm: 0
+  forward: {x: 0, y: 0, z: 1}
+  heading: -74
+  fromSubstellarDeg: 0
+  orbitHours: 13
+  environment: {fileID: 11400000, guid: 6affde9930adf784a8e0b3696ac32c70, type: 2}
+  layout: cloudmill
+  kitStyle: mill
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  left:
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 2
+    clerk: Odalys Virtanen
+    seated: 0
+    look: 1
+    greeting: Gases in every colour. Green bottles for gardens, orange for furnaces. Do not mix up the two.
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 2
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 5
+    clerk: Hamish Diallo
+    seated: 0
+    look: 4
+    greeting: Boosters and reactors. We know gas, and a drive is only gas in a hurry.
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  right:
+  - kind: 0
+    service: 7
+    clerk: Perpetua Lindqvist
+    seated: 1
+    look: 6
+    greeting: Hold on to the rail by the long window. People look down and forget themselves.
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 6
+    clerk: Mateus Orlov
+    seated: 1
+    look: 5
+    greeting: Bottles out, metal in. Everything on the board is under pressure, and so am I.
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 3
+    clerk: Sable Whitcombe
+    seated: 1
+    look: 3
+    greeting: They come out of the planet's shadow. I need somebody who will go in.
+  - kind: 2
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  sound: {fileID: 11400000, guid: 912b691ff7c00834ca8995ce60cf7906, type: 2}
+  market:
+  - commodity: {fileID: 11400000, guid: 4a7e285adf42f06429d5a86a39f9e607, type: 2}
+    target: 420
+    capacity: 1100
+    production: 21
+    consumption: 1
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 4ec5a2916aad6e74495aa57095970308, type: 2}
+    target: 50
+    capacity: 160
+    production: 1.8
+    consumption: 0.3
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: e609ef2174313c64eb1aff219f30eda6, type: 2}
+    target: 130
+    capacity: 380
+    production: 4.5
+    consumption: 2.5
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 171dcf68b5879ef4fa2a8d9d86ba71ef, type: 2}
+    target: 110
+    capacity: 340
+    production: 0
+    consumption: 4
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: ec585cb72d1c39340ac981a86ead8c64, type: 2}
+    target: 44
+    capacity: 140
+    production: 0
+    consumption: 2
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 156ef0e8c7584b64d9ab196366bae318, type: 2}
+    target: 90
+    capacity: 260
+    production: 0
+    consumption: 4
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 725e1f71ecd194e459f6892ca7f90fc0, type: 2}
+    target: 90
+    capacity: 260
+    production: 0
+    consumption: 3.4
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 65d8a8679ea701a4f9449c950af35782, type: 2}
+    target: 36
+    capacity: 120
+    production: 0
+    consumption: 1.2
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 75b62eefe43a3874ca52e72f0b534630, type: 2}
+    target: 20
+    capacity: 70
+    production: 0
+    consumption: 0.8
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 766dfc60148bf9c47aa1ce648e4ada52, type: 2}
+    target: 16
+    capacity: 56
+    production: 0
+    consumption: 0.5
+    traffic: 0.06
+  spread: 0.08
+  marketSeed: 607
+  equipment:
+  - {fileID: 11400000, guid: 112fb99dae481eb4c9969857596e7c8a, type: 2}
+  - {fileID: 11400000, guid: 42d742e9518da964783c714596212336, type: 2}
+  - {fileID: 11400000, guid: ea1290c18ce7fd440bed301bebf5202d, type: 2}
+  - {fileID: 11400000, guid: d85a6f818f7335d459c46bc47111fa7f, type: 2}
+  - {fileID: 11400000, guid: 59b7552215f326642a1fa38ec6085177, type: 2}
+  - {fileID: 11400000, guid: 409efd7d8d7ec014fb5fab68c83078a6, type: 2}
+  - {fileID: 11400000, guid: f5258a1c28a167345a6fac1dc961736f, type: 2}
+  - {fileID: 11400000, guid: 89d755b370efe754786e94422181ffff, type: 2}
+  - {fileID: 11400000, guid: 7ac702993491b2b47b96e3a229994e70, type: 2}
+  - {fileID: 11400000, guid: 574ce88fdcf1cd84798aaf95d44bf9cc, type: 2}
+  shipPrices: 1

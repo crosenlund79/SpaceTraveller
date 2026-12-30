@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83e96817d3755f34288e8733caf3e99e, type: 3}
+  m_Name: System
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.StarSystemDefinition
+  id: gliese876
+  displayName: Gliese 876
+  starClass: RED DWARF
+  description: Two gas giants in step, a furnace inside them and a cold blue one outside. The clouds are for sale.
+  purpose: GASES AND CHEMISTRY
+  economy: Hydrogen, helium and nitrogen for everybody, and the chemistry that follows from them. Buys metal, machines and dinner.
+  people: About nineteen thousand
+  danger: Raiders hide behind the giants. The patrol knows, and the raiders know that the patrol knows.
+  kmPerAU: 20000
+  orbitPower: 1
+  star: {fileID: 11400000, guid: 8a632d0580137974baee1824fb1954b6, type: 2}
+  planets:
+  - {fileID: 11400000, guid: 1431c2895a325ca458a689667e9d5baf, type: 2}
+  - {fileID: 11400000, guid: cda5df2a88dd1134585ebb31b3d068a7, type: 2}
+  - {fileID: 11400000, guid: 8ee6bd1b4b8638f48a82aa6dc55b6793, type: 2}
+  - {fileID: 11400000, guid: 65f9362097a01de47b1a5ea6fa6fa4ae, type: 2}
+  belt:
+    displayName: 
+    orbitKm: 0
+    halfWidthKm: 0
+    halfHeightKm: 0
+    seed: 0
+    description: 
+    mixture:
+      stony: 0
+      stonyIron: 0
+      metallic: 0
+      carbonaceous: 0
+      icy: 0
+  farSuns: []
+  sites:
+  - {fileID: 11400000, guid: 6b78e56f1548d674e89fcbd1844471b6, type: 2}
+  fields: []
+  salvage:
+  - {fileID: 11400000, guid: c9dde914326e2a74cb6984ad7e46b4c0, type: 2}
+  discoveries: []
+  traffic:
+    haulers: 4
+    miners: 0
+    patrols: 2
+    raiders: 2
+  lightColor: {r: 1, g: 0.8, b: 0.62, a: 1}
+  lightIntensity: 2.3
+  lightReferenceKm: 4166
+  arrivalSite: {fileID: 11400000, guid: 6b78e56f1548d674e89fcbd1844471b6, type: 2}
+  arrivalOffsetKm: {x: -24, y: 12, z: 60}

@@ -17,8 +17,7 @@ MonoBehaviour:
   type: 6
   size: 2
   role: 6
-  description: A full freight grid. Only a large hold takes it. Twenty-four more
-    units.
+  description: A full freight grid. Only a large hold takes it. Twenty-four more units.
   mass: 1300
   power: 0
   heat: 0
@@ -46,6 +45,7 @@ MonoBehaviour:
   armour: 0
   structure: 0
   cargoUnits: 24
+  quirk: 0
   parts:
   - id: body
     parent: 

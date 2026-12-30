@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0afbebd40bd0fb458403e316daa6419, type: 3}
+  m_Name: Neptune
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.CelestialBodyDefinition
+  id: neptune
+  displayName: Neptune
+  kind: 1
+  astronomy:
+    semiMajorAxisAU: 30.18
+    periodDays: 59800
+    minMassEarth: 17.1
+    measured: 1
+    radiusEarthEstimate: 3.88
+    massSun: 0
+    radiusSun: 0
+    temperatureK: 0
+    distanceLightYears: 0
+    source: NASA Planetary Fact Sheet. Measured, not estimated.
+    periodError: 0
+    axisError: 0
+    massError: 0
+    eccentricity: 0.01
+    spectralType: 
+    rightAscensionDeg: 0
+    declinationDeg: 0
+    url: https://nssdc.gsfc.nasa.gov/planetary/factsheet/
+  radiusKm: 185
+  phaseDeg: 10
+  surface: 1
+  synchronous: 0
+  dayHours: 16.1
+  description: The last planet. The first folding drive was tested out here, far away from anybody who could have objected.
+  unknown: What drives its winds.
+  assumption: The game draws a circular orbit and a globe that is far too large for its distance. The test is fiction.
+  parent: {fileID: 0}
+  moonOrbitKm: 0
+  look:
+    lowland: {r: 0.30588236, g: 0.49411765, b: 0.7529412, a: 1}
+    highland: {r: 0.5254902, g: 0.7058824, b: 0.89411765, a: 1}
+    accent: {r: 0.65882355, g: 0.8, b: 0.9411765, a: 1}
+    atmosphere: {r: 0.56078434, g: 0.7529412, b: 1, a: 1}
+    bands: 0.35
+    craters: 0
+    ridges: 0
+    lava: 0
+    frost: 0
+    atmosphereStrength: 0.7
+    seed: 47
+    ocean: 0
+    clouds: 0
+    lights: 0
+    rings: {x: 0, y: 0}
+    tilt: 28.3

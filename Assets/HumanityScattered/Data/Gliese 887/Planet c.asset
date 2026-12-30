@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0afbebd40bd0fb458403e316daa6419, type: 3}
+  m_Name: Planet c
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.CelestialBodyDefinition
+  id: gj887_c
+  displayName: Gliese 887 c
+  kind: 1
+  astronomy:
+    semiMajorAxisAU: 0.121
+    periodDays: 21.784
+    minMassEarth: 6.5
+    measured: 0
+    radiusEarthEstimate: 2.1
+    massSun: 0
+    radiusSun: 0
+    temperatureK: 0
+    distanceLightYears: 0
+    source: 'Hartogh et al. 2026 (b and c first reported by Jeffers et al. 2020). NASA Exoplanet Archive. Radial velocity: minimum mass only, no measured radius.'
+    periodError: 0.004
+    axisError: 0.004
+    massError: 1
+    eccentricity: 0.17
+    spectralType: 
+    rightAscensionDeg: 0
+    declinationDeg: 0
+    url: https://exoplanetarchive.ipac.caltech.edu/overview/GJ%20887
+  radiusKm: 146
+  phaseDeg: 25
+  surface: 0
+  synchronous: 1
+  dayHours: 0
+  description: Six and a half Earths at least. Imagined as a deep, cloudy world without a coast. Ninefold Works turns above it.
+  unknown: Radius, density, surface, atmosphere and rotation have not been measured.
+  assumption: 'Rock or deep atmosphere: nobody knows, so nobody lands. The game assumes one face always towards the star.'
+  parent: {fileID: 0}
+  moonOrbitKm: 0
+  look:
+    lowland: {r: 0.21960784, g: 0.3137255, b: 0.3529412, a: 1}
+    highland: {r: 0.49411765, g: 0.59607846, b: 0.627451, a: 1}
+    accent: {r: 0.11764706, g: 0.24313726, b: 0.29803923, a: 1}
+    atmosphere: {r: 0.65882355, g: 0.78431374, b: 0.8156863, a: 1}
+    bands: 0
+    craters: 0
+    ridges: 0.3
+    lava: 0
+    frost: 0.2
+    atmosphereStrength: 0.8
+    seed: 139
+    ocean: 0.85
+    clouds: 0.62
+    lights: 0
+    rings: {x: 0, y: 0}
+    tilt: 0

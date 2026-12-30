@@ -17,8 +17,7 @@ MonoBehaviour:
   type: 0
   size: 0
   role: 3
-  description: The usual first tool of the belt. Fits every ship and cuts eight units
-    a minute.
+  description: The usual first tool of the belt. Fits every ship and cuts eight units a minute.
   mass: 380
   power: -6
   heat: 3
@@ -46,6 +45,7 @@ MonoBehaviour:
   armour: 0
   structure: 0
   cargoUnits: 0
+  quirk: 0
   parts:
   - id: adapter
     parent: 

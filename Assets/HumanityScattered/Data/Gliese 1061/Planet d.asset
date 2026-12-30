@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0afbebd40bd0fb458403e316daa6419, type: 3}
+  m_Name: Planet d
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.CelestialBodyDefinition
+  id: gj1061_d
+  displayName: Gliese 1061 d
+  kind: 1
+  astronomy:
+    semiMajorAxisAU: 0.054
+    periodDays: 13.066
+    minMassEarth: 1.67
+    measured: 0
+    radiusEarthEstimate: 1.17
+    massSun: 0
+    radiusSun: 0
+    temperatureK: 0
+    distanceLightYears: 0
+    source: 'Dreizler et al. 2025 (first reported by Dreizler et al. 2020). NASA Exoplanet Archive. Radial velocity: minimum mass only, no measured radius.'
+    periodError: 0.002
+    axisError: 0.002
+    massError: 0.17
+    eccentricity: 0.04
+    spectralType: 
+    rightAscensionDeg: 0
+    declinationDeg: 0
+    url: https://exoplanetarchive.ipac.caltech.edu/overview/GJ-1061
+  radiusKm: 116
+  phaseDeg: 190
+  surface: 0
+  synchronous: 1
+  dayHours: 0
+  description: The one people hope for. Imagined with seas along the twilight and rain that never quite stops. The air would kill you, politely.
+  unknown: Radius, density, surface, atmosphere and rotation have not been measured.
+  assumption: Rocky, one side always towards the star, with air and water. The first two are likely, the last two are a hope.
+  parent: {fileID: 0}
+  moonOrbitKm: 0
+  look:
+    lowland: {r: 0.2, g: 0.2509804, b: 0.22745098, a: 1}
+    highland: {r: 0.4862745, g: 0.45490196, b: 0.3764706, a: 1}
+    accent: {r: 0.101960786, g: 0.20392157, b: 0.23529412, a: 1}
+    atmosphere: {r: 0.78431374, g: 0.6901961, b: 0.627451, a: 1}
+    bands: 0
+    craters: 0.05
+    ridges: 0.55
+    lava: 0
+    frost: 0.55
+    atmosphereStrength: 0.85
+    seed: 163
+    ocean: 0.55
+    clouds: 0.5
+    lights: 0.12
+    rings: {x: 0, y: 0}
+    tilt: 0

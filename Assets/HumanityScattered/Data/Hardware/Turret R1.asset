@@ -17,8 +17,7 @@ MonoBehaviour:
   type: 0
   size: 0
   role: 3
-  description: The gun of people who cannot afford a gun. Light, thirsty for nothing,
-    and not very straight.
+  description: The gun of people who cannot afford a gun. Light, thirsty for nothing, and not very straight.
   mass: 240
   power: -6
   heat: 3
@@ -46,6 +45,7 @@ MonoBehaviour:
   armour: 0
   structure: 0
   cargoUnits: 0
+  quirk: 0
   parts:
   - id: adapter
     parent: 

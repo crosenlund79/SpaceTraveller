@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83e96817d3755f34288e8733caf3e99e, type: 3}
+  m_Name: System
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.StarSystemDefinition
+  id: teegarden
+  displayName: Teegarden's Star
+  starClass: RED DWARF
+  description: The faintest star anybody lives by, and the last lamp on this side of the map.
+  purpose: REMOTE FRONTIER
+  economy: Forty people who build instruments and need everything else. Small orders, high prices, long gratitude.
+  people: Forty, and a cat
+  danger: Nobody comes when you call. That is what the word remote means.
+  kmPerAU: 50000
+  orbitPower: 1
+  star: {fileID: 11400000, guid: 0b7ffd5567b70d34b8beadf48cc29c55, type: 2}
+  planets:
+  - {fileID: 11400000, guid: d78475103dfd71c4e97384e8205d34f4, type: 2}
+  - {fileID: 11400000, guid: c1da82e46e1428e4aaed4872fdc6e3ca, type: 2}
+  - {fileID: 11400000, guid: 9271574c8e90b584ba180fe4043db497, type: 2}
+  belt:
+    displayName: 
+    orbitKm: 0
+    halfWidthKm: 0
+    halfHeightKm: 0
+    seed: 0
+    description: 
+    mixture:
+      stony: 0
+      stonyIron: 0
+      metallic: 0
+      carbonaceous: 0
+      icy: 0
+  farSuns: []
+  sites:
+  - {fileID: 11400000, guid: 94f8aca7c154f924f86d801f50132ee8, type: 2}
+  fields: []
+  salvage: []
+  discoveries:
+  - {fileID: 11400000, guid: bb1d72a85bb76e9478a7a90ff3945fba, type: 2}
+  - {fileID: 11400000, guid: aadbb5693060d054aa6631dc633ada43, type: 2}
+  traffic:
+    haulers: 1
+    miners: 0
+    patrols: 0
+    raiders: 1
+  lightColor: {r: 1, g: 0.76, b: 0.58, a: 1}
+  lightIntensity: 2
+  lightReferenceKm: 3955
+  arrivalSite: {fileID: 11400000, guid: 94f8aca7c154f924f86d801f50132ee8, type: 2}
+  arrivalOffsetKm: {x: -6, y: 64, z: 58}

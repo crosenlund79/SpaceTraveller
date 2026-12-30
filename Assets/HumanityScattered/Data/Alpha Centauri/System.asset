@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83e96817d3755f34288e8733caf3e99e, type: 3}
+  m_Name: System
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.StarSystemDefinition
+  id: alphacen
+  displayName: Alpha Centauri
+  starClass: RED DWARF
+  description: Three stars, one of them close enough to live by. The ports are at Proxima; the two bright ones are a fifth of a light-year away.
+  purpose: TRADE AND SHIPYARDS
+  economy: Buys and sells for everybody. The yards turn metal, machinery and magnets into ships, and cannot get enough of any of them.
+  people: About ninety thousand
+  danger: Well guarded. Pickpockets do better than pirates.
+  kmPerAU: 45000
+  orbitPower: 1
+  star: {fileID: 11400000, guid: af036cbbc8c623144801ca884754ace1, type: 2}
+  planets:
+  - {fileID: 11400000, guid: 54a4b2b099b31a64e9484e72c989a680, type: 2}
+  - {fileID: 11400000, guid: 230e29d12c94a49498988d8a10018abc, type: 2}
+  belt:
+    displayName: 
+    orbitKm: 0
+    halfWidthKm: 0
+    halfHeightKm: 0
+    seed: 0
+    description: 
+    mixture:
+      stony: 0
+      stonyIron: 0
+      metallic: 0
+      carbonaceous: 0
+      icy: 0
+  farSuns:
+  - displayName: Alpha Centauri A
+    rightAscensionDeg: 219.9204103
+    declinationDeg: -60.8351471
+    distanceLightYears: 4.344
+    temperatureK: 5748
+    absoluteMagnitude: 4.38
+  - displayName: Alpha Centauri B
+    rightAscensionDeg: 219.9304
+    declinationDeg: -60.8351471
+    distanceLightYears: 4.344
+    temperatureK: 5154
+    absoluteMagnitude: 5.71
+  sites:
+  - {fileID: 11400000, guid: c535b23c80d4edb4283379b0f1437856, type: 2}
+  - {fileID: 11400000, guid: 305af7c617b0f6449a7f24f1b2377271, type: 2}
+  fields: []
+  salvage:
+  - {fileID: 11400000, guid: 38c8b0a776b979b4db9af5c2ba46a540, type: 2}
+  discoveries: []
+  traffic:
+    haulers: 6
+    miners: 0
+    patrols: 3
+    raiders: 1
+  lightColor: {r: 1, g: 0.76, b: 0.57, a: 1}
+  lightIntensity: 2.3
+  lightReferenceKm: 2182
+  arrivalSite: {fileID: 11400000, guid: c535b23c80d4edb4283379b0f1437856, type: 2}
+  arrivalOffsetKm: {x: 20, y: 10, z: 48}

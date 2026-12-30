@@ -1,0 +1,168 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cdcecdc141ffffc4ba2491b0d32130ae, type: 3}
+  m_Name: Crucible Row
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.SettlementDefinition
+  id: crucible
+  displayName: Crucible Row
+  shortName: CRUCIBLE ROW
+  kind: ORBITAL FOUNDRY
+  padName: PAD 01
+  description: Four furnaces that have not been cold for sixty years. Every ship brings ore, and every ship leaves with ingots.
+  administration: 'Shift change every six hours. When the horn sounds, stand against the wall and let eleven hundred people go past you.
+
+
+    We smelt more metal than all the other systems together. There is no belt in this one. Every tonne of ore was carried here through folded space by somebody like you, so be kind to the scales, and they will be kind to you.'
+  placement: 1
+  body: {fileID: 11400000, guid: 0afeef90499d41846bc1bd4aa378ea61, type: 2}
+  orbitKm: 258
+  phaseDeg: 40
+  heightKm: 0
+  forward: {x: 0, y: 0, z: 1}
+  heading: -76
+  fromSubstellarDeg: 0
+  orbitHours: 11
+  environment: {fileID: 11400000, guid: 6affde9930adf784a8e0b3696ac32c70, type: 2}
+  layout: crucible
+  kitStyle: furnace
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  left:
+  - kind: 2
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 2
+    clerk: Ferro Dahlgren
+    seated: 0
+    look: 4
+    greeting: Ore. Nickel. More ore. The furnaces do not take weekends.
+  - kind: 2
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 4
+    clerk: Amara Kowalczyk
+    seated: 0
+    look: 5
+    greeting: No belt here, so I do not sell claims. I buy what other people's claims gave.
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  right:
+  - kind: 0
+    service: 6
+    clerk: Stellan Achebe
+    seated: 1
+    look: 0
+    greeting: Loads in, loads out. The board never sleeps and neither do I.
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 5
+    clerk: Ximena Holt
+    seated: 0
+    look: 1
+    greeting: Reactors, big engines, armour. If it is heavy, I like it.
+  - kind: 2
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 7
+    clerk: Piet Nwosu
+    seated: 1
+    look: 6
+    greeting: Ear protection is on the hook. The hook is for the ear protection.
+  sound: {fileID: 11400000, guid: 48e0603a87dafb64398e4af81dbea049, type: 2}
+  market:
+  - commodity: {fileID: 11400000, guid: 171dcf68b5879ef4fa2a8d9d86ba71ef, type: 2}
+    target: 420
+    capacity: 1100
+    production: 20
+    consumption: 2
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 1d6a7277240bae4468556b00607b5f73, type: 2}
+    target: 60
+    capacity: 180
+    production: 1.4
+    consumption: 0.2
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 73108d147659dd542b5974f98fc9c265, type: 2}
+    target: 420
+    capacity: 1100
+    production: 0
+    consumption: 15
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: f259b1a7cef0be047bb72e3571e57bfd, type: 2}
+    target: 180
+    capacity: 520
+    production: 0
+    consumption: 5
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: e609ef2174313c64eb1aff219f30eda6, type: 2}
+    target: 160
+    capacity: 480
+    production: 0
+    consumption: 6
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 4a7e285adf42f06429d5a86a39f9e607, type: 2}
+    target: 80
+    capacity: 240
+    production: 0
+    consumption: 2.8
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 725e1f71ecd194e459f6892ca7f90fc0, type: 2}
+    target: 120
+    capacity: 340
+    production: 0
+    consumption: 4
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 156ef0e8c7584b64d9ab196366bae318, type: 2}
+    target: 110
+    capacity: 320
+    production: 0
+    consumption: 5
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: ec585cb72d1c39340ac981a86ead8c64, type: 2}
+    target: 40
+    capacity: 130
+    production: 0
+    consumption: 1.2
+    traffic: 0.06
+  spread: 0.08
+  marketSeed: 563
+  equipment:
+  - {fileID: 11400000, guid: 4531b1d3d6028e941ba08b046ec15472, type: 2}
+  - {fileID: 11400000, guid: 89d755b370efe754786e94422181ffff, type: 2}
+  - {fileID: 11400000, guid: d85a6f818f7335d459c46bc47111fa7f, type: 2}
+  - {fileID: 11400000, guid: 59b7552215f326642a1fa38ec6085177, type: 2}
+  - {fileID: 11400000, guid: 409efd7d8d7ec014fb5fab68c83078a6, type: 2}
+  - {fileID: 11400000, guid: 4b0789dbce2fa8e43a3e69d68107ba46, type: 2}
+  - {fileID: 11400000, guid: 1d4226f161c64ee418ccf662e3ca390b, type: 2}
+  - {fileID: 11400000, guid: cfeaec179bc79a642963dd83f8fd3d8a, type: 2}
+  - {fileID: 11400000, guid: 4a8619618851bc643951a5b1ab0c1f85, type: 2}
+  shipPrices: 1

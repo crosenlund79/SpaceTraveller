@@ -16,7 +16,12 @@ MonoBehaviour:
   displayName: Gliese 687
   starClass: RED DWARF
   description: Two giants and a great deal of dark. The only port is Farlight, above the outer giant.
+  purpose: RESEARCH AND ELECTRONICS
+  economy: Circuit boards and medicine from a station that counts its lamps. Pays well for full cells.
+  people: Three hundred
+  danger: Dark, empty and a long way from help.
   kmPerAU: 6000
+  orbitPower: 1
   star: {fileID: 11400000, guid: 9d0589544f29ee844a02e250164621a4, type: 2}
   planets:
   - {fileID: 11400000, guid: c480a108cb2e0634a9685ade2add8a3b, type: 2}
@@ -28,6 +33,13 @@ MonoBehaviour:
     halfHeightKm: 0
     seed: 0
     description: 
+    mixture:
+      stony: 0
+      stonyIron: 0
+      metallic: 0
+      carbonaceous: 0
+      icy: 0
+  farSuns: []
   sites:
   - {fileID: 11400000, guid: 43d7977534c45d44caa10b5c6a66b523, type: 2}
   fields: []

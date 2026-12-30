@@ -17,8 +17,7 @@ MonoBehaviour:
   type: 4
   size: 0
   role: 9
-  description: Ceramic over steel, bolted where it helps most. Needs no power and
-    never wakes up late.
+  description: Ceramic over steel, bolted where it helps most. Needs no power and never wakes up late.
   mass: 1100
   power: 0
   heat: 0
@@ -46,6 +45,7 @@ MonoBehaviour:
   armour: 180
   structure: 0
   cargoUnits: 0
+  quirk: 0
   parts:
   - id: body
     parent: 

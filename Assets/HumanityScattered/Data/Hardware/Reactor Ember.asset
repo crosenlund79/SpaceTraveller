@@ -17,8 +17,7 @@ MonoBehaviour:
   type: 5
   size: 1
   role: 5
-  description: Runs cooler than anything built since. The writing on it is in a language
-    of Sol.
+  description: Runs cooler than anything built since. The writing on it is in a language of Sol.
   mass: 1500
   power: 215
   heat: 12
@@ -46,6 +45,7 @@ MonoBehaviour:
   armour: 0
   structure: 0
   cargoUnits: 0
+  quirk: 0
   parts:
   - id: body
     parent: 

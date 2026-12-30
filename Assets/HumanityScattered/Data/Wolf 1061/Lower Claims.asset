@@ -1,0 +1,190 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cdcecdc141ffffc4ba2491b0d32130ae, type: 3}
+  m_Name: Lower Claims
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.SettlementDefinition
+  id: lowerclaims
+  displayName: Lower Claims
+  shortName: LOWER CLAIMS
+  kind: MINING TOWN
+  padName: PAD 01
+  description: Eleven companies, six drills and one rock. The law here is a book, a bell and a woman called Ottilie.
+  administration: 'Claims are registered here, disputed here and settled here, in that order, usually within the hour.
+
+
+    The rocks are rich and so are some of the people. Wear your ship''s key inside your shirt. If the bell rings twice, something has come loose. If it rings three times, it is somebody''s birthday.'
+  placement: 0
+  body: {fileID: 0}
+  orbitKm: 3000
+  phaseDeg: 64
+  heightKm: 0.4
+  forward: {x: -0.5, y: 0, z: 0.8660254}
+  heading: 0
+  fromSubstellarDeg: 0
+  orbitHours: 0
+  environment: {fileID: 11400000, guid: 6affde9930adf784a8e0b3696ac32c70, type: 2}
+  layout: claims
+  kitStyle: claims
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  left:
+  - kind: 0
+    service: 4
+    clerk: Ottilie Brandvold
+    seated: 0
+    look: 6
+    greeting: Name, ship, rock. If somebody else is on your rock, come back and ring the bell.
+  - kind: 2
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 2
+    clerk: Rafael Nyman
+    seated: 0
+    look: 4
+    greeting: Ore, nickel, rare earths, and platinum on a good day. We are out of food again.
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 3
+    clerk: Bettina Cruz
+    seated: 1
+    look: 3
+    greeting: The pirates here have offices. I know where some of them are.
+  - kind: 2
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  right:
+  - kind: 0
+    service: 5
+    clerk: Joost Amoah
+    seated: 0
+    look: 5
+    greeting: Cutters. I have opinions about cutters. Sit down.
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 2
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 6
+    clerk: Magda Ellison
+    seated: 1
+    look: 0
+    greeting: Ore out, bread in. If you can only do one of them, do bread.
+  - kind: 2
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  sound: {fileID: 11400000, guid: fc5c9ea2852c1a9468cf636d2b5861e2, type: 2}
+  market:
+  - commodity: {fileID: 11400000, guid: 73108d147659dd542b5974f98fc9c265, type: 2}
+    target: 420
+    capacity: 1100
+    production: 22
+    consumption: 1
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: f259b1a7cef0be047bb72e3571e57bfd, type: 2}
+    target: 180
+    capacity: 520
+    production: 8
+    consumption: 0
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: f6d570513fed4f6499e8bb41a84386d7, type: 2}
+    target: 60
+    capacity: 190
+    production: 2.6
+    consumption: 0
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 766dfc60148bf9c47aa1ce648e4ada52, type: 2}
+    target: 30
+    capacity: 100
+    production: 1.2
+    consumption: 0
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 156ef0e8c7584b64d9ab196366bae318, type: 2}
+    target: 100
+    capacity: 280
+    production: 0
+    consumption: 5
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: e609ef2174313c64eb1aff219f30eda6, type: 2}
+    target: 120
+    capacity: 360
+    production: 0
+    consumption: 5
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: ec585cb72d1c39340ac981a86ead8c64, type: 2}
+    target: 50
+    capacity: 160
+    production: 0
+    consumption: 2.6
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 725e1f71ecd194e459f6892ca7f90fc0, type: 2}
+    target: 90
+    capacity: 260
+    production: 1
+    consumption: 4
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 4ec5a2916aad6e74495aa57095970308, type: 2}
+    target: 24
+    capacity: 80
+    production: 0
+    consumption: 1
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 4a7e285adf42f06429d5a86a39f9e607, type: 2}
+    target: 34
+    capacity: 110
+    production: 0
+    consumption: 1
+    traffic: 0.06
+  spread: 0.08
+  marketSeed: 599
+  equipment:
+  - {fileID: 11400000, guid: c2a5d670e79b746458e01da445cdcd0e, type: 2}
+  - {fileID: 11400000, guid: cfeaec179bc79a642963dd83f8fd3d8a, type: 2}
+  - {fileID: 11400000, guid: 33672889057a1bc41a3056843423d590, type: 2}
+  - {fileID: 11400000, guid: 28af26e3a5252564c8e1320fb79c42f3, type: 2}
+  - {fileID: 11400000, guid: 71509fce75d331143b41bee24940b9bc, type: 2}
+  - {fileID: 11400000, guid: 22dbcdf8f76a8154b96a71683dd5906f, type: 2}
+  - {fileID: 11400000, guid: 95f4b83c02e6f1441aaafb4749ec8a5c, type: 2}
+  - {fileID: 11400000, guid: ab79f915bb97ea047bb1614b7abce125, type: 2}
+  - {fileID: 11400000, guid: 425c52f4edee6c346bffa5e85864a2ad, type: 2}
+  - {fileID: 11400000, guid: 4a8619618851bc643951a5b1ab0c1f85, type: 2}
+  - {fileID: 11400000, guid: 616a3d1804c225449899e5bb2af4973d, type: 2}
+  - {fileID: 11400000, guid: 4b0789dbce2fa8e43a3e69d68107ba46, type: 2}
+  - {fileID: 11400000, guid: 4531b1d3d6028e941ba08b046ec15472, type: 2}
+  shipPrices: 1

@@ -17,8 +17,7 @@ MonoBehaviour:
   type: 5
   size: 2
   role: 5
-  description: Foundry plant, cut down to fit a ship. Feeds two heavy cutters without
-    a flicker.
+  description: Foundry plant, cut down to fit a ship. Feeds two heavy cutters without a flicker.
   mass: 3600
   power: 360
   heat: 50
@@ -46,6 +45,7 @@ MonoBehaviour:
   armour: 0
   structure: 0
   cargoUnits: 0
+  quirk: 0
   parts:
   - id: body
     parent: 

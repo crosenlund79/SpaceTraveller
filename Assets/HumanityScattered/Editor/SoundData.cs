@@ -91,7 +91,7 @@ namespace HumanityScattered.EditorTools
             New("meridian", "Meridian Cordon", "emberline", 0.84f, "farlight", 0.90f, new AcousticSpace(2.0f, -12, 0.9f), 0.95f, 0.8f, E(relay, 16, 40, false, 0.8f), E(tick, 20, 60, false));
             New("hellas", "Hellas Depot", "farlight", 1.14f, "kessler7", 0.88f, new AcousticSpace(0.8f, -16, 0.35f), 0.88f, 0.55f, E(vent, 25, 60, false, 0.6f), E(tick, 14, 40, false), E(clank, 30, 80, true, 0.7f));
             New("exchange", "Proxima Exchange", "emberline", 1.10f, "kessler7", 1.16f, new AcousticSpace(2.4f, -11, 0.8f), 1.06f, 1, E(clank, 14, 36, true, 0.7f), E(relay, 12, 30, false), E(surge, 60, 140, true, 0.6f));
-            New("keelhaven", "Keelhaven", "kessler7", 1.10f, "emberline", 0.86f, new AcousticSpace(2.1f, -9, 0.8f), 1.0f, 1, E(press, 24, 60, true, 0.7f), E(clank, 7, 20, true), E(surge, 40, 90, true, 0.7f));
+            New("keelhaven", "Keelhaven", "kessler7", 1.10f, "emberline", 0.86f, new AcousticSpace(2.1f, -9, 0.8f), 1.0f, 1, E(press, 24, 60, true, 0.7f), E(clank, 9, 24, true), E(surge, 40, 90, true, 0.7f));
             New("deeptally", "Deep Tally", "farlight", 0.88f, "kessler7", 1.06f, new AcousticSpace(1.6f, -13, 0.5f), 0.9f, 0.9f, E(drill, 24, 60, true, 0.9f), E(hull, 20, 55, true));
             New("crucible", "Crucible Row", "anvil", 0.86f, "anvil", 0.84f, new AcousticSpace(1.3f, -11, 0.3f), 0.78f, 1, E(press, 8, 22, true), E(vent, 10, 26, false), E(surge, 40, 100, true, 0.7f));
             New("ninefold", "Ninefold Works", "anvil", 1.18f, "emberline", 1.14f, new AcousticSpace(1.5f, -12, 0.75f), 1.08f, 1, E(press, 12, 30, true, 0.6f), E(clank, 10, 26, true), E(relay, 20, 50, false));
@@ -100,7 +100,7 @@ namespace HumanityScattered.EditorTools
             New("rimewatch", "Rimewatch", "farlight", 0.96f, "farlight", 1.16f, new AcousticSpace(0.5f, -20, 0.4f), 0.92f, 0.45f, E(hull, 22, 60, true, 0.8f), E(tick, 20, 60, false));
             New("lowerclaims", "Lower Claims", "kessler7", 0.94f, "kessler7", 0.86f, new AcousticSpace(1.3f, -10, 0.45f), 0.88f, 1, E(drill, 14, 34, true), E(clank, 8, 22, true), E(press, 60, 140, true, 0.5f));
             New("halden", "Halden Deep", "farlight", 0.80f, "anvil", 0.76f, new AcousticSpace(2.6f, -12, 0.5f), 0.82f, 0.8f, E(hull, 16, 44, true), E(clank, 26, 70, true, 0.8f));
-            New("cloudmill", "Cloudmill", "emberline", 0.90f, "emberline", 1.0f, new AcousticSpace(1.7f, -13, 0.7f), 0.94f, 1, E(vent, 14, 36, false), E(surge, 30, 80, true, 0.8f), E(hull, 40, 90, true, 0.7f));
+            New("cloudmill", "Cloudmill", "emberline", 0.90f, "emberline", 0.94f, new AcousticSpace(1.7f, -13, 0.7f), 0.94f, 1, E(vent, 14, 36, false), E(surge, 30, 80, true, 0.8f), E(hull, 40, 90, true, 0.7f));
             foreach (var y in g.systems) foreach (var s in y.sites) { if (!all.TryGetValue(s.id, out var sound)) throw new Exception("No soundscape for " + s.id); s.sound = sound; EditorUtility.SetDirty(s); }
             foreach (var e in g.environments) { e.ambience = e.ambience == "amb_hot" ? "world.hot" : e.ambience; EditorUtility.SetDirty(e); }
         }

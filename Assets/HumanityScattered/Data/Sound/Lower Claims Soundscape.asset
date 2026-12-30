@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de586e0f89f4e714fab843c8ed5a8215, type: 3}
+  m_Name: Lower Claims Soundscape
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Audio.SoundscapeDefinition
+  bed: port.kessler7.bed
+  machine: port.kessler7.machine
+  events:
+  - sound: port.kessler7.drill
+    every: {x: 14, y: 34}
+    distant: 1
+    volume: 1
+  - sound: port.kessler7.event
+    every: {x: 8, y: 22}
+    distant: 1
+    volume: 1
+  - sound: port.anvil.press
+    every: {x: 60, y: 140}
+    distant: 1
+    volume: 0.5
+  hall:
+    decay: 1.3
+    wet: -10
+    bright: 0.45
+  bedPitch: 0.94
+  machinePitch: 0.86
+  exterior: world.station
+  exteriorPitch: 0.88
+  exteriorVolume: 1

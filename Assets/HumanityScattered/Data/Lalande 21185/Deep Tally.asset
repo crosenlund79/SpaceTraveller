@@ -1,0 +1,167 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cdcecdc141ffffc4ba2491b0d32130ae, type: 3}
+  m_Name: Deep Tally
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.SettlementDefinition
+  id: deeptally
+  displayName: Deep Tally
+  shortName: DEEP TALLY
+  kind: ICE STATION
+  padName: PAD 01
+  description: Tanks and drills on a dark rock, half way between two planets and a long way from both. Half of the water drunk around eleven stars was once frozen here.
+  administration: 'Deep Tally counts tonnes. Everything else we leave to other people.
+
+
+    Ice comes in on that side, water goes out on this one, and in between there are 160 of us with cold hands. The star gives a tenth of what Earth gets, so please close the inner door. It is not a rule. It is a request, and we remember faces.'
+  placement: 0
+  body: {fileID: 0}
+  orbitKm: 3400
+  phaseDeg: 20
+  heightKm: 0.4
+  forward: {x: -0.5, y: 0, z: 0.8660254}
+  heading: 0
+  fromSubstellarDeg: 0
+  orbitHours: 0
+  environment: {fileID: 11400000, guid: 6affde9930adf784a8e0b3696ac32c70, type: 2}
+  layout: deepice
+  kitStyle: tally
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  left:
+  - kind: 0
+    service: 2
+    clerk: Sigrid Mbeki
+    seated: 0
+    look: 1
+    greeting: Water by the tank, gases by the rack. Bring something that grew in soil and I will weep.
+  - kind: 2
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 4
+    clerk: Otto Navarro
+    seated: 0
+    look: 4
+    greeting: White rocks are ice. Black rocks are worth more. New people always cut the white ones.
+  - kind: 2
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  right:
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 0
+    service: 6
+    clerk: Leila Strand
+    seated: 1
+    look: 0
+    greeting: Heavy, cheap and a long way to go. Everybody needs it, nobody wants to carry it.
+  - kind: 0
+    service: 3
+    clerk: Gus Romero
+    seated: 1
+    look: 3
+    greeting: Claim jumpers. Again.
+  - kind: 2
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  - kind: 1
+    service: 0
+    clerk: 
+    seated: 0
+    look: 0
+    greeting: 
+  sound: {fileID: 11400000, guid: 6d2062738c8f5274590d0977d6dd0a59, type: 2}
+  market:
+  - commodity: {fileID: 11400000, guid: 725e1f71ecd194e459f6892ca7f90fc0, type: 2}
+    target: 420
+    capacity: 1100
+    production: 24
+    consumption: 3
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 4a7e285adf42f06429d5a86a39f9e607, type: 2}
+    target: 110
+    capacity: 320
+    production: 4.6
+    consumption: 0.4
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 73108d147659dd542b5974f98fc9c265, type: 2}
+    target: 200
+    capacity: 560
+    production: 10
+    consumption: 1
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: f259b1a7cef0be047bb72e3571e57bfd, type: 2}
+    target: 60
+    capacity: 200
+    production: 1.6
+    consumption: 0
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 156ef0e8c7584b64d9ab196366bae318, type: 2}
+    target: 60
+    capacity: 170
+    production: 0
+    consumption: 2.6
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: e609ef2174313c64eb1aff219f30eda6, type: 2}
+    target: 90
+    capacity: 280
+    production: 0
+    consumption: 4
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: ec585cb72d1c39340ac981a86ead8c64, type: 2}
+    target: 30
+    capacity: 100
+    production: 0
+    consumption: 1.4
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 4ec5a2916aad6e74495aa57095970308, type: 2}
+    target: 14
+    capacity: 50
+    production: 0
+    consumption: 0.5
+    traffic: 0.06
+  - commodity: {fileID: 11400000, guid: 65d8a8679ea701a4f9449c950af35782, type: 2}
+    target: 16
+    capacity: 56
+    production: 0
+    consumption: 0.5
+    traffic: 0.06
+  spread: 0.08
+  marketSeed: 557
+  equipment:
+  - {fileID: 11400000, guid: c2a5d670e79b746458e01da445cdcd0e, type: 2}
+  - {fileID: 11400000, guid: cfeaec179bc79a642963dd83f8fd3d8a, type: 2}
+  - {fileID: 11400000, guid: 33672889057a1bc41a3056843423d590, type: 2}
+  - {fileID: 11400000, guid: e25e47d9708636543a3987e158337c6e, type: 2}
+  - {fileID: 11400000, guid: 95f4b83c02e6f1441aaafb4749ec8a5c, type: 2}
+  - {fileID: 11400000, guid: 77f8b1da88f8db845a1d443389f2c119, type: 2}
+  - {fileID: 11400000, guid: 425c52f4edee6c346bffa5e85864a2ad, type: 2}
+  - {fileID: 11400000, guid: 4a8619618851bc643951a5b1ab0c1f85, type: 2}
+  shipPrices: 1

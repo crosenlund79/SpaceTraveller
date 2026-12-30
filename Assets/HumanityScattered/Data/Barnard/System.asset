@@ -16,7 +16,12 @@ MonoBehaviour:
   displayName: Barnard's Star
   starClass: RED DWARF
   description: Four small worlds packed close to an old red dwarf, and a belt full of metal. Home.
+  purpose: ENERGY AND MINING
+  economy: Charges cells close to the star, mines the belt and smelts on the night line. Buys food, water, boards and spare parts.
+  people: About two thousand
+  danger: Raiders in the belt, and a patrol that is usually late.
   kmPerAU: 60000
+  orbitPower: 1
   star: {fileID: 11400000, guid: c22e892955385394c905400ae3ce7393, type: 2}
   planets:
   - {fileID: 11400000, guid: 504d9e7c6612aa547992c1947b3e5bdf, type: 2}
@@ -30,6 +35,13 @@ MonoBehaviour:
     halfHeightKm: 9
     seed: 4711
     description: A fictional ring of rock, dirty ice and metal-rich fragments outside the known planets.
+    mixture:
+      stony: 0
+      stonyIron: 0
+      metallic: 0
+      carbonaceous: 0
+      icy: 0
+  farSuns: []
   sites:
   - {fileID: 11400000, guid: 089aed651c7aaa34aafcf4dd0a3d5ad2, type: 2}
   - {fileID: 11400000, guid: 95c5707fa0528fa4f8951e904ed01f00, type: 2}

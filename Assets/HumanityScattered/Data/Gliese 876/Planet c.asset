@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0afbebd40bd0fb458403e316daa6419, type: 3}
+  m_Name: Planet c
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.CelestialBodyDefinition
+  id: gj876_c
+  displayName: Gliese 876 c
+  kind: 1
+  astronomy:
+    semiMajorAxisAU: 0.12959
+    periodDays: 30.0881
+    minMassEarth: 226.98
+    measured: 0
+    radiusEarthEstimate: 11.5
+    massSun: 0
+    radiusSun: 0
+    temperatureK: 0
+    distanceLightYears: 0
+    source: Rivera et al. 2010. NASA Exoplanet Archive. Radial velocity; the masses are true masses, because b and c disturb each other.
+    periodError: 0.0082
+    axisError: 0.000024
+    massError: 1.24
+    eccentricity: 0.25591
+    spectralType: 
+    rightAscensionDeg: 0
+    declinationDeg: 0
+    url: https://exoplanetarchive.ipac.caltech.edu/overview/GJ876
+  radiusKm: 380
+  phaseDeg: -100
+  surface: 1
+  synchronous: 0
+  dayHours: 11
+  description: A gas giant of 227 Earths. Imagined in rose and cream.
+  unknown: Radius, cloud colours and rotation have not been measured.
+  assumption: A giant without a surface to land on, judging by its mass. The game draws a circular orbit and an invented day.
+  parent: {fileID: 0}
+  moonOrbitKm: 0
+  look:
+    lowland: {r: 0.5411765, g: 0.3529412, b: 0.3137255, a: 1}
+    highland: {r: 0.89411765, g: 0.76862746, b: 0.6745098, a: 1}
+    accent: {r: 0.72156864, g: 0.45490196, b: 0.3764706, a: 1}
+    atmosphere: {r: 0.9411765, g: 0.78431374, b: 0.6901961, a: 1}
+    bands: 0.95
+    craters: 0
+    ridges: 0
+    lava: 0
+    frost: 0
+    atmosphereStrength: 0.55
+    seed: 227
+    ocean: 0
+    clouds: 0
+    lights: 0
+    rings: {x: 0, y: 0}
+    tilt: 0

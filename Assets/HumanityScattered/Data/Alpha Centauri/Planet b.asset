@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0afbebd40bd0fb458403e316daa6419, type: 3}
+  m_Name: Planet b
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.CelestialBodyDefinition
+  id: proxima_b
+  displayName: Proxima b
+  kind: 1
+  astronomy:
+    semiMajorAxisAU: 0.04848
+    periodDays: 11.18465
+    minMassEarth: 1.055
+    measured: 0
+    radiusEarthEstimate: 1.02
+    massSun: 0
+    radiusSun: 0
+    temperatureK: 0
+    distanceLightYears: 0
+    source: 'Suarez Mascareno et al. 2025 (planet b first reported by Anglada-Escude et al. 2016). NASA Exoplanet Archive. Radial velocity: minimum mass only, no measured radius.'
+    periodError: 0.00053
+    axisError: 0.00029
+    massError: 0.055
+    eccentricity: 0
+    spectralType: 
+    rightAscensionDeg: 0
+    declinationDeg: 0
+    url: https://exoplanetarchive.ipac.caltech.edu/overview/Proxima%20Centauri
+  radiusKm: 128
+  phaseDeg: -35
+  surface: 0
+  synchronous: 1
+  dayHours: 0
+  description: The first world people went to, because it was the nearest. Imagined with a frozen night side, a wide belt of twilight and grey seas in it.
+  unknown: Radius, density, surface, atmosphere and rotation have not been measured.
+  assumption: Rocky, and turned so that one side always faces the star. Expected so close in, but not observed.
+  parent: {fileID: 0}
+  moonOrbitKm: 0
+  look:
+    lowland: {r: 0.29803923, g: 0.2509804, b: 0.21960784, a: 1}
+    highland: {r: 0.6117647, g: 0.5176471, b: 0.40784314, a: 1}
+    accent: {r: 0.10980392, g: 0.20392157, b: 0.2509804, a: 1}
+    atmosphere: {r: 0.84705883, g: 0.65882355, b: 0.53333336, a: 1}
+    bands: 0
+    craters: 0.15
+    ridges: 0.6
+    lava: 0
+    frost: 0.6
+    atmosphereStrength: 0.6
+    seed: 107
+    ocean: 0.4
+    clouds: 0.4
+    lights: 0.35
+    rings: {x: 0, y: 0}
+    tilt: 0

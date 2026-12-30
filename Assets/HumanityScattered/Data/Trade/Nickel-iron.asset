@@ -17,7 +17,6 @@ MonoBehaviour:
   unit: billet
   basePrice: 70
   mass: 480
-  description: Native metal, cut from metallic rocks. Goes into the furnace as it
-    is.
+  description: Native metal, cut from metallic rocks. Goes into the furnace as it is.
   model: cargo_nickel
   color: {r: 0.65882355, g: 0.6392157, b: 0.60784316, a: 1}

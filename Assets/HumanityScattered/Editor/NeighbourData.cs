@@ -39,6 +39,9 @@ namespace HumanityScattered.EditorTools
         static SettlementDefinition Port(string file, string id, string name, string kind, int seed, Action<SettlementDefinition> fill) => Data<SettlementDefinition>(file, s => { s.id = id; s.displayName = name; s.shortName = name.ToUpperInvariant(); s.kind = kind; s.marketSeed = seed; fill(s); });
         static void Around(SettlementDefinition s, CelestialBodyDefinition body, double km, float phase, float hours, float heading) { s.placement = SitePlacement.PlanetOrbit; s.body = body; s.orbitKm = km; s.phaseDeg = phase; s.orbitHours = hours; s.heading = heading; }
         static void On(SettlementDefinition s, CelestialBodyDefinition body, float fromStar, float heading) { s.placement = SitePlacement.Surface; s.body = body; s.heightKm = 0.6; s.fromSubstellarDeg = fromStar; s.heading = heading; }
+        /// <summary>A place given as kilometres outwards, up and along the belt from the first port, so that a distant field is still in the belt.</summary>
+        static Vector3 Along(StarSystemDefinition s, float outwards, float up, float along) { var o = (Vector3)(Unity.Mathematics.float3)Unity.Mathematics.math.normalize(s.OutpostPosition * new Unity.Mathematics.double3(1, 0, 1)); return o * outwards + Vector3.up * up + Vector3.Cross(Vector3.up, o) * along; }
+
         static void InBelt(SettlementDefinition s, double km, float phase) { s.placement = SitePlacement.StarOrbit; s.orbitKm = km; s.phaseDeg = phase; s.heightKm = 0.4; s.forward = Quaternion.Euler(0, -30, 0) * Vector3.forward; }
 
         // ---------------------------------------------------------------- goods and ground
@@ -385,7 +388,7 @@ namespace HumanityScattered.EditorTools
             {
                 s.id = "slagfall"; s.displayName = "Slagfall"; s.kind = "DUMPING GROUND"; s.description = "Where the foundries throw what they do not want. Other people want it."; s.body = B("gj887_d"); s.offsetKm = new Vector3(-250, -44, 260); s.radius = 170; s.signal = 9; s.seed = 7401; s.restockHours = 48;
                 s.pieces = new[] { W("tank", 0, 0, 0, 20, 0, 40, 1.8f), W("hull", 24, 8, 14, 60, 20, 10, 1.1f), W("hull", -28, -10, -12, 10, 70, 40, 1.1f), W("truss", 10, -16, -30, 30, 20, 0, 1.6f), W("truss", -14, 18, 30, 80, 60, 0, 1.6f), W("panel", 34, -8, -24, 40, 30, 10, 1.4f), W("tank", -8, -26, 22, 0, 0, 20, 1.2f) };
-                s.items = new[] { Goods("Ingots with a flaw", "metals", 4, 8, 4, -2, 6), Goods("Nickel skulls from the ladles", "nickel_iron", 4, 8, -20, -8, -6), Goods("Broken presses", "machinery", 1, 3, 26, 10, 10, 1, 1.6f), Goods("Furnace tiles", "shielding", 2, 4, -10, 20, 26), Gear("Dropped by a crane, never collected", "engine_hd96 reactor_c7 armour_a2", 12, -14, -26, 0.5f, 4) };
+                s.items = new[] { Goods("Ingots with a flaw", "metals", 4, 8, 4, -2, 6), Goods("Nickel skulls from the ladles", "nickel_iron", 4, 8, -20, -8, -6), Goods("Broken presses", "machinery", 1, 3, 30, 20, 14, 1, 1.6f), Goods("Furnace tiles", "shielding", 2, 4, -10, 20, 26), Gear("Dropped by a crane, never collected", "engine_hd96 reactor_c7 armour_a2", 12, -14, -26, 0.5f, 4) };
             });
             var ninth = Site("Ninth Notice", s =>
             {
@@ -397,7 +400,7 @@ namespace HumanityScattered.EditorTools
             {
                 s.id = "barge_forty"; s.displayName = "Barge Forty"; s.kind = "LOST SKIMMER"; s.description = "She went into the haze with a crew of three and came up again without a hull number, without paint, and eleven years later."; s.body = B("gj876_b"); s.offsetKm = new Vector3(-560, 120, 520); s.euler = new Vector3(40, 10, 10); s.radius = 140; s.signal = 14; s.seed = 7601; s.restockHours = 100;
                 s.pieces = new[] { W("hull", 0, 0, 0, 0, 0, 0, 1.6f), W("tank", 16, 0, -8, 0, 20, 0, 2), W("tank", -16, 0, -8, 0, 60, 0, 2), W("bow", 0, 2, 30, 4, 10, 8, 1.6f), W("truss", 6, -16, 6, 80, 10, 0, 1.4f), W("panel", -20, 14, 20, 40, 60, 10, 1.4f) };
-                s.items = new[] { Goods("Gas, still under pressure", "volatiles", 4, 8, 16, -2, -6), Goods("Bottles from the galley, polished blank", "relics", 1, 1, 1, 2, 24, 0.7f, 2), Goods("Compressor parts", "machinery", 1, 3, -14, 3, -12, 1, 1.5f), Goods("Cells", "energy_cells", 2, 4, -4, -5, 8), Gear("A drive that has flown somewhere hot", "booster_b6 engine_hd96 booster_b4", 0, 2, -22, 0.6f, 4) };
+                s.items = new[] { Goods("Gas, still under pressure", "volatiles", 4, 8, 26, -2, -6), Goods("Bottles from the galley, polished blank", "relics", 1, 1, 1, 2, 24, 0.7f, 2), Goods("Compressor parts", "machinery", 1, 3, -26, 3, -12, 1, 1.5f), Goods("Cells", "energy_cells", 2, 4, -4, -5, 8), Gear("A drive that has flown somewhere hot", "booster_b6 engine_hd96 booster_b4", 0, 2, -22, 0.6f, 4) };
             });
 
             // ---- finds nobody sells a chart for
@@ -440,11 +443,11 @@ namespace HumanityScattered.EditorTools
 
             void Work(string system, SalvageSiteDefinition[] wrecks, SalvageSiteDefinition[] finds, params ProspectingField[] fields) { var y = Y(system); if (y.salvage.SequenceEqual(wrecks) && y.discoveries.SequenceEqual(finds) && (y.fields.Length == fields.Length && !overwrite)) return; y.salvage = wrecks; y.discoveries = finds; y.fields = fields; EditorUtility.SetDirty(y); }
             var none = new SalvageSiteDefinition[0];
-            Work("sol", new[] { ark, mirrors }, new[] { register, deposit }, Field(Y("sol"), "Ceres Roads", new Vector3(-8, 2, 38), "The old approach to the yard. Picked over, but close to a hot meal."), Field(Y("sol"), "Long Quiet", new Vector3(16, -4, -170), "Dark rocks, rare earths, and nobody at all."));
+            Work("sol", new[] { ark, mirrors }, new[] { register, deposit }, Field(Y("sol"), "Ceres Roads", Along(Y("sol"), -8, 2, 38), "The old approach to the yard. Picked over, but close to a hot meal."), Field(Y("sol"), "Long Quiet", Along(Y("sol"), 16, -4, -170), "Dark rocks, rare earths, and nobody at all."));
             Work("alphacen", new[] { gilt }, none); Work("gliese887", new[] { slag }, none); Work("gliese1061", none, none); Work("gliese876", new[] { barge }, none);
-            Work("lalande", new[] { tanker }, none, Field(Y("lalande"), "White Roads", new Vector3(-5, 1, 32), "Ice as far as the lamps reach. Slow money, but certain."), Field(Y("lalande"), "Under Ledger", new Vector3(10, -3, -128), "Darker rocks, better cargo, and disputed since the first winter."));
+            Work("lalande", new[] { tanker }, none, Field(Y("lalande"), "White Roads", Along(Y("lalande"), -5, 1, 32), "Ice as far as the lamps reach. Slow money, but certain."), Field(Y("lalande"), "Under Ledger", Along(Y("lalande"), 10, -3, -128), "Darker rocks, better cargo, and disputed since the first winter."));
             Work("yzceti", none, new[] { watch }); Work("teegarden", none, new[] { page, stove });
-            Work("wolf1061", new[] { ninth }, new[] { division }, Field(Y("wolf1061"), "Ottilie's Mile", new Vector3(-7, 2, 36), "Within sight of the bell. Almost safe, almost empty."), Field(Y("wolf1061"), "Platinum Row", new Vector3(12, -2, -140), "The best rocks in eleven systems. Bring a friend with guns."));
+            Work("wolf1061", new[] { ninth }, new[] { division }, Field(Y("wolf1061"), "Ottilie's Mile", Along(Y("wolf1061"), -7, 2, 36), "Within sight of the bell. Almost safe, almost empty."), Field(Y("wolf1061"), "Platinum Row", Along(Y("wolf1061"), 12, -2, -140), "The best rocks in eleven systems. Bring a friend with guns."));
         }
     }
 }

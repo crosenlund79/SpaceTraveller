@@ -17,8 +17,7 @@ MonoBehaviour:
   type: 3
   size: 0
   role: 4
-  description: Short-range survey dish. Tells you what a rock is made of, if you
-    are patient.
+  description: Short-range survey dish. Tells you what a rock is made of, if you are patient.
   mass: 120
   power: -4
   heat: 1
@@ -46,6 +45,7 @@ MonoBehaviour:
   armour: 0
   structure: 0
   cargoUnits: 0
+  quirk: 0
   parts:
   - id: body
     parent: 

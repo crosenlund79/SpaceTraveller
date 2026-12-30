@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83e96817d3755f34288e8733caf3e99e, type: 3}
+  m_Name: System
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.StarSystemDefinition
+  id: gliese887
+  displayName: Gliese 887
+  starClass: RED DWARF
+  description: Four heavy worlds, and the furnaces that feed on everybody else's rocks.
+  purpose: HEAVY INDUSTRY
+  economy: Smelts ore into metal and metal into machines. Has no belt of its own, and imports every tonne it melts.
+  people: About sixty thousand
+  danger: Busy and patrolled. Hijackers wait where the loaded freighters come out.
+  kmPerAU: 26000
+  orbitPower: 1
+  star: {fileID: 11400000, guid: 5a77557b3e221f146bda769951f130c1, type: 2}
+  planets:
+  - {fileID: 11400000, guid: bd3a58c386c5f6941be008fa325d2043, type: 2}
+  - {fileID: 11400000, guid: 38ad5e7548bde2f4e8a9ad3ecd29382a, type: 2}
+  - {fileID: 11400000, guid: b1792527fb8c1f446ac780dd762cacec, type: 2}
+  - {fileID: 11400000, guid: 0afeef90499d41846bc1bd4aa378ea61, type: 2}
+  belt:
+    displayName: 
+    orbitKm: 0
+    halfWidthKm: 0
+    halfHeightKm: 0
+    seed: 0
+    description: 
+    mixture:
+      stony: 0
+      stonyIron: 0
+      metallic: 0
+      carbonaceous: 0
+      icy: 0
+  farSuns: []
+  sites:
+  - {fileID: 11400000, guid: 1ad46ceef6a137f4c865a1088fdffa40, type: 2}
+  - {fileID: 11400000, guid: 4000edb3a87d50048b9210efa357715b, type: 2}
+  fields: []
+  salvage:
+  - {fileID: 11400000, guid: 7192e4b553f940a489d48e2e2ff7c7ca, type: 2}
+  discoveries: []
+  traffic:
+    haulers: 6
+    miners: 0
+    patrols: 2
+    raiders: 2
+  lightColor: {r: 1, g: 0.83, b: 0.66, a: 1}
+  lightIntensity: 2.5
+  lightReferenceKm: 5512
+  arrivalSite: {fileID: 11400000, guid: 1ad46ceef6a137f4c865a1088fdffa40, type: 2}
+  arrivalOffsetKm: {x: 22, y: 8, z: 52}

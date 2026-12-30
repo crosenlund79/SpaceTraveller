@@ -19,13 +19,13 @@ MonoBehaviour:
     semiMajorAxisAU: 1.165
     periodDays: 727.562
     minMassEarth: 16
+    measured: 0
     radiusEarthEstimate: 4.2
     massSun: 0
     radiusSun: 0
     temperatureK: 0
     distanceLightYears: 0
-    source: 'Feng et al. 2020 (planet b first reported by Burt et al. 2014), NASA
-      Exoplanet Archive. Radial velocity: minimum mass only.'
+    source: 'Feng et al. 2020 (planet b first reported by Burt et al. 2014), NASA Exoplanet Archive. Radial velocity: minimum mass only.'
     periodError: 12.198
     axisError: 0.023
     massError: 4.1
@@ -39,12 +39,11 @@ MonoBehaviour:
   surface: 1
   synchronous: 0
   dayHours: 17
-  description: The outer giant, two years to an orbit and nearly dark. Imagined as
-    deep teal cloud under a pale haze. Farlight hangs above it.
-  unknown: 'Radius, density, surface, atmosphere and rotation have not been measured.
-    The orbit is uncertain: eccentricity 0.40 plus or minus 0.22.'
-  assumption: A Neptune-like giant without a surface to land on, judging by its mass.
-    The game draws a circular orbit and an invented day.
+  description: The outer giant, two years to an orbit and nearly dark. Imagined as deep teal cloud under a pale haze. Farlight hangs above it.
+  unknown: 'Radius, density, surface, atmosphere and rotation have not been measured. The orbit is uncertain: eccentricity 0.40 plus or minus 0.22.'
+  assumption: A Neptune-like giant without a surface to land on, judging by its mass. The game draws a circular orbit and an invented day.
+  parent: {fileID: 0}
+  moonOrbitKm: 0
   look:
     lowland: {r: 0.11764706, g: 0.25882354, b: 0.32156864, a: 1}
     highland: {r: 0.49803922, g: 0.69803923, b: 0.7372549, a: 1}
@@ -57,3 +56,8 @@ MonoBehaviour:
     frost: 0
     atmosphereStrength: 0.75
     seed: 89
+    ocean: 0
+    clouds: 0
+    lights: 0
+    rings: {x: 0, y: 0}
+    tilt: 0

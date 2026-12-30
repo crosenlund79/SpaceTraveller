@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3087f89a0a919141bfbb8ee533924b6, type: 3}
+  m_Name: Rime
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.EnvironmentProfile
+  id: rime
+  displayName: Rime
+  kind: 2
+  kitStyle: lodge
+  terrain:
+    low: {r: 0.27450982, g: 0.25882354, b: 0.29803923, a: 1}
+    high: {r: 0.54901963, g: 0.5411765, b: 0.57254905, a: 1}
+    accent: {r: 0.43137255, g: 0.39215687, b: 0.47058824, a: 1}
+    rockTint: {r: 0.6901961, g: 0.6509804, b: 0.68235296, a: 1}
+    lava: 0
+    frost: 1
+    craters: 0.3
+    relief: 0.9
+    smoothness: 0.55
+    seed: 97
+    volcanoes: 0
+  sky:
+    density: 0.45
+    horizon: {r: 0.72156864, g: 0.5647059, b: 0.54901963, a: 1}
+    zenith: {r: 0.14901961, g: 0.14901961, b: 0.24313726, a: 1}
+    sunset: {r: 1, g: 0.5411765, b: 0.3529412, a: 1}
+    haze: 0.06
+  weather: 2
+  weatherAmount: 0.4
+  ambience: amb_wind
+  hazards: About minus 110 degrees in the open. Metal breaks, seals crack, tempers go.
+  shielding: Everything stands on legs, so that the warmth of the rooms does not melt the ground under them.
+  known: Orbit and minimum mass of Teegarden's Star d; about 160 K if dark and without air.
+  assumed: Thin air and frozen carbon dioxide at the surface.
+  styled: Snow, colours and hills.

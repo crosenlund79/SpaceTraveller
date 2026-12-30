@@ -16,8 +16,7 @@ MonoBehaviour:
   displayName: Pulse lance
   slot: weapon
   model: weapon_pulse
-  description: Bolts of plasma, almost as fast as the eye. Strips a shield, tickles
-    a hull.
+  description: Bolts of plasma, almost as fast as the eye. Strips a shield, tickles a hull.
   mass: 260
   power: -30
   heat: 26

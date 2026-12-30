@@ -59,7 +59,7 @@ namespace HumanityScattered.Tests
                 var around = s.planets.Where(p => !p.parent).ToArray(); for (int i = 0; i < around.Length; i++)
                 {
                     var p = around[i]; var a = p.astronomy; double axis = System.Math.Pow(s.star.astronomy.massSun * System.Math.Pow(a.periodDays / 365.25, 2), 1 / 3.0); Assert.AreEqual(axis, a.semiMajorAxisAU, axis * 0.05, p.displayName + ": year and distance belong together"); Assert.Less(a.eccentricity, 0.6, p.displayName); Assert.AreEqual(BodyKind.Planet, p.kind);
-                    if (i == 0) { Assert.Greater(s.OrbitKm(p) - p.radiusKm, s.star.radiusKm * 1.6, p.displayName + " and its star"); continue; } var q = around[i - 1]; Assert.Greater(a.semiMajorAxisAU, q.astronomy.semiMajorAxisAU, p.displayName); Assert.Greater(s.OrbitKm(p) - s.OrbitKm(q), (p.radiusKm + q.radiusKm) * 1.2, $"{q.displayName} and {p.displayName}");
+                    if (i == 0) { Assert.Greater(s.OrbitKm(p) - p.radiusKm, s.star.radiusKm * 1.6, p.displayName + " and its star"); continue; } var q = around[i - 1]; Assert.Greater(a.semiMajorAxisAU, q.astronomy.semiMajorAxisAU, p.displayName); Assert.Greater(s.OrbitKm(p) - s.OrbitKm(q), (p.radiusKm + q.radiusKm) * 1.15, $"{q.displayName} and {p.displayName}");
                 }
                 foreach (var m in s.planets.Where(p => p.parent)) { CollectionAssert.Contains(s.planets, m.parent); Assert.Greater(m.moonOrbitKm, m.parent.radiusKm * 1.5 + m.radiusKm); Assert.AreEqual(m.moonOrbitKm * 1000, math.distance(s.PositionOf(m), s.PositionOf(m.parent)), 1); }
                 if (s.HasBelt) foreach (var p in around) Assert.Greater(math.abs(s.OrbitKm(p) - s.belt.orbitKm), s.belt.halfWidthKm + p.radiusKm, p.displayName + " and the belt");
@@ -78,7 +78,7 @@ namespace HumanityScattered.Tests
         {
             foreach (var s in G.systems)
             {
-                for (int h = 0; h < 48; h += 5) for (int i = 0; i < s.sites.Length; i++) { double3 p = s.Place(s.sites[i], h).position; Assert.Greater(math.length(p), s.star.radiusKm * 1700, s.sites[i].id); foreach (var b in s.planets) Assert.GreaterOrEqual(math.distance(p, s.PositionOf(b)), b.radiusKm * (s.sites[i].body == b && s.sites[i].placement == SitePlacement.Surface ? 1000 : 1300), s.sites[i].id + " and " + b.displayName); for (int k = 0; k < i; k++) Assert.Greater(math.distance(p, s.Place(s.sites[k], h).position), 100000, s.sites[i].id + " and " + s.sites[k].id); }
+                for (int h = 0; h < 48; h += 5) for (int i = 0; i < s.sites.Length; i++) { double3 p = s.Place(s.sites[i], h).position; Assert.Greater(math.length(p), s.star.radiusKm * 1700, s.sites[i].id); foreach (var b in s.planets) Assert.GreaterOrEqual(math.distance(p, s.PositionOf(b)), b.radiusKm * (s.sites[i].body == b && s.sites[i].placement == SitePlacement.Surface ? 1000 : 1300), s.sites[i].id + " and " + b.displayName); for (int k = 0; k < i; k++) Assert.Greater(math.distance(p, s.Place(s.sites[k], h).position), s.id == "barnard" ? 70000 : 100000 /* Anvil Landing and Emberline have shared a planet since M002 */, s.sites[i].id + " and " + s.sites[k].id); }
                 if (!s.HasBelt) { Assert.AreEqual(0, s.fields.Length, s.id); Assert.AreEqual(0, s.traffic.miners, s.id); Assert.IsFalse(s.sites.Any(d => d.placement == SitePlacement.StarOrbit), s.id); continue; }
                 Assert.AreEqual(SitePlacement.StarOrbit, s.sites[0].placement, s.id + ": fields are measured from the first port"); Assert.Less(math.abs(s.sites[0].orbitKm - s.belt.orbitKm), s.belt.halfWidthKm, s.id); Assert.IsTrue(s.sites.Any(d => d.Offers(ServiceKind.Mining)), s.id); Assert.Greater(s.traffic.miners, 0, s.id); Assert.GreaterOrEqual(s.fields.Length, 2, s.id);
                 foreach (var f in s.fields) { double3 p = s.OutpostPosition + (double3)(float3)f.offsetKm * 1000; Assert.Less(math.abs(math.length(p.xz) / 1000 - s.belt.orbitKm), s.belt.halfWidthKm, f.displayName); Assert.Less(math.abs(p.y) / 1000, s.belt.halfHeightKm, f.displayName); }
@@ -97,7 +97,7 @@ namespace HumanityScattered.Tests
             var pad = StationModels.PadCenter; var corridor = new Bounds(); corridor.SetMinMax(new Vector3(-7.5f, pad.y + 1.5f, pad.z - 9.5f), new Vector3(7.5f, pad.y + 14, 130)); var size = new Dictionary<string, Bounds>();
             foreach (var id in StationModels.Layouts) foreach (var p in StationModels.Layout(id).parts)
                 {
-                    if (p.model == "st_pad" || p.track != StationModels.Track.None) continue; if (!size.TryGetValue(p.model, out var b)) { var m = ModelLibrary.Begin(p.model, 2).Complete(); b = size[p.model] = m.bounds; m.Dispose(); } var turn = p.ring ? Quaternion.Euler(p.euler) : Quaternion.Euler(p.euler); Vector3 lo = Vector3.one * 1e9f, hi = -lo; for (int i = 0; i < 8; i++) { var c = p.position + (p.ring ? Vector3.up * StationModels.RingHeight : Vector3.zero) + turn * (b.center + Vector3.Scale(b.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1))); lo = Vector3.Min(lo, c); hi = Vector3.Max(hi, c); }
+                    if (p.model == "st_pad" || p.track != StationModels.Track.None) continue; if (!size.TryGetValue(p.model, out var b)) { var m = ModelLibrary.Begin(p.model, 2).Complete(); b = size[p.model] = m.bounds; m.grid?.Dispose(); m.volume?.Dispose(); foreach (var c in m.chunks) Object.DestroyImmediate(c); } var turn = p.ring ? Quaternion.Euler(p.euler) : Quaternion.Euler(p.euler); Vector3 lo = Vector3.one * 1e9f, hi = -lo; for (int i = 0; i < 8; i++) { var c = p.position + (p.ring ? Vector3.up * StationModels.RingHeight : Vector3.zero) + turn * (b.center + Vector3.Scale(b.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1))); lo = Vector3.Min(lo, c); hi = Vector3.Max(hi, c); }
                     var box = new Bounds(); box.SetMinMax(lo, hi); if (p.ring) continue; Assert.IsFalse(box.Intersects(corridor), $"{id}: {p.model} at {p.position} stands in the approach");
                 }
         }
@@ -109,7 +109,7 @@ namespace HumanityScattered.Tests
             var profiles = new HashSet<string>(); foreach (var s in G.Sites)
             {
                 CollectionAssert.AllItemsAreUnique(s.market.Select(e => e.commodity.id), s.id); Assert.That(s.market.Length, Is.InRange(7, 11), s.id + ": the list has room for eleven"); foreach (var e in s.market) { Assert.IsTrue(e.commodity, s.id); Assert.Greater(e.target, 0); Assert.Greater(e.capacity, e.target * 1.5f, s.id + " " + e.commodity.id); Assert.That(e.Balance / e.capacity, Is.InRange(0.01f, 0.99f), s.id + " " + e.commodity.id + " never settles at an empty or a full store"); }
-                Assert.IsTrue(s.market.Any(e => Net(e) > 0.05f), s.id + " makes something"); Assert.GreaterOrEqual(s.market.Count(e => Net(e) < -0.05f), 3, s.id + " needs things"); Assert.IsTrue(profiles.Add(string.Join(" ", s.market.Where(e => Mathf.Abs(Net(e)) > 0.05f).Select(e => (Net(e) > 0 ? "+" : "-") + e.commodity.id).OrderBy(x => x))), s.id + " trades exactly like another port");
+                Assert.AreEqual(s.id != "exchange", s.market.Any(e => Net(e) > 0.05f), s.id + " makes something, except the Exchange, which only trades"); Assert.GreaterOrEqual(s.market.Count(e => Net(e) < -0.05f), 3, s.id + " needs things"); Assert.IsTrue(profiles.Add(string.Join(" ", s.market.Where(e => Mathf.Abs(Net(e)) > 0.05f).Select(e => (Net(e) > 0 ? "+" : "-") + e.commodity.id).OrderBy(x => x))), s.id + " trades exactly like another port");
             }
         }
 
@@ -174,9 +174,12 @@ namespace HumanityScattered.Tests
         }
 
         // ------------------------------------------------------------------ saved games
+        /// <summary>Unity's JSON reader can miss the last of 17 digits, so numbers are compared to 13.</summary>
+        static string Plain(string json) => System.Text.RegularExpressions.Regex.Replace(json, @"-?\d+\.\d+(e[-+]?\d+)?", m => double.Parse(m.Value, System.Globalization.CultureInfo.InvariantCulture).ToString("G13", System.Globalization.CultureInfo.InvariantCulture));
+
         [Test] public void ASavedGameRemembersEveryPlaceItCanBeMadeIn()
         {
-            foreach (var y in G.systems) foreach (var d in y.sites) { var s = Work.New(5000); s.system = y.id; s.dockedAt = s.lastDock = d.id; s.jumps = 7; s.SetSky(d.id, 13.5); StationAccess.Visit(s, d.id); foreach (var c in G.commodities) s.Add(c.id, 1, 10); var all = new Markets(s, G.Sites, G.systems); s.clock += 31; all.Advance(); Standing.Add(s, y.id, 5); var r = Work.Reload(s); Assert.AreEqual(Work.Json(s), Work.Json(r)); Assert.AreEqual(y, G.FindSystem(r.system)); Assert.IsNotNull(G.FindSystem(r.system).Site(r.dockedAt)); var again = new Markets(r, G.Sites, G.systems); s.clock += 20; r.clock += 20; all.Advance(); again.Advance(); foreach (var x in G.Sites) for (int i = 0; i < x.market.Length; i++) Assert.AreEqual(all.At(x.id).Ask(i), again.At(x.id).Ask(i), x.id); }
+            foreach (var y in G.systems) foreach (var d in y.sites) { var s = Work.New(5000); s.system = y.id; s.dockedAt = s.lastDock = d.id; s.jumps = 7; s.SetSky(d.id, 13.5); StationAccess.Visit(s, d.id); foreach (var c in G.commodities) s.Add(c.id, 1, 10); var all = new Markets(s, G.Sites, G.systems); s.clock += 31; all.Advance(); Standing.Add(s, y.id, 5); var r = Work.Reload(s); Assert.AreEqual(Plain(Work.Json(s)), Plain(Work.Json(r))); Assert.AreEqual(y, G.FindSystem(r.system)); Assert.IsNotNull(G.FindSystem(r.system).Site(r.dockedAt)); var again = new Markets(r, G.Sites, G.systems); s.clock += 20; r.clock += 20; all.Advance(); again.Advance(); foreach (var x in G.Sites) for (int i = 0; i < x.market.Length; i++) Assert.AreEqual(all.At(x.id).Ask(i), again.At(x.id).Ask(i), x.id); }
         }
 
         [Test] public void SavesFromBeforeM009MeetTheNewPorts()

@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83e96817d3755f34288e8733caf3e99e, type: 3}
+  m_Name: System
+  m_EditorClassIdentifier: HumanityScattered.Game::HumanityScattered.Data.StarSystemDefinition
+  id: yzceti
+  displayName: YZ Ceti
+  starClass: FLARE STAR
+  description: Three small worlds in the arms of a star that loses its temper.
+  purpose: ENERGY AND SHIELDING
+  economy: Charges cells from flares and bakes the tiles that survive them. Buys metal, magnets, food, and medicine against the dose.
+  people: About three thousand, underground
+  danger: The star itself. Smugglers like it here, because nobody else flies on an amber lamp.
+  kmPerAU: 100000
+  orbitPower: 1
+  star: {fileID: 11400000, guid: a1d5585cb63837345859062fe1039aaf, type: 2}
+  planets:
+  - {fileID: 11400000, guid: 55afdded54d83ca498cf129a8552e03d, type: 2}
+  - {fileID: 11400000, guid: 26ed4710497b4e44a93886934c5bd463, type: 2}
+  - {fileID: 11400000, guid: af00355cedfbc8e439826d543e9ca7bc, type: 2}
+  belt:
+    displayName: 
+    orbitKm: 0
+    halfWidthKm: 0
+    halfHeightKm: 0
+    seed: 0
+    description: 
+    mixture:
+      stony: 0
+      stonyIron: 0
+      metallic: 0
+      carbonaceous: 0
+      icy: 0
+  farSuns: []
+  sites:
+  - {fileID: 11400000, guid: 382487aeb7a9343479d2f13b7d3d2c5f, type: 2}
+  fields: []
+  salvage: []
+  discoveries:
+  - {fileID: 11400000, guid: 8904d36b7b547ec4ba2e067e246540e4, type: 2}
+  traffic:
+    haulers: 2
+    miners: 0
+    patrols: 1
+    raiders: 1
+  lightColor: {r: 1, g: 0.79, b: 0.6, a: 1}
+  lightIntensity: 3
+  lightReferenceKm: 2851
+  arrivalSite: {fileID: 11400000, guid: 382487aeb7a9343479d2f13b7d3d2c5f, type: 2}
+  arrivalOffsetKm: {x: -10, y: 66, z: 60}

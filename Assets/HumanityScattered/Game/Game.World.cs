@@ -36,7 +36,7 @@ namespace HumanityScattered
             ApplySettings(); yield return null;
 
             save = forceNew ? null : SaveData.Read(SavePath); forceNew = false; hadSave = save != null && assets.FindSystem(save.system) && save.ships.All(s => assets.Ship(s.id)); if (!hadSave) save = SaveData.New(assets.starterShip.id, assets.system.id);
-            save.cargo.RemoveAll(c => !assets.Commodity(c.id)); save.aboard.RemoveAll(i => !assets.Module(i.module)); markets = new Markets(save, assets.Sites); var sys = assets.FindSystem(save.system); var hull = assets.Ship(save.activeShip);
+            save.cargo.RemoveAll(c => !assets.Commodity(c.id)); save.aboard.RemoveAll(i => !assets.Module(i.module)); markets = new Markets(save, assets.Sites, assets.systems); var sys = assets.FindSystem(save.system); var hull = assets.Ship(save.activeShip);
             ModelCache.Salt = (uint)Animator.StringToHash(typeof(ModelCache).Module.ModuleVersionId.ToString()); ModelCache.Folder = System.IO.Path.Combine(Application.persistentDataPath, "models"); ModelLibrary.Init(assets); StationModels.Register(); AsteroidField.RegisterModels(); foreach (var s in assets.Sites) ConcourseKit.Register(s);
             var hardware = assets.modules.SelectMany(m => m.parts).Select(p => p.model).Concat(assets.components.Select(c => c.model)).Where(m => !string.IsNullOrEmpty(m)).Distinct().SelectMany(m => Enumerable.Range(0, ModelLibrary.Get(m).lods).Select(l => (m, l)));
             var jobs = SystemWorld.Models(sys).Concat(HullModels(hull)).Concat(hardware).Concat(assets.commodities.Select(c => (c.model, 0))).Concat(assets.npcShips.SelectMany(HullModels)).Concat(Boarding.Models(assets)).ToList(); yield return LoadModels(jobs, (f, n) => Progress(0.9f * f, f < 0.1f ? "LAYING THE KEEL" : f < 0.7f ? "OPENING THE PORTS" : "SCATTERING THE BELT"));
@@ -58,16 +58,18 @@ namespace HumanityScattered
         static IEnumerable<(string, int)> HullModels(ShipDefinition d) { foreach (var id in d.sections.Select(q => q.modelId).Append(d.hullModel).Where(m => !string.IsNullOrEmpty(m)).Distinct()) for (int l = 0; l < ModelLibrary.Get(id).lods; l++) yield return (id, l); }
 
         /// <summary>Builds the models that are not in the library yet, a few at a time.</summary>
-        internal static IEnumerator LoadModels(IEnumerable<(string id, int lod)> want, System.Action<float, int> progress = null, int atOnce = 5)
+        internal static IEnumerator LoadModels(IEnumerable<(string id, int lod)> want, System.Action<float, int> progress = null, int atOnce = 5, System.Func<bool> stop = null)
         {
-            var jobs = want.Distinct().Where(j => ModelLibrary.Model(j.id, j.lod) == null).ToList(); var active = new List<(string id, int lod, VoxelBuild b)>(); int started = 0, done = 0; if (jobs.Count == 0) yield break; GameClock.LoadBegins();
+            // With a way to stop it is work beside the game: what has begun is finished, nothing new is started, and the game's clock does not wait for it.
+            var jobs = want.Distinct().Where(j => ModelLibrary.Model(j.id, j.lod) == null).ToList(); var active = new List<(string id, int lod, VoxelBuild b)>(); int started = 0, done = 0; if (jobs.Count == 0) yield break; if (stop == null) GameClock.LoadBegins();
             while (done < jobs.Count)
             {
+                if (stop != null && stop()) { if (active.Count == 0) yield break; started = jobs.Count; }
                 while (active.Count < atOnce && started < jobs.Count) { var j = jobs[started++]; active.Add((j.id, j.lod, ModelLibrary.Begin(j.id, j.lod))); }
                 for (int i = active.Count - 1; i >= 0; i--) if (active[i].b.Poll()) { ModelLibrary.Store(active[i].id, active[i].lod, active[i].b.Result); active.RemoveAt(i); done++; }
                 progress?.Invoke(done / (float)jobs.Count, jobs.Count); yield return null;
             }
-            GameClock.LoadEnds();
+            if (stop == null) GameClock.LoadEnds();
         }
 
         T Child<T>(string n) where T : Component { var g = new GameObject(n); g.transform.SetParent(transform, false); return g.AddComponent<T>(); }
@@ -122,7 +124,9 @@ namespace HumanityScattered
             Save(); yield return null; yield return null; hud.FadeTo(0); busy = false; hud.Message($"{d.displayName.ToUpperInvariant()} IS ON THE PAD. SHE IS YOURS TO FLY", 6); Speak("ship_new");
         }
 
-        public OwnershipResult Acquire(string id) { var d = assets.Ship(id); var r = Ownership.Acquire(save, id, d.price); if (r == OwnershipResult.Ok) Save(); return r; }
+        public OwnershipResult Acquire(string id) { var d = assets.Ship(id); var r = Ownership.Acquire(save, id, ShipPrice(d)); if (r == OwnershipResult.Ok) Save(); return r; }
+        /// <summary>What a ship costs at the port where the pilot stands.</summary>
+        public int ShipPrice(ShipDefinition d) => Docked ? station.site.ShipPrice(d) : d.price;
         /// <summary>Call after every trade: hold, mass and saved game follow.</summary>
         public void AfterTrade() { ShowCargo(); Save(); }
 
@@ -225,19 +229,23 @@ namespace HumanityScattered
 
         // ------------------------------------------------------------------ between the stars
         /// <summary>Game hours a fold takes on the ship's clock. Fiction.</summary>
-        public static double FoldHours(StarSystemDefinition a, StarSystemDefinition b) => 2 + 0.4 * StarSystemDefinition.LightYearsBetween(a.star.astronomy, b.star.astronomy);
+        public static double FoldHours(StarSystemDefinition a, StarSystemDefinition b) => a.FoldHoursTo(b);
+
+        bool prefetching, prefetchStop;
+        /// <summary>The companion plots for a while before the ship leaves. In that time the destination's halls and stations are read, one at a time, so the fold itself is short.</summary>
+        IEnumerator Prefetch(StarSystemDefinition to) { if (prefetching) yield break; prefetching = true; prefetchStop = false; yield return LoadModels(SystemWorld.Models(to), null, 1, () => prefetchStop || !fold.Busy); prefetching = false; }
 
         void OnFold(FoldState s)
         {
             var to = fold.Destination; ship.controlsLocked = s != FoldState.Idle && s != FoldState.Plotting; if (ship.controlsLocked) ship.throttle = 0;
             switch (s)
             {
-                case FoldState.Plotting: Companion("fold_plotting", $"PLOTTING THE FOLD TO {to.star.displayName.ToUpperInvariant()}. {StarSystemDefinition.LightYearsBetween(system.star.astronomy, to.star.astronomy):0.0} LIGHT-YEARS", 6); break;
+                case FoldState.Plotting: StartCoroutine(Prefetch(to)); Companion("fold_plotting", $"PLOTTING THE FOLD TO {to.star.displayName.ToUpperInvariant()}. {StarSystemDefinition.LightYearsBetween(system.star.astronomy, to.star.astronomy):0.0} LIGHT-YEARS", 6); break;
                 case FoldState.Aligning: audioDirector.Play("ui.ok"); Companion("fold_solved", "SOLUTION FOUND. I HAVE THE HELM", 5); break;
                 case FoldState.Charging: Companion("fold_closing", "CLOSING THE FOLD", 4); break;
                 case FoldState.Folded: rig.Shake(1); StartCoroutine(Jump(to)); break;
                 case FoldState.Leaving: rig.Shake(0.8f); break;
-                case FoldState.Idle: if (justArrived) { justArrived = false; Save(); Companion("fold_arrived", $"WE ARE THROUGH. {target.name.ToUpperInvariant()} AHEAD, {Format.Distance(DistanceTo(target)).ToUpperInvariant()}", 7); } break;
+                case FoldState.Idle: if (justArrived) { justArrived = false; Save(); Companion(Welcome(system.id, save.heard), $"WE ARE THROUGH. {target.name.ToUpperInvariant()} AHEAD, {Format.Distance(DistanceTo(target)).ToUpperInvariant()}", 7); } break;
             }
         }
         bool justArrived;
@@ -245,13 +253,15 @@ namespace HumanityScattered
         IEnumerator Jump(StarSystemDefinition to)
         {
             while (fold.Closed < 1) yield return null; float t0 = Time.realtimeSinceStartup; StoreRocks();
-            foreach (var s in world.stations) save.SetSky(s.site.id, s.skyHours); save.clock += FoldHours(system, to); save.jumps++; markets.Advance(); yield return LoadModels(SystemWorld.Models(to), null, 3);
+            foreach (var s in world.stations) save.SetSky(s.site.id, s.skyHours); save.clock += FoldHours(system, to); save.jumps++; markets.Advance(); prefetchStop = true; while (prefetching) yield return null; int ready = SystemWorld.Models(to).Count(m => ModelLibrary.Model(m.id, m.lod) != null), all = SystemWorld.Models(to).Count(); yield return LoadModels(SystemWorld.Models(to), null, 3);
             // The exchange: no frame shows it, the fold is closed all around the ship.
             var (at, facing) = to.Place(to.arrivalSite, save.SkyHours(to.arrivalSite.id)); double3 arrive = at + (double3)(float3)(facing * to.arrivalOffsetKm) * 1000; var old = world; worldReady = false; boarding.Reset(); traffic.Clear(); missions.NewSystem(); Locked = null; docking.Reset(); ship.controlsLocked = true; docking.Leave(); if (old.surface) SurfaceView.Clear(old.view); old.gameObject.SetActive(false); Destroy(old.gameObject);
             WorldSpace.MoveTo(arrive - (double3)(float3)ship.transform.position); world = Child<SystemWorld>(to.displayName); var build = world.Build(to, save, assets, PlanetTexture); build.MoveNext(); target = targets[0]; fx.SetWorld(world); hud.NewSystem(); menus.NewSystem(); yield return null; while (build.MoveNext()) yield return null;
             int tiles = 3; while (!view.BakeSome(tiles)) { yield return null; tiles = Mathf.Clamp(Time.unscaledDeltaTime < 0.04f ? tiles + 1 : tiles * 2 / 3, 1, 48); }
             EnterWorld(); target = world.TargetOf(world.Find(to.arrivalSite.id)); var look = Quaternion.LookRotation((Vector3)(float3)(target.position - ship.WorldPosition)); ship.transform.rotation = look; ship.state.rotation = look; ship.state.velocity = 0; rig.SnapChase(); course = null; field.Prime(ship.WorldPosition); fx.Carried(0, true);
-            justArrived = true; fold.arrivalReady = true; Debug.Log($"[HS] {to.displayName} built in {Time.realtimeSinceStartup - t0:0.0} s");
+            // The halls and stations of the system left behind are read again from disk when somebody goes back.
+            var needed = new HashSet<string>(SystemWorld.Models(to).Select(m => m.id)); int dropped = ModelLibrary.Evict(id => !id.StartsWith("hall_") && !id.StartsWith("st_") || needed.Contains(id));
+            justArrived = true; fold.arrivalReady = true; Debug.Log($"[HS] {to.displayName} built in {Time.realtimeSinceStartup - t0:0.0} s, {ready} of {all} models were ready, {dropped} let go");
         }
 
         string TuningPath => Path.Combine(Application.persistentDataPath, ship.def == assets.starterShip ? "flight-tuning.json" : $"flight-tuning-{ship.def.id}.json");

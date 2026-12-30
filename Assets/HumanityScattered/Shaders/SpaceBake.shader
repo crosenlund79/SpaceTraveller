@@ -14,6 +14,9 @@ Shader "Hidden/HS/SpaceBake"
         float3 Terrain(float3 d) { return SAMPLE_TEXTURECUBE_LOD(_Height, sampler_Height, d, 0).xyz; }
         int _Face; float _Size;
         float4 _Low, _High, _Accent; float4 _P0; // craters, ridges, lava, frost
+        float4 _P1; // share under water, white cloud, city lights, 1: it turns, so its cold is at the poles
+        float Water(float h, float3 d) { return _P1.x > 0 ? smoothstep(0.03, -0.03, h - lerp(-0.45, 0.45, _P1.x) - 0.10 * fbm(d * 9 + _Seed, 4)) : 0; }
+        float White(float3 d) { float3 q = d * float3(1, 1.7, 1); float3 w = float3(fbm(q * 2.2 + _Seed, 4), fbm(q * 2.2 + 17 + _Seed, 4), fbm(q * 2.2 + 41 + _Seed, 4)); return saturate(smoothstep(0.34 - 0.52 * _P1.y, 0.78 - 0.52 * _P1.y, fbm(q * 3.1 + w * 2.6, 7) + 0.25 * abs(d.y))) * saturate(_P1.y * 2.5); }
         float _Seed, _Bands; // bands > 0: a giant, all cloud
         float4 _Rect; // tile in 0..1 of the face: min xy, max zw
         float4 vert(uint id : SV_VertexID) : SV_POSITION
@@ -83,11 +86,13 @@ Shader "Hidden/HS/SpaceBake"
                 c = lerp(c, _Accent.rgb, acc * 0.75);
                 c *= 0.78 + 0.5 * saturate(fbm(d * 40, 3) + 0.5);
                 c = lerp(c, _High.rgb * 1.35, saturate(ray) * _P0.x * 0.55);
-                float cold = smoothstep(0.35, -0.35, d.z + fbm(d * 5, 5) * 0.7); // far from the substellar point
+                float wet = Water(h, d); c = lerp(c, float3(0.016, 0.042, 0.070) * (0.8 + 0.6 * saturate(fbm(d * 3, 4) + 0.5)), wet);
+                float cold = _P1.w > 0.5 ? smoothstep(0.74, 0.90, abs(d.y) + fbm(d * 6, 5) * 0.22) : smoothstep(0.35, -0.35, d.z + fbm(d * 5, 5) * 0.7); // at the poles, or far from the substellar point
                 c = lerp(c, float3(0.62, 0.70, 0.76), cold * _P0.w * smoothstep(0.2, 0.7, t + 0.15));
                 float hot = smoothstep(0.15, 0.95, d.z + fbm(d * 3, 4) * 0.5) * _P0.z;
                 c = lerp(c, c * 0.35, hot * 0.7);
-                return float4(saturate(c), saturate(h * 0.4 + 0.5));
+                float white = _P1.y > 0 ? White(d) : 0; c = lerp(c, float3(0.72, 0.73, 0.74), white * 0.92);
+                return float4(saturate(c), _P1.x > 0 ? wet * (1 - white) : 0);
             }
             ENDHLSL
         }
@@ -104,6 +109,9 @@ Shader "Hidden/HS/SpaceBake"
                 float3 n = normalize(d - (t * (h1 - h0) + b * (h2 - h0)) / e * (_Bands > 0 ? 0.004 : 0.045));
                 float hot = smoothstep(0.05, 0.9, d.z + fbm(d * 3, 4) * 0.6);
                 float lava = saturate(c0 * hot * 1.6 + smoothstep(0.55, 0.9, hot * (0.5 - h0 * 0.8)) * 0.35) * _P0.z;
+                if (_P1.x > 0) n = normalize(lerp(n, d, Water(h0, d)));
+                if (_P1.y > 0) n = normalize(lerp(n, d, 0.7 * White(d)));
+                if (_P1.z > 0) { float dry = 1 - Water(h0, d), region = smoothstep(0.02, 0.35, fbm(d * 5 + 3, 4)); lava = max(lava, _P1.z * dry * region * (0.35 * saturate(fbm(d * 38, 4) * 2) + pow(saturate(gnoise(d * 95) * 1.9), 2) + pow(saturate(gnoise(d * 210) * 1.7), 2)) * smoothstep(0.85, 0.6, abs(d.y))); }
                 return float4(n * 0.5 + 0.5, lava);
             }
             ENDHLSL

@@ -1,5 +1,6 @@
 using System.Linq;
 using HumanityScattered.Data;
+using UnityEditor;
 using UnityEngine;
 
 namespace HumanityScattered.EditorTools
@@ -24,7 +25,7 @@ namespace HumanityScattered.EditorTools
             var nickel = C("nickel_iron", "Nickel-iron", "billet", 70, 480, "cargo_nickel", "#A8A39B", "Native metal, cut from metallic rocks. Goes into the furnace as it is.");
             var rare = C("rare_earths", "Rare earths", "drum", 210, 240, "cargo_rare", "#B7C46A", "Concentrate for magnets, lamps and sensors. Dark rocks have the most.");
             var platinum = C("platinoids", "Platinum metals", "case", 480, 160, "cargo_platinum", "#DDE6EE", "Platinum, iridium and their cousins, from metallic rocks. A little is a lot.");
-            g.commodities = new[] { cells, ore, nickel, metals, water, food, electronics, pharma, shielding, rare, platinum };
+            g.commodities = new[] { cells, ore, nickel, metals, water, food, electronics, pharma, shielding, rare, platinum }; NeighbourGoods(g);
 
             // ---------------------------------------------------------------- environments
             EnvironmentProfile E(string id, System.Action<EnvironmentProfile> f) => Data<EnvironmentProfile>("Environments/" + char.ToUpperInvariant(id[0]) + id.Substring(1), e => { e.id = id; f(e); });
@@ -40,7 +41,7 @@ namespace HumanityScattered.EditorTools
             var frozen = E("frozen", e => { e.displayName = "Frozen"; e.kind = EnvironmentKind.Frozen; e.kitStyle = "frozen"; e.weather = WeatherKind.Snow; e.weatherAmount = 0.7f; e.ambience = "amb_wind"; e.terrain = new TerrainLook { low = Hex("#3E4C57"), high = Hex("#66757F"), accent = Hex("#7197A8"), rockTint = Hex("#A8B8C2"), frost = 1, relief = 0.8f, craters = 0.15f, smoothness = 0.55f, seed = 27 }; e.sky = new SkyLook { density = 0.6f, horizon = Hex("#9FB6C6"), zenith = Hex("#26415C"), sunset = Hex("#E8A088"), haze = 0.10f }; e.hazards = "Cold, whiteout, brittle metal."; e.shielding = "Quilted insulation, heated seals, few and small windows."; e.known = "Nothing: this is a style, not a place."; e.assumed = "Volatile ices at the surface and enough air to carry snow."; e.styled = "Everything."; });
             var barren = E("barren", e => { e.displayName = "Barren"; e.kind = EnvironmentKind.Barren; e.kitStyle = "barren"; e.ambience = "amb_hall"; e.terrain = new TerrainLook { low = Hex("#4A4540"), high = Hex("#8E867B"), accent = Hex("#6B5D4C"), rockTint = Hex("#9A9084"), relief = 0.7f, craters = 1, smoothness = 0.15f, seed = 39 }; e.sky = new SkyLook { density = 0, horizon = Color.black, zenith = Color.black, sunset = Hex("#FFC890"), haze = 0 }; e.hazards = "Vacuum, dust, radiation."; e.shielding = "Concrete made from local ground."; e.known = "Nothing: this is a style, not a place."; e.assumed = "No atmosphere, so stars are visible by day and night falls at once."; e.styled = "Everything."; });
             var temperate = E("temperate", e => { e.displayName = "Temperate"; e.kind = EnvironmentKind.Temperate; e.kitStyle = "temperate"; e.weather = WeatherKind.Rain; e.weatherAmount = 0.35f; e.ambience = "amb_wind"; e.terrain = new TerrainLook { low = Hex("#4C4A34"), high = Hex("#8A8468"), accent = Hex("#5C6E48"), rockTint = Hex("#8C8674"), relief = 0.6f, smoothness = 0.35f, seed = 51 }; e.sky = new SkyLook { density = 1, horizon = Hex("#A9BDC8"), zenith = Hex("#38658F"), sunset = Hex("#FF9A5C"), haze = 0.05f }; e.hazards = "Weather."; e.shielding = "Ordinary walls and large windows."; e.known = "Nothing. No confirmed world is known to look like this."; e.assumed = "A dense atmosphere with water clouds."; e.styled = "Everything."; });
-            g.environments = new[] { orbital, hot, frozen, barren, temperate };
+            g.environments = new[] { orbital, hot, frozen, barren, temperate }; NeighbourEnvironments(g);
 
             // ---------------------------------------------------------------- shared bay furniture
             BayDefinition Counter(ServiceKind s, string clerk, int look, bool seated, string hello) => new BayDefinition { kind = BayKind.Counter, service = s, clerk = clerk, look = look, seated = seated, greeting = hello };
@@ -109,24 +110,25 @@ namespace HumanityScattered.EditorTools
                 s.id = "gliese687"; s.displayName = "Gliese 687"; s.starClass = "RED DWARF"; s.description = "Two giants and a great deal of dark. The only port is Farlight, above the outer giant."; s.kmPerAU = 6000; s.star = gj; s.planets = new[] { gb, gc }; s.sites = new[] { farlight };
                 s.lightColor = new Color(1f, 0.86f, 0.72f); s.lightIntensity = 1.75f; s.lightReferenceKm = 6990; s.arrivalSite = farlight; s.arrivalOffsetKm = new Vector3(-22, 9, 58);
             });
-            g.systems = new[] { g.system, gliese };
+            g.systems = new[] { g.system, gliese }.Concat(BuildNeighbours(g)).ToArray(); OldNeighbours(g); StarSystemDefinition Y(string id) => g.systems.First(y => y.id == id);
 
             // ---------------------------------------------------------------- the canonical map
             StarCatalogue.Entry S(string name, double pc, string type, double teff, double mass, double radius, double ra, double dec, string page, string text, StarSystemDefinition system = null) => new StarCatalogue.Entry { displayName = name, planets = text, system = system, astronomy = new AstronomicalData { distanceLightYears = pc * Ly, spectralType = type, temperatureK = teff, massSun = mass, radiusSun = radius, rightAscensionDeg = ra, declinationDeg = dec, url = page == null ? "" : Archive + page, source = page == null ? "" : "NASA Exoplanet Archive." } };
-            g.catalogue = Data<StarCatalogue>("Star Catalogue", c => c.entries = new[]
+            // Written every time: since M009 every entry has a system behind it, and an older asset does not know that.
+            g.catalogue = Data<StarCatalogue>("Star Catalogue", c => { }); g.catalogue.entries = new[]
             {
-                S("Sol", 0, "G2 V", 5772, 1, 1, 0, 0, null, "Earth and seven other planets. Quarantined: no lane is open."),
-                S("Alpha Centauri", 1.347491, "G2 V + K1 V + M5.5 V", 5801, 1.06, 1.25, 219.9204103, -60.8351471, "alpha%20centauri", "Proxima b: 11.19 days, at least 1.06 Earths. Proxima d: 5.12 days, at least 0.26 Earths."),
+                S("Sol", 0, "G2 V", 5772, 1, 1, 0, 0, null, "Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus and Neptune.", Y("sol")),
+                S("Alpha Centauri", 1.347491, "G2 V + K1 V + M5.5 V", 5801, 1.06, 1.25, 219.9204103, -60.8351471, "alpha%20centauri", "Proxima b: 11.18 days, at least 1.06 Earths. Proxima d: 5.12 days, at least 0.26 Earths. Both around the third star, 4.25 light-years from the Sun.", Y("alphacen")),
                 S("Barnard's Star", 1.82655, "M3.5-4 V", 3195, 0.162, 0.185, 269.4486144, 4.7379808, "Barnards%20star", "Four small planets in orbits of 2.3 to 6.7 days.", g.system),
-                S("Lalande 21185", 8.31 / Ly, "M1.5 V", 3601, 0.39, 0.392, 165.834471, 35.972317, "GJ-411", "b: 12.94 days, at least 2.69 Earths. HD 95735 c: about 2946 days, at least 13.6 Earths."),
-                S("Gliese 887", 3.28679, "M1 V", 3688, 0.495, 0.468, 346.5027573, -35.8473489, "GJ%20887", "Four planets, 4.4 to 50.8 days, at least 1.5 to 6.5 Earths."),
-                S("Gliese 1061", 3.67278, "M5.5 V", 2953, 0.12, 0.156, 54.0032486, -44.5143104, "GJ-1061", "Three planets, 3.2 to 13.1 days, about 1.1 to 1.8 Earths."),
-                S("YZ Ceti", 3.71207, "M4.5 V", 3151, 0.142, 0.157, 18.1330792, -16.9962434, "YZ+Cet", "Three planets in orbits under five days, at least 0.7 to 1.1 Earths."),
-                S("Teegarden's Star", 3.83078, "M7.0 V", 3034, 0.097, 0.12, 43.2691449, 16.8649024, "Teegarden%20d", "Three planets, 4.9 to 26.1 days, at least 0.8 to 1.2 Earths."),
-                S("Wolf 1061", 4.30592, "M3.5", 3342, 0.294, 0.307, 247.5748276, -12.6676866, "Wolf-1061", "Three planets, 4.9 to 217 days, at least 1.9 to 7.7 Earths."),
+                S("Lalande 21185", 8.3044 / Ly, "M1.5 V", 3719, 0.3899, 0.3685, 165.834471, 35.972317, "GJ-411", "b: 12.94 days, at least 2.69 Earths. c: about 2946 days, at least 13.6 Earths.", Y("lalande")),
+                S("Gliese 887", 3.28679, "M1 V", 3688, 0.495, 0.468, 346.5027573, -35.8473489, "GJ%20887", "Four planets, 4.4 to 50.8 days, at least 1.5 to 6.5 Earths.", Y("gliese887")),
+                S("Gliese 1061", 3.67278, "M5.5 V", 2953, 0.12, 0.156, 54.0032486, -44.5143104, "GJ-1061", "Three planets, 3.2 to 13.1 days, about 1.1 to 1.8 Earths.", Y("gliese1061")),
+                S("YZ Ceti", 3.71207, "M4.5 V", 3151, 0.142, 0.157, 18.1330792, -16.9962434, "YZ+Cet", "Three planets in orbits under five days, at least 0.7 to 1.1 Earths.", Y("yzceti")),
+                S("Teegarden's Star", 3.83078, "M7.0 V", 3034, 0.097, 0.12, 43.2691449, 16.8649024, "Teegarden%20d", "Three planets, 4.9 to 26.1 days, at least 0.8 to 1.2 Earths.", Y("teegarden")),
+                S("Wolf 1061", 4.30592, "M3.5", 3342, 0.294, 0.307, 247.5748276, -12.6676866, "Wolf-1061", "Three planets, 4.9 to 217 days, at least 1.9 to 7.7 Earths.", Y("wolf1061")),
                 S("Gliese 687", 4.54939, "M3.0 V", 3413, 0.413, 0.4183, 264.1041731, 68.3336741, "GJ-687", "Two giants: b, 38 days; c, 728 days. At least 17 and 16 Earths.", gliese),
-                S("Gliese 876", 4.67517, "M2.5 V", 3294, 0.32, 0.3, 343.3239737, -14.2665958, "GJ876", "Four planets; b and c are gas giants of 723 and 227 Earths."),
-            });
+                S("Gliese 876", 4.67517, "M2.5 V", 3294, 0.32, 0.3, 343.3239737, -14.2665958, "GJ876", "Four planets; b and c are gas giants of 723 and 227 Earths.", Y("gliese876")),
+            }; EditorUtility.SetDirty(g.catalogue);
         }
     }
 }

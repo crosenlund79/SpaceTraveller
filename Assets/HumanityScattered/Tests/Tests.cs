@@ -201,7 +201,8 @@ namespace HumanityScattered.Tests
 
     public class SettlementTests
     {
-        static IEnumerable<string> SiteIds => new[] { "kessler7", "anvil", "emberline", "farlight" };
+        static IEnumerable<string> SiteIds => new[] { "kessler7", "anvil", "emberline", "farlight", "breakers", "meridian", "hellas", "exchange", "keelhaven", "deeptally", "crucible", "ninefold", "greenshore", "flarewall", "rimewatch", "lowerclaims", "halden", "cloudmill" };
+        [Test] public void EveryPortIsOnTheListOfTheTests() => CollectionAssert.AreEquivalent(SiteIds, Load.Assets.Sites.Select(s => s.id));
         static SettlementDefinition Site(string id) => Load.Assets.Sites.First(s => s.id == id);
 
         [Test] public void EveryConcourseIsWalkableFromTheTunnelToEveryCounter([ValueSource(nameof(SiteIds))] string id)
@@ -319,7 +320,7 @@ namespace HumanityScattered.Tests
             foreach (var x in e.Where(x => x.displayName != "Sol")) { Assert.Greater(x.astronomy.distanceLightYears, 4, x.displayName); Assert.Less(x.astronomy.distanceLightYears, 16, x.displayName); Assert.IsFalse(string.IsNullOrEmpty(x.astronomy.source), x.displayName); }
         }
 
-        [Test] public void ImplementedWorldsNameTheirSourceAndTheirAssumptions() { foreach (var s in Load.Assets.systems) { StringAssert.StartsWith("http", s.star.astronomy.url); foreach (var p in s.planets) { StringAssert.StartsWith("http", p.astronomy.url, p.displayName); Assert.Greater(p.astronomy.massError, 0, p.displayName); Assert.IsFalse(string.IsNullOrEmpty(p.unknown) || string.IsNullOrEmpty(p.assumption), p.displayName); } } }
+        [Test] public void ImplementedWorldsNameTheirSourceAndTheirAssumptions() { foreach (var s in Load.Assets.systems) { StringAssert.StartsWith("http", s.star.astronomy.url); foreach (var p in s.planets) { StringAssert.StartsWith("http", p.astronomy.url, p.displayName); if (p.astronomy.measured) Assert.AreEqual("sol", s.id, "only the planets of the Sun have been measured"); else Assert.Greater(p.astronomy.massError, 0, p.displayName); Assert.IsFalse(string.IsNullOrEmpty(p.unknown) || string.IsNullOrEmpty(p.assumption), p.displayName); } } }
         [Test] public void DistanceBetweenTheTwoStarsIsReal() { var g = Load.Assets; double d = StarSystemDefinition.LightYearsBetween(g.systems[0].star.astronomy, g.systems[1].star.astronomy); Assert.That(d, Is.InRange(13.1, 13.5)); Debug.Log($"[HS] Barnard to Gliese 687: {d:0.00} ly"); }
         [Test] public void GiantOrbitsMatchKepler() { var s = Load.Assets.FindSystem("gliese687"); foreach (var p in s.planets) { double a = System.Math.Pow(s.star.astronomy.massSun * System.Math.Pow(p.astronomy.periodDays / 365.25, 2), 1 / 3.0); Assert.AreEqual(a, p.astronomy.semiMajorAxisAU, a * 0.04, p.displayName); } }
     }

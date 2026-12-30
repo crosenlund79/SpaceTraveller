@@ -42,7 +42,7 @@ namespace HumanityScattered.Space
             decal = new Material(a.decal); decal.SetTexture("_Tex", a.decals); decal.SetColor("_Color", Color.white);
             foreach (var b in view.bodies)
             {
-                bool star = b.def.kind == BodyKind.Star; targets.Add(new NavTarget { name = b.def.displayName, kind = star ? "RED DWARF" : b.def.surface == SurfaceClass.Giant ? "GIANT PLANET" : "ROCKY PLANET", body = b.def, position = b.position, radius = b.radius, arrival = b.radius * (star ? 2.2 : 1.1), description = b.def.description });
+                bool star = b.def.kind == BodyKind.Star; targets.Add(new NavTarget { name = b.def.displayName, kind = star ? sys.starClass : b.def.surface == SurfaceClass.Giant ? "GIANT PLANET" : "ROCKY PLANET", body = b.def, position = b.position, radius = b.radius, arrival = b.radius * (star ? 2.2 : 1.1), description = b.def.description });
             }
             foreach (var s in sys.sites)
             {

@@ -29,6 +29,11 @@ namespace HumanityScattered.Economy
 
         /// <summary>The look of a rock tells its class: these are the eight shapes of the belt.</summary>
         public static RockKind Kind(int variant) => variant switch { 1 => RockKind.StonyIron, 7 => RockKind.StonyIron, 2 => RockKind.Carbonaceous, 4 => RockKind.Carbonaceous, 5 => RockKind.Icy, 6 => RockKind.Metallic, _ => RockKind.Stony };
+        /// <summary>The shape a rock gets in a belt with its own mixture. Without one the shape stays as it was drawn, so old belts and the rocks remembered in saved games do not change.</summary>
+        public static int Shape(int drawn, uint dice, in BeltMixture m)
+        {
+            int sum = m.Total; if (sum <= 0) return drawn; int at = (int)(dice % (uint)sum); var kind = at < m.stony ? 0 : at < m.stony + m.stonyIron ? 1 : at < m.stony + m.stonyIron + m.metallic ? 2 : at < m.stony + m.stonyIron + m.metallic + m.carbonaceous ? 3 : 4; return kind == 0 ? 3 * (int)(dice / 977 % 2) : kind == 1 ? 1 + 6 * (int)(dice / 977 % 2) : kind == 2 ? 6 : kind == 3 ? 2 + 2 * (int)(dice / 977 % 2) : 5;
+        }
         public static string Name(RockKind k) => k switch { RockKind.Stony => "STONY (S)", RockKind.StonyIron => "STONY-IRON", RockKind.Metallic => "METALLIC (M)", RockKind.Carbonaceous => "CARBONACEOUS (C)", _ => "ICY" };
 
         static readonly float[][] Typical = // ore, nickel-iron, water, rare earths, platinum metals

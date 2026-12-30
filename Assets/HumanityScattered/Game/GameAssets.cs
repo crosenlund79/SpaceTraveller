@@ -7,7 +7,7 @@ namespace HumanityScattered
     public sealed class GameAssets : ScriptableObject
     {
         [Header("Shaders")]
-        public Shader voxelLit, voxelGlass, spaceBake, planet, atmosphere, redDwarf, corona, spaceSky, farPoints, asteroid, fx, decal, terrain, skyDome, fold;
+        public Shader voxelLit, voxelGlass, spaceBake, planet, atmosphere, redDwarf, corona, spaceSky, farPoints, asteroid, fx, decal, terrain, skyDome, fold, rings;
         [Header("Textures")]
         public Texture2D detail, detailNormal, glow, puff, decals;
         [Header("Fonts")]

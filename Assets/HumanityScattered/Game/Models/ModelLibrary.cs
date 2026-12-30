@@ -127,6 +127,9 @@ namespace HumanityScattered.Models
         public static VoxelModel Model(string id, int lod = 0) => Built.TryGetValue(Key(id, lod), out var m) ? m : null;
         public static void Store(string id, int lod, VoxelModel m) => Built[Key(id, lod)] = m;
 
+        /// <summary>Frees every built model that is not to be kept. Nothing on screen may still use the others.</summary>
+        public static int Evict(Func<string, bool> keep) { var gone = new List<string>(); foreach (var k in Built.Keys) { int at = k.IndexOf('#'); if (!keep(at < 0 ? k : k.Substring(0, at))) gone.Add(k); } foreach (var k in gone) { Built[k].Dispose(); Built.Remove(k); } return gone.Count; }
+
         /// <summary>Starts building one level of detail. Each level doubles the voxel size.</summary>
         public static VoxelBuild Begin(string id, int lod = 0)
         {

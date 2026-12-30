@@ -57,19 +57,26 @@ namespace HumanityScattered.Economy
         static Contract Freight(GameAssets a, SettlementDefinition from, long board, int slot)
         {
             string id = $"F-{from.id}-{board}-{slot}"; var r = new Random(Seed(id)); var home = SystemOf(a, from); var ports = a.Sites.Where(d => d != from && d.Offers(ServiceKind.Freight)).ToArray(); if (ports.Length == 0) return null;
-            var local = ports.Where(d => SystemOf(a, d) == home).ToArray(); var far = ports.Where(d => SystemOf(a, d) != home).ToArray(); bool abroad = far.Length > 0 && (local.Length == 0 || slot % 3 == 2 || slot % 3 == 1 && r.NextFloat() < 0.35f); var to = abroad ? far[r.NextInt(far.Length)] : local[r.NextInt(local.Length)];
+            var local = ports.Where(d => SystemOf(a, d) == home).ToArray(); var far = ports.Where(d => SystemOf(a, d) != home).ToArray(); bool abroad = far.Length > 0 && (local.Length == 0 || slot % 3 == 2 || slot % 3 == 1 && r.NextFloat() < 0.35f); var to = abroad ? Abroad(a, home, from, far, r.NextFloat()) : local[r.NextInt(local.Length)]; double ly = abroad ? home.LightYearsTo(SystemOf(a, to)) : 0;
             // Something this port has and the other one wants, if there is such a thing.
             var goods = from.market.Where(e => e.capacity >= 100 && (Net(e) > 0.05f || to.market.Any(t => t.commodity == e.commodity && Net(t) < -0.05f))).Select(e => e.commodity).ToArray(); if (goods.Length == 0) goods = from.market.Select(e => e.commodity).ToArray(); var good = goods[r.NextInt(goods.Length)];
             // The first slots always fit a starter ship; the last ones want a freighter.
             int size = slot < 3 ? 0 : slot < 5 ? 1 : 2, units = size == 0 ? r.NextInt(5, 13) : size == 1 ? r.NextInt(14, 31) : r.NextInt(34, 61); int hurry = r.NextInt(3); // 0 no deadline, 1 normal, 2 express
-            double hours = hurry == 0 ? 0 : (abroad ? 26 : 9) * (hurry == 1 ? 1 : 0.62); double pay = (abroad ? 1000 : 520) + units * ((abroad ? 52 : 25) + good.basePrice * (abroad ? 0.19 : 0.1)); pay *= (hurry == 2 ? 1.35 : hurry == 1 ? 1.1 : 1) * r.NextDouble(0.93, 1.08);
+            // Between the stars, time and pay grow with the distance: there is always enough of both for the fold and a landing at each end.
+            double hours = hurry == 0 ? 0 : Math.Round((abroad ? 15 + 0.82 * ly : 9) * (hurry == 1 ? 1 : 0.62), 1); double pay = (abroad ? 620 + 28.6 * ly : 520) + units * ((abroad ? 30 + 1.65 * ly : 25) + good.basePrice * (abroad ? 0.19 : 0.1)); pay *= (hurry == 2 ? 1.35 : hurry == 1 ? 1.1 : 1) * r.NextDouble(0.93, 1.08);
             long reward = (long)(pay / 10) * 10; return new Contract { id = id, kind = ContractKind.Freight, origin = from.id, destination = to.id, commodity = good.id, units = units, reward = reward, penalty = reward / 5, hours = hours, difficulty = math.clamp(1 + (abroad ? 1 : 0) + (hurry == 2 ? 1 : 0) + (size == 2 ? 1 : 0), 1, 4), note = hurry == 2 ? "Express" : abroad ? "Lane freight" : "Local freight" };
+        }
+
+        /// <summary>Which other system wants a freighter: ports that need what is made here, and near ones, more often than the rest.</summary>
+        static SettlementDefinition Abroad(GameAssets a, StarSystemDefinition home, SettlementDefinition from, SettlementDefinition[] far, float luck)
+        {
+            double Weight(SettlementDefinition d) => (from.market.Any(e => Net(e) > 0.05f && d.market.Any(t => t.commodity == e.commodity && Net(t) < -0.05f)) ? 3 : 1) / (4 + home.LightYearsTo(SystemOf(a, d))); double sum = far.Sum(Weight), at = luck * sum; foreach (var d in far) { at -= Weight(d); if (at <= 0) return d; } return far[far.Length - 1];
         }
 
         static Contract Mining(GameAssets a, SettlementDefinition at, long board, int slot)
         {
             string id = $"M-{at.id}-{board}-{slot}"; var r = new Random(Seed(id)); // which mineral: common ones first, one rare order per board
-            string good = slot == 0 ? "ore" : slot == 1 ? (r.NextBool() ? "nickel_iron" : "water") : slot == 2 ? "nickel_iron" : r.NextFloat() < 0.6f ? "rare_earths" : "platinoids"; var c = a.Commodity(good); if (!c) return null;
+            bool icy = SystemOf(a, at).belt.mixture.icy >= 4; string good = slot == 0 ? (icy ? "water" : "ore") : slot == 1 ? (r.NextBool() ? "nickel_iron" : "water") : slot == 2 ? "nickel_iron" : r.NextFloat() < 0.6f ? "rare_earths" : "platinoids"; var c = a.Commodity(good); if (!c) return null;
             int units = good == "platinoids" ? r.NextInt(2, 5) : good == "rare_earths" ? r.NextInt(3, 8) : slot == 2 ? r.NextInt(16, 31) : r.NextInt(6, 13); bool timed = r.NextFloat() < 0.4f; double pay = 260 + units * (24 + c.basePrice * 1.35); if (timed) pay *= 1.2;
             return new Contract { id = id, kind = ContractKind.Mining, origin = at.id, destination = at.id, commodity = good, units = units, reward = (long)(pay * r.NextDouble(0.95, 1.08) / 10) * 10, hours = timed ? 20 : 0, difficulty = slot == 3 ? 3 : slot == 2 ? 2 : 1, note = slot == 3 ? "Assay order" : "Supply order" };
         }
@@ -86,7 +93,7 @@ namespace HumanityScattered.Economy
         static Contract Security(GameAssets a, SettlementDefinition at, long board, int slot)
         {
             var sys = SystemOf(a, at); var others = sys.sites.Where(d => d != at).ToArray(); var kind = slot switch { 0 => ContractKind.Bounty, 1 => ContractKind.Escort, 2 => ContractKind.Protection, 3 => ContractKind.Distress, 4 => ContractKind.Bounty, 5 => ContractKind.Escort, 8 => ContractKind.Recovery, 9 => ContractKind.Intelligence, 10 => ContractKind.Retrieval, 11 => ContractKind.Sabotage, _ => ContractKind.Warship };
-            if (kind == ContractKind.Escort && others.Length == 0) kind = slot == 5 ? ContractKind.Bounty : ContractKind.Distress; if (kind == ContractKind.Protection && !sys.HasBelt) kind = ContractKind.Distress; string id = $"S-{at.id}-{board}-{slot}"; var r = new Random(Seed(id)); if (kind >= ContractKind.Retrieval) return Quiet(a, at, id, sys.Place(at).position, kind, sys, ref r);
+            if (kind == ContractKind.Escort && others.Length == 0) kind = slot == 5 ? ContractKind.Bounty : ContractKind.Distress; if (kind == ContractKind.Protection && (!sys.HasBelt || at.placement != SitePlacement.StarOrbit)) kind = ContractKind.Distress; string id = $"S-{at.id}-{board}-{slot}"; var r = new Random(Seed(id)); if (kind >= ContractKind.Retrieval) return Quiet(a, at, id, sys.Place(at).position, kind, sys, ref r);
             if (kind == ContractKind.Warship) return Large(at, id, sys.Place(at).position, slot == 7, sys, ref r); int hard = slot == 0 ? 1 : slot == 1 ? 1 : slot == 2 ? r.NextInt(1, 3) : slot == 3 ? 2 : slot == 4 ? 3 : 3; int foes = kind == ContractKind.Bounty || kind == ContractKind.Distress /* the fight is on before help arrives */ ? hard : hard + 1; double3 home = sys.Place(at).position, place = home; string to = at.id, ward = Wards[r.NextInt(Wards.Length)]; string note;
             switch (kind)
             {

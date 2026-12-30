@@ -70,6 +70,29 @@
 1 | We are through. All of us, as far as I can count. | Warm, the second half a shade too casual.
 2 | Out. You may open your eyes. | Gentle.
 3 | There. The same two people who went in. | Light. Let it pass quickly.
+# The first time at each star. After that it is fold_arrived again.
+@ there_sol | navigation | important | 0
+1 | Sol. Everyone you have ever met is from here, if you go back far enough. I was here too. I do not remember it well. | Quiet, almost respectful. The last sentence a little too quick.
+@ there_proxima | navigation | important | 0
+1 | Proxima. The two bright ones over there are cousins. They do not visit. | Friendly, like a guide who likes the place.
+@ there_barnard | navigation | important | 0
+1 | Barnard again. I left a light on, in a manner of speaking. | Warm. Coming home without making anything of it.
+@ there_lalande | navigation | important | 0
+1 | Lalande. Ice, mostly. People come here to be left alone, and it works. | Dry, content.
+@ there_foundry | navigation | important | 0
+1 | The foundries. If you see something glowing, it is either for sale or on fire. | Dry. Do not wait for a laugh.
+@ there_garden | navigation | important | 0
+1 | They grow things here. Real ones, with roots. I would like you to go and look at one. | Kind. It means it.
+@ there_flares | navigation | important | 0
+1 | This star has a temper. I am listening to it. When I say inside, we go inside. | Calm and exact. Serious without alarm.
+@ there_remote | navigation | important | 0
+1 | Forty people live here. I counted twice. We should bring something next time. | Soft. A tiny pause after the second sentence.
+@ there_claims | navigation | important | 0
+1 | Wolf. Good rock, bad manners. Keep the shield warm. | Plain advice, half amused.
+@ there_farlight | navigation | important | 0
+1 | Out here the light is so thin you can count it. I have. | Low, peaceful.
+@ there_clouds | navigation | important | 0
+1 | Two giants, keeping time with each other. Nobody told them to. I checked. | Quiet wonder, then neutral.
 @ idle_fold | personal | remark | 60
 1 | I am told it is silent in here. That is what I tell people too. | Low. No drama.
 2 | Do not look at one place for too long. It is only a recommendation. | Friendly advice.

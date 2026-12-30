@@ -11,7 +11,7 @@ namespace HumanityScattered.Data
     [Serializable]
     public struct AstronomicalData
     {
-        public double semiMajorAxisAU, periodDays, minMassEarth;
+        public double semiMajorAxisAU, periodDays, minMassEarth; [Tooltip("Mass and radius are measured, not a lower limit and an estimate")] public bool measured;
         [Tooltip("Estimated from mass; these planets do not transit, so no radius has been measured.")]
         public double radiusEarthEstimate;
         [Tooltip("Star only")] public double massSun, radiusSun, temperatureK, distanceLightYears;
@@ -19,6 +19,12 @@ namespace HumanityScattered.Data
         [Header("Catalogued uncertainty (1 sigma, 0 = none printed)")] public double periodError, axisError, massError, eccentricity;
         [Tooltip("Star only")] public string spectralType; public double rightAscensionDeg, declinationDeg;
         public string url;
+        /// <summary>Colour of a star on charts, after its temperature.</summary>
+        public Color Tint => StarTint(temperatureK);
+        public static Color StarTint(double kelvin) => Color.Lerp(new Color(1, 0.43f, 0.18f), new Color(1, 0.94f, 0.78f), Mathf.InverseLerp(3000, 5700, (float)kelvin));
+        /// <summary>Rough absolute magnitude in visible light, from radius and temperature. Cool stars shine mostly in the infrared, hence the correction.</summary>
+        public static double AbsoluteMagnitude(double radiusSun, double kelvin) => 4.83 - 2.5 * Math.Log10(radiusSun * radiusSun * Math.Pow(kelvin / 5772, 4)) + (kelvin < 4000 ? 1.0 + (4000 - kelvin) / 1000 * 2.2 : kelvin < 5400 ? (5400 - kelvin) / 1400 : 0);
+        public static double Apparent(double absolute, double lightYears) => absolute + 5 * Math.Log10(Math.Max(lightYears, 1e-4) / 32.6156);
     }
 
     /// <summary>What a body is made of, as far as the game needs to know. Giants never have a landable surface.</summary>
@@ -31,14 +37,22 @@ namespace HumanityScattered.Data
         public Color lowland, highland, accent, atmosphere; [Tooltip("Rocky bodies: 0. Giants: strength of the cloud bands")] [Range(0, 1)] public float bands;
         [Range(0, 1)] public float craters, ridges, lava, frost, atmosphereStrength;
         public float seed;
+        [Header("Only where it is known, or part of the story")] [Range(0, 1), Tooltip("Share of the lowlands under water")] public float ocean; [Range(0, 1), Tooltip("White cloud over a solid surface")] public float clouds; [Range(0, 1), Tooltip("Cities on the night side")] public float lights;
+        [Tooltip("Rings: inner and outer edge in planet radii, 0: none")] public Vector2 rings; [Tooltip("Degrees the rings and the equator are tilted")] public float tilt;
     }
+
+    /// <summary>What a belt is made of: how many of ten rocks are of which kind. All zero: the mixture of the shapes themselves.</summary>
+    [Serializable] public struct BeltMixture { public int stony, stonyIron, metallic, carbonaceous, icy; public int Total => stony + stonyIron + metallic + carbonaceous + icy; }
 
     [Serializable]
     public struct BeltDefinition
     {
         public string displayName; public double orbitKm, halfWidthKm, halfHeightKm; public int seed;
-        [TextArea] public string description;
+        [TextArea] public string description; public BeltMixture mixture;
     }
+
+    /// <summary>A real star that belongs to the system but is far outside the part of it people can fly to. Drawn as a point of the right brightness in the right direction.</summary>
+    [Serializable] public struct FarSun { public string displayName; public double rightAscensionDeg, declinationDeg, distanceLightYears, temperatureK, absoluteMagnitude; }
 
     /// <summary>A stretch of belt worth flying to. Offset in kilometres from the system's first settlement.</summary>
     [Serializable] public struct ProspectingField { public string displayName; public Vector3 offsetKm; [TextArea] public string description; }

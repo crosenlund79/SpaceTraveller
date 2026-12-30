@@ -86,7 +86,7 @@ namespace HumanityScattered.EditorTools
         /// <summary>Who lives where, and what the offices and yards of M005 sell.</summary>
         static void BuildConflict(GameAssets g)
         {
-            foreach (var y in g.systems) { var t = y.traffic; if (overwrite || t.haulers + t.miners + t.patrols + t.raiders == 0) { y.traffic = y.id == "barnard" ? new TrafficPlan { haulers = 4, miners = 3, patrols = 2, raiders = 2 } : new TrafficPlan { haulers = 1, miners = 0, patrols = 1, raiders = 1 }; EditorUtility.SetDirty(y); } }
+            foreach (var y in g.systems.Where(y => y.id == "barnard" || y.id == "gliese687")) { var t = y.traffic; if (overwrite || t.haulers + t.miners + t.patrols + t.raiders == 0) { y.traffic = y.id == "barnard" ? new TrafficPlan { haulers = 4, miners = 3, patrols = 2, raiders = 2 } : new TrafficPlan { haulers = 1, miners = 0, patrols = 1, raiders = 1 }; EditorUtility.SetDirty(y); } }
             void More(string site, string ids) { var s = g.systems.SelectMany(y => y.sites).First(x => x.id == site); foreach (var id in ids.Split(' ')) { var m = Find(g, id); if (!s.equipment.Contains(m)) { s.equipment = s.equipment.Concat(new[] { m }).ToArray(); EditorUtility.SetDirty(s); } } }
             More("kessler7", "turret_r1 turret_p2 shield_s1 armour_a1"); More("anvil", "turret_h9 shield_s1 shield_s2 shield_m1 armour_a1 armour_a2"); More("farlight", "shield_s2 shield_m1");
         }

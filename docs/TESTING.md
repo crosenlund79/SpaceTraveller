@@ -10,7 +10,7 @@ How this game is tested without spending the day on it. Applies to every milesto
 | Looking into one failure | `FAILFAST=1 bash Tools/test.sh fast stealth:approach` | 1 to 2 min, half of it the build |
 | Before a commit that matters | `bash Tools/test.sh unit && bash Tools/test.sh fast` | 10 min cool, 18 min hot |
 | Something only real time shows | `bash Tools/test.sh real combat:duel` | as long as it plays |
-| Release | `bash Tools/release-check.sh M008` | 65 min, 5 of them cooling down |
+| Release | `bash Tools/release-check.sh M009` | 65 min, 5 of them cooling down |
 
 Run them in Git Bash with the project closed in the Unity Editor. They report to the GameDevTracker by themselves.
 Exit code 0 means that everything asked for ran and passed. 3 means that something could not run.
@@ -50,7 +50,7 @@ In the M005 to M007 session more than nine tenths of the testing time was playte
 ## Which test for what
 
 1. **Rules without a scene** (`Assets/HumanityScattered/Tests`): prices, contracts, saved games, damage, sensors, guards, routes, collisions of single
-   hulls. First choice. `SeasonTests` plays weeks of trade, contracts, deadlines and saving, and accounts for every credit.
+   hulls, every way between the eleven stars. First choice. `SeasonTests` plays weeks of trade, contracts, deadlines and saving, and accounts for every credit.
 2. **Parts of a playtest in simulated time**: anything where several systems meet.
 3. **Real time**: sound, frame rate, pictures, and a sample of everything else on the release files.
 
@@ -62,6 +62,7 @@ When a playtest finds a fault in a rule, write the rule test first, see it fail,
 | `warship` | `scan blind parts propulsion sensors weapons destroy` |
 | `stealth` | `broker signature approach retrieval caught sabotage derelict` |
 | `evil` | `station menus companion mining cruise signal derelict facility anomaly gliese` |
+| `worlds` | `map trade`, and one part for each system by its id: `sol alphacen lalande gliese887 gliese1061 yzceti teegarden wolf1061 gliese687 gliese876`. At normal speed it also takes pictures |
 | `saves` | loads the saved games of earlier releases from `Tools/saves` (or the folder in `HS_SAVES`) and plays on |
 | `play`, `work`, `ports` | Always whole |
 
@@ -91,7 +92,7 @@ shows how much time passed since the one before, so slow stretches can be found.
 
 1. `bench` and `sound` at normal speed, before the laptop is hot;
 2. every part of every playtest in simulated time;
-3. at normal speed, one after the other: `play` (flight, docking, collision), `evil:station,menus,companion,cruise`, `evil:derelict,facility`, `combat:bounty,duel`, `warship:propulsion,weapons`,
+3. at normal speed, one after the other: `play` (flight, docking, collision), `worlds:map,trade` (a contract from Sol to another star, with a landing on Mars), `evil:station,menus,companion,cruise`, `evil:derelict,facility`, `combat:bounty,duel`, `warship:propulsion,weapons`,
    `stealth:retrieval` (one whole mission).
 
 Leave the computer alone meanwhile, on mains power. After about two minutes of load this laptop lowers its processor clock from 150 % to

@@ -109,14 +109,55 @@ namespace HumanityScattered.Economy
     /// <summary>All markets of the game, kept on one clock.</summary>
     public sealed class Markets
     {
-        readonly SaveData save; readonly Dictionary<string, Market> all = new Dictionary<string, Market>();
-        public Markets(SaveData s, IEnumerable<SettlementDefinition> sites)
+        /// <summary>Hours between the ships of the great lines, the most one of them carries, and the price gap, as a share of the base price, below which nobody sends one.</summary>
+        public const double LaneHours = 6; public const int LaneUnits = 6; const double LaneGap = 0.55, LanePerLightYear = 0.03;
+        readonly SaveData save; readonly StarSystemDefinition[] systems; readonly Dictionary<string, Market> all = new Dictionary<string, Market>();
+        /// <summary>With the star systems, goods also travel between them while nobody looks: a few numbers every six hours, no ships.</summary>
+        public Markets(SaveData s, IEnumerable<SettlementDefinition> sites, StarSystemDefinition[] lanes = null)
         {
-            save = s;
+            save = s; systems = lanes;
             foreach (var d in sites) { var m = s.markets.Find(x => x.site == d.id); if (m == null) s.markets.Add(m = new MarketState { site = d.id }); all[d.id] = new Market(d, m, s.clock); }
         }
         public Market At(string site) => all.TryGetValue(site, out var m) ? m : null;
-        public void Advance() { foreach (var m in all.Values) m.Advance(save.clock); }
+        public void Advance()
+        {
+            if (systems != null && all.Count > 0)
+            {
+                // At fixed hours, so that the result does not depend on how often somebody looks.
+                if (save.lanes <= 0 || save.lanes > save.clock) save.lanes = Math.Floor(save.clock / LaneHours) * LaneHours;
+                while (save.lanes + LaneHours <= save.clock) { save.lanes += LaneHours; foreach (var m in all.Values) m.Advance(save.lanes); Lanes(); }
+            }
+            foreach (var m in all.Values) m.Advance(save.clock);
+        }
+
+        readonly List<(Market m, int i, StarSystemDefinition sys, double price)> sellers = new List<(Market, int, StarSystemDefinition, double)>();
+        /// <summary>One ship per commodity goes where it is worth most, if the way pays. Shortages stay shortages: six units do not fill a store.</summary>
+        void Lanes()
+        {
+            var goods = new HashSet<string>(); foreach (var y in systems) foreach (var d in y.sites) foreach (var e in d.market) if (all.ContainsKey(d.id) && goods.Add(e.commodity.id))
+                    {
+                        string id = e.commodity.id; sellers.Clear(); foreach (var z in systems) foreach (var s in z.sites) if (all.TryGetValue(s.id, out var m)) { int i = m.Find(id); if (i >= 0) sellers.Add((m, i, z, m.Mid(i, m.Stock(i)) / e.commodity.basePrice)); }
+                        double best = 0; int a = -1, b = -1; for (int x = 0; x < sellers.Count; x++) for (int w = 0; w < sellers.Count; w++)
+                            {
+                                if (sellers[x].sys == sellers[w].sys || sellers[x].m.Stock(sellers[x].i) < sellers[x].m.site.market[sellers[x].i].target * 0.6) continue;
+                                double gain = sellers[w].price - sellers[x].price - LaneGap; if (gain <= best) continue; gain -= LanePerLightYear * sellers[x].sys.LightYearsTo(sellers[w].sys); if (gain > best) { best = gain; a = x; b = w; }
+                            }
+                        if (a < 0) continue; int units = Math.Min(LaneUnits, (int)(sellers[a].m.site.market[sellers[a].i].target * 0.05) + 1); sellers[a].m.Haul(id, -units); sellers[b].m.Haul(id, units);
+                    }
+        }
+    }
+
+    /// <summary>Where a good is worth taking and where it comes from, for the boards in the administration offices.</summary>
+    public static class TradeNews
+    {
+        public struct Quote { public SettlementDefinition site; public StarSystemDefinition system; public double lightYears; public int price; }
+        /// <summary>The best places for one good, seen from one port. selling: who pays most; otherwise who asks least. Only ports that really use, or really make, it are named.</summary>
+        public static List<Quote> Best(StarSystemDefinition[] systems, Markets markets, SettlementDefinition from, string commodity, bool selling, int most = 3)
+        {
+            var home = Array.Find(systems, s => Array.IndexOf(s.sites, from) >= 0); var all = new List<Quote>();
+            foreach (var y in systems) foreach (var d in y.sites) { if (d == from) continue; var m = markets.At(d.id); int i = m == null ? -1 : m.Find(commodity); if (i < 0) continue; float net = d.market[i].production - d.market[i].consumption; if (selling ? net > -0.05f : net < 0.05f) continue; all.Add(new Quote { site = d, system = y, lightYears = y == home ? 0 : home.LightYearsTo(y), price = selling ? m.Bid(i) : m.Ask(i) }); }
+            all.Sort((a, b) => a.price == b.price ? string.CompareOrdinal(a.site.id, b.site.id) : selling ? b.price.CompareTo(a.price) : a.price.CompareTo(b.price)); if (all.Count > most) all.RemoveRange(most, all.Count - most); return all;
+        }
     }
 
     public enum OwnershipResult { Ok, AlreadyOwned, NotOwned, AlreadyActive, CargoDoesNotFit, NoCredits }

@@ -175,7 +175,7 @@ namespace HumanityScattered.Space
         void Populate(int3 center)
         {
             var c = new NativeArray<int>(1, Allocator.TempJob);
-            new PopulateJob { rocks = rocks, center = center, orbit = belt.orbitKm * 1000, halfW = belt.halfWidthKm * 1000, halfH = belt.halfHeightKm * 1000, seed = belt.seed, safe = safeCenter, safeRadius = safeRadius, count = c }.Run();
+            new PopulateJob { mixture = belt.mixture, rocks = rocks, center = center, orbit = belt.orbitKm * 1000, halfW = belt.halfWidthKm * 1000, halfH = belt.halfHeightKm * 1000, seed = belt.seed, safe = safeCenter, safeRadius = safeRadius, count = c }.Run();
             count = c[0]; c.Dispose(); foreach (var p in clear) for (int i = 0; i < count; i++) if (math.distance(rocks[i].position, p.xyz) < p.w + rocks[i].radius) { var gone = rocks[i]; gone.radius = 0; rocks[i] = gone; } if (taken.Count > 0) for (int i = 0; i < count; i++) if (rocks[i].radius > 0 && taken.TryGetValue(rocks[i].id, out float t)) rocks[i] = Worn(rocks[i], Content(rocks[i]), t);
             DisableColliders();
         }
@@ -235,7 +235,7 @@ namespace HumanityScattered.Space
         }
 
         /// <summary>All rocks of one cell. Pure function of the cell coordinates and seed.</summary>
-        public static int CellRocks(int3 cell, int seed, double orbit, double halfW, double halfH, double3 safe, float safeRadius, NativeArray<Rock> output, int at)
+        public static int CellRocks(int3 cell, int seed, double orbit, double halfW, double halfH, double3 safe, float safeRadius, NativeArray<Rock> output, int at, BeltMixture mixture = default)
         {
             if (orbit <= 0) return at; // a system without a belt
             double3 center = ((double3)cell + 0.5) * CellSize;
@@ -255,6 +255,7 @@ namespace HumanityScattered.Space
                     spin = rnd.NextFloat(-1, 1) * 0.9f / math.sqrt(size), phase = rnd.NextFloat(6.283f), variant = rnd.NextInt(Variants)
                 };
                 r.full = r.radius; r.id = (ulong)math.hash(new int4(cell, i)) << 32 | math.hash(new int4(cell.zyx, i * 31 + seed));
+                r.variant = Economy.Minerals.Shape(r.variant, (uint)r.id, mixture);
                 if (math.length(r.position - safe) < safeRadius + r.radius * 1.5f) continue;
                 output[at++] = r;
             }
@@ -264,12 +265,12 @@ namespace HumanityScattered.Space
         [BurstCompile]
         struct PopulateJob : IJob
         {
-            public NativeArray<Rock> rocks; public int3 center; public double orbit, halfW, halfH; public int seed; public double3 safe; public float safeRadius; public NativeArray<int> count;
+            public BeltMixture mixture; public NativeArray<Rock> rocks; public int3 center; public double orbit, halfW, halfH; public int seed; public double3 safe; public float safeRadius; public NativeArray<int> count;
             public void Execute()
             {
                 int r = (int)math.ceil(ViewDistance / CellSize), n = 0;
                 for (int z = -r; z <= r; z++) for (int y = -r; y <= r; y++) for (int x = -r; x <= r; x++)
-                    if (x * x + y * y + z * z <= (r + 1) * (r + 1)) n = CellRocks(center + new int3(x, y, z), seed, orbit, halfW, halfH, safe, safeRadius, rocks, n);
+                    if (x * x + y * y + z * z <= (r + 1) * (r + 1)) n = CellRocks(center + new int3(x, y, z), seed, orbit, halfW, halfH, safe, safeRadius, rocks, n, mixture);
                 count[0] = n;
             }
         }

@@ -42,7 +42,7 @@ namespace HumanityScattered.EditorTools
             assets.spaceBake = Load<Shader>("Shaders/SpaceBake.shader"); assets.planet = Load<Shader>("Shaders/Planet.shader"); assets.atmosphere = Load<Shader>("Shaders/Atmosphere.shader");
             assets.redDwarf = Load<Shader>("Shaders/RedDwarf.shader"); assets.corona = Load<Shader>("Shaders/Corona.shader"); assets.spaceSky = Load<Shader>("Shaders/SpaceSky.shader");
             assets.farPoints = Load<Shader>("Shaders/FarPoints.shader"); assets.asteroid = Load<Shader>("Shaders/Asteroid.shader"); assets.fx = Load<Shader>("Shaders/Fx.shader"); assets.decal = Load<Shader>("Shaders/Decal.shader");
-            assets.terrain = Load<Shader>("Shaders/Terrain.shader"); assets.skyDome = Load<Shader>("Shaders/SkyDome.shader"); assets.fold = Load<Shader>("Shaders/Fold.shader");
+            assets.terrain = Load<Shader>("Shaders/Terrain.shader"); assets.skyDome = Load<Shader>("Shaders/SkyDome.shader"); assets.fold = Load<Shader>("Shaders/Fold.shader"); assets.rings = Load<Shader>("Shaders/Rings.shader");
             assets.heading = Load<Font>("Fonts/Rajdhani-SemiBold.ttf"); assets.headingBold = Load<Font>("Fonts/Rajdhani-Bold.ttf"); assets.body = Load<Font>("Fonts/Rajdhani-Medium.ttf"); assets.mono = Load<Font>("Fonts/ShareTechMono-Regular.ttf");
             BuildData(assets); BuildSound(assets); BuildPipelines(assets); PlayerDefaults();
             EditorUtility.SetDirty(assets);

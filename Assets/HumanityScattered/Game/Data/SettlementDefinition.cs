@@ -17,6 +17,8 @@ namespace HumanityScattered.Data
         [Header("Sound")] public HumanityScattered.Audio.SoundscapeDefinition sound;
         [Header("Trade")] public MarketEntry[] market; [Range(0, 0.3f)] public float spread = 0.08f; public int marketSeed;
         [Tooltip("What the engineer and the mining office here have on the shelf")] public ModuleDefinition[] equipment = new ModuleDefinition[0];
+        [Range(0.5f, 1.5f), Tooltip("What the ship broker asks, as a share of the list price. Yards are cheaper")] public float shipPrices = 1;
+        public int ShipPrice(ShipDefinition d) => shipPrices <= 0 ? d.price : (int)Math.Round(d.price * shipPrices / 100) * 100;
 
         public string KitStyle => string.IsNullOrEmpty(kitStyle) ? environment.kitStyle : kitStyle;
         public bool Offers(ServiceKind s) => Array.Exists(left, b => b.service == s) || Array.Exists(right, b => b.service == s);

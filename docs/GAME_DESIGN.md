@@ -418,10 +418,26 @@ The companion gets a character, exploration gets something to find, and daily wo
 
 Details and test results are in [M008_THE_NECESSARY_EVIL.md](M008_THE_NECESSARY_EVIL.md).
 
+### M009, The Scattered Worlds
+
+All eleven systems of section 3, reachable from each other. Settled in the prototype, open to change after playtesting:
+
+- Every star can be reached from every other: no range, fuel, permission or story gate. Only the clearance rules of M002 apply.
+- One purpose for each system, and no system that can live alone. Sol: salvage and relics. Alpha Centauri: trade and shipyards. Barnard's Star: ore and energy. Lalande 21185: ice. Gliese 887: heavy
+  industry. Gliese 1061: biotechnology. YZ Ceti: energy and shielding. Teegarden's Star: the remote frontier. Wolf 1061: mining. Gliese 687: a freight stop in the dark. Gliese 876: gases.
+- Goods move between the stars by themselves, slowly, and only where the price differs much. They narrow a gap and never close it, so a pilot always has something to do.
+- Ports stand on the ground only where rock is likely: Mars, Barnard d, Gliese 1061 d, YZ Ceti d and Teegarden's Star d. Above everything else they are in orbit.
+- Earth is seen and not visited. A cordon keeps it. Nobody aboard it agrees on whether it keeps people out or in.
+- Alpha Centauri is played at Proxima. A and B are 13,000 AU away and stand in the sky.
+- Only the system the ship is in exists as a scene. Everywhere else only markets run.
+- The names of the 14 ports, their people and the four new goods are prototype names.
+
+Details and test results are in [M009_THE_SCATTERED_WORLDS.md](M009_THE_SCATTERED_WORLDS.md), astronomical sources in [ASTRONOMY.md](ASTRONOMY.md).
+
 ## 13. Open design decisions / deferred work
 
 - Final commercial title and name clearance; Humanity Scattered is a working title.
-- Specific cultures, political entities and final industrial identities across the eleven systems; M002 prototype placements are not final lore.
+- Specific cultures and political entities across the eleven systems. What each lives from is settled since M009; its names are not final lore.
 - Timeline dates, reasons for AI betrayal, nature of the abandoned networks and AI certification rules.
 - The companion's name, recorded voice and trust mechanics. Its personality is settled since M008.
 - Flight controls, assistance modes, speed scales, large-ship handling and travel/jump rules after playtest.

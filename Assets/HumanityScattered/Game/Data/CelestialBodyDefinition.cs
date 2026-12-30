@@ -19,10 +19,13 @@ namespace HumanityScattered.Data
         [TextArea] public string description;
         [TextArea, Tooltip("What astronomy does not know about this body")] public string unknown;
         [TextArea, Tooltip("What the game assumes instead")] public string assumption;
+        [Tooltip("For a moon: the planet it goes around, and how far away in gameplay kilometres")] public CelestialBodyDefinition parent; public double moonOrbitKm;
         [Header("Artistic")] public BodyAppearance look;
+        /// <summary>What is known about mass and size, in words.</summary>
+        public string MassText => astronomy.measured ? $"{astronomy.minMassEarth:0.####} Earths" : $"at least {astronomy.minMassEarth:0.00} Earths";
 
         /// <summary>Equilibrium temperature for a dark body, from the real orbit and star.</summary>
         public double EquilibriumK(AstronomicalData star) => kind == BodyKind.Star ? star.temperatureK
-            : star.temperatureK * Math.Sqrt(star.radiusSun * 0.00465047 / (2 * astronomy.semiMajorAxisAU));
+            : star.temperatureK * Math.Sqrt(star.radiusSun * 0.00465047 / (2 * (parent ? parent : this).astronomy.semiMajorAxisAU));
     }
 }

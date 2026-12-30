@@ -7,7 +7,7 @@
 # Stops when tests or build fail. A failed playtest does not stop the others, but the script then ends with 1. See docs/TESTING.md.
 cd "$(dirname "$0")/.." || exit 3
 name=${1:?name of the milestone, for example M007}; g() { bash .claude/gdt/gdt.sh run --kind "$1" -- "${@:2}"; }; ps="powershell -NoProfile -ExecutionPolicy Bypass -File"; bad=0; export BUILD=C:/FrogBox/Builds/SpaceTraveller/$name-release-check/HumanityScattered
-REAL=${REAL:-play evil:station,menus,companion,cruise evil:derelict,facility combat:bounty,duel warship:propulsion,weapons stealth:retrieval}
+REAL=${REAL:-play worlds:map,trade evil:station,menus,companion,cruise evil:derelict,facility combat:bounty,duel warship:propulsion,weapons stealth:retrieval}
 # The recordings are not in Git. Without them the game builds with synthesised stand-ins, which nobody should publish by accident.
 python -B Tools/audio.py verify || { echo "NOT RUN: recordings are missing from Assets/HumanityScattered/Audio/Generated. Copy C:/FrogBox/Assets/SpaceTraveller/audio from the computer that has it, then: python Tools/audio.py make"; exit 3; }
 if [[ $SKIP != *test* ]]; then g test $ps Tools/unity.ps1 test || { echo "STEP tests: FAILED"; exit 1; }; echo "STEP tests: passed"; fi

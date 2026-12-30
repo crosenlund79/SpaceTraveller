@@ -28,6 +28,11 @@ namespace HumanityScattered.Tests
             Assert.AreEqual("We are through. All of us, as far as I can count.", All.Lines.First(l => l.id == "fold_arrived.1").text, "an id never gets other words");
         }
 
+        [Test] public void EveryStarIsGreetedOnceInItsOwnWords()
+        {
+            var lines = new HashSet<string>(); foreach (var y in Work.G.systems) { var heard = new List<string>(); string e = Game.Welcome(y.id, heard); Assert.AreNotEqual("fold_arrived", e, y.id); Assert.IsNotNull(All.Find(e), e); Assert.IsTrue(lines.Add(e), e); heard.Add(e + ".1"); Assert.AreEqual("fold_arrived", Game.Welcome(y.id, heard)); }
+        }
+
         [Test] public void EveryPartOfTheGameHasSomethingToSay()
         {
             var c = All; foreach (var k in new[] { "navigation", "docking", "contracts", "combat", "hazard", "discovery", "personal" }) Assert.GreaterOrEqual(c.events.Where(e => e.category == k).Sum(e => e.lines.Count), 10, k);

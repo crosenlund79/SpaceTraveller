@@ -52,7 +52,7 @@ namespace HumanityScattered
             var to = assets.Site(c.destination); var sys = assets.SystemOf(c.destination); var good = assets.Commodity(c.commodity); string name = good.displayName.ToUpperInvariant(); int have = c.kind == ContractKind.Mining ? save.Mined(c.commodity) : c.units;
             if (have < c.Left)
             {
-                string mine = $"MINE {c.Left - have} MORE {name}"; if (!system.HasBelt) { var belt = System.Array.Find(assets.systems, x => x.HasBelt); return new WorkStep { key = "belt", text = $"FOLD TO {belt.displayName.ToUpperInvariant()} TO MINE", detail = mine, system = belt }; }
+                string mine = $"MINE {c.Left - have} MORE {name}"; if (!system.HasBelt) { var belt = assets.systems.Where(x => x.HasBelt).OrderBy(x => x.LightYearsTo(system)).First(); return new WorkStep { key = "belt", text = $"FOLD TO {belt.displayName.ToUpperInvariant()} TO MINE", detail = mine, system = belt }; }
                 if (!tools.Has(Tool.Mining)) return new WorkStep { key = "laser", text = "FIT A MINING LASER", detail = "Mining offices and engineers sell them" }; double3 at = ship.WorldPosition; bool there = !Docked && field.InBelt(at) > 0.35f; NavTarget go = there ? null : targets.Where(t => t.body == null && !t.station && !t.wreck && !t.Passing).OrderBy(t => math.distance(t.position, at)).FirstOrDefault();
                 return new WorkStep { key = there ? "mine" : "field", text = there ? mine : $"FLY TO THE BELT: {go?.name.ToUpperInvariant()}", detail = "Found in " + Sources(c.commodity) + ". [R] surveys and scans", target = go };
             }

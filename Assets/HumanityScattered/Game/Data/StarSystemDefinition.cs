@@ -11,20 +11,24 @@ namespace HumanityScattered.Data
     public sealed class StarSystemDefinition : ScriptableObject
     {
         public string id, displayName, starClass; [TextArea] public string description;
+        [Header("What people come here for")] [Tooltip("In two or three words")] public string purpose; [TextArea] public string economy; [Tooltip("People in the whole system, in words")] public string people; [TextArea] public string danger;
         [Tooltip("Gameplay kilometres per real astronomical unit. A real AU is 149.6 million km.")] public double kmPerAU = 60000;
+        [Tooltip("1: orbits keep their real proportions. 0.5: square roots of them, for systems whose outer planets would be hours away. The order never changes.")] public double orbitPower = 1;
         public CelestialBodyDefinition star;
         public CelestialBodyDefinition[] planets;
         [Header("Fictional additions")] public BeltDefinition belt;
+        [Tooltip("Members of the system too far away to reach, seen as stars")] public FarSun[] farSuns = new FarSun[0];
         public SettlementDefinition[] sites; public ProspectingField[] fields = new ProspectingField[0]; public SalvageSiteDefinition[] salvage = new SalvageSiteDefinition[0]; [Tooltip("Places nobody sells a chart for")] public SalvageSiteDefinition[] discoveries = new SalvageSiteDefinition[0];
         [Header("Traffic")] public TrafficPlan traffic;
         [Header("Light at the reference distance")] public Color lightColor = new Color(1f, 0.80f, 0.63f); public float lightIntensity = 2.5f; public double lightReferenceKm = 3120;
         [Tooltip("Where ships leave folded space: site, and offset in kilometres along the site's axes")] public SettlementDefinition arrivalSite; public Vector3 arrivalOffsetKm;
 
-        /// <summary>Gameplay orbit radius: real order and proportions, compressed.</summary>
-        public double OrbitKm(CelestialBodyDefinition b) => b.kind == BodyKind.Star ? 0 : b.astronomy.semiMajorAxisAU * kmPerAU;
+        /// <summary>Gameplay orbit radius: real order, compressed, and real proportions wherever orbitPower is 1.</summary>
+        public double OrbitKm(CelestialBodyDefinition b) => b.kind == BodyKind.Star ? 0 : OrbitKm((b.parent ? b.parent : b).astronomy.semiMajorAxisAU);
+        public double OrbitKm(double au) => Math.Pow(au, orbitPower <= 0 ? 1 : orbitPower) * kmPerAU;
 
         /// <summary>Gameplay position in metres, star at the origin, orbits in the XZ plane.</summary>
-        public double3 PositionOf(CelestialBodyDefinition b) => OnOrbit(OrbitKm(b), b.phaseDeg, 0);
+        public double3 PositionOf(CelestialBodyDefinition b) => b.parent ? PositionOf(b.parent) + OnOrbit(b.moonOrbitKm, b.phaseDeg, 0) : OnOrbit(OrbitKm(b), b.phaseDeg, 0);
         public double3 OutpostPosition => Place(sites[0]).position;
         /// <summary>Every wreck and every discovery.</summary>
         public System.Collections.Generic.IEnumerable<SalvageSiteDefinition> Wrecks { get { foreach (var w in salvage) yield return w; foreach (var w in discoveries) yield return w; } }
@@ -54,6 +58,9 @@ namespace HumanityScattered.Data
 
         /// <summary>Real distance between two catalogued stars, from their sky positions and distances.</summary>
         public static double LightYearsBetween(AstronomicalData a, AstronomicalData b) => math.distance(Galactic(a), Galactic(b));
+        public double LightYearsTo(StarSystemDefinition b) => LightYearsBetween(star.astronomy, b.star.astronomy);
+        /// <summary>Game hours a fold takes on the ship's clock. Fiction.</summary>
+        public double FoldHoursTo(StarSystemDefinition b) => 2 + 0.4 * LightYearsTo(b);
         /// <summary>Equatorial position of a star in light-years, the Sun at zero, Y towards the celestial north pole.</summary>
         public static double3 Galactic(AstronomicalData s)
         {

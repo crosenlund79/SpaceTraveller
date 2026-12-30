@@ -34,6 +34,7 @@ namespace HumanityScattered.Space
             profile = e; patch.Build(e, station.site, assets); foreach (var s in smoke) foreach (var q in s.quads) Destroy(q.gameObject); smoke.Clear(); if (air) Destroy(air.gameObject);
             if (e.terrain.volcanoes) foreach (var c in SurfaceShape.Cones) Add(patch.shape.Point(c.xy, c.z), 2600, c.w * 0.30f, c.w * 1.5f, 0.011f, new Color(0.20f, 0.12f, 0.09f, 0.55f), 11);
             if (station.site.layout == "anvil") for (int i = 0; i < 3; i++) Add(new Vector3(-34, StationModels.GroundY + 20, 30 - i * 28), 75, 9, 34, 0.09f, new Color(0.42f, 0.36f, 0.33f, 0.24f), 6);
+            if (station.site.layout == "icewatch") Add(new Vector3(-24, StationModels.GroundY + 16, 30), 60, 4, 24, 0.08f, new Color(0.62f, 0.66f, 0.72f, 0.20f), 6); // the only warm thing for a long way
             if (e.weather != WeatherKind.None) Weather();
         }
 

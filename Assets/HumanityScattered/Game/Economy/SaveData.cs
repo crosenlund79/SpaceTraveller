@@ -36,7 +36,7 @@ namespace HumanityScattered.Economy
     public sealed class SaveData
     {
         public const int Version = 1; public const long StartCredits = 2500; public const int RockMemory = 800;
-        public int version = Version; public double clock = 8; public long credits = StartCredits, earned; public int trades, jumps;
+        public int version = Version; public double clock = 8; public long credits = StartCredits, earned; public int trades, jumps; [Tooltip("Hour at which freighters last left for other stars; 0 in saves from before M009")] public double lanes;
         public string activeShip; public List<OwnedShip> ships = new List<OwnedShip>(); public List<CargoLot> cargo = new List<CargoLot>(); public List<MarketState> markets = new List<MarketState>();
         // Place: docked at a site, or free in space
         public string system, dockedAt = ""; public double x, y, z; public float qx, qy, qz, qw = 1; public List<SkyRecord> skies = new List<SkyRecord>();

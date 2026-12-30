@@ -53,7 +53,7 @@ namespace HumanityScattered.Audio
             var surface = g.world.surface && g.world.surface.Near ? g.world.surface : null; bool air = surface && surface.profile.sky.density > 0.02f; Air = Mathf.MoveTowards(Air, air ? Mathf.Clamp01(1 - surface.Height / 14000) * Mathf.Clamp01(1 - surface.Height / 14000) * Mathf.Clamp01(surface.profile.sky.density * 3) : 0, dt * 0.8f);
             foreach (var s in sites)
             {
-                bool here = g.Docked && s.station == g.station && s.station.gangwayExtend > 0.5f; float closed = here && !outside ? audio.ClosedTo(Place.Hall) : 9; float bed = here && !outside ? on : 0; s.bed.Set(bed, 1, closed); foreach (var m in s.machines) m.Set(bed, 1, closed);
+                bool here = g.Docked && s.station == g.station && s.station.gangwayExtend > 0.5f; float closed = here && !outside ? audio.ClosedTo(Place.Hall) : 9; float bed = here && !outside ? on : 0; s.bed.Set(bed, s.def.bedPitch, closed); foreach (var m in s.machines) m.Set(bed, s.def.machinePitch, closed);
                 float through = outside ? 1 : audio.place == Place.Ship ? 0.7f : 0.2f; s.exterior.Set(s.station.gameObject.activeSelf && g.fold.Closed < 0.5f ? on * through * s.def.exteriorVolume * (here ? 0.45f : 1) : 0, s.def.exteriorPitch);
                 if (here && !outside && !g.Paused) Events(s, closed);
             }

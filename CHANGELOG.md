@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.0, M009: The Scattered Worlds (2026-12-30)
+
+All eleven stars can be visited. Nine new systems from published astronomy, among them Sol with its eight planets, and 14 new ports: a
+shipbreaking yard in the belt of the Sun, a cordon above an Earth nobody may land on, a depot on Mars, a trade station and shipyards at Proxima, foundries, an
+ice station, a colony by a dim sea, a vault under a flare star, a listening post for forty people and a cat, a mining town, a gas refinery. Every
+system lives from something else and has to import the rest. Four new goods, freight that moves between the stars by itself, contracts to all of them, seven
+wrecks, and four systems with something that is on no chart. The star map is new: sorted by distance from where you are, with what
+each port sells and wants. Details in [docs/M009_THE_SCATTERED_WORLDS.md](docs/M009_THE_SCATTERED_WORLDS.md).
+
 ## 0.8.0, M008: The Necessary Evil (2026-12-30)
 
 The companion has a voice of its own: 201 written lines for everything from docking to danger, with priorities, rests, subtitles and a

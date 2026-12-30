@@ -35,9 +35,10 @@ namespace HumanityScattered.Models
             Add("st_anchor_rock", AnchorRock, 0.036f, 3);
             Add("st_solar", SolarWing, 0.2f, 2); Add("st_battery", BatteryBank, 0.2f, 3); Add("st_collector", Collector, 0.2f, 3); Add("st_drum", Drum, 0.2f, 3);
             Add("st_cooling", CoolingTower, 0.2f, 3); Add("st_shield", HeatShield, 0.2f, 3); Add("st_plinth", Plinth, 0.2f, 2); Add("st_tank", CoolantTank, 0.2f, 3);
+            Add("st_dome", Dome, 0.2f, 3); Add("st_gantry", Gantry, 0.25f, 3); Add("st_dish", GreatDish, 0.2f, 3); Add("st_sphere", GasSphere, 0.25f, 3); Add("st_bunker", Bunker, 0.2f, 3); Add("st_habitat", Habitat, 0.2f, 3);
         }
 
-        public static readonly string[] Layouts = { "kessler", "anvil", "depot", "farlight" };
+        public static readonly string[] Layouts = { "kessler", "anvil", "depot", "farlight", "breakers", "cordon", "marsport", "exchange", "yards", "deepice", "crucible", "works", "greenhouse", "vault", "icewatch", "claims", "coldport", "cloudmill" };
 
         public static Assembly Layout(string id)
         {
@@ -87,6 +88,96 @@ namespace HumanityScattered.Models
                     for (int i = 0; i < 4; i++) P("st_shield", 52, GroundY, 30 - i * 15, 90); for (int i = 0; i < 3; i++) P("st_shield", 44, GroundY, 76 + i * 15, 78);
                     P("st_mast", 14, GroundY + 0.5f, 34); P("st_truss", 66, GroundY - 1, 112, 0, -90); P("st_plinth", 66, GroundY, 112); Turning("st_collector", Track.Dish, 66, GroundY + 16.4f, 112); P("st_silo", -46, GroundY + 10.6f, 52); P("st_silo", -46, GroundY + 10.6f, 66); Hall(P, true);
                     r.beacons.AddRange(new[] { new Vector3(14, GroundY + 31, 34), new Vector3(-34, GroundY + 22, 2) });
+                    break;
+                case "breakers": // half a warship and other people's ships, taken apart between two arches
+                    P("st_truss", 0, -11, 25); P("st_truss", 0, -11, 9); P("st_truss", 0, -11, -7); P("st_drum", -13, -11, 28, 90); P("st_mast", 0, -9, 20); P("st_refinery", 0, -8, -22, 180);
+                    P("st_gantry", -44, -10, -4); P("st_gantry", -44, -10, -26); P("war_s_mid", -44, -12, -14); P("wreck_bow", -40, 1, 14, 30, 20, 60); P("st_truss", -9, -11, 0, -90); P("st_truss", -13, -11, 0, -90);
+                    P("wreck_hull", 26, -12, -12, 70, 10, 30); P("wreck_hull", 34, 2, -30, 20, 40, 10); P("wreck_truss", 22, 4, 4, 50, 30); P("wreck_panel", 32, -20, 10, 20, 40); P("wreck_tank", 24, -24, -24); P("st_truss", 8, -11, -4, 90); Hall(P, false);
+                    r.beacons.AddRange(new[] { new Vector3(0, 21.6f, 20), new Vector3(-44, 12, -26), new Vector3(-44, 12, -4) });
+                    break;
+
+                case "cordon": // a checkpoint: four armoured arms around a tower, every one with an ear or a lamp on it
+                    P("st_core", 0, 0, 0); P("st_mast", 0, 33, 0); P("st_truss", 0, -11, 9); P("st_truss", 0, -11, 25);
+                    for (int i = 0; i < 4; i++) { float a = i * 90 + 45; var d = Quaternion.Euler(0, a, 0) * Vector3.forward; P("st_truss", d.x * 8, 2, d.z * 8, a); P("st_truss", d.x * 24, 2, d.z * 24, a); var e = d * 44; if (i % 2 == 0) P("st_dish", e.x, -2, e.z, a); else { P("st_battery", e.x, 2, e.z, a); P("st_mast", e.x, 7, e.z); } var q = d * 33; P("st_shield", q.x, -12, q.z, a); r.beacons.Add(e + new Vector3(0, 14, 0)); }
+                    P("st_drum", 0, -20, -8, 0); Hall(P, false); r.beacons.Add(new Vector3(0, 63.6f, 0));
+                    break;
+
+                case "marsport": // half buried, one street of old barracks
+                    foreach (var q in new[] { new Vector2(-10, 47), new Vector2(10, 47), new Vector2(-10, 69), new Vector2(10, 69), new Vector2(0, 58) }) P("st_plinth", q.x, GroundY, q.y);
+                    for (int i = 0; i < 3; i++) { P("st_habitat", -34, GroundY, 34 - i * 24); P("st_habitat", 26, GroundY, 26 - i * 24, 180); } P("st_habitat", -4, GroundY, -30, 90); P("st_dish", -4, GroundY, 14); P("st_mast", 12, GroundY + 0.5f, 34);
+                    P("st_tank", -14, GroundY + 8, 34); P("st_tank", -56, GroundY + 8, 20); P("st_silo", -56, GroundY + 14.6f, -4); for (int i = 0; i < 3; i++) { P("st_plinth", 58, GroundY, 34 - i * 18); P("st_solar", 58, GroundY + 3.4f, 34 - i * 18, 90); } Hall(P, true);
+                    r.beacons.AddRange(new[] { new Vector3(12, GroundY + 31, 34), new Vector3(-56, GroundY + 31, -4) });
+                    break;
+
+                case "exchange": // the crossroads: a wheel, and containers for eleven stars
+                    P("st_core", 0, 0, 0); P("st_mast", 0, 33, 0); P("st_truss", 0, -11, 9); P("st_truss", 0, -11, 25);
+                    for (int i = 0; i < 12; i++) l.Add(new Placement { model = "st_ring", position = Quaternion.Euler(0, i * 30, 0) * new Vector3(0, 0, RingRadius), euler = new Vector3(0, i * 30, 0), ring = true, collide = true });
+                    for (int i = 0; i < 4; i++) l.Add(new Placement { model = "st_spoke", position = Vector3.zero, euler = new Vector3(0, i * 90, 0), ring = true, collide = true });
+                    foreach (int s in new[] { 1, -1 }) { for (int i = 0; i < 4; i++) P("st_truss", (6 + i * 16) * s, -22, 0, 90 * s); for (int i = 0; i < 7; i++) for (int y = 0; y < 3; y++) { if ((i * 5 + y * 3 + s) % 7 == 0) continue; P("st_container", (16 + i * 7) * s, -19.8f + y * 2.7f, -3 + (i * 3 + y) % 3); P("st_container", (16 + i * 7) * s, -26.8f - y * 2.7f, -3 + (i + y) % 3); } P("st_drum", 58 * s, -22, 13); r.beacons.Add(new Vector3(70 * s, -20, 0)); }
+                    P("st_truss", 0, -34, 0, 0, 90); foreach (float a in new[] { 0f, 90, 180, 270 }) Turning("st_solar", Track.Wing, Mathf.Sin(a * Mathf.Deg2Rad) * 4, -48, Mathf.Cos(a * Mathf.Deg2Rad) * 4, 90); Hall(P, false); r.beacons.Add(new Vector3(0, 63.6f, 0));
+                    break;
+
+                case "yards": // a frigate's hull on the slip, four arches over her
+                    for (int i = 0; i < 4; i++) P("st_truss", 0, -11, 25 - i * 16); P("st_mast", 0, -9, 26); P("st_drum", 16, -11, 30, -90); P("st_drum", 16, -11, 12, -90); P("st_refinery", 18, -9, -18, 90);
+                    for (int i = 0; i < 5; i++) P("st_gantry", -38, -10, 38 - i * 24); P("war_s_blunt", -38, -12, 14); P("war_s_mid", -38, -12, -4); P("war_s_mid", -38, -12, -40); for (int i = 0; i < 2; i++) P("st_truss", -2 - i * 7, -11, 4 - i * 0, -90); P("st_truss", -2, -11, -30, -90);
+                    P("war_s_tower", 34, -10, -46, 200); for (int i = 0; i < 4; i++) P("st_container", 8 + i * 4, -6, -40, 0); Hall(P, false);
+                    r.beacons.AddRange(new[] { new Vector3(0, 21.6f, 26), new Vector3(-38, 12, 38), new Vector3(-38, 12, -10), new Vector3(-38, 12, -58) });
+                    break;
+
+                case "deepice": // white tanks on a dark rock
+                    P("st_truss", 0, -11, 25); P("st_truss", 0, -11, 9); P("st_drum", 0, -11, 9, 180); P("st_drum", 0, -11, -16); P("st_mast", 0, -4, 4);
+                    foreach (int s in new[] { 1, -1 }) { for (int i = 0; i < 3; i++) P("st_truss", (6 + i * 16) * s, -11, -4, 90 * s); P("st_sphere", 26 * s, 4, -4); P("st_sphere", 50 * s, 4, -4); P("st_tank", 38 * s, -22, -4); P("st_rig", 20 * s, -42, 14, 50 * s); r.beacons.Add(new Vector3(50 * s, 18, -4)); }
+                    P("st_rig", 0, -42, -26, 180); P("st_truss", 0, -13, -4, 0, 90); P("st_truss", 0, -29, -4, 0, 90); P("st_truss", 0, -45, -4, 0, 90); P("st_truss", 0, -40, 0, 58); P("st_truss", 0, -40, 0, -58); P("st_truss", 0, -40, -4, 180); Hall(P, false); r.rock = true;
+                    r.beacons.Add(new Vector3(0, 26.6f, 4));
+                    break;
+
+                case "crucible": // four furnaces in a row and the fins that keep them from melting
+                    for (int i = 0; i < 6; i++) P("st_truss", 0, -11, 25 - i * 16); for (int i = 0; i < 4; i++) { bool e = i % 2 == 0; P("st_refinery", e ? -16 : 16, -10, 10 - i * 16, e ? 90 : -90); P("st_radiator", 2, -11, 4 - i * 16, 90); P("st_radiator", -2, -11, 4 - i * 16, -90); }
+                    for (int i = 0; i < 3; i++) { P("st_silo", -8, 6, -4 - i * 18); P("st_silo", 8, 6, 4 - i * 18); } P("st_mast", 0, -9, 22); P("st_drum", -14, -11, 30, 90); Hall(P, false);
+                    r.beacons.AddRange(new[] { new Vector3(0, 21.6f, 22), new Vector3(0, -6, -72), new Vector3(33, -8, -28), new Vector3(-33, -8, -28) });
+                    break;
+
+                case "works": // assembly halls like fingers, crates between them
+                    for (int i = 0; i < 5; i++) P("st_truss", 0, -11, 25 - i * 16); for (int i = 0; i < 3; i++) { P("st_drum", 3, -11, 8 - i * 20, -90); P("st_drum", -3, -11, 8 - i * 20, 90); P("st_container", 14, -4.2f, 6 - i * 20, 90); P("st_container", -20, -4.2f, 6 - i * 20, 90); }
+                    P("st_core", 0, 14, -52); P("st_refinery", 0, -24, -14); P("st_gantry", 0, -10, -52); P("st_radiator", 6, -22, -46, 90); P("st_radiator", -6, -22, -46, -90); Hall(P, false); foreach (float z in new[] { 14f, -6, -26 }) P("st_mast", 0, -9, z);
+                    r.beacons.AddRange(new[] { new Vector3(0, 21.6f, 14), new Vector3(0, 48, -52), new Vector3(36, -10, -46), new Vector3(-36, -10, -46) });
+                    break;
+
+                case "greenhouse": // glass gardens on a wet shore
+                    foreach (var q in new[] { new Vector2(-10, 47), new Vector2(10, 47), new Vector2(-10, 69), new Vector2(10, 69), new Vector2(0, 58) }) P("st_plinth", q.x, GroundY, q.y);
+                    P("st_dome", -32, GroundY, 30); P("st_dome", -8, GroundY, 14, 60); P("st_dome", -40, GroundY, -2, 120); P("st_dome", 20, GroundY, 22, 200); P("st_dome", -14, GroundY, -20, 30); P("st_habitat", 24, GroundY, -6, 180); P("st_tank", 44, GroundY + 8, 12); P("st_tank", 44, GroundY + 8, 26); P("st_mast", 6, GroundY + 0.5f, 34); P("st_dish", 8, GroundY, -34); Hall(P, true);
+                    r.beacons.AddRange(new[] { new Vector3(6, GroundY + 31, 34), new Vector3(-40, GroundY + 13, -2) });
+                    break;
+
+                case "vault": // as little as possible above the ground
+                    foreach (var q in new[] { new Vector2(-10, 47), new Vector2(10, 47), new Vector2(-10, 69), new Vector2(10, 69), new Vector2(0, 58) }) P("st_plinth", q.x, GroundY, q.y);
+                    P("st_bunker", -2, GroundY, 12); P("st_bunker", -40, GroundY, 20, 90); P("st_bunker", 32, GroundY, 8, -90); for (int i = 0; i < 3; i++) P("st_battery", -26 + i * 26, GroundY + 5.6f, -18, 90); for (int i = 0; i < 5; i++) P("st_shield", 48, GroundY, 84 - i * 16, 90); for (int i = 0; i < 2; i++) P("st_shield", -30, GroundY, 62 + i * 16, 90);
+                    foreach (float x in new[] { -30f, 0, 30 }) { P("st_plinth", x, GroundY, -46); P("st_truss", x, GroundY - 1, -46, 0, -90); Turning("st_collector", Track.Dish, x, GroundY + 16.4f, -46); } P("st_mast", 14, GroundY + 0.5f, 36); Hall(P, true);
+                    r.beacons.AddRange(new[] { new Vector3(14, GroundY + 31, 36), new Vector3(0, GroundY + 23, -46) });
+                    break;
+
+                case "icewatch": // a few warm rooms on legs, and a very large ear
+                    foreach (var q in new[] { new Vector2(-10, 47), new Vector2(10, 47), new Vector2(-10, 69), new Vector2(10, 69), new Vector2(0, 58) }) P("st_plinth", q.x, GroundY, q.y);
+                    P("st_drum", -12, GroundY + 9.4f, 30, 90); P("st_plinth", -18, GroundY, 30); P("st_plinth", -32, GroundY, 30); P("st_drum", 10, GroundY + 9.4f, 14); P("st_plinth", 10, GroundY, 8); P("st_plinth", 10, GroundY, -6); P("st_dish", -26, GroundY, -4); P("st_dish", -54, GroundY, 18, 120); P("st_mast", 0, GroundY + 0.5f, 30); P("st_mast", -4, GroundY + 0.5f, -30, 40); P("st_battery", 28, GroundY + 5.6f, 20, -90); P("st_container", 20, GroundY, 34, 90); P("st_container", 28, GroundY, 34, 90); Hall(P, true);
+                    r.beacons.AddRange(new[] { new Vector3(0, GroundY + 31, 30), new Vector3(-4, GroundY + 31, -30) });
+                    break;
+
+                case "claims": // everybody's drill on one rock
+                    P("st_truss", 0, -11, 25); P("st_truss", 0, -11, 9); P("st_core", 0, -8, -4); P("st_mast", 0, 25, -4); foreach (int s in new[] { 1, -1 }) { P("st_truss", 7 * s, -20, -4, 90 * s); P("st_truss", 23 * s, -20, -4, 90 * s); P("st_refinery", 46 * s, -20, -4, 90 * s); P("st_silo", 22 * s, -4, -12); P("st_rig", 15 * s, -44, 12, 40 * s); P("st_rig", 24 * s, -44, -14, 120 * s); P("st_rig", 40 * s, -46, 4, 20 * s); r.beacons.Add(new Vector3(44 * s, 0, -4)); }
+                    P("st_truss", 0, -40, 0, 0, 90); P("st_truss", 0, -56, 0, 0, 90); P("st_truss", 0, -40, 0, 52); P("st_truss", 0, -40, 0, -52); P("st_truss", 0, -40, 0, 128); P("st_truss", 0, -40, 0, -128); Hall(P, false); r.rock = true;
+                    r.beacons.Add(new Vector3(0, 55.6f, -4));
+                    break;
+
+                case "coldport": // a quay for ore, far out
+                    for (int i = 0; i < 6; i++) P("st_truss", 0, -11, 25 - i * 16); for (int i = 0; i < 4; i++) foreach (int s in new[] { 1, -1 }) P("st_silo", 9 * s, -11, 6 - i * 15); P("st_refinery", 0, 6, -34); P("st_drum", -13, -11, 28, 90); P("st_mast", 0, -9, 20); P("st_battery", 8, -11, -64); P("st_battery", -8, -11, -64, 180);
+                    for (int i = 0; i < 5; i++) P("st_container", -3 + i * 0.1f, -20 - i % 2 * 2.8f, 14 - i * 9); Hall(P, false);
+                    r.beacons.AddRange(new[] { new Vector3(0, 21.6f, 20), new Vector3(0, -6, -72) });
+                    break;
+
+                case "cloudmill": // six spheres of separated gas on a spine, and the lines that hang down for more
+                    for (int i = 0; i < 6; i++) P("st_truss", 0, -11, 25 - i * 16); for (int i = 0; i < 3; i++) foreach (int s in new[] { 1, -1 }) P("st_sphere", 15 * s, -11, 2 - i * 25); P("st_core", 0, 12, -26); P("st_mast", 0, 45, -26);
+                    foreach (float z in new[] { 0f, -26, -52 }) { P("st_truss", 0, -13, z, 0, 90); P("st_truss", 0, -29, z, 0, 90); P("st_truss", 0, -45, z, 0, 90); P("st_silo", 0, -72, z); } P("st_radiator", 0, 20, -20, 0); P("st_radiator", 0, 20, -32, 180); Hall(P, false);
+                    r.beacons.AddRange(new[] { new Vector3(0, 75.6f, -26), new Vector3(0, -88, 0), new Vector3(0, -88, -52) });
                     break;
                 default: throw new System.ArgumentException("Unknown layout '" + id + "'");
             }
@@ -379,6 +470,55 @@ namespace HumanityScattered.Models
             var r = new VoxelRecipe("st_tank");
             r.Ball(Mat.White, float3(0, 0, 0), float3(5.4f, 5.4f, 5.4f)); r.Ring(Mat.PaintBlue, float3(0, 0, 0), float3(0, 1, 0), 5.4f, 0.5f); for (int i = 0; i < 6; i++) { float a = i * PI / 3; float3 d = float3(cos(a), 0, sin(a)); r.Pipe(Mat.StationDark, 0.35f, d * 5.5f, d * 5.9f + float3(0, -8, 0)); }
             r.Cyl(Mat.StationDark, float3(0, 5, 0), float3(0, 6.2f, 0), 1.1f); r.Pipe(Mat.Frost, 0.35f, float3(0, 5.8f, 0), float3(3, 6.2f, 0), float3(6.2f, 3.4f, 0), float3(6.2f, -8, 0)); r.Pipe(Mat.Copper, 0.25f, float3(-1, 5.4f, 0), float3(-6, 3, 0), float3(-6, -8, 0)); return r;
+        }
+
+        /// <summary>A garden under glass, 22 m across. Origin on the ground.</summary>
+        static VoxelRecipe Dome()
+        {
+            var r = new VoxelRecipe("st_dome"); r.Ball(Mat.Glass, float3(0, 1, 0), float3(10.6f, 9.4f, 10.6f)); r.Ball(Mat.Air, float3(0, 1, 0), float3(10.1f, 8.9f, 10.1f), OpMode.Cut); r.Cut(float3(-12, -10, -12), float3(12, 1, 12));
+            r.Cyl(Mat.Concrete, float3(0, -3, 0), float3(0, 1.4f, 0), 11.2f); r.Cyl(Mat.White, float3(0, 1.2f, 0), float3(0, 2.0f, 0), 11.0f); r.Cyl(Mat.Air, float3(0, 1.4f, 0), float3(0, 2.4f, 0), 10.0f, 10.0f, 0, OpMode.Cut);
+            for (int i = 0; i < 4; i++) { float a = i * PI / 4; r.Ring(Mat.White, float3(0, 1, 0), float3(cos(a), 0, sin(a)), 10.0f, 0.24f); } r.Ring(Mat.White, float3(0, 5.6f, 0), float3(0, 1, 0), 9.2f, 0.22f); r.Cut(float3(-12, -20, -12), float3(12, -3, 12));
+            for (int i = 0; i < 5; i++) { float z = -7 + i * 3.4f, w = sqrt(max(1, 81 - z * z)) - 0.6f; r.Box(Mat.Laminate, float3(-w, 1.2f, z - 1), float3(w, 2.0f, z + 1), 0.1f); for (int k = 0; k < 9; k++) { float x = -w + 1 + k * (2 * w - 2) / 8; float h = 0.8f + hash(int2(i, k)) % 5 * 0.45f; r.Ball(Mat.Plant, float3(x, 2.0f + h * 0.5f, z), float3(1.0f, h, 0.95f)); } }
+            r.Cyl(Mat.StationDark, float3(0, 9.6f, 0), float3(0, 11.2f, 0), 1.6f, 1.0f); r.Box(Mat.GlowWarm, float3(-0.5f, 9.0f, -0.5f), float3(0.5f, 9.5f, 0.5f)); r.Light(float3(0, 7.6f, 0), "#FFD8E8", 60, 16, 0.8f); r.Box(Mat.StationDark, float3(-2, 0, 9.4f), float3(2, 4, 12.4f), 0.3f); r.Paint(Mat.GlowWindow, float3(-0.8f, 1.6f, 12.2f), float3(0.8f, 3.4f, 12.6f)); return r;
+        }
+
+        /// <summary>Slip arch of a shipyard: 38 m wide inside, 5 m deep along Z, origin in the middle of the opening.</summary>
+        static VoxelRecipe Gantry()
+        {
+            var r = new VoxelRecipe("st_gantry"); r.Mirrored(() => { r.Box(Mat.StationDark, float3(18, -20, -2), float3(21.5f, 20, 2), 0.3f); r.Box(Mat.StationAccent, float3(17.8f, -8, -2.2f), float3(21.7f, -5, 2.2f), 0.1f); r.Box(Mat.StationAccent, float3(17.8f, 6, -2.2f), float3(21.7f, 9, 2.2f), 0.1f); r.Pipe(Mat.BareMetal, 0.3f, float3(17.6f, -18, 1.4f), float3(17.6f, 18, 1.4f)); r.Box(Mat.GlowFlood, float3(16.9f, 3, -0.8f), float3(17.9f, 4, 0.8f)); r.Spot(float3(16, 3.4f, 0), float3(-1, -0.35f, 0), "#FFE2B8", 150, 30, 110, 0.4f); r.Box(Mat.StationPaint, float3(13.4f, -3, -1.6f), float3(18.2f, 0, 1.6f), 0.3f); r.Box(Mat.BareMetal, float3(12.4f, -2, -0.5f), float3(13.8f, -1, 0.5f)); });
+            r.Box(Mat.StationDark, float3(-21.5f, 18, -2), float3(21.5f, 21.5f, 2), 0.3f); r.Box(Mat.StationDark, float3(-21.5f, -21.5f, -2), float3(21.5f, -18, 2), 0.3f); r.Box(Mat.Hazard, float3(-12, 18.4f, -2.2f), float3(12, 19.4f, 2.2f)); r.Box(Mat.StationAccent, float3(-6, 14, -2.6f), float3(1, 18.4f, 2.6f), 0.3f); r.Pipe(Mat.BareMetal, 0.25f, float3(-2.5f, 14, 0), float3(-2.5f, 8.6f, 0)); r.Box(Mat.Hazard, float3(-3.4f, 7.6f, -0.9f), float3(-1.6f, 8.8f, 0.9f));
+            r.Paint(Mat.GlowWindow, float3(-5, 15.6f, 2.4f), float3(0, 17, 2.8f)); r.Box(Mat.GlowRed, float3(-0.4f, 21.4f, -0.4f), float3(0.4f, 22.1f, 0.4f)); return r;
+        }
+
+        /// <summary>Radio telescope, 25 m across, leaning a third of the way down. Origin at its foot.</summary>
+        static VoxelRecipe GreatDish()
+        {
+            var r = new VoxelRecipe("st_dish"); r.Cyl(Mat.Concrete, float3(0, -3, 0), float3(0, 1, 0), 4.6f); r.Cyl(Mat.StationPaint, float3(0, 1, 0), float3(0, 8.4f, 0), 3.0f, 2.2f); r.Cyl(Mat.StationAccent, float3(0, 6.6f, 0), float3(0, 7.4f, 0), 2.6f); r.Mirrored(() => r.Box(Mat.StationDark, float3(1.8f, 7.6f, -1.2f), float3(3.0f, 12.6f, 1.2f), 0.2f));
+            float3 up = normalize(float3(0, 0.80f, 0.60f)), c = float3(0, 11.4f, 0); for (int i = 0; i < 7; i++) { float y = 0.8f + i * i * 0.12f, w = 1.6f + i * 1.55f; r.Cyl(Mat.White, c + up * y, c + up * (y + 0.36f + i * 0.25f), w, w + 1.6f); } for (int i = 0; i < 7; i++) { float y = 1.25f + i * i * 0.12f, w = 1.4f + i * 1.55f; r.Cyl(Mat.Air, c + up * y, c + up * (y + 0.42f + i * 0.25f), w, w + 1.62f, 0, OpMode.Cut); }
+            r.Ball(Mat.DarkMetal, c, float3(2.0f, 1.8f, 2.0f)); float3 side = float3(1, 0, 0), back = cross(up, side); for (int i = 0; i < 3; i++) { float a = i * PI * 2 / 3; float3 d = side * cos(a) + back * sin(a); r.Pipe(Mat.BareMetal, 0.18f, c + d * 10.4f + up * 5.0f, c + d * 0.8f + up * 12); } r.Cyl(Mat.StationDark, c + up * 11.4f, c + up * 13.2f, 1.1f); r.Box(Mat.GlowRed, c + up * 13.4f - 0.25f, c + up * 13.4f + 0.25f); return r;
+        }
+
+        /// <summary>Pressure sphere for separated gases, 22 m across.</summary>
+        static VoxelRecipe GasSphere()
+        {
+            var r = new VoxelRecipe("st_sphere"); r.Ball(Mat.White, 0, float3(11, 11, 11)); r.Ring(Mat.StationDark, 0, float3(0, 1, 0), 11, 0.7f); r.Ring(Mat.StationDark, 0, float3(1, 0, 0), 11, 0.4f); r.Ring(Mat.StationDark, 0, float3(0, 0, 1), 11, 0.4f); r.Paint(Mat.StationAccent, float3(-12, 4.6f, -12), float3(12, 6.6f, 12)); r.Paint(Mat.PaintBlue, float3(-12, -6.6f, -12), float3(12, -4.6f, 12));
+            r.Cyl(Mat.StationDark, float3(0, 10.4f, 0), float3(0, 12.4f, 0), 1.8f); r.Cyl(Mat.StationDark, float3(0, -12.4f, 0), float3(0, -10.4f, 0), 1.8f); r.Pipe(Mat.Frost, 0.45f, float3(0, 12, 0), float3(5, 12.4f, 0), float3(12.4f, 5, 0), float3(12.4f, -5, 0), float3(5, -12, 0), float3(0, -12, 0)); r.Pipe(Mat.Copper, 0.3f, float3(-12, 0, 2), float3(-12.2f, 6, 2), float3(-4, 12, 1)); r.Box(Mat.GlowGreen, float3(-1.2f, 0.9f, 11.4f), float3(1.2f, 1.6f, 11.9f)); r.Box(Mat.GlowRed, float3(-0.3f, 12.4f, -0.3f), float3(0.3f, 13, 0.3f)); return r;
+        }
+
+        /// <summary>Radiation bunker under a berm of ground, door towards +Z. Origin on the ground.</summary>
+        static VoxelRecipe Bunker()
+        {
+            var r = new VoxelRecipe("st_bunker"); r.Loft(Mat.RockDark, -14, float4(13, 4.6f, 0, 0), 4.4f, 9, float4(12, 4.6f, 0, 0), 4.4f); r.Loft(Mat.Rock, -10, float4(9, 5.4f, 0, 0), 4.6f, 6, float4(8, 5.4f, 0, 0), 4.6f); r.Box(Mat.Concrete, float3(-9, -3, 7), float3(9, 5.4f, 11), 0.6f); r.Box(Mat.Concrete, float3(-11, -3, 8.6f), float3(-8, 4, 15), 0.4f); r.Box(Mat.Concrete, float3(8, -3, 8.6f), float3(11, 4, 15), 0.4f);
+            r.Cut(float3(-3.6f, 0, 10), float3(3.6f, 4.2f, 11.5f)); r.Box(Mat.DarkMetal, float3(-3.4f, 0, 9.6f), float3(3.4f, 4.0f, 10.4f), 0.1f); r.Paint(Mat.Hazard, float3(-4.4f, 0, 10.6f), float3(-3.6f, 4.4f, 11.4f)); r.Paint(Mat.Hazard, float3(3.6f, 0, 10.6f), float3(4.4f, 4.4f, 11.4f)); foreach (float x in new[] { -7f, 5.4f }) r.Box(Mat.GlowWindow, float3(x, 2.6f, 10.7f), float3(x + 1.6f, 3.0f, 11.2f)); r.Box(Mat.GlowAmber, float3(-0.6f, 4.5f, 10.9f), float3(0.6f, 4.9f, 11.4f)); r.Light(float3(0, 3.6f, 13), "#FFB060", 26, 14, 0.4f);
+            foreach (float x in new[] { -5f, 5 }) { r.Cyl(Mat.Concrete, float3(x, 4, -4), float3(x, 7.4f, -4), 1.2f); r.Cyl(Mat.DarkMetal, float3(x, 7.2f, -4), float3(x, 8, -4), 1.7f); } return r;
+        }
+
+        /// <summary>Barrack vault, 20 m along Z, half a tube on a slab. Origin on the ground.</summary>
+        static VoxelRecipe Habitat()
+        {
+            var r = new VoxelRecipe("st_habitat"); r.Cyl(Mat.StationPaint, float3(0, 0.4f, -10), float3(0, 0.4f, 10), 6.2f); r.Cyl(Mat.Concrete, float3(0, 0.4f, -10.6f), float3(0, 0.4f, -9.8f), 6.6f); r.Cyl(Mat.Concrete, float3(0, 0.4f, 9.8f), float3(0, 0.4f, 10.6f), 6.6f); for (int i = 0; i < 5; i++) r.Ring(Mat.StationDark, float3(0, 0.4f, -7.6f + i * 3.8f), float3(0, 0, 1), 6.25f, 0.3f); r.Cut(float3(-9, -9, -12), float3(9, -1.6f, 12)); r.Box(Mat.Concrete, float3(-7.2f, -2, -11.4f), float3(7.2f, 0.5f, 11.4f), 0.2f);
+            r.Paint(Mat.Rust, float3(-8, 0.4f, -9.6f), float3(8, 2.0f, 9.6f)); r.Box(Mat.StationDark, float3(-1.8f, 0.4f, 10.2f), float3(1.8f, 4.2f, 12.4f), 0.3f); r.Paint(Mat.StationAccent, float3(-1.9f, 3.4f, 10.4f), float3(1.9f, 3.9f, 12.6f)); r.Box(Mat.DarkMetal, float3(-1.1f, 0.6f, 12.2f), float3(1.1f, 3.2f, 12.6f)); foreach (int s in new[] { 1, -1 }) for (int i = 0; i < 4; i++) { float z = -7 + i * 3.8f; bool lit = hash(int2(i, s + 3)) % 3 != 0; r.Box(Mat.StationDark, float3(s * 5.6f - 0.7f, 2.6f, z), float3(s * 5.6f + 0.7f, 4.0f, z + 1.8f), 0.1f); r.Box(lit ? Mat.GlowWindow : Mat.ScreenGlass, float3(s * 5.9f - 0.6f, 2.9f, z + 0.3f), float3(s * 5.9f + 0.6f, 3.7f, z + 1.5f)); }
+            r.Pipe(Mat.Copper, 0.25f, float3(1.6f, 6.9f, -9), float3(1.6f, 6.9f, 9)); r.Box(Mat.BareMetal, float3(-2.6f, 6.2f, -4), float3(-0.4f, 7.6f, -1), 0.1f); r.Box(Mat.GlowFlood, float3(-0.5f, 4.6f, 12.0f), float3(0.5f, 4.9f, 12.5f)); r.Spot(float3(0, 4.4f, 13.4f), float3(0, -1, 0.3f), "#FFE2B8", 40, 16, 120, 0.3f); return r;
         }
 
         static VoxelRecipe AnchorRock()

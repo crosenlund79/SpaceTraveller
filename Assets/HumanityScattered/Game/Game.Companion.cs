@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using HumanityScattered.Audio;
 using HumanityScattered.Combat;
@@ -27,6 +28,12 @@ namespace HumanityScattered
 
         /// <summary>The companion reports something: the facts as a message, and in its own words if it has any for this.</summary>
         public void Companion(string line, string text, float seconds = 4.5f, int priority = 0) { var l = Speak(line); hud.Message((l != null && settings.subtitles ? "" : "COMPANION: ") + text, seconds); }
+
+        /// <summary>What is said on arrival: something about the place the first time, and after that that we are through.</summary>
+        public static string Welcome(string system, List<string> heard)
+        {
+            string e = system switch { "sol" => "there_sol", "alphacen" => "there_proxima", "barnard" => "there_barnard", "lalande" => "there_lalande", "gliese887" => "there_foundry", "gliese1061" => "there_garden", "yzceti" => "there_flares", "teegarden" => "there_remote", "wolf1061" => "there_claims", "gliese687" => "there_farlight", "gliese876" => "there_clouds", _ => "fold_arrived" }; return heard.Contains(e + ".1") ? "fold_arrived" : e;
+        }
 
         void Utter(DialogueLine l) { audioDirector.voice.Stop(); audioDirector.voice.Say(l.id, (int)l.of.urgency); hud.Subtitle(l.text, director.Ends, l.of.urgency); }
 

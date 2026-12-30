@@ -14,7 +14,7 @@ Shader "HS/Planet"
             #include "HsLighting.hlsl"
             TEXTURECUBE(_Albedo); SAMPLER(sampler_Albedo); TEXTURECUBE(_Normal); SAMPLER(sampler_Normal);
             CBUFFER_START(UnityPerMaterial)
-            float4 _AtmoColor, _LavaColor; float4 _SunDir; float4 _SunColor; float _Close, _FlatDepth;
+            float4 _AtmoColor, _LavaColor; float4 _SunDir; float4 _SunColor; float _Close, _FlatDepth, _Lights, _Ocean;
             CBUFFER_END
             struct V { float4 cs : SV_POSITION; float3 os : TEXCOORD0; float3 ws : TEXCOORD1; };
             V vert(float3 p : POSITION) { V o; o.ws = TransformObjectToWorld(p); o.cs = TransformWorldToHClip(o.ws); o.os = p;
@@ -39,10 +39,11 @@ Shader "HS/Planet"
                 float gl = dot(G, _SunDir.xyz);
                 float ndl = saturate(dot(N, _SunDir.xyz)) * smoothstep(-0.03, 0.10, gl);
                 float3 c = a.rgb * _SunColor.rgb * ndl;
+                if (_Ocean > 0) c += _SunColor.rgb * a.a * saturate(gl * 4) * (pow(saturate(dot(G, normalize(_SunDir.xyz + v))), 90) * 0.55 + pow(saturate(dot(G, normalize(_SunDir.xyz + v))), 14) * 0.05); // the star on the water
                 float rim = pow(1 - saturate(dot(G, v)), 3);
                 float3 haze = _AtmoColor.rgb * _AtmoColor.a * _SunColor.rgb * smoothstep(-0.25, 0.45, gl);
                 c = lerp(c, haze * 0.8, saturate(_AtmoColor.a * (0.10 + 0.75 * rim)));
-                c += _LavaColor.rgb * pow(n4.a, 1.6) * 3.2;
+                c += _LavaColor.rgb * pow(n4.a, 1.6) * 3.2 * lerp(1, smoothstep(0.08, -0.12, gl), _Lights); // lava always glows, cities only at night
                 c += a.rgb * _HsAmbient.rgb * 0.25;
                 return half4(c, 1);
             }

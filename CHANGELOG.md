@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.8.0, M008: The Necessary Evil (2026-12-28)
+## 0.8.0, M008: The Necessary Evil (2026-12-30)
 
 The companion has a voice of its own: 201 written lines for everything from docking to danger, with priorities, rests, subtitles and a
 setting for how much it talks. Warnings always come first. Six places that are on nobody's chart wait to be

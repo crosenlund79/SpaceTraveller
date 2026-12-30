@@ -95,17 +95,36 @@ Where they come from is not explained, in the game or here.
 
 ## How it was checked
 
-Development build, Unity 6000.7.0f1, 2026-12-28, on a desktop with an RTX 3070 Ti:
+Release check on 2026-12-30, Unity 6000.7.0f1, on a laptop with a Quadro P520 on mains power. **No person has played the build.** Every playtest ran on the
+unzipped release files. The 185 recordings in the build are byte for byte the originals; none was made again.
 
-| Check | Result |
-| --- | --- |
-| Rule tests | 194 of 194 |
-| All playtests of M001 to M008 in simulated time | 329 of 329 |
-| `evil` at normal speed, without `gliese` | 81 of 81, pictures looked at |
-| Frame times (`bench`), without the recordings | 44 of 44 |
+| Check | Simulated time | Normal speed |
+| --- | --- | --- |
+| Rule tests | | 194 of 194 passed |
+| Companion, station, menus, mining, cruise, discoveries, anomalies (`evil`) | 71 of 71, in three parts | 47 of 47, without `mining`, `signal`, `anomaly` and `gliese` |
+| Stealth and boarding (`stealth`) | 44 of 44, in three parts | One whole retrieval: 15 of 15 |
+| Fights and security contracts (`combat`) | 43 of 43, in two parts | Bounty and duel: 19 of 19 |
+| Warships (`warship`) | 25 of 25 | Stop her and disarm her: 11 of 11 |
+| Flight, docking, collision (`play`) | 36 of 36 | 36 of 36 |
+| Work (`work`) | 45 of 45 | Not repeated |
+| Trading (`ports`) | 34 of 34 | Not repeated |
+| Saved games of M007 (`saves`) | 31 of 31 | Not repeated |
+| Frame times (`bench`) | Not possible | 44 of 44 |
+| Sound (`sound`) | Not possible | 34 of 35, see below |
 
-**No release has been made yet.** The recorded sound effects are not on the computer this was built on, and without them the release check
-refuses to run. How M008 sounds, and its release files, are therefore not checked.
+**The one failure.** The check "Cost of sound, cockpit at full power" allows 1.5 ms per frame and measured 2.9 ms, and 2.3 ms when the whole run was repeated. In both runs frames took between
+14 and 62 ms with sound on and off alike, because the laptop kept changing its clock. Measured alone, in turns with the published M007 and on the same files:
+
+| | Processor clock | Frame with sound | Without |
+| --- | --- | ---: | ---: |
+| M007, three runs | not logged | 9.92, 9.75, 9.47 ms | 9.71, 9.98, 9.59 ms |
+| M008, laptop warm | 42 to 99 % | 11.32 ms | 11.83 ms |
+| M008, laptop cool | 144 to 159 % | 9.45 ms | 9.36 ms |
+
+So sound costs nothing that can be measured, and M008 is as fast as M007 when the processor is. Four further starts of M008 and one of M007 were given up because the hot laptop did not load the game within
+a minute. That is the laptop at a quarter to half of its clock (21 to 26 % in the case of M007), not a fault of one version.
+
+Earlier, on a desktop with an RTX 3070 Ti (2026-12-28): 194 rule tests, 329 checks in simulated time, `evil` at normal speed with its pictures looked at.
 
 ## Limits
 

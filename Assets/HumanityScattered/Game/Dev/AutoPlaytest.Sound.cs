@@ -106,7 +106,7 @@ namespace HumanityScattered.Dev
         }
 
         /// <summary>From wherever the ship is to the other star.</summary>
-        IEnumerator Leap(StarSystemDefinition to) { if (!g.Seated) { g.SitDown(); yield return Wait(1.3f); } if (g.Docked) yield return Depart(); if (g.FoldBlock() != null) yield return ClearOf(2500); yield return Fold(to); }
+        IEnumerator Leap(StarSystemDefinition to) { if (!g.Seated) { g.SitDown(); yield return Wait(1.3f); } if (g.Docked) yield return Depart(); if (g.FoldBlock() != null) yield return ClearOf(2500); if (g.FoldBlock() == "GRAVITY WELL") yield return Climb(); yield return Fold(to); }
 
         IEnumerator LandingSound()
         {

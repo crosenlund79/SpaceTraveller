@@ -403,7 +403,7 @@ namespace HumanityScattered.Fx
         {
             var st = s.transform; Color ink = new Color(0.05f, 0.055f, 0.06f, 0.92f), white = new Color(0.68f, 0.66f, 0.6f, 0.9f); Vector3 pad = Models.StationModels.PadCenter;
             if (s.site.layout == "kessler") { Add(st, m, "kessler", pad + new Vector3(0, 6.25f, -11.58f), Vector3.forward, Vector3.up, 1.25f, ink); Add(st, m, "sector", pad + new Vector3(-7.4f, 4.2f, -11.58f), Vector3.forward, Vector3.up, 0.4f, ink); }
-            else Name(st, s.site.shortName, pad + new Vector3(0, 6.25f, -11.58f), Vector3.forward, 1.25f, ink);
+            else Name(st, s.site.shortName, pad + new Vector3(0, 6.25f, -11.58f), Vector3.forward, 1.25f, s.site.environment.kind == Data.EnvironmentKind.Orbital && s.site.layout != "farlight" && s.site.layout != "depot" || s.site.layout == "vault" || s.site.layout == "icewatch" ? new Color(0.95f, 0.92f, 0.84f, 0.95f) : ink); // light paint where the light is poor
             Add(st, m, "authority", pad + new Vector3(-7.4f, 2.6f, -11.58f), Vector3.forward, Vector3.up, 0.5f, ink); Add(st, m, "pad", pad + new Vector3(0, 0.02f, 9.4f), Vector3.up, Vector3.back, 1.8f, white); Add(st, m, "pad", pad + new Vector3(7.2f, 3.2f, -11.58f), Vector3.forward, Vector3.up, 1.3f, ink);
             Add(st, m, "chevrons", pad + new Vector3(0, 0.02f, -6.5f), Vector3.up, Vector3.right, 2.0f, white);
         }

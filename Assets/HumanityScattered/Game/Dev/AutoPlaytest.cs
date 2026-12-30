@@ -138,13 +138,16 @@ namespace HumanityScattered.Dev
             next.map = true; yield return Wait(0.5f); Check("System map opens", g.menus.MapOpen, ""); yield return Shot("play-18-map"); next.map = true; yield return Wait(0.3f); g.SetPaused(true); yield return new WaitForSecondsRealtime(0.4f); yield return Shot("play-19-pause"); Check("Pause", Time.timeScale == 0, ""); g.SetPaused(false); yield return Wait(0.3f); Check("Every sound clip exists", g.audioDirector.Missing == 0, g.audioDirector.Missing + " missing");
         }
 
+        /// <summary>The way to the target as the display shows it: straight, or past a planet that is in between.</summary>
+        Vector3 Course(NavTarget t) => g.target != t ? g.DirectionTo(t) : (Vector3)(float3)math.normalize(g.Route(out _) - g.ship.WorldPosition);
+
         IEnumerator Travel(NavTarget t)
         {
             var s = g.ship; maxSpeedSeen = 0; g.SetTarget(t); float end = Time.time + 170, began = Time.time, report = 0; double from = g.DistanceTo(t); float caught = 0; int tries = 0; // up, then down, right and left around whatever is in the way
             while (Time.time < end)
             {
                 double d = g.DistanceTo(t); if (s.cruise == CruiseState.Off && (t.body != null ? d < t.radius * 1.7 : d < 9000)) { Debug.Log($"[HS] Travel: {from / 1000:0} km to {t.name} in {Time.time - began:0} s"); next.throttle = next.vertical = 0; next.move = Vector2.zero; yield break; }
-                float a = Aim(g.DirectionTo(t)); if (Time.time > report) { report = Time.time + 10; Debug.Log($"[HS]   {d / 1000:0} km left, {s.Speed:0} m/s of {s.cruiseLimit:0}, {s.cruise}, {a:0.0} deg off, {s.cruiseBlock} {g.hud.LastMessage}"); } next.throttle = s.throttle < 0.97f ? 1 : 0; maxSpeedSeen = Mathf.Max(maxSpeedSeen, s.Speed); if (s.cruise == CruiseState.Off && a < 3 && s.cruiseBlock == null && Time.frameCount % 60 == 0) next.cruise = true; bool round = s.cruise == CruiseState.Off && a < 10; next.vertical = !round ? 0 : tries % 4 == 0 ? 1 : tries % 4 == 1 ? -1 : 0; next.move = !round || tries % 4 < 2 ? Vector2.zero : new Vector2(tries % 4 == 2 ? 1 : -1, 0);
+                float a = Aim(Course(t)); if (Time.time > report) { report = Time.time + 10; Debug.Log($"[HS]   {d / 1000:0} km left, {s.Speed:0} m/s of {s.cruiseLimit:0}, {s.cruise}, {a:0.0} deg off, {s.cruiseBlock} {g.hud.LastMessage}"); } next.throttle = s.throttle < 0.97f ? 1 : 0; maxSpeedSeen = Mathf.Max(maxSpeedSeen, s.Speed); if (s.cruise == CruiseState.Off && a < 3 && s.cruiseBlock == null && Time.frameCount % 60 == 0) next.cruise = true; bool round = s.cruise == CruiseState.Off && a < 10; next.vertical = !round ? 0 : tries % 4 == 0 ? 1 : tries % 4 == 1 ? -1 : 0; next.move = !round || tries % 4 < 2 ? Vector2.zero : new Vector2(tries % 4 == 2 ? 1 : -1, 0);
                 caught = round && s.Speed < 3 ? caught + Time.deltaTime : 0; if (caught > 4) { double pause = Time.time; yield return BackOff(); end += (float)(Time.time - pause); caught = 0; tries++; }
                 yield return null;
             }

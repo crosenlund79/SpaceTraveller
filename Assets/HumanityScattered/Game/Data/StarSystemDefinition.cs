@@ -79,5 +79,11 @@ namespace HumanityScattered.Data
     public static class MapScale
     {
         public static double OuterKm(StarSystemDefinition s) { double max = s.HasBelt ? s.belt.orbitKm + s.belt.halfWidthKm : 0; foreach (var p in s.planets) max = Math.Max(max, s.OrbitKm(p)); return max; }
+        /// <summary>A crowded system is drawn with its inner orbits spread out, or nine planets and three ports would share a few millimetres.</summary>
+        public static bool Spread(StarSystemDefinition s) => s.planets.Length > 6;
+        /// <summary>A distance from the star on the map, as a share of the outermost orbit.</summary>
+        public static double Share(StarSystemDefinition s, double km) => Spread(s) ? Math.Pow(Math.Max(0, km) / OuterKm(s), 0.6) : km / OuterKm(s);
+        /// <summary>A place in kilometres on a map with this radius.</summary>
+        public static UnityEngine.Vector2 At(StarSystemDefinition s, double3 km, float radius) { double r = math.length(km.xz); return r < 1e-6 ? default : new UnityEngine.Vector2((float)(km.x / r), (float)(km.z / r)) * (float)(Share(s, r) * radius); }
     }
 }

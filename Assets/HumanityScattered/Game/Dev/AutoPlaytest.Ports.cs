@@ -58,6 +58,9 @@ namespace HumanityScattered.Dev
         IEnumerator Depart() { next.dock = true; yield return Wait(0.5f); yield return WaitFor(() => g.docking.State == DockState.None, 70); }
         IEnumerator ClearOf(float metres) { float end = Time.time + 40; yield return Throttle(1); while (Time.time < end && g.FoldBlock() != null && g.FoldBlock().StartsWith("TOO")) { next.boost = true; yield return null; } next.boost = false; yield return Throttle(0); }
 
+        /// <summary>Straight up in cruise until the planet no longer holds the fold drive.</summary>
+        IEnumerator Climb() { var b = g.targets.Where(t => t.body != null).OrderBy(t => g.DistanceTo(t) / t.radius).First(); float end = Time.time + 90; while (Time.time < end && math.distance(b.position, g.ship.WorldPosition) < b.radius * 1.45) { float a = Aim(-g.DirectionTo(b)); next.throttle = g.ship.throttle < 0.97f ? 1 : 0; if (g.ship.cruise == CruiseState.Off && a < 3 && g.ship.cruiseBlock == null && Time.frameCount % 60 == 0) next.cruise = true; yield return null; } if (g.ship.cruise != CruiseState.Off) { next.cruise = true; yield return Wait(0.3f); } yield return WaitFor(() => g.ship.cruise == CruiseState.Off, 15); yield return Throttle(0); }
+
         IEnumerator Fold(StarSystemDefinition to)
         {
             g.menus.Plot(to); yield return Wait(0.3f); next.fold = true; yield return Wait(0.4f); if (!g.fold.Busy) yield break; yield return Wait(3); yield return Shot("ports-plotting-" + to.id); yield return WaitFor(() => g.fold.State == FoldState.Folded && g.fold.Closed >= 1, 45); yield return Wait(1.5f); yield return Shot("ports-fold-" + to.id); yield return WaitFor(() => !g.fold.Busy, 90);

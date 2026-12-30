@@ -15,9 +15,9 @@ Shader "Hidden/HS/SpaceBake"
         int _Face; float _Size;
         float4 _Low, _High, _Accent; float4 _P0; // craters, ridges, lava, frost
         float4 _P1; // share under water, white cloud, city lights, 1: it turns, so its cold is at the poles
+        float _Seed, _Bands; // bands > 0: a giant, all cloud
         float Water(float h, float3 d) { return _P1.x > 0 ? smoothstep(0.03, -0.03, h - lerp(-0.45, 0.45, _P1.x) - 0.10 * fbm(d * 9 + _Seed, 4)) : 0; }
         float White(float3 d) { float3 q = d * float3(1, 1.7, 1); float3 w = float3(fbm(q * 2.2 + _Seed, 4), fbm(q * 2.2 + 17 + _Seed, 4), fbm(q * 2.2 + 41 + _Seed, 4)); return saturate(smoothstep(0.34 - 0.52 * _P1.y, 0.78 - 0.52 * _P1.y, fbm(q * 3.1 + w * 2.6, 7) + 0.25 * abs(d.y))) * saturate(_P1.y * 2.5); }
-        float _Seed, _Bands; // bands > 0: a giant, all cloud
         float4 _Rect; // tile in 0..1 of the face: min xy, max zw
         float4 vert(uint id : SV_VertexID) : SV_POSITION
         {

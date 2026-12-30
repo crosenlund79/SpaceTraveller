@@ -191,7 +191,7 @@ namespace HumanityScattered.Dev
             void Apply(Quality q) { g.settings.SetPreset(q); g.settings.vsync = false; g.ApplySettings(); }
             IEnumerator Measure(Quality q, string n)
             {
-                yield return Wait(1.6f); var ms = new List<float>(); var code = new double[g.laps.Length]; double cpu = 0, gpu = 0; float end = Time.realtimeSinceStartup + 3.5f; while (Time.realtimeSinceStartup < end) { yield return null; ms.Add(Time.unscaledDeltaTime * 1000); for (int k = 0; k < code.Length; k++) code[k] += g.laps[k]; cpu += perf.CpuMs; gpu += perf.GpuMs; }
+                yield return Wait(1.6f); var ms = new List<float>(); var code = new double[g.laps.Length]; double cpu = 0, gpu = 0; float end = Time.realtimeSinceStartup + 3.5f; while (Time.realtimeSinceStartup < end) { yield return null; ms.Add(Time.unscaledDeltaTime * 1000); if (ms[^1] > 100) Debug.Log($"[HS]   long frame: {ms[^1]:0} ms, {ms.Count} into {n}, game code {g.laps.Sum():0.0} ms, main thread {perf.CpuMs:0.0} ms, GPU {perf.GpuMs:0.0} ms, collections {System.GC.CollectionCount(0)}, clock {System.DateTime.Now:HH:mm:ss.f}"); for (int k = 0; k < code.Length; k++) code[k] += g.laps[k]; cpu += perf.CpuMs; gpu += perf.GpuMs; }
                 float avg = ms.Average(); ms.Sort(); float p99 = ms[(int)(ms.Count * 0.99f)]; Check($"{q}: {n}", true, $"{1000 / avg:0} fps average, {avg:0.0} ms, 99th percentile {p99:0.0} ms, CPU {cpu / ms.Count:0.0} ms, GPU {gpu / ms.Count:0.0} ms, {perf.DrawCalls} draws, {perf.Triangles / 1000} k triangles, game code {code.Sum() / ms.Count:0.00} ms"); Debug.Log("[HS]   " + string.Join(", ", code.Select((c, k) => $"{Game.LapNames[k]} {c / ms.Count:0.00}")));
             }
 

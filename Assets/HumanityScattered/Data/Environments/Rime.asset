@@ -36,7 +36,7 @@ MonoBehaviour:
     haze: 0.06
   weather: 2
   weatherAmount: 0.4
-  ambience: amb_wind
+  ambience: world.wind
   hazards: About minus 110 degrees in the open. Metal breaks, seals crack, tempers go.
   shielding: Everything stands on legs, so that the warmth of the rooms does not melt the ground under them.
   known: Orbit and minimum mass of Teegarden's Star d; about 160 K if dark and without air.

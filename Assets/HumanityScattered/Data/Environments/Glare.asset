@@ -36,7 +36,7 @@ MonoBehaviour:
     haze: 0
   weather: 0
   weatherAmount: 0
-  ambience: amb_hall
+  ambience: 
   hazards: No air, no field, and a star that flares. A bad hour outside is a year's dose.
   shielding: Two metres of ground on the roof, slit windows, a shelter below the shelter.
   known: Orbit and minimum mass of YZ Ceti d; the star is a flare star, and radio bursts point to planets that disturb its magnetic field.

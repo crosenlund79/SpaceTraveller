@@ -40,6 +40,12 @@ namespace HumanityScattered.Tests
             var quiet = S(g.systems.SelectMany(s => s.sites).First(s => s.id == "farlight").sound.bed).gain; foreach (var s in first) if (s.id != "farlight") Assert.Less(quiet, S(s.sound.bed).gain * 0.75f, "Farlight is the quiet one");
         }
 
+        /// <summary>Where there is air there is weather to hear, where there is none there is nothing. Mars was silent before this test.</summary>
+        [Test] public void EveryWorldWithAirCanBeHeard()
+        {
+            var worlds = Load.Assets.environments; Assert.GreaterOrEqual(worlds.Length, 9); foreach (var e in worlds) if (e.sky.density > 0.02f) { Assert.IsNotNull(S(e.ambience), $"{e.id} asks for the unknown sound '{e.ambience}'"); Assert.AreEqual(Bus.World, S(e.ambience).bus, e.id); Assert.IsTrue(S(e.ambience).loop, e.id); } else Assert.IsTrue(string.IsNullOrEmpty(e.ambience), $"{e.id} has no air, but asks for '{e.ambience}'");
+        }
+
         /// <summary>Names in code are checked by reading the code, so a typing error cannot hide until somebody listens.</summary>
         [Test] public void EverySoundNamedInCodeExists()
         {

@@ -1298,6 +1298,18 @@ MonoBehaviour:
     - {fileID: 8300000, guid: c791f375fa4ac4c48933387093c540d5, type: 3}
     standIns:
     - {fileID: 8300000, guid: 8e02a9b6119f5244fb917e0a97358b7d, type: 3}
+  - id: world.wind
+    bus: 5
+    loop: 1
+    spatial: 0
+    gain: 0.25118864
+    near: 5
+    far: 60
+    vary: 0
+    every: 0
+    clips: []
+    standIns:
+    - {fileID: 8300000, guid: fb9f4459c6537414a99fbd463f56f75d, type: 3}
   - id: port.emberline.bed
     bus: 4
     loop: 1

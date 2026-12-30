@@ -127,6 +127,8 @@ port.anvil.machine     | 1 | 10 | loop | rooms | 3d | -7 | 1.8 | 18 | 0 | 0 | am
 port.anvil.press       | 3 | 3.5 | once | rooms | 3d | -5 | 8 | 80 | 4 | 12 | hull_thud | One strike of a gigantic forging press far away behind thick walls, deep muffled ground-shaking boom with a long low tail, one-shot
 port.anvil.event       | 1 | 14 | set 4 | rooms | 3d | -11 | 5 | 50 | 6 | 4 | module_release | Five separate sounds of thick hot metal and ceramic expanding, sharp ticks and slow cracks, one with a short burst of steam, each followed by two seconds of silence
 world.hot              | 1 | 18 | loop | world | 2d | -11 | 5 | 60 | 0 | 0 | amb_hot     | Outside on a volcanic planet, hot heavy wind over rock, distant lava rumbling and bubbling, constant, no music, seamless loop
+# The wind of M002, synthesised by Tools/make_audio.py. Worlds with colder air than Anvil use it since M009.
+world.wind             | 0 | 0  | loop | world | 2d | -12 | 5 | 60 | 0 | 0 | amb_wind    | -
 
 ## Emberline Depot: electricity and stored energy
 port.emberline.bed     | 1 | 18 | loop | rooms | 2d | -11 | 5 | 60 | 0 | 0 | amb_hall    | Interior of a clean orbital power station, powerful smooth electrical hum of huge transformers and superconductors, bright and airy, constant, no voices, no music, seamless loop

@@ -36,7 +36,7 @@ MonoBehaviour:
     haze: 0.1
   weather: 2
   weatherAmount: 0.7
-  ambience: amb_wind
+  ambience: world.wind
   hazards: Cold, whiteout, brittle metal.
   shielding: Quilted insulation, heated seals, few and small windows.
   known: 'Nothing: this is a style, not a place.'

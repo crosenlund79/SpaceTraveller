@@ -102,7 +102,6 @@ namespace HumanityScattered.EditorTools
             New("halden", "Halden Deep", "farlight", 0.80f, "anvil", 0.76f, new AcousticSpace(2.6f, -12, 0.5f), 0.82f, 0.8f, E(hull, 16, 44, true), E(clank, 26, 70, true, 0.8f));
             New("cloudmill", "Cloudmill", "emberline", 0.90f, "emberline", 0.94f, new AcousticSpace(1.7f, -13, 0.7f), 0.94f, 1, E(vent, 14, 36, false), E(surge, 30, 80, true, 0.8f), E(hull, 40, 90, true, 0.7f));
             foreach (var y in g.systems) foreach (var s in y.sites) { if (!all.TryGetValue(s.id, out var sound)) throw new Exception("No soundscape for " + s.id); s.sound = sound; EditorUtility.SetDirty(s); }
-            foreach (var e in g.environments) { e.ambience = e.ambience == "amb_hot" ? "world.hot" : e.ambience; EditorUtility.SetDirty(e); }
         }
 
         // ------------------------------------------------------------------ mixer

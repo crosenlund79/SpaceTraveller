@@ -36,7 +36,7 @@ MonoBehaviour:
     haze: 0
   weather: 0
   weatherAmount: 0
-  ambience: amb_hall
+  ambience: 
   hazards: Vacuum, dust, radiation.
   shielding: Concrete made from local ground.
   known: 'Nothing: this is a style, not a place.'

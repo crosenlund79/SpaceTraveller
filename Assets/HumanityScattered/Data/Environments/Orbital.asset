@@ -36,7 +36,7 @@ MonoBehaviour:
     haze: 0
   weather: 0
   weatherAmount: 0
-  ambience: amb_hall
+  ambience: 
   hazards: Vacuum, radiation, flares.
   shielding: Pressure shell, water-filled sleeping quarters.
   known: Orbits, distances and starlight follow the catalogue.

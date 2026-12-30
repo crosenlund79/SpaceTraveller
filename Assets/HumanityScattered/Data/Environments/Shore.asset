@@ -36,7 +36,7 @@ MonoBehaviour:
     haze: 0.075
   weather: 4
   weatherAmount: 0.45
-  ambience: amb_wind
+  ambience: world.wind
   hazards: Rain without end, flares, air nobody can breathe.
   shielding: Ordinary walls, large windows, glass that filters flares.
   known: The planet's orbit and mass. It receives somewhat less starlight than Earth.

@@ -22,9 +22,13 @@ namespace HumanityScattered.Dev
             canvas = Ui.Overlay("Performance", 80); canvas.transform.SetParent(transform, false); var p = Ui.Place(Ui.Box(canvas.transform, Tone.Panel), new Vector2(0, 1), new Vector2(24, -24), new Vector2(430, 330)); text = Ui.Place(Ui.Label(p.transform, "", 17, Tone.Text, TextAnchor.UpperLeft, Ui.Face.Mono), new Vector2(0, 1), new Vector2(16, -12), new Vector2(400, 220)); graph = Ui.Place(Ui.Node("Graph", p.transform).gameObject.AddComponent<LineGraphic>(), Vector2.zero, new Vector2(15, 12), new Vector2(400, 80), Vector2.zero); graph.raycastTarget = false; canvas.enabled = false;
         }
 
+        /// <summary>Where the time of a long frame went. The numbers arrive some frames later, so the bench asks for them.</summary>
+        public string Long = ""; readonly FrameTiming[] recent = new FrameTiming[8]; double lastLong;
+        void Seek() { uint n = FrameTimingManager.GetLatestTimings(8, recent); for (int i = 0; i < n; i++) { ref var t = ref recent[i]; if (t.cpuFrameTime < 100 || t.frameStartTimestamp <= lastLong) continue; lastLong = t.frameStartTimestamp; Long = $"{t.cpuFrameTime:0} ms: main thread {t.cpuMainThreadFrameTime:0}, waiting for the picture {t.cpuMainThreadPresentWaitTime:0}, render thread {t.cpuRenderThreadFrameTime:0}, GPU {t.gpuFrameTime:0}"; Debug.Log("[HS]   long frame took " + Long); } }
+
         void Update()
         {
-            float ms = Time.unscaledDeltaTime * 1000; ring[head++ % ring.Length] = ms; FrameTimingManager.CaptureFrameTimings(); if (FrameTimingManager.GetLatestTimings(1, timing) > 0) { CpuMs = timing[0].cpuMainThreadFrameTime + 0; GpuMs = timing[0].gpuFrameTime; }
+            float ms = Time.unscaledDeltaTime * 1000; ring[head++ % ring.Length] = ms; FrameTimingManager.CaptureFrameTimings(); Seek(); if (FrameTimingManager.GetLatestTimings(1, timing) > 0) { CpuMs = timing[0].cpuMainThreadFrameTime + 0; GpuMs = timing[0].gpuFrameTime; }
             if (!g.Ready) return; if (!canvas) Build(); if (g.automation == null && Input.GetKeyDown(KeyCode.F3)) canvas.enabled = !canvas.enabled; if (!canvas.enabled) return;
             graph.segs.Clear(); for (int i = 1; i < ring.Length; i++) { float a = ring[(head + i - 1) % ring.Length], b = ring[(head + i) % ring.Length]; float X(int k) => -200 + k * 400f / ring.Length; float Y(float v) => -40 + Mathf.Min(v, 50) * 1.6f; graph.Line(new Vector2(X(i - 1), Y(a)), new Vector2(X(i), Y(b)), 1.5f, b > 33.4f ? Tone.Bad : b > 17 ? Tone.Accent : Tone.Good); } graph.Line(new Vector2(-200, -40 + 26.7f), new Vector2(200, -40 + 26.7f), 1, Tone.Line); graph.SetVerticesDirty();
             if (Time.unscaledTime < next) return; next = Time.unscaledTime + 0.25f; var s = new List<float>(ring); s.Sort(); float avg = 0; foreach (var v in s) avg += v / s.Count;
